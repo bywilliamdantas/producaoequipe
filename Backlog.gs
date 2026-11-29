@@ -63,6 +63,7 @@ const TIPOS_FORA_BACKLOG = [
   'LIBERACAO DE COMBUSTIVEL'
 ];
 function ehForaDoBacklog(tipo) {
+  if (ehTipoNaoContado(tipo)) return true;           // tipos de TIPOS_NAO_CONTAM (Producao.gs)
   const t = tipoLimpo(tipo);
   for (let i = 0; i < TIPOS_FORA_BACKLOG.length; i++) {
     if (t.indexOf(TIPOS_FORA_BACKLOG[i]) >= 0) return true;

@@ -27,9 +27,20 @@ function tipoLimpo(s) {
 }
 function ehInstalacaoFibra(s) { return tipoLimpo(s).indexOf('INSTALACAO FIBRA') >= 0; }
 // Prestação de contas e Liberação de combustível (abastecimento) seguem a mesma regra: ficam fora de Concluídos
+// Tipos de OS que NÃO são contabilizados em lugar nenhum (Produção, Concluídos, Backlog): comparação por "contém", sem acento nem pontuação.
+// Para incluir outro tipo, acrescente uma linha aqui (ex.: 'JEBNET INFORMACOES SOBRE TRANSFERENCIA DE ENDERECO').
+const TIPOS_NAO_CONTAM = [
+  'DNET INFORMACOES SOBRE TRANSFERENCIA DE ENDERECO'
+];
+function ehTipoNaoContado(s) {
+  const t = tipoLimpo(s);
+  for (let i = 0; i < TIPOS_NAO_CONTAM.length; i++) if (t.indexOf(TIPOS_NAO_CONTAM[i]) >= 0) return true;
+  return false;
+}
+// Fora de Concluídos (e de Reabertura de Instalação/Pendência): prestação de contas, combustível e os tipos de TIPOS_NAO_CONTAM
 function ehPrestacaoContas(s) {
   const t = tipoLimpo(s);
-  return t.indexOf('PRESTACAO DE CONTAS') >= 0 || t.indexOf('COMBUSTIVEL') >= 0;
+  return t.indexOf('PRESTACAO DE CONTAS') >= 0 || t.indexOf('COMBUSTIVEL') >= 0 || ehTipoNaoContado(s);
 }
 
 // Tipos que sempre contam como concluído (ver TIPOS_SEMPRE_CONTAM no topo)
@@ -229,6 +240,7 @@ function lerAbertosRaw(ss) {
   dados.slice(1).forEach(r => {
     const k = nomeKey(r[iResp]);
     if (!k) return;
+    if (ehTipoNaoContado(txt(r, iTipo))) return;          // tipo que não é contabilizado (Play, agenda e Ativos)
     const m = mapa[k] || (mapa[k] = { total: 0, play: [], agenda: [] });
     m.total++;
     const tipoOS = txt(r, iTipo);

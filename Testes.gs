@@ -25,7 +25,10 @@ function testarClassificacao() {
     ['Tipo com espaço não separável',      { tp: 'INSTALAÇÃO\u00A0FIBRA', re: '0' },            'inst',       true],
     ['REPETIDOR com Reabertura=1 conta',   { tp: 'TROCA DE ULTRA REPETIDOR', re: '1' },         'pend',       true],
     ['Reabertura com vírgula decimal',     { tp: 'PENDÊNCIA', re: '1,0' },                      'reabPend',   false],
-    ['Tipo com acento quebrado',           { tp: 'INSTALAÃ‡ÃƒO FIBRA', re: '0' },              'inst',       true]
+    ['Tipo com acento quebrado',           { tp: 'INSTALAÃ‡ÃƒO FIBRA', re: '0' },              'inst',       true],
+    ['DNET - Informações sobre transferência de endereço não conta', { tp: 'DNET - INFORMAÇÕES SOBRE TRANSFERÊNCIA DE ENDEREÇO', re: '0' }, 'outros', false],
+    ['DNET - Informações sobre transferência reaberta não conta',     { tp: 'DNET - INFORMAÇÕES SOBRE TRANSFERÊNCIA DE ENDEREÇO', re: '1' }, 'reabOutros', false],
+    ['Outro tipo de transferência continua contando',                 { tp: 'DNET - TRANSFERÊNCIA DE ENDEREÇO', re: '0' }, 'pend', true]
   ];
   let falhas = 0;
   casos.forEach(c => {
