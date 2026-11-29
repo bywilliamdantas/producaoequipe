@@ -3,7 +3,7 @@
  * - Apps Script: as chamadas são POST para outro domínio e passam direto pela rede (o Cache API não guarda POST).
  *   Offline, o app abre o último dado salvo no próprio aparelho (cache local do app.js, por usuário) e mostra "Sem conexão".
  */
-const VERSAO = 'pp-2026-11-29-3';
+const VERSAO = 'pp-2026-11-29-5';
 const ESTATICOS = ['./', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/config.js', 'js/estado.js', 'js/tema.js', 'js/util.js', 'js/api.js', 'js/producao.js', 'js/filtros.js', 'js/login.js', 'js/acessos.js',
   'js/backlog.js', 'js/barra.js', 'js/tv.js', 'js/navegacao.js', 'js/visoes.js', 'js/alertas.js', 'js/pwa.js', 'js/main.js',
@@ -19,5 +19,6 @@ self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skip
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;          // Apps Script, fontes e tudo de fora: rede normal
+  if (r.cache === 'reload' || r.cache === 'no-store') return;                     // botão "Atualizar versão": pedido que ignora o cache vai direto à rede
   e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => hit || fetch(r).catch(() => r.mode === 'navigate' ? caches.match('index.html') : Response.error())));
 });

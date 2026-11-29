@@ -2997,3 +2997,12 @@ dialog.dlg-poly { display: block; position: fixed; inset: 0; margin: auto; heigh
 .bconcl > .i { flex: none; width: 22px; height: 22px; color: var(--sem-prioridade) }
 .bconcl > span { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.3 }
 .bconcl .btn { flex: none; min-height: 44px }
+
+/* --- computador: os cards Concluídos e Gap voltam ao mesmo tamanho dos demais (o destaque maior fica só no celular, até 520 px) --- */
+body.m-desk:not(.tv) .kpis.k6, body.m-desk:not(.tv) .kpis.bk { grid-template-columns: repeat(6,minmax(0,1fr)) }
+body.m-desk:not(.tv) .kpis .kpi:not(.dest), body.m-desk:not(.tv) .kpis .kpi.dest { padding-block: 16px 14px }
+body.m-desk:not(.tv) .kpis .kpi b { font-size: 2.4rem }
+body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
+@media(max-height:720px) {
+    body.m-desk:not(.tv) .kpis .kpi:not(.dest), body.m-desk:not(.tv) .kpis .kpi.dest { padding-block: 10px }
+    body.m-desk:not(.tv) .kpis .kpi b, body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2rem }}
