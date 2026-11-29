@@ -152,7 +152,7 @@ function concluidosHojeDetalhe(ss, somenteNome, nomes) {
       total: l.length,
       itens: l.slice(0, LIMITE_CONCL_HOJE_ITENS).map(x => comPrio({
         tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
-        tecnico: x.at, emp: empresaDe(x.tp, '', ''), status: 'Concluído'
+        tecnico: x.at, emp: empresaDe(x.tp, '', ''), cat: categoriaDe(x.tp), status: 'Concluído'
       }, x.cod, pm))
     };
   } catch (e) { return null; }

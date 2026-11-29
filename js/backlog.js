@@ -715,19 +715,42 @@ function prDesenhar() {
 $('prFechar').onclick = () => $('dlgPrio').close();
 
 /* ----- Concluídos hoje (Backlog) ----- */
-const chSt = { emp: 'GERAL', busca: '' };
-function chFiltrados(ignoraEmp) {
+const chSt = { emp: 'GERAL', busca: '', cat: '', tec: '', cid: '', prio: false, verTec: false, verCid: false };
+const chCat = p => p.cat || 'outros', chTec = p => nk(p.tecnico) || '_sem', chCid = p => semAcento(p.cidade).trim() || '_sem';
+// cada bloco ignora o próprio filtro (skip), para mostrar as alternativas, igual ao Backlog
+function chFiltrados(ignoraEmp, skip) {
   const q = semAcento(chSt.busca).trim();
   return (bl.dados.concluidosHojeItens || []).filter(p =>
     (ignoraEmp || chSt.emp === 'GERAL' || p.emp === chSt.emp) &&
-    (!q || semAcento([p.protocolo, p.cliente, p.cidade, p.tecnico].join(' ')).indexOf(q) >= 0));
+    (skip === 'cat' || !chSt.cat || chCat(p) === chSt.cat) &&
+    (skip === 'tec' || !chSt.tec || chTec(p) === chSt.tec) &&
+    (skip === 'cid' || !chSt.cid || chCid(p) === chSt.cid) &&
+    (skip === 'prio' || !chSt.prio || p.prio) &&
+    (!q || semAcento([p.protocolo, p.cliente, p.cidade, p.tecnico, p.tipo].join(' ')).indexOf(q) >= 0));
 }
+function chTog(k, v) { chSt[k] = chSt[k] === v ? '' : v; chDesenhar(); }
+function chSecao(titulo, icone, nota) {
+  const s = el('section', 'bsec'), h = el('h2'); h.innerHTML = ic(icone); h.appendChild(document.createTextNode(titulo));
+  if (nota) h.appendChild(el('small', '', nota));
+  s.appendChild(h); const c = el('div'); s.appendChild(c); return { s: s, c: c };
+}
+function chTop(box, ent, nomeDe, icone, hue, chave, verKey) {          // linhas com "Ver todos", como Por técnico / Por cidade do Backlog
+  const TOP = 8; let show = chSt[verKey] ? ent : ent.slice(0, TOP);
+  if (!chSt[verKey] && chSt[chave] && !show.some(e => e[0] === chSt[chave])) { const x = ent.find(e => e[0] === chSt[chave]); if (x) show = show.concat([x]); }
+  const max = Math.max(1, ent[0] ? ent[0][1] : 1);
+  show.forEach(([k, n]) => box.appendChild(bRow({ h: hue(k), ic: icone(k), nome: nomeDe(k), n: n, a: 0, max: max, on: chSt[chave] === k, dim: !!chSt[chave] && chSt[chave] !== k, click: () => chTog(chave, k) })));
+  if (ent.length > TOP) {
+    const m = el('button', 'bmore', chSt[verKey] ? 'Ver menos' : 'Ver todos (' + ent.length + ')'); m.type = 'button';
+    m.onclick = () => { chSt[verKey] = !chSt[verKey]; chDesenhar(); }; box.appendChild(m);
+  }
+}
+function chContar(l, fn) { const m = new Map(); l.forEach(p => { const k = fn(p); m.set(k, (m.get(k) || 0) + 1); }); return m; }
 function chDesenhar() {
   const todos = bl.dados.concluidosHojeItens || [], l = chFiltrados(false), base = chFiltrados(true);
   const total = bl.dados.concluidosHoje != null ? Number(bl.dados.concluidosHoje) : todos.length;
   const emps = ['GERAL'].concat(Array.from(new Set(todos.map(p => p.emp))).sort());
   if (emps.indexOf(chSt.emp) < 0) chSt.emp = 'GERAL';
-  const filtrando = chSt.emp !== 'GERAL' || chSt.busca.trim();
+  const filtrando = chSt.emp !== 'GERAL' || chSt.busca.trim() || chSt.cat || chSt.tec || chSt.cid || chSt.prio;
   $('chSub').textContent = (filtrando ? l.length + ' de ' + total : String(total)) + (total === 1 ? ' OS concluída hoje' : ' OS concluídas hoje') +
     (!filtrando && todos.length < total ? ' (mostrando ' + todos.length + ')' : '');
   const cb = $('chChips'); cb.innerHTML = '';
@@ -738,10 +761,42 @@ function chDesenhar() {
     b.onclick = () => { chSt.emp = e; chDesenhar(); };
     cb.appendChild(b);
   });
+  // especificações das OS encerradas (clicar filtra a lista de baixo)
+  const secs = $('chSecs'); secs.innerHTML = '';
+  if (todos.length) {
+    const lt = chFiltrados(false, 'cat'), gt = chContar(lt, chCat);                    // por tipo de OS
+    const st = chSecao('Por tipo de OS', 'grid', lt.length + ' OS');
+    const rows = CATS.filter(c => gt.has(c.k) || chSt.cat === c.k), maxT = Math.max(1, ...rows.map(c => gt.get(c.k) || 0));
+    rows.forEach(c => st.c.appendChild(bRow({ h: c.h, ic: c.i, nome: c.n, n: gt.get(c.k) || 0, a: 0, max: maxT, on: chSt.cat === c.k, dim: !!chSt.cat && chSt.cat !== c.k, click: () => chTog('cat', c.k) })));
+    if (!rows.length) st.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
+    secs.appendChild(st.s);
+    if (!ehTec()) {                                                                    // por técnico
+      const le = chFiltrados(false, 'tec'), ge = chContar(le, chTec), nomes = {};
+      le.forEach(p => { nomes[chTec(p)] = p.tecnico ? tc(p.tecnico) : 'Sem técnico'; });
+      const ent = Array.from(ge.entries()).sort((a, b) => b[1] - a[1] || (nomes[a[0]] || '').localeCompare(nomes[b[0]] || '', 'pt-BR'));
+      const sc = chSecao('Por técnico', 'wrench', ent.length + (ent.length === 1 ? ' responsável' : ' responsáveis'));
+      if (ent.length) chTop(sc.c, ent, k => nomes[k] || k, k => k === '_sem' ? 'queue' : 'wrench', k => k === '_sem' ? 190 : 215, 'tec', 'verTec'); else sc.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
+      secs.appendChild(sc.s);
+    }
+    const lc = chFiltrados(false, 'cid'), gc = chContar(lc, chCid), cn = {};            // por cidade
+    lc.forEach(p => { cn[chCid(p)] = p.cidade ? tc(p.cidade) : 'Sem cidade'; });
+    const entc = Array.from(gc.entries()).sort((a, b) => b[1] - a[1] || (cn[a[0]] || '').localeCompare(cn[b[0]] || '', 'pt-BR'));
+    const scd = chSecao('Por cidade', 'pin', entc.length + (entc.length === 1 ? ' cidade' : ' cidades'));
+    if (entc.length) chTop(scd.c, entc, k => cn[k] || k, () => 'pin', () => 200, 'cid', 'verCid'); else scd.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
+    secs.appendChild(scd.s);
+    const lp = chFiltrados(false, 'prio'), np = lp.filter(p => p.prio).length;         // prioridades
+    if (np || chSt.prio) {
+      const sp = chSecao('Prioridades', 'star', np + (np === 1 ? ' atendida' : ' atendidas'));
+      sp.c.appendChild(bRow({ h: 300, ic: 'star', nome: 'Prioridades atendidas', n: np, a: 0, max: Math.max(1, lp.length), on: chSt.prio, dim: false, click: () => { chSt.prio = !chSt.prio; chDesenhar(); } }));
+      secs.appendChild(sp.s);
+    }
+  }
+  // lista das OS, embaixo
+  $('chListaH').textContent = l.length ? 'Quais OS (' + l.length + ')' : '';
   const box = $('chLista'); box.innerHTML = '';
   if (!l.length) {
     const v = el('div', 'pvazio'); v.innerHTML = ic('check');
-    v.appendChild(el('b', '', 'Nenhuma OS concluída hoje'));
+    v.appendChild(el('b', '', filtrando ? 'Nenhuma OS neste filtro' : 'Nenhuma OS concluída hoje'));
     box.appendChild(v); return;
   }
   const g = new Map();
@@ -754,7 +809,7 @@ function chDesenhar() {
 }
 function abrirConcluidosHoje() {
   if (!bl.dados) return;
-  chSt.emp = 'GERAL'; chSt.busca = ''; $('chBusca').value = '';
+  chSt.emp = 'GERAL'; chSt.busca = ''; chSt.cat = chSt.tec = chSt.cid = ''; chSt.prio = false; chSt.verTec = chSt.verCid = false; $('chBusca').value = '';
   $('chBox').scrollTop = 0;
   if (Array.isArray(bl.dados.concluidosHojeItens)) { chDesenhar(); abrirDlg($('dlgCH')); return; }
   if (!bl.dados.concluidosHojeDet) return;

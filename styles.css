@@ -2990,3 +2990,9 @@ dialog.dlg-poly { display: block; position: fixed; inset: 0; margin: auto; heigh
 @media (max-width: 520px) {
   body:not(.tv) .grid.thead > .mg-h, body:not(.tv) .row > .c.mg { display: flex !important }
 }
+
+/* --- Concluídos hoje: especificações (tipo, técnico, cidade, prioridades) acima da lista de OS --- */
+.chsecs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 8px 0 }
+.chsecs:empty { display: none }
+.chlh { margin: 14px 4px 6px; font-size: 1.05rem; font-weight: 700 }
+.chlh:empty { display: none }

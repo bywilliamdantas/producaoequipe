@@ -3,7 +3,7 @@
  * - Apps Script: as chamadas são POST para outro domínio e passam direto pela rede (o Cache API não guarda POST).
  *   Offline, o app abre o último dado salvo no próprio aparelho (cache local do app.js, por usuário) e mostra "Sem conexão".
  */
-const VERSAO = 'pp-2026-11-29-2';
+const VERSAO = 'pp-2026-11-29-3';
 const ESTATICOS = ['./', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/config.js', 'js/estado.js', 'js/tema.js', 'js/util.js', 'js/api.js', 'js/producao.js', 'js/filtros.js', 'js/login.js', 'js/acessos.js',
   'js/backlog.js', 'js/barra.js', 'js/tv.js', 'js/navegacao.js', 'js/visoes.js', 'js/alertas.js', 'js/pwa.js', 'js/main.js',
