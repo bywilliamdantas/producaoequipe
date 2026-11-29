@@ -2984,3 +2984,9 @@ dialog.dlg-poly { display: block; position: fixed; inset: 0; margin: auto; heigh
   body.dlg-trava { position: static }
 }
 .beq .i { width: 16px; height: 16px; margin-right: 6px; flex: none }
+
+/* --- correção: a coluna Meta/Gap existe só no celular (até 520 px). No computador e no Modo TV o cabeçalho e as linhas ficam com 8 colunas --- */
+.grid > .mg-h, .grid > .c.mg { display: none !important }
+@media (max-width: 520px) {
+  body:not(.tv) .grid.thead > .mg-h, body:not(.tv) .row > .c.mg { display: flex !important }
+}
