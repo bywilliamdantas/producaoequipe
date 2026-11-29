@@ -74,7 +74,7 @@ function sair(msg) {
   if (typeof tv !== 'undefined' && tv.on) sairTV();
   state.cred = null; state.user = null; state.dados = null; state.sups = []; state.trocar = false; state.visoes = []; state.visoesOk = false;
   state.busca = ''; $('busca').value = ''; $('rows').innerHTML = ''; aviso('');
-  bl.dados = null; bl.itens = []; bl.f = {}; bl.busca = '';
+  bl.dados = null; bl.itens = []; bl.itensAbertos = []; bl.modo = 'abertas'; bl.f = {}; bl.busca = '';
   ['v-blk', 'p-tec', 'p-sup', 'p-coord'].forEach(c => document.body.classList.remove(c));
   store.set(K.view, '');
   document.body.classList.add('sem-login');

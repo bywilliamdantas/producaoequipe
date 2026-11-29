@@ -77,7 +77,7 @@ function definirUsuario(u) {
   const sv = store.get(supKey(), null);
   state.sups = u.papel === 'tecnico' ? [] : (Array.isArray(sv) ? sv : supsPadrao());
   if (ant || u.papel === 'tecnico') bl.f.sup = '';
-  if (ant) { bl.dados = null; bl.itens = []; }
+  if (ant) { bl.dados = null; bl.itens = []; bl.itensAbertos = []; bl.modo = 'abertas'; }
 }
 const tc = s => String(s || '').toLowerCase().replace(/(^|\s)(\S)(\S*)/g, (m, a, b, c) => a + (a && MIN.has(b + c) ? b + c : b.toUpperCase() + c));
 function el(tag, cls, text) {

@@ -89,7 +89,7 @@ const blFrescor = () => { if (emBacklog()) semVivo(bl.doCache || bl.offline); };
 
 /* ----- alertas dentro do painel (Etapa 16) ----- */
 function tituloAba() {
-  const n = bl.dados ? bl.itens.filter(vence4).length : 0;
+  const n = bl.dados ? (bl.itensAbertos || bl.itens).filter(vence4).length : 0;
   document.title = (n ? '(' + n + ') ' : '') + (emBacklog() ? 'Backlog' : 'Produção Parcial');
 }
 const NOTIF_K = 'dp_notif';
@@ -97,7 +97,7 @@ function notificarVencimentos() {
   if (!('Notification' in window) || Notification.permission !== 'granted' || !bl.dados) return;
   try {
     let vistos = []; try { vistos = JSON.parse(localStorage.getItem(NOTIF_K) || '[]'); } catch (_) {}
-    const novos = bl.itens.filter(vence4).filter(x => vistos.indexOf(x.id + ':' + x.pz) < 0);
+    const novos = (bl.itensAbertos || bl.itens).filter(vence4).filter(x => vistos.indexOf(x.id + ':' + x.pz) < 0);
     novos.slice(0, 5).forEach(x => { try { new Notification('OS perto do vencimento', { body: '#' + x.id + ' · ' + (x.cli ? tc(x.cli) : 'cliente') + ' · vence às ' + fmtDH(x.pz).slice(11), tag: 'os-' + x.id }); } catch (_) {} });
     if (novos.length) { vistos = vistos.concat(novos.map(x => x.id + ':' + x.pz)).slice(-300); localStorage.setItem(NOTIF_K, JSON.stringify(vistos)); }
   } catch (_) {}

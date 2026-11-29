@@ -68,7 +68,7 @@ const BLP = {
   cid: (x, v) => x.cidK === v,
   tec: (x, v) => x.tecK === v,
   ag: (x, v) => agBucket(x) === v,
-  sup: (x, v) => Array.isArray(v) ? v.includes(nk(x.sup)) : nk(x.sup) === nk(v),
+  sup: (x, v) => x.concl ? true : Array.isArray(v) ? v.includes(nk(x.sup)) : nk(x.sup) === nk(v),
   sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : true
 };
 /* Busca: texto livre (protocolo, cliente, cidade, técnico, status, tipo...) e, opcionalmente, campo específico:
@@ -124,8 +124,12 @@ function blEsqueleto() {
 // coloca uma resposta do backlog (nova ou guardada) em uso
 function blAplicar(j) {
   bl.dados = j;
-  bl.itens = j.itens.map(blPrep);
-  bl.cidN = {}; bl.tecN = {}; bl.itens.forEach(x => { bl.cidN[x.cidK] = x.cidN; bl.tecN[x.tecK] = x.tecNome; });
+  bl.itensAbertos = j.itens.map(blPrep);
+  if (bl.modo === 'concl') {                       // atualização automática com a tela das concluídas aberta: mantém nelas
+    if (Array.isArray(j.concluidosHojeItens)) bl.itens = blItensConcl();
+    else { bl.itens = []; setTimeout(() => { bl.modo = 'abertas'; blModoConcl(true, true); }, 0); }
+  } else bl.itens = bl.itensAbertos;
+  blReindex();
 }
 async function carregarBacklog() {
   if (bl.carregando || !state.cred) return;
@@ -182,7 +186,7 @@ function blModo() {
   m.appendChild(el('span', 'dot'));
   const mi = el('span', 'mi'); mi.innerHTML = ic('stack'); m.appendChild(mi);
   const t = el('div', 'mt');
-  t.appendChild(el('b', '', 'OS em aberto'));
+  t.appendChild(el('b', '', bl.modo === 'concl' ? 'OS concluídas hoje' : 'OS em aberto'));
   const up = el('span', 'up');
   up.appendChild(document.createTextNode('Atualizado em '));
   up.appendChild(el('em', '', fmtStamp(ms) || d.atualizado || '--'));
@@ -205,9 +209,11 @@ function blRender() {
   $('bTitulo').textContent = ehTec() ? 'Minhas OS' : 'Backlog';
   $('bSub').textContent = ehTec()
     ? 'Agendadas para você' + (bl.emp === 'GERAL' ? '' : ' · ' + empNome(bl.emp)) + ' · ' + totEmp + ' OS'
-    : (bl.emp === 'GERAL' ? 'Todas as empresas' : empNome(bl.emp)) + (bl.f.sup ? ' · ' + supResumo(bl.f.sup, blSupervisores()) : '') + ' · ' + totEmp + ' OS abertas';
+    : (bl.emp === 'GERAL' ? 'Todas as empresas' : empNome(bl.emp)) + (bl.f.sup ? ' · ' + supResumo(bl.f.sup, blSupervisores()) : '') + ' · ' + totEmp + (bl.modo === 'concl' ? ' OS concluídas hoje' : ' OS abertas');
+  const concl = bl.modo === 'concl';
+  $('bConclBar').hidden = !concl; $('bStSec').hidden = concl; $('bAgSec').hidden = concl;      // status e tempo de atraso não se aplicam a OS concluídas
   $('bFiltBtn').classList.toggle('on', !!bl.f.sup); $('bMenuBtn').classList.toggle('on', !!bl.f.sup);
-  blSalvar();
+  if (!concl) blSalvar();
   blEmps(); blKpis(); blPrio(); blChips(); blStrip();
   blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
   tituloAba(); botaoNotif(); notificarVencimentos();
@@ -255,7 +261,15 @@ function blEmps() {
 function blKpis() {
   const l = blFiltrar(), tot = l.length, at = l.filter(x => x.atr).length, pl = l.filter(x => x.play).length, fi = l.filter(x => x.fila).length;
   const ch = bl.dados.concluidosHoje;
-  const defs = [
+  const abertasN = bl.itensAbertos.filter(x => (bl.emp === 'GERAL' || x.emp === bl.emp) && (!bl.f.sup || BLP.sup(x, bl.f.sup))).length;
+  const defs = bl.modo === 'concl' ? [
+    ['pur dest', 'check', String(tot), 'Concluídas hoje'],
+    ['ok dest', 'wrench', String(new Set(l.map(x => x.tecK)).size), 'Técnicos'],
+    ['warn', 'clock', String(l.filter(x => x.cat === 'pend').length), 'Pendências'],
+    ['inst', 'bars', String(l.filter(x => x.cat === 'inst').length), 'Instalações'],
+    ['plk', 'pin', String(new Set(l.map(x => x.cidK)).size), 'Cidades'],
+    ['', 'stack', String(abertasN), 'OS abertas']
+  ] : [
     ['', 'stack', String(tot), 'OS abertas'],
     ['bad dest', 'alert', String(at), 'Em atraso'],
     ['warn dest', 'percent', tot ? pct1(at / tot * 100) : '0%', 'Taxa de atraso'],
@@ -268,13 +282,14 @@ function blKpis() {
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
-    if (c === 'pur' && temLista) {
+    const acao = c === 'pur' && temLista ? () => blModoConcl(true) : bl.modo === 'concl' && lb === 'OS abertas' ? () => blModoConcl(false) : null;
+    if (acao) {
       k.classList.add('clk');
       k.setAttribute('role', 'button'); k.tabIndex = 0;
-      k.title = 'Ver OS concluídas hoje';
-      k.setAttribute('aria-label', 'Concluídos hoje: ' + v + '. Ver a lista de OS');
-      k.addEventListener('click', abrirConcluidosHoje);
-      k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirConcluidosHoje(); } });
+      k.title = bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas hoje';
+      k.setAttribute('aria-label', lb + ': ' + v + '. ' + (bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas'));
+      k.addEventListener('click', acao);
+      k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); acao(); } });
     }
     box.appendChild(k);
   });
@@ -288,7 +303,7 @@ function blChips() {
     .concat(bl.dados && bl.dados.prioOk ? [['prio', 'Prioridades', 'star', l.filter(x => x.prio).length]] : [])
     .concat([['play', 'Em play', 'play', l.filter(x => x.play).length], ['fila', 'Sem técnico', 'queue', l.filter(x => x.fila).length],
     ['venc4', 'Vencem em 4h:', 'clock', l.filter(vence4).length]]);
-  defs.forEach(([s, n, i, c]) => {
+  (bl.modo === 'concl' ? defs.filter(d => d[0] === 'todas' || d[0] === 'prio') : defs).forEach(([s, n, i, c]) => {
     const on = s === 'todas' ? !bl.f.sit : bl.f.sit === s;
     const b = el('button', 'chp' + (on ? ' on' : '')); b.type = 'button'; b.dataset.s = s; b.setAttribute('aria-pressed', String(on));
     b.innerHTML = ic(i); b.appendChild(document.createTextNode(n)); b.appendChild(el('b', '', String(c)));
@@ -526,7 +541,7 @@ function blLista() {
     if (Object.keys(bl.f).some(k => bl.f[k]) || bl.busca.trim()) { const b = el('button', 'btn vz-btn', 'Limpar filtros'); b.type = 'button'; b.onclick = limparTudo; v.appendChild(b); }
     box.appendChild(v);
   }
-  l.slice(0, n).forEach(x => box.appendChild(osCard(x)));
+  l.slice(0, n).forEach(x => box.appendChild(x.concl ? cartaoOS(x._p, 'Concluído', 'cc') : osCard(x)));
   const m = $('bMais'); m.hidden = l.length <= n;
   m.textContent = 'Mostrar mais ' + Math.min(30, l.length - n) + ' (restam ' + (l.length - n) + ')';
 }
@@ -633,7 +648,7 @@ function isoMenos(n) {                                                          
 const rotDia = iso => { const h = dataHoje(); return iso === h ? 'Hoje' : iso === isoMenos(1) ? 'Ontem' : iso.slice(8, 10) + '/' + iso.slice(5, 7); };
 function blPrio() {
   const sec = $('bPrioSec'), d = bl.dados;
-  if (!d || !d.prioOk) { sec.hidden = true; return; }
+  if (!d || !d.prioOk || bl.modo === 'concl') { sec.hidden = true; return; }
   sec.hidden = false;
   const pend = prPend(), atend = prAtend(), sp = d.prioridades || {}, hoje = dataHoje();
   $('bPrioN').textContent = pend.length + (pend.length === 1 ? ' pendente' : ' pendentes');
@@ -714,114 +729,35 @@ function prDesenhar() {
 }
 $('prFechar').onclick = () => $('dlgPrio').close();
 
-/* ----- Concluídos hoje (Backlog) ----- */
-const chSt = { emp: 'GERAL', busca: '', cat: '', tec: '', cid: '', prio: false, verTec: false, verCid: false };
-const chCat = p => p.cat || 'outros', chTec = p => nk(p.tecnico) || '_sem', chCid = p => semAcento(p.cidade).trim() || '_sem';
-// cada bloco ignora o próprio filtro (skip), para mostrar as alternativas, igual ao Backlog
-function chFiltrados(ignoraEmp, skip) {
-  const q = semAcento(chSt.busca).trim();
-  return (bl.dados.concluidosHojeItens || []).filter(p =>
-    (ignoraEmp || chSt.emp === 'GERAL' || p.emp === chSt.emp) &&
-    (skip === 'cat' || !chSt.cat || chCat(p) === chSt.cat) &&
-    (skip === 'tec' || !chSt.tec || chTec(p) === chSt.tec) &&
-    (skip === 'cid' || !chSt.cid || chCid(p) === chSt.cid) &&
-    (skip === 'prio' || !chSt.prio || p.prio) &&
-    (!q || semAcento([p.protocolo, p.cliente, p.cidade, p.tecnico, p.tipo].join(' ')).indexOf(q) >= 0));
+/* ----- Concluídos hoje (Backlog) -----
+   Clicar no card "Concluídos hoje" troca o conteúdo da própria página (cards das empresas, tipo, técnico, cidade, comparativo e a lista de OS)
+   pelas OS concluídas hoje, do mesmo jeito que clicar no card de uma empresa preenche tudo com as OS dela. Nada abre em outra janela. */
+bl.modo = 'abertas'; bl.itensAbertos = [];
+function blItensConcl() {          // OS concluídas no mesmo formato das abertas, para os blocos e filtros do Backlog funcionarem sem mudança
+  return (bl.dados.concluidosHojeItens || []).map(p => blPrep({
+    id: p.protocolo || '', cli: p.cliente || '', cid: p.cidade || '', bai: p.bairro || '', end: '', tipo: p.tipo || '', st: 'Concluído',
+    pz: null, ab: null, atr: 0, play: 0, fila: 0, resp: p.tecnico || '', sup: '', emp: p.emp, cat: p.cat || 'outros', cats: [], at: '', desc: '', orig: '', eq: '',
+    prio: p.prio, pr: p.pr, concl: 1, _p: p
+  }));
 }
-function chTog(k, v) { chSt[k] = chSt[k] === v ? '' : v; chDesenhar(); }
-function chSecao(titulo, icone, nota) {
-  const s = el('section', 'bsec'), h = el('h2'); h.innerHTML = ic(icone); h.appendChild(document.createTextNode(titulo));
-  if (nota) h.appendChild(el('small', '', nota));
-  s.appendChild(h); const c = el('div'); s.appendChild(c); return { s: s, c: c };
-}
-function chTop(box, ent, nomeDe, icone, hue, chave, verKey) {          // linhas com "Ver todos", como Por técnico / Por cidade do Backlog
-  const TOP = 8; let show = chSt[verKey] ? ent : ent.slice(0, TOP);
-  if (!chSt[verKey] && chSt[chave] && !show.some(e => e[0] === chSt[chave])) { const x = ent.find(e => e[0] === chSt[chave]); if (x) show = show.concat([x]); }
-  const max = Math.max(1, ent[0] ? ent[0][1] : 1);
-  show.forEach(([k, n]) => box.appendChild(bRow({ h: hue(k), ic: icone(k), nome: nomeDe(k), n: n, a: 0, max: max, on: chSt[chave] === k, dim: !!chSt[chave] && chSt[chave] !== k, click: () => chTog(chave, k) })));
-  if (ent.length > TOP) {
-    const m = el('button', 'bmore', chSt[verKey] ? 'Ver menos' : 'Ver todos (' + ent.length + ')'); m.type = 'button';
-    m.onclick = () => { chSt[verKey] = !chSt[verKey]; chDesenhar(); }; box.appendChild(m);
-  }
-}
-function chContar(l, fn) { const m = new Map(); l.forEach(p => { const k = fn(p); m.set(k, (m.get(k) || 0) + 1); }); return m; }
-function chDesenhar() {
-  const todos = bl.dados.concluidosHojeItens || [], l = chFiltrados(false), base = chFiltrados(true);
-  const total = bl.dados.concluidosHoje != null ? Number(bl.dados.concluidosHoje) : todos.length;
-  const emps = ['GERAL'].concat(Array.from(new Set(todos.map(p => p.emp))).sort());
-  if (emps.indexOf(chSt.emp) < 0) chSt.emp = 'GERAL';
-  const filtrando = chSt.emp !== 'GERAL' || chSt.busca.trim() || chSt.cat || chSt.tec || chSt.cid || chSt.prio;
-  $('chSub').textContent = (filtrando ? l.length + ' de ' + total : String(total)) + (total === 1 ? ' OS concluída hoje' : ' OS concluídas hoje') +
-    (!filtrando && todos.length < total ? ' (mostrando ' + todos.length + ')' : '');
-  const cb = $('chChips'); cb.innerHTML = '';
-  emps.forEach(e => {
-    const n = e === 'GERAL' ? base.length : base.filter(p => p.emp === e).length;
-    const b = el('button', 'chp' + (chSt.emp === e ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(chSt.emp === e));
-    b.appendChild(document.createTextNode(empNome(e))); b.appendChild(el('b', '', String(n)));
-    b.onclick = () => { chSt.emp = e; chDesenhar(); };
-    cb.appendChild(b);
-  });
-  // especificações das OS encerradas (clicar filtra a lista de baixo)
-  const secs = $('chSecs'); secs.innerHTML = '';
-  if (todos.length) {
-    const lt = chFiltrados(false, 'cat'), gt = chContar(lt, chCat);                    // por tipo de OS
-    const st = chSecao('Por tipo de OS', 'grid', lt.length + ' OS');
-    const rows = CATS.filter(c => gt.has(c.k) || chSt.cat === c.k), maxT = Math.max(1, ...rows.map(c => gt.get(c.k) || 0));
-    rows.forEach(c => st.c.appendChild(bRow({ h: c.h, ic: c.i, nome: c.n, n: gt.get(c.k) || 0, a: 0, max: maxT, on: chSt.cat === c.k, dim: !!chSt.cat && chSt.cat !== c.k, click: () => chTog('cat', c.k) })));
-    if (!rows.length) st.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
-    secs.appendChild(st.s);
-    if (!ehTec()) {                                                                    // por técnico
-      const le = chFiltrados(false, 'tec'), ge = chContar(le, chTec), nomes = {};
-      le.forEach(p => { nomes[chTec(p)] = p.tecnico ? tc(p.tecnico) : 'Sem técnico'; });
-      const ent = Array.from(ge.entries()).sort((a, b) => b[1] - a[1] || (nomes[a[0]] || '').localeCompare(nomes[b[0]] || '', 'pt-BR'));
-      const sc = chSecao('Por técnico', 'wrench', ent.length + (ent.length === 1 ? ' responsável' : ' responsáveis'));
-      if (ent.length) chTop(sc.c, ent, k => nomes[k] || k, k => k === '_sem' ? 'queue' : 'wrench', k => k === '_sem' ? 190 : 215, 'tec', 'verTec'); else sc.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
-      secs.appendChild(sc.s);
-    }
-    const lc = chFiltrados(false, 'cid'), gc = chContar(lc, chCid), cn = {};            // por cidade
-    lc.forEach(p => { cn[chCid(p)] = p.cidade ? tc(p.cidade) : 'Sem cidade'; });
-    const entc = Array.from(gc.entries()).sort((a, b) => b[1] - a[1] || (cn[a[0]] || '').localeCompare(cn[b[0]] || '', 'pt-BR'));
-    const scd = chSecao('Por cidade', 'pin', entc.length + (entc.length === 1 ? ' cidade' : ' cidades'));
-    if (entc.length) chTop(scd.c, entc, k => cn[k] || k, () => 'pin', () => 200, 'cid', 'verCid'); else scd.c.appendChild(el('div', 'bempty', 'Nenhuma OS neste filtro.'));
-    secs.appendChild(scd.s);
-    const lp = chFiltrados(false, 'prio'), np = lp.filter(p => p.prio).length;         // prioridades
-    if (np || chSt.prio) {
-      const sp = chSecao('Prioridades', 'star', np + (np === 1 ? ' atendida' : ' atendidas'));
-      sp.c.appendChild(bRow({ h: 300, ic: 'star', nome: 'Prioridades atendidas', n: np, a: 0, max: Math.max(1, lp.length), on: chSt.prio, dim: false, click: () => { chSt.prio = !chSt.prio; chDesenhar(); } }));
-      secs.appendChild(sp.s);
-    }
-  }
-  // lista das OS, embaixo
-  $('chListaH').textContent = l.length ? 'Quais OS (' + l.length + ')' : '';
-  const box = $('chLista'); box.innerHTML = '';
-  if (!l.length) {
-    const v = el('div', 'pvazio'); v.innerHTML = ic('check');
-    v.appendChild(el('b', '', filtrando ? 'Nenhuma OS neste filtro' : 'Nenhuma OS concluída hoje'));
-    box.appendChild(v); return;
-  }
-  const g = new Map();
-  l.forEach(p => { const k = p.tecnico || 'Sem técnico'; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
-  Array.from(g.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'pt-BR')).forEach(([nome, arr]) => {
-    const hd = el('div', 'chg'); hd.appendChild(el('b', '', tc(nome))); hd.appendChild(el('span', '', arr.length + (arr.length === 1 ? ' OS' : ' OS')));
-    box.appendChild(hd);
-    arr.forEach(p => box.appendChild(cartaoOS(p, 'Concluído', 'cc')));
-  });
-}
-function abrirConcluidosHoje() {
+function blReindex() { bl.cidN = {}; bl.tecN = {}; bl.itens.forEach(x => { bl.cidN[x.cidK] = x.cidN; bl.tecN[x.tecK] = x.tecNome; }); }
+async function blModoConcl(on, manter) {
   if (!bl.dados) return;
-  chSt.emp = 'GERAL'; chSt.busca = ''; chSt.cat = chSt.tec = chSt.cid = ''; chSt.prio = false; chSt.verTec = chSt.verCid = false; $('chBusca').value = '';
-  $('chBox').scrollTop = 0;
-  if (Array.isArray(bl.dados.concluidosHojeItens)) { chDesenhar(); abrirDlg($('dlgCH')); return; }
-  if (!bl.dados.concluidosHojeDet) return;
-  $('chSub').textContent = 'Carregando...'; $('chChips').innerHTML = '';
-  abrirDlg($('dlgCH'));
-  comCarregando($('chLista'), async ativo => {
-    const j = await buscarServidor(qAuth(new URLSearchParams({ acao: 'concluidosHoje' })));
-    if (!ativo()) return;
-    bl.dados.concluidosHojeItens = Array.isArray(j.itens) ? j.itens : [];
-    $('chLista').innerHTML = '';
-    chDesenhar();
-  });
+  const zera = () => { const sup = bl.f.sup; bl.f = sup ? { sup: sup } : {}; bl.limite = 30; };   // o filtro de equipe (servidor) continua valendo
+  if (!on) { bl.modo = 'abertas'; bl.itens = bl.itensAbertos; blReindex(); zera(); blRender(); return; }
+  if (!Array.isArray(bl.dados.concluidosHojeItens)) {
+    if (!bl.dados.concluidosHojeDet) return;
+    document.body.classList.add('loading');
+    try {
+      const q = qAuth(new URLSearchParams({ acao: 'concluidosHoje' }));
+      if (bl.f.sup && bl.f.sup.length) q.set('sups', (Array.isArray(bl.f.sup) ? bl.f.sup : [bl.f.sup]).join('|'));
+      const j = await buscarServidor(q);
+      bl.dados.concluidosHojeItens = Array.isArray(j.itens) ? j.itens : [];
+    } catch (e) { aviso(msgErro(e)); return; }
+    finally { document.body.classList.remove('loading'); }
+  }
+  bl.modo = 'concl'; bl.itens = blItensConcl(); blReindex();
+  if (!manter) { zera(); bl.busca = ''; $('bBusca').value = ''; window.scrollTo(0, 0); }
+  blRender();
 }
-$('chBusca').addEventListener('input', e => { chSt.busca = e.target.value; chDesenhar(); });
-$('chFechar').onclick = () => $('dlgCH').close();
+$('bConclVoltar').onclick = () => blModoConcl(false);

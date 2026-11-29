@@ -233,6 +233,7 @@
   <div class="modo hoje" id="bModo" role="status"></div>
   <div id="bAviso"></div>
 
+  <div class="bconcl" id="bConclBar" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>OS concluídas hoje</b>: as informações abaixo são das OS encerradas</span><button type="button" class="btn" id="bConclVoltar">Voltar às abertas</button></div>
   <section class="emps" id="bEmps" aria-label="Empresas"></section>
   <section class="kpis bk" id="bKpis" aria-label="Resumo do backlog"></section>
 
@@ -262,8 +263,8 @@
       <div id="bPrioDia"></div>
     </section>
     <section class="bsec" aria-label="Por tipo"><h2><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Por tipo de OS<small id="bTipoN"></small></h2><div id="bTipo"></div></section>
-    <section class="bsec" aria-label="Por status"><h2><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>Por status<small id="bStN"></small></h2><div id="bSt"></div></section>
-    <section class="bsec" aria-label="Tempo de atraso"><h2><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg>Tempo de atraso<small id="bAgN"></small></h2><div id="bAg"></div></section>
+    <section class="bsec" id="bStSec" aria-label="Por status"><h2><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>Por status<small id="bStN"></small></h2><div id="bSt"></div></section>
+    <section class="bsec" id="bAgSec" aria-label="Tempo de atraso"><h2><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg>Tempo de atraso<small id="bAgN"></small></h2><div id="bAg"></div></section>
     <section class="bsec" aria-label="Por cidade"><h2><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Por cidade<small id="bCidN"></small></h2><div id="bCid"></div></section>
     <section class="bsec" id="bTecSec" aria-label="Por técnico"><h2><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Por técnico<small id="bTecN"></small></h2><div id="bTec"></div></section>
     <section class="bsec wide" aria-label="Comparativo por empresa"><h2><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Comparativo por empresa</h2><div class="mxw" id="bMx"></div></section>
@@ -372,18 +373,7 @@
 </div></dialog>
 
 <!-- Concluídos hoje (Backlog) -->
-<dialog id="dlgCH"><div class="dlg" id="chBox">
-  <h2>Concluídos hoje</h2><p class="sub" id="chSub"></p>
-  <div class="chips" id="chChips" role="group" aria-label="Empresa"></div>
-  <label class="search chsearch">
-    <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-    <input id="chBusca" type="search" placeholder="Protocolo, cliente, cidade, técnico" autocomplete="off" aria-label="Pesquisar OS concluídas">
-  </label>
-  <div id="chSecs" class="chsecs"></div>
-  <h3 class="chlh" id="chListaH"></h3>
-  <div id="chLista"></div>
-  <div class="actions"><button type="button" class="btn pri" id="chFechar">Fechar</button></div>
-</div></dialog>
+
 
 <!-- Prioridades (Backlog) -->
 <dialog id="dlgPrio"><div class="dlg" id="prBox">
