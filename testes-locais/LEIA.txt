@@ -1,0 +1,5 @@
+Testes feitos fora do Apps Script (dados fictícios):
+  node run.js     simula CacheService/PropertiesService/planilha e roda testarClassificacao/Niveis/Seguranca/Escopo
+  node e2e.js     fluxo completo pelo doPost: login, token, bloqueio, migração, redefinição, visões, sair
+  node server.js + python3 -m http.server 8080 (na pasta do projeto) + python3 ui.py / ui2.py   navegador real (Playwright)
+Ajuste os caminhos no início de run.js se mover a pasta. Nada aqui vai para o Apps Script nem para o GitHub Pages.

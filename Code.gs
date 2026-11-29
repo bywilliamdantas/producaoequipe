@@ -1,0 +1,49 @@
+/**
+ * PONTO DE ENTRADA do Web App.
+ *  - doPost: todas as ações (login, montar, detalhe, os, concluidosHoje, acessos, ping, sair, visões, senhas).
+ *    O corpo é JSON (enviado como text/plain pelo front, para não gerar preflight no Apps Script) e leva o token de sessão.
+ *  - doGet: só diagnóstico público, sem nenhum dado. Login e senha NUNCA viajam na URL.
+ */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (String(p.acao || '') === 'diagnostico') return json({ ok: true, servico: 'Produção Parcial', versao: VERSAO, metodo: 'POST com token' });
+  return json({ ok: false, error: 'Use POST. Este endereço não entrega dados por GET.' });
+}
+
+function doPost(e) {
+  try {
+    let p = {};
+    try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {}; } catch (x) { return json({ ok: false, error: 'Pedido inválido.' }); }
+    _SINC = null;
+    return json(rotear(p));
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function rotear(p) {
+  const acao = String(p.acao || (p.pagina === 'backlog' ? 'backlog' : 'montar'));
+  if (acao === 'login') return fazerLogin(p);
+  if (acao === 'sair') return acaoSair(p);
+  const a = autorizar(p, acao);
+  if (a.erro) return a.erro;
+  switch (acao) {
+    case 'ping': return { ok: true, ms: Date.now() };
+    case 'montar': return montar(p, a);
+    case 'backlog': return montarBacklog(p, a);
+    case 'detalhe': return acaoDetalhe(p, a);
+    case 'os': return acaoOS(p, a);
+    case 'concluidosHoje': return acaoConcluidosHoje(p, a);
+    case 'acessos': return acaoAcessos(p, a);
+    case 'trocarSenha': return acaoTrocarSenha(a, p);
+    case 'redefinirSenha': return acaoRedefinirSenha(a, p);
+    case 'visoesListar': return visoesListar(a);
+    case 'visoesSalvar': return visoesSalvar(a, p);
+    case 'visoesExcluir': return visoesExcluir(a, p);
+    default: return { ok: false, error: 'Ação desconhecida.' };
+  }
+}
+
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
