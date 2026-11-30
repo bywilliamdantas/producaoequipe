@@ -2537,7 +2537,7 @@ body.tv .tvbar b { font-size: 1.8rem; margin-right: auto; }
 body.tv .tvbar span { color: var(--muted); font-variant-numeric: tabular-nums; }
 body.tv #tvRelogio { color: var(--ink); font-weight: 700; font-size: 1.9rem; }
 body.tv .tv-sair { display: block; position: fixed; top: 0; right: 0; width: 84px; height: 84px; z-index: 80; }
-body.tv .top, body.tv .tools, body.tv .bnav, body.tv .tema-menu, body.tv #maisBtn, body.tv .bnotif, body.tv .lhead .fbtn, body.tv #bMais, body.tv .bsearch, body.tv #ptr, body.tv #aviso, body.tv #bAviso { display: none !important; }
+body.tv .top, body.tv .tools, body.tv .bnav, body.tv .tema-menu, body.tv #maisBtn, body.tv .bnotif, body.tv .lhead .fbtn, body.tv #bMais, body.tv .bsearch, body.tv .os-env, body.tv #ptr, body.tv #aviso, body.tv #bAviso { display: none !important; }
 body.tv .wrap, body.tv .bwrap { zoom: 1.4; pointer-events: none; }
 body.tv .th { pointer-events: none; }
 @supports not (zoom: 1) { body.tv { font-size: 140%; }}
@@ -3037,3 +3037,23 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 .enc-sem { font-size: .82rem; color: var(--sem-atencao) }
 @media (pointer: coarse), (max-width: 520px) { .dlg-x, .dlg-enc { min-height: 44px } }
 @media print { .dlg-bar { display: none !important } }
+
+/* --- ícone de encaminhar em cada OS e seleção de OS por técnico --- */
+.os { position: relative }
+.os-top { padding-right: 34px }
+.os-env { position: absolute; top: 6px; right: 6px; z-index: 2; width: 34px; height: 34px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: var(--ok); cursor: pointer }
+.os-env .i { width: 20px; height: 20px }
+.os-env:hover { background: var(--ok-bg) }
+.os-env:focus-visible { outline: 2px solid var(--ok); outline-offset: 1px }
+.os-top .etag { margin-left: auto }
+@media (pointer: coarse), (max-width: 520px) { .os-env { width: 44px; height: 44px; top: 2px; right: 2px } .os-top { padding-right: 40px } }
+.enc-sel { flex-direction: column; align-items: stretch; gap: 6px }
+.enc-chk { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 0; font-size: .9rem; color: var(--ink); cursor: pointer; min-height: 36px }
+.enc-chk input { width: 20px; height: 20px; flex: none; accent-color: var(--ok) }
+.enc-todas { font-weight: 600 }
+.enc-itens { display: flex; flex-direction: column; border-left: 2px solid var(--line); padding-left: 10px }
+.enc-os { font-weight: 700; flex: none }
+.enc-cli { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
+@media print { .os-env { display: none !important } }
+.fstrip .fbtn.enc + .fbtn.enc { margin-left: 0 }
+.os-top { flex-wrap: wrap; row-gap: 4px }

@@ -206,3 +206,40 @@ function barraEnc(d, fn) {
   const v = bar.querySelector('.dlg-enc'); if (v) v.remove();
   if (fn) bar.insertBefore(botaoEncaminhar('dlg-enc', fn), bar.firstChild);
 }
+
+/* ----- Encaminhar com seleção: por técnico, escolhe todas as OS ou só algumas (ex.: prioridades) -----
+   grupos = [{ nome, tel, itens: [o] }] */
+function encaminharSelecao(grupos, titulo) {
+  grupos = grupos.filter(g => g.itens.length);
+  if (!grupos.length) return;
+  const box = $('encLista'); box.innerHTML = '';
+  $('encSub').textContent = 'Marque as OS de cada técnico e envie pelo WhatsApp.';
+  grupos.forEach(g => {
+    const tel = telWa(g.tel), sel = g.itens.map(() => true);
+    const row = el('div', 'enc-row enc-sel');
+    const info = el('div', 'enc-info'); info.appendChild(el('b', '', g.nome ? tc(g.nome) : 'Sem técnico')); const cont = el('span', '', ''); info.appendChild(cont); row.appendChild(info);
+    const todas = el('label', 'enc-chk enc-todas'); const ct = document.createElement('input'); ct.type = 'checkbox'; todas.appendChild(ct); todas.appendChild(document.createTextNode('Todas')); row.appendChild(todas);
+    const lista = el('div', 'enc-itens'); row.appendChild(lista);
+    const acts = el('div', 'enc-acts'); row.appendChild(acts);
+    const cks = g.itens.map((o, i) => {
+      const lb = el('label', 'enc-chk'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
+      lb.appendChild(c); lb.appendChild(el('span', 'enc-os', '#' + o.id)); lb.appendChild(el('span', 'enc-cli', o.cli ? tc(o.cli) : 'Cliente não informado'));
+      c.onchange = () => { sel[i] = c.checked; atualiza(); }; lista.appendChild(lb); return c;
+    });
+    ct.onchange = () => { cks.forEach((c, i) => { c.checked = ct.checked; sel[i] = ct.checked; }); atualiza(); };
+    function atualiza() {
+      const esc = g.itens.filter((_, i) => sel[i]);
+      cont.textContent = esc.length + ' de ' + g.itens.length + (g.itens.length === 1 ? ' OS selecionada' : ' OS selecionadas');
+      ct.checked = esc.length === g.itens.length; ct.indeterminate = esc.length > 0 && esc.length < g.itens.length;
+      acts.innerHTML = '';
+      if (!tel) { acts.appendChild(el('span', 'enc-sem', g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável')); return; }
+      if (!esc.length) { acts.appendChild(el('span', 'enc-sem', 'Marque ao menos uma OS')); return; }
+      dividirOS(esc, titulo).forEach((t, i, a) => {
+        const l = el('a', 'oact wa'); l.innerHTML = ic('chat'); l.appendChild(document.createTextNode((a.length > 1 ? 'Parte ' + (i + 1) + ' de ' + a.length : 'Enviar') + (a.length === 1 ? ' (' + esc.length + ')' : '')));
+        l.href = waUrl(tel, t); l.target = '_blank'; l.rel = 'noopener'; acts.appendChild(l);
+      });
+    }
+    atualiza(); box.appendChild(row);
+  });
+  abrirDlg($('dlgEnc'));
+}

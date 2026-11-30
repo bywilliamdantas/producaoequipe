@@ -366,6 +366,7 @@ function blStrip() {
     box.appendChild(c);
   });
   const lp = el('button', 'fbtn', 'Limpar'); lp.type = 'button'; lp.onclick = limparTudo; box.appendChild(lp);
+  if (blPodeEncPrio()) box.appendChild(botaoEncPrio('fbtn enc'));
   if (blPodeEnc()) box.appendChild(botaoEncaminhar('fbtn enc', blEncLista));
   const go = el('button', 'fbtn go', 'Ver lista'); go.type = 'button'; go.onclick = () => $('bLista').scrollIntoView({ behavior: 'smooth', block: 'start' }); box.appendChild(go);
 }
@@ -551,6 +552,12 @@ function osCard(x) {
   const p = el('span', 'opill'); p.style.setProperty('--h', c.h); p.innerHTML = ic(c.i); p.appendChild(document.createTextNode(c.n)); top.appendChild(p);
   if (x.play) { const pl = el('span', 'os-play'); pl.title = 'Em play'; pl.innerHTML = ic('play'); top.appendChild(pl); }
   const et = el('span', 'etag', x.emp); et.style.setProperty('--h', empH(x.emp)); top.appendChild(et);
+  // ícone de encaminhar só esta OS (WhatsApp do técnico responsável)
+  const env = el('button', 'os-env'); env.type = 'button'; env.innerHTML = ic('send');
+  env.title = 'Encaminhar esta OS pelo WhatsApp'; env.setAttribute('aria-label', 'Encaminhar a OS ' + x.id + ' pelo WhatsApp');
+  env.addEventListener('click', e => { e.stopPropagation(); blEncUma(x); });
+  env.addEventListener('keydown', e => e.stopPropagation());
+  top.appendChild(env);
   r.appendChild(top);
   r.appendChild(realce(el('div', 'os-cli'), x.cli ? tc(x.cli) : 'Cliente não informado', bt.livre));
   const sub = el('div', 'os-sub'); sub.innerHTML = ic('pin'); sub.appendChild(realce(el('span'), [x.cidN !== 'Sem cidade' ? x.cidN : '', x.bai ? tc(x.bai) : ''].filter(Boolean).join(' · ') || 'Sem endereço', bt.livre)); r.appendChild(sub);
@@ -579,6 +586,7 @@ function blLista() {
   }
   l.slice(0, n).forEach(x => box.appendChild(x.concl ? cartaoOS(x._p, x._rot || 'Concluído', x._cl || 'cc') : osCard(x)));
   $('bEnc').hidden = !blPodeEnc() || !l.length;
+  $('bEncP').hidden = !blPodeEncPrio();
   const m = $('bMais'); m.hidden = l.length <= n;
   m.textContent = 'Mostrar mais ' + Math.min(30, l.length - n) + ' (restam ' + (l.length - n) + ')';
 }
@@ -611,7 +619,21 @@ function blEncLista() {
   if (!itens.length) return null;
   return { grupos: gruposPorTec(itens), titulo: bl.modo === 'prio' ? (bl.prAba === 'atend' ? 'Prioridades atendidas' : 'Prioridades pendentes') : 'OS em aberto' };
 }
+function blEncUma(x) {
+  const tec = x.fila ? '' : x.resp, tel = telWa(tec ? blContato(tec) : '');
+  if (tel) abrirLink(waUrl(tel, resumoOS(x)));
+  else encaminhar([{ nome: tec, tel: '', itens: [osObj(x)] }], 'OS em aberto');       // mostra o motivo (sem técnico ou sem contato)
+}
+// só as prioridades pendentes (do filtro atual), por técnico: marcar todas ou só algumas
+function blPrioEnc() { return blFiltrar().filter(x => x.prio && x.id && !x.concl && !x.fila && x.resp); }
+function blPodeEncPrio() { return !!(bl.dados && bl.dados.prioOk) && (bl.modo === 'abertas' || (bl.modo === 'prio' && bl.prAba === 'pend')) && blPrioEnc().length > 0; }
+function blEncPrio() {
+  const itens = blPrioEnc().sort(SORTS.atraso).map(x => ({ o: osObj(x), tec: x.resp, tel: blContato(x.resp) }));
+  if (itens.length) encaminharSelecao(gruposPorTec(itens), 'Prioridades pendentes');
+}
+const botaoEncPrio = cls => { const b = botaoEncaminhar(cls, () => { blEncPrio(); return null; }); b.lastChild.nodeValue = 'Prioridades'; b.innerHTML = ic('star') + 'Prioridades'; b.title = 'Encaminhar só as prioridades, por técnico (todas ou escolhendo)'; return b; };
 { const be = botaoEncaminhar('fbtn enc', blEncLista); be.id = 'bEnc'; $('bCsv').parentNode.insertBefore(be, $('bCsv')); }
+{ const bp = botaoEncPrio('fbtn enc'); bp.id = 'bEncP'; $('bEnc').parentNode.insertBefore(bp, $('bEnc')); }
 async function copiarTexto(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
   try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;left:-999px'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (_) { return false; }
@@ -780,6 +802,7 @@ function blPrioBar() {
   txt.appendChild(document.createTextNode(': as informações abaixo são dos pedidos de prioridade' + (bl.prAba === 'atend' && sp.atendCortado ? ' (lista cortada: faltam ' + sp.atendCortado + ')' : '') +
     (bl.prAba === 'semreg' ? ' · ' + (sp.cancel || 0) + ' canceladas (não entram nas contas)' : '')));
   const bt = $('bPrioBtns'); bt.innerHTML = '';
+  if (blPodeEncPrio()) bt.appendChild(botaoEncPrio('btn enc'));
   if (blPodeEnc()) bt.appendChild(botaoEncaminhar('btn enc', blEncLista));
   const v = el('button', 'btn', 'Voltar às abertas'); v.type = 'button'; v.onclick = () => blModoConcl(false); bt.appendChild(v);
   ch.innerHTML = '';
