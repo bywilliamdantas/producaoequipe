@@ -3006,3 +3006,6 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 @media(max-height:720px) {
     body.m-desk:not(.tv) .kpis .kpi:not(.dest), body.m-desk:not(.tv) .kpis .kpi.dest { padding-block: 10px }
     body.m-desk:not(.tv) .kpis .kpi b, body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2rem }}
+
+/* --- Backlog: card de situação (Em atraso, Taxa de atraso, Em play, Sem técnico) ativo --- */
+.kpi.clk[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px rgba(255,255,255,.18) }

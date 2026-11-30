@@ -258,6 +258,13 @@ function blEmps() {
   });
 }
 
+const SIT_KPI = { 'Em atraso': 'atraso', 'Taxa de atraso': 'atraso', 'Em play': 'play', 'Sem técnico': 'fila' };   // card -> mesmo filtro do chip de situação
+function blKpiSit(sit) {           // como em "Concluídos": zera os outros filtros (a equipe fica), preenche a tela com o grupo e volta ao topo; tocar de novo desfaz
+  const sup = bl.f.sup, ja = bl.f.sit === sit;
+  bl.f = sup ? { sup: sup } : {}; if (!ja) bl.f.sit = sit;
+  bl.busca = ''; $('bBusca').value = ''; bl.limite = 30; window.scrollTo(0, 0);
+  blRender();
+}
 function blKpis() {
   const l = blFiltrar(), tot = l.length, at = l.filter(x => x.atr).length, pl = l.filter(x => x.play).length, fi = l.filter(x => x.fila).length;
   const ch = bl.dados.concluidosHoje;
@@ -282,12 +289,19 @@ function blKpis() {
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
-    const acao = c === 'pur' && temLista ? () => blModoConcl(true) : bl.modo === 'concl' && lb === 'OS abertas' ? () => blModoConcl(false) : null;
+    const sitK = bl.modo === 'concl' ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
+    const acao = c === 'pur' && temLista ? () => blModoConcl(true) : bl.modo === 'concl' && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : null;
     if (acao) {
       k.classList.add('clk');
       k.setAttribute('role', 'button'); k.tabIndex = 0;
+      if (sitK) {
+        k.setAttribute('aria-pressed', String(sitOn));
+        k.title = sitOn ? 'Voltar a todas as OS abertas' : 'Ver as informações das OS: ' + lb.toLowerCase();
+        k.setAttribute('aria-label', lb + ': ' + v + '. ' + (sitOn ? 'Voltar a todas as OS abertas' : 'Ver as informações destas OS'));
+      } else {
       k.title = bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas hoje';
       k.setAttribute('aria-label', lb + ': ' + v + '. ' + (bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas'));
+      }
       k.addEventListener('click', acao);
       k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); acao(); } });
     }
