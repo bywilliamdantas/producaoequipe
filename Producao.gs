@@ -284,7 +284,7 @@ function montar(p, a) {
       escReg = { tp: e.t === 'extra' ? 'extra' : 'escala', cod: e.c };
       if (e.t === 'extra') nExt++; else nEsc++;
     }
-    tecs.push({ nome: up(u.nome), supervisor: u.ref, tipo: u.tipo, esc: escReg });
+    tecs.push({ nome: up(u.nome), supervisor: u.ref, tipo: u.tipo, esc: escReg, tel: u.contato && u.contato.length >= 10 ? u.contato : '' });
   });
 
   const hoje = dia(new Date());
@@ -413,7 +413,7 @@ function montar(p, a) {
     const playIt = a ? a.play.map(it => comPrio(it, it.protocolo, pm)) : [];       // OS em execução / agendadas, com a marca de prioridade
     const agIt = a ? a.agenda.map(it => comPrio(it, it.protocolo, pm)) : [];
     const regTec = {
-      nome: t.nome, supervisor: t.supervisor, tipo: t.tipo,
+      nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel,
       reabInst: m.reabInst, reabPend: m.reabPend, inst: m.inst, pend: m.pend, concl: m.concl,
       outros: m.outros, reabOutros: m.reabOutros, cancel: m.cancel, atraso: m.atraso,
       nivel: nivel,

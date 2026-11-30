@@ -3009,3 +3009,31 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 
 /* --- Backlog: card de situação (Em atraso, Taxa de atraso, Em play, Sem técnico) ativo --- */
 .kpi.clk[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px rgba(255,255,255,.18) }
+
+/* --- botão Fechar no topo dos diálogos, Encaminhar (WhatsApp) e tela de prioridades --- */
+.dlg-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -20px -20px 8px; padding: 10px 14px 6px; background: var(--surface); border-radius: 20px 20px 0 0 }
+.dlg-x, .dlg-enc { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer }
+.dlg-x .i, .dlg-enc .i, .fbtn.enc .i { width: 16px; height: 16px; flex: none }
+.dlg-enc, .fbtn.enc, .btn.enc, .oact.enc { color: var(--ok); border-color: var(--ok-line) }
+.fbtn.enc { display: inline-flex; align-items: center; gap: 6px }
+.fbtn.enc[hidden] { display: none }
+.btn.enc { display: inline-flex; align-items: center; justify-content: center; gap: 6px }
+.btn.enc .i { width: 16px; height: 16px }
+.oact.enc.erro { color: var(--bad, #ff4a55); border-color: currentColor }
+.lhead .fbtn.enc { margin-left: auto }
+.lhead .fbtn.enc + .fbtn { margin-left: 0 }
+.fstrip .fbtn.enc { margin-left: auto }
+.fstrip .fbtn.enc + .fbtn.go { margin-left: 0 }
+.bprio-btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
+.bprio > .i { color: var(--sem-prioridade) }
+#bPrChips[hidden] { display: none }
+#bPrChips { margin: 0 0 10px }
+.enc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line) }
+.enc-row:first-child { border-top: 0 }
+.enc-info { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column }
+.enc-info span { font-size: .8rem; color: var(--muted) }
+.enc-acts { display: flex; flex-wrap: wrap; gap: 8px }
+.enc-acts .oact { padding: 0 14px; height: 40px }
+.enc-sem { font-size: .82rem; color: var(--sem-atencao) }
+@media (pointer: coarse), (max-width: 520px) { .dlg-x, .dlg-enc { min-height: 44px } }
+@media print { .dlg-bar { display: none !important } }

@@ -236,6 +236,8 @@
   <div id="bAviso"></div>
 
   <div class="bconcl" id="bConclBar" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>OS concluídas hoje</b>: as informações abaixo são das OS encerradas</span><button type="button" class="btn" id="bConclVoltar">Voltar às abertas</button></div>
+  <div class="bconcl bprio" id="bPrioBar" role="status" hidden><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span id="bPrioTxt"></span><div class="bprio-btns" id="bPrioBtns"></div></div>
+  <div class="chips" id="bPrChips" role="group" aria-label="Situação da prioridade" hidden></div>
   <section class="emps" id="bEmps" aria-label="Empresas"></section>
   <section class="kpis bk" id="bKpis" aria-label="Resumo do backlog"></section>
 
@@ -377,12 +379,11 @@
 <!-- Concluídos hoje (Backlog) -->
 
 
-<!-- Prioridades (Backlog) -->
-<dialog id="dlgPrio"><div class="dlg" id="prBox">
-  <h2>Prioridades</h2><p class="sub" id="prSub"></p>
-  <div class="chips" id="prChips" role="group" aria-label="Situação da prioridade"></div>
-  <div id="prLista"></div>
-  <div class="actions"><button type="button" class="btn pri" id="prFechar">Fechar</button></div>
+<!-- Encaminhar pelo WhatsApp (escolha do técnico quando a lista tem mais de um) -->
+<dialog id="dlgEnc"><div class="dlg">
+  <h2>Encaminhar</h2><p class="sub" id="encSub"></p>
+  <div id="encLista"></div>
+  <div class="actions"><button type="button" class="btn pri" id="encFechar">Fechar</button></div>
 </div></dialog>
 
 <!-- Acessos: quem está logado (supervisor e coordenador) -->

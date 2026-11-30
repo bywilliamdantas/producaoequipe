@@ -40,6 +40,7 @@ function lerUsuariosRaw(ss, aba) {
   const iNom = ix(dica[0], 0), iRef = ix(dica[1], 1);
   const iLog = ix(['login', 'usuario'], 2), iSen = ix(['senha'], 3), iAti = ix(['ativo', 'ativa'], 4);
   const iTip = ix(['tipo'], -1), iHash = ix(['senhahash', 'senha hash'], -1), iSal = ix(['sal'], -1), iTr = ix(['trocarsenha', 'trocar senha'], -1);
+  const iCon = ix(['contato'], -1);     // aba Técnicos, coluna F (Contato): usada pelo botão Encaminhar (WhatsApp)
   const out = [];
   v.slice(1).forEach(r => {
     const nome = corrigeTexto(r[iNom]).trim();
@@ -53,7 +54,8 @@ function lerUsuariosRaw(ss, aba) {
       hash: iHash >= 0 ? String(r[iHash] == null ? '' : r[iHash]).trim() : '',
       sal: iSal >= 0 ? String(r[iSal] == null ? '' : r[iSal]).trim() : '',
       trocar: iTr >= 0 && nomeKey(r[iTr]) === 'SIM',
-      ativo: ehAtivo(r[iAti])
+      ativo: ehAtivo(r[iAti]),
+      contato: iCon >= 0 ? digitosOS(r[iCon]) : ''
     });
   });
   return out;

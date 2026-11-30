@@ -78,6 +78,15 @@ function lerSupervisoresTec(ss) {
   return { mapa: mapa, lista: listaSupervisores(ss) };
 }
 
+// Contato (WhatsApp) dos técnicos, aba Técnicos coluna F. Devolve { nomeKey: só dígitos } apenas dos técnicos pedidos em "chaves" (lista de nomeKey).
+// Número com menos de 10 dígitos (ou vazio) é ignorado.
+function contatosTec(ss, chaves) {
+  const quer = {}; (chaves || []).forEach(k => { if (k) quer[k] = 1; });
+  const o = {};
+  lerUsuarios(ss, ABA_TEC).forEach(u => { const k = nomeKey(u.nome); if (quer[k] && u.contato && u.contato.length >= 10) o[k] = u.contato; });
+  return o;
+}
+
 function lerBacklog(ss) { return viaCache('backlog', CACHE_TTL_DADOS, sincMemo(ss).abertos, () => lerBacklogRaw(ss)); }
 function lerBacklogRaw(ss) {
   const supT = lerSupervisoresTec(ss);
@@ -208,6 +217,10 @@ function montarBacklog(p, a) {
   };
   resp.prioOk = !!pm.ok;                          // false = não existe a aba Prioridades (a tela esconde o bloco de prioridades)
   if (pm.ok) { const sp = situacaoPrioridades(ss, pm, b, tec ? usr.nome : '', sups); if (sp.ok) resp.prioridades = sp; }   // pedidos de prioridade: atendidas, canceladas, sem registro
+  // contatos (WhatsApp) dos técnicos que aparecem nas OS abertas e nas prioridades atendidas: { nomeKey: dígitos }
+  const quem = {}; lista.forEach(x => { if (!x.fila && x.resp) quem[nomeKey(x.resp)] = 1; });
+  if (resp.prioridades) resp.prioridades.atend.forEach(x => { if (x.tec) quem[nomeKey(x.tec)] = 1; });
+  resp.contatos = contatosTec(ss, Object.keys(quem));
   if (ch) resp.concluidosHojeItens = ch.itens;   // lista do diálogo "Concluídos hoje" (campo opcional)
   if (leve) resp.concluidosHojeDet = true;       // avisa o front que a lista está disponível sob demanda
   return resp;

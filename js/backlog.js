@@ -100,7 +100,7 @@ function agrupa(arr, key) {
   return m;
 }
 function blEmpresas() {
-  const ext = Array.from(new Set(bl.itens.map(x => x.emp))).filter(e => EMP_BASE.indexOf(e) < 0).sort();
+  const ext = Array.from(new Set(bl.itens.map(x => x.emp))).filter(e => e && EMP_BASE.indexOf(e) < 0).sort();
   return EMP_BASE.concat(ext);
 }
 function blToggle(dim, v) {
@@ -128,7 +128,8 @@ function blAplicar(j) {
   if (bl.modo === 'concl') {                       // atualização automática com a tela das concluídas aberta: mantém nelas
     if (Array.isArray(j.concluidosHojeItens)) bl.itens = blItensConcl();
     else { bl.itens = []; setTimeout(() => { bl.modo = 'abertas'; blModoConcl(true, true); }, 0); }
-  } else bl.itens = bl.itensAbertos;
+  } else if (bl.modo === 'prio') bl.itens = blItensPrio();
+  else bl.itens = bl.itensAbertos;
   blReindex();
 }
 async function carregarBacklog() {
@@ -186,7 +187,7 @@ function blModo() {
   m.appendChild(el('span', 'dot'));
   const mi = el('span', 'mi'); mi.innerHTML = ic('stack'); m.appendChild(mi);
   const t = el('div', 'mt');
-  t.appendChild(el('b', '', bl.modo === 'concl' ? 'OS concluídas hoje' : 'OS em aberto'));
+  t.appendChild(el('b', '', bl.modo === 'concl' ? 'OS concluídas hoje' : bl.modo === 'prio' ? 'Prioridades' : 'OS em aberto'));
   const up = el('span', 'up');
   up.appendChild(document.createTextNode('Atualizado em '));
   up.appendChild(el('em', '', fmtStamp(ms) || d.atualizado || '--'));
@@ -209,12 +210,13 @@ function blRender() {
   $('bTitulo').textContent = ehTec() ? 'Minhas OS' : 'Backlog';
   $('bSub').textContent = ehTec()
     ? 'Agendadas para você' + (bl.emp === 'GERAL' ? '' : ' · ' + empNome(bl.emp)) + ' · ' + totEmp + ' OS'
-    : (bl.emp === 'GERAL' ? 'Todas as empresas' : empNome(bl.emp)) + (bl.f.sup ? ' · ' + supResumo(bl.f.sup, blSupervisores()) : '') + ' · ' + totEmp + (bl.modo === 'concl' ? ' OS concluídas hoje' : ' OS abertas');
+    : (bl.emp === 'GERAL' ? 'Todas as empresas' : empNome(bl.emp)) + (bl.f.sup ? ' · ' + supResumo(bl.f.sup, blSupervisores()) : '') + ' · ' + totEmp + (bl.modo === 'concl' ? ' OS concluídas hoje' : bl.modo === 'prio' ? (bl.prAba === 'pend' ? ' prioridades pendentes' : bl.prAba === 'atend' ? ' prioridades atendidas' : ' prioridades sem registro') : ' OS abertas');
   const concl = bl.modo === 'concl';
-  $('bConclBar').hidden = !concl; $('bStSec').hidden = concl; $('bAgSec').hidden = concl;      // status e tempo de atraso não se aplicam a OS concluídas
+  const semAb = concl || (bl.modo === 'prio' && bl.prAba !== 'pend');
+  $('bConclBar').hidden = !concl; $('bStSec').hidden = semAb; $('bAgSec').hidden = semAb;      // status e tempo de atraso não se aplicam a OS concluídas
   $('bFiltBtn').classList.toggle('on', !!bl.f.sup); $('bMenuBtn').classList.toggle('on', !!bl.f.sup);
-  if (!concl) blSalvar();
-  blEmps(); blKpis(); blPrio(); blChips(); blStrip();
+  if (bl.modo === 'abertas') blSalvar();
+  blPrioBar(); blEmps(); blKpis(); blPrio(); blChips(); blStrip();
   blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
   tituloAba(); botaoNotif(); notificarVencimentos();
   $('bOrdem').value = bl.ordem;
@@ -265,11 +267,27 @@ function blKpiSit(sit) {           // como em "Concluídos": zera os outros filt
   bl.busca = ''; $('bBusca').value = ''; bl.limite = 30; window.scrollTo(0, 0);
   blRender();
 }
+// card "OS abertas": mesmo padrão dos outros cards (zera os filtros, a equipe fica) e leva à lista de OS para consultar as informações
+function blKpiAbertas() {
+  const sup = bl.f.sup;
+  bl.f = sup ? { sup: sup } : {};
+  bl.busca = ''; $('bBusca').value = ''; bl.limite = 30;
+  blRender();
+  $('bLista').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function blKpis() {
   const l = blFiltrar(), tot = l.length, at = l.filter(x => x.atr).length, pl = l.filter(x => x.play).length, fi = l.filter(x => x.fila).length;
   const ch = bl.dados.concluidosHoje;
   const abertasN = bl.itensAbertos.filter(x => (bl.emp === 'GERAL' || x.emp === bl.emp) && (!bl.f.sup || BLP.sup(x, bl.f.sup))).length;
-  const defs = bl.modo === 'concl' ? [
+  const emOutro = bl.modo !== 'abertas';
+  const defs = bl.modo === 'prio' ? [
+    ['pur dest', 'star', String(tot), bl.prAba === 'pend' ? 'Pendentes' : bl.prAba === 'atend' ? 'Atendidas' : 'Sem registro'],
+    ['ok dest', 'wrench', String(new Set(l.map(x => x.tecK)).size), 'Técnicos'],
+    ['bad', 'alert', String(at), 'Em atraso'],
+    ['plk', 'pin', String(new Set(l.map(x => x.cidK)).size), 'Cidades'],
+    ['inst', 'queue', String(fi), 'Sem técnico'],
+    ['', 'stack', String(abertasN), 'OS abertas']
+  ] : bl.modo === 'concl' ? [
     ['pur dest', 'check', String(tot), 'Concluídas hoje'],
     ['ok dest', 'wrench', String(new Set(l.map(x => x.tecK)).size), 'Técnicos'],
     ['warn', 'clock', String(l.filter(x => x.cat === 'pend').length), 'Pendências'],
@@ -289,8 +307,8 @@ function blKpis() {
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
-    const sitK = bl.modo === 'concl' ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
-    const acao = c === 'pur' && temLista ? () => blModoConcl(true) : bl.modo === 'concl' && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : null;
+    const sitK = emOutro ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
+    const acao = bl.modo !== 'prio' && c === 'pur' && temLista ? () => blModoConcl(true) : emOutro && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : !emOutro && lb === 'OS abertas' ? blKpiAbertas : null;
     if (acao) {
       k.classList.add('clk');
       k.setAttribute('role', 'button'); k.tabIndex = 0;
@@ -298,9 +316,12 @@ function blKpis() {
         k.setAttribute('aria-pressed', String(sitOn));
         k.title = sitOn ? 'Voltar a todas as OS abertas' : 'Ver as informações das OS: ' + lb.toLowerCase();
         k.setAttribute('aria-label', lb + ': ' + v + '. ' + (sitOn ? 'Voltar a todas as OS abertas' : 'Ver as informações destas OS'));
+      } else if (!emOutro && lb === 'OS abertas') {
+        k.title = 'Ver as informações das OS abertas';
+        k.setAttribute('aria-label', lb + ': ' + v + '. Ver as informações destas OS');
       } else {
-      k.title = bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas hoje';
-      k.setAttribute('aria-label', lb + ': ' + v + '. ' + (bl.modo === 'concl' ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas'));
+      k.title = emOutro ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas hoje';
+      k.setAttribute('aria-label', lb + ': ' + v + '. ' + (emOutro ? 'Voltar às OS abertas' : 'Ver as informações das OS concluídas'));
       }
       k.addEventListener('click', acao);
       k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); acao(); } });
@@ -317,7 +338,7 @@ function blChips() {
     .concat(bl.dados && bl.dados.prioOk ? [['prio', 'Prioridades', 'star', l.filter(x => x.prio).length]] : [])
     .concat([['play', 'Em play', 'play', l.filter(x => x.play).length], ['fila', 'Sem técnico', 'queue', l.filter(x => x.fila).length],
     ['venc4', 'Vencem em 4h:', 'clock', l.filter(vence4).length]]);
-  (bl.modo === 'concl' ? defs.filter(d => d[0] === 'todas' || d[0] === 'prio') : defs).forEach(([s, n, i, c]) => {
+  (bl.modo === 'concl' ? defs.filter(d => d[0] === 'todas' || d[0] === 'prio') : bl.modo === 'prio' && bl.prAba !== 'pend' ? defs.filter(d => d[0] === 'todas') : defs).forEach(([s, n, i, c]) => {
     const on = s === 'todas' ? !bl.f.sit : bl.f.sit === s;
     const b = el('button', 'chp' + (on ? ' on' : '')); b.type = 'button'; b.dataset.s = s; b.setAttribute('aria-pressed', String(on));
     b.innerHTML = ic(i); b.appendChild(document.createTextNode(n)); b.appendChild(el('b', '', String(c)));
@@ -345,6 +366,7 @@ function blStrip() {
     box.appendChild(c);
   });
   const lp = el('button', 'fbtn', 'Limpar'); lp.type = 'button'; lp.onclick = limparTudo; box.appendChild(lp);
+  if (blPodeEnc()) box.appendChild(botaoEncaminhar('fbtn enc', blEncLista));
   const go = el('button', 'fbtn go', 'Ver lista'); go.type = 'button'; go.onclick = () => $('bLista').scrollIntoView({ behavior: 'smooth', block: 'start' }); box.appendChild(go);
 }
 
@@ -555,7 +577,8 @@ function blLista() {
     if (Object.keys(bl.f).some(k => bl.f[k]) || bl.busca.trim()) { const b = el('button', 'btn vz-btn', 'Limpar filtros'); b.type = 'button'; b.onclick = limparTudo; v.appendChild(b); }
     box.appendChild(v);
   }
-  l.slice(0, n).forEach(x => box.appendChild(x.concl ? cartaoOS(x._p, 'Concluído', 'cc') : osCard(x)));
+  l.slice(0, n).forEach(x => box.appendChild(x.concl ? cartaoOS(x._p, x._rot || 'Concluído', x._cl || 'cc') : osCard(x)));
+  $('bEnc').hidden = !blPodeEnc() || !l.length;
   const m = $('bMais'); m.hidden = l.length <= n;
   m.textContent = 'Mostrar mais ' + Math.min(30, l.length - n) + ' (restam ' + (l.length - n) + ')';
 }
@@ -570,11 +593,25 @@ function csvBacklog() {
 $('bCsv').onclick = () => { if (bl.dados) baixarCSV('backlog-' + dataHoje() + '.csv', csvBacklog()); };
 
 /* ----- detalhe da OS ----- */
-function resumoOS(x) {
-  const end = [x.end, x.bai ? tc(x.bai) : '', x.cid ? tc(x.cid) : ''].filter(Boolean).join(', ');
-  return ['OS #' + x.id, 'Tipo: ' + (x.tipo || '-'), 'Cliente: ' + (x.cli ? tc(x.cli) : '-'), 'Endereço: ' + (end || '-'),
-    'Prazo: ' + (fmtDH(x.pz) || '-'), 'Status: ' + x.stN, 'Atraso: ' + (x.atr ? 'Sim' : 'Não'), 'Técnico: ' + tecTxt(x)].join('\n');
+// contato (aba Técnicos, coluna F) do técnico responsável: o servidor manda { nomeKey: dígitos }
+function blContato(nome) {
+  const c = (bl.dados && bl.dados.contatos) || {}, k = nk(nome);
+  if (!k) return '';
+  for (const kk in c) if (nk(kk) === k) return c[kk];
+  return '';
 }
+const osObj = x => ({ id: x.id, tipo: x.tipo, emp: x.emp, cli: x.cli, end: x.end, bai: x.bai, cid: x.cid, pz: x.pz, st: x.stN, atr: x.atr, tec: x.fila ? '' : x.resp, pr: x.prio ? x.pr : null });
+// texto padrão: o mesmo para Copiar e para Encaminhar
+const resumoOS = x => osTexto(osObj(x));
+// o que a lista da tela encaminha: tudo que está no filtro (não só o que está visível), agrupado por técnico
+function blPodeEnc() { return bl.modo === 'abertas' || (bl.modo === 'prio' && bl.prAba !== 'semreg'); }
+function blEncLista() {
+  const l = blFiltrar().slice().sort(SORTS[bl.ordem] || SORTS.atraso);
+  const itens = l.filter(x => x.id && x._rot !== 'Sem registro').map(x => ({ o: osObj(x), tec: x.fila ? '' : x.resp, tel: x.fila ? '' : blContato(x.resp) }));
+  if (!itens.length) return null;
+  return { grupos: gruposPorTec(itens), titulo: bl.modo === 'prio' ? (bl.prAba === 'atend' ? 'Prioridades atendidas' : 'Prioridades pendentes') : 'OS em aberto' };
+}
+{ const be = botaoEncaminhar('fbtn enc', blEncLista); be.id = 'bEnc'; $('bCsv').parentNode.insertBefore(be, $('bCsv')); }
 async function copiarTexto(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
   try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;left:-999px'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (_) { return false; }
@@ -612,6 +649,15 @@ function abrirOS(x) {
       if (navigator.share) { try { await navigator.share({ title: 'OS #' + x.id, text: t }); } catch (_) {} }
     };
     ac.appendChild(b);
+    const be = el('button', 'oact cp enc'); be.type = 'button'; be.innerHTML = ic('chat'); const tx2 = document.createTextNode('Encaminhar'); be.appendChild(tx2);
+    be.title = 'Encaminhar pelo WhatsApp do técnico responsável';
+    be.onclick = () => {
+      const tel = x.fila ? '' : telWa(blContato(x.resp));
+      if (tel) { abrirLink(waUrl(tel, resumoOS(x))); return; }
+      tx2.nodeValue = x.fila || !x.resp ? 'Sem técnico' : 'Sem contato'; be.classList.add('erro');
+      setTimeout(() => { tx2.nodeValue = 'Encaminhar'; be.classList.remove('erro'); }, 2200);
+    };
+    ac.appendChild(be);
   }
   const dl = $('oDet'); dl.innerHTML = '';
   const par = (k, v) => { if (v == null || v === '') return; dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', String(v))); };
@@ -651,7 +697,6 @@ $('oFechar').onclick = () => $('dlgOS').close();
 
 
 /* ----- Prioridades no Backlog (aba Prioridades): pendentes, atendidas por dia e lista ----- */
-const prSt = { aba: 'pend', dia: '' };
 const prPend = () => blFiltrar('sit').filter(x => x.prio);                       // mesmos filtros dos chips
 const prAtend = () => ((bl.dados && bl.dados.prioridades && bl.dados.prioridades.atend) || [])
   .filter(x => (bl.emp === 'GERAL' || x.emp === bl.emp) && (!bl.f.sup || BLP.sup(x, bl.f.sup)));
@@ -662,14 +707,14 @@ function isoMenos(n) {                                                          
 const rotDia = iso => { const h = dataHoje(); return iso === h ? 'Hoje' : iso === isoMenos(1) ? 'Ontem' : iso.slice(8, 10) + '/' + iso.slice(5, 7); };
 function blPrio() {
   const sec = $('bPrioSec'), d = bl.dados;
-  if (!d || !d.prioOk || bl.modo === 'concl') { sec.hidden = true; return; }
+  if (!d || !d.prioOk || bl.modo !== 'abertas') { sec.hidden = true; return; }
   sec.hidden = false;
   const pend = prPend(), atend = prAtend(), sp = d.prioridades || {}, hoje = dataHoje();
   $('bPrioN').textContent = pend.length + (pend.length === 1 ? ' pendente' : ' pendentes');
   const k = $('bPrioKpi'); k.innerHTML = '';
   const tile = (cls, v, lb, aba) => {
     const b = el('button', 'prt ' + cls); b.type = 'button'; b.appendChild(el('b', '', String(v))); b.appendChild(el('span', '', lb));
-    b.setAttribute('aria-label', lb + ': ' + v + '. Ver lista'); b.onclick = () => abrirPrio(aba, ''); k.appendChild(b);
+    b.setAttribute('aria-label', lb + ': ' + v + '. Ver lista'); b.onclick = () => blModoPrio(aba, ''); k.appendChild(b);
   };
   tile('pend', pend.length, 'Pendentes', 'pend');
   tile('bad', pend.filter(x => x.atr).length, 'Pendentes em atraso', 'pend');
@@ -688,60 +733,68 @@ function blPrio() {
     b.appendChild(el('b', '', String(cont[i])));
     const c = el('i', 'col'); c.style.height = (cont[i] ? Math.max(8, cont[i] / max * 96) : 4) + 'px'; b.appendChild(c);
     b.appendChild(el('span', '', rotDia(iso)));
-    b.onclick = () => abrirPrio('atend', iso);
+    b.onclick = () => blModoPrio('atend', iso);
     wrap.appendChild(b);
   });
   box.appendChild(wrap);
 }
-$('bPrioVer').onclick = () => abrirPrio('pend', '');
-function prCard(x, rot, extra) {
-  return cartaoOS({ tipo: x.tipo, protocolo: x.id, cliente: x.cli ? tc(x.cli) : '', cidade: x.cid ? tc(x.cid) : '', bairro: x.bai ? tc(x.bai) : '',
-    tecnico: x.fila ? 'Sem técnico' : (x.resp || x.tec || ''), emp: x.emp, status: x.stN, atr: x.atr, prio: 1, pr: x.pr }, rot, extra);
+$('bPrioVer').onclick = () => blModoPrio('pend', '');
+// cartão de prioridade atendida / sem registro (mesmo cartão das OS concluídas)
+const prCartao = x => ({ tipo: x.tipo, protocolo: x.id, cliente: x.cli ? tc(x.cli) : '', cidade: x.cid ? tc(x.cid) : '', bairro: x.bai ? tc(x.bai) : '',
+  tecnico: x.tec || '', emp: x.emp, status: x.status || 'Concluído', atr: 0, prio: 1, pr: x.pr });
+// itens do modo Prioridades, no mesmo formato das abertas (como as concluídas): os blocos e filtros da tela funcionam sem mudança
+function blItensPrio() {
+  const sp = (bl.dados && bl.dados.prioridades) || {};
+  if (bl.prAba === 'pend') return bl.itensAbertos.filter(x => x.prio);
+  if (bl.prAba === 'atend') {
+    return (sp.atend || []).filter(p => !bl.prDia || p.iso === bl.prDia).map(p => blPrep({
+      id: p.id, cli: p.cli || '', cid: p.cid || '', bai: p.bai || '', end: '', tipo: p.tipo || '', st: 'Concluído', pz: null, ab: null, atr: 0, play: 0, fila: 0,
+      resp: p.tec || '', sup: p.sup || '', emp: p.emp, cat: p.cat || 'outros', cats: [], at: '', desc: '', orig: '', eq: '', prio: 1, pr: p.pr, concl: 1,
+      _rot: 'Atendida', _cl: 'cc', _p: prCartao(p), _iso: p.iso
+    }));
+  }
+  return (sp.semRegItens || []).map(p => blPrep({
+    id: p.id, cli: '', cid: '', bai: '', end: '', tipo: 'Não está na base de abertos nem nos encerramentos', st: 'Sem registro', pz: null, ab: null, atr: 0, play: 0, fila: 0,
+    resp: '', sup: '', emp: '', cat: 'outros', cats: [], at: '', desc: '', orig: '', eq: '', prio: 1, pr: p.pr, concl: 1,
+    _rot: 'Sem registro', _cl: 'ag', _p: { protocolo: p.id, tipo: 'Não está na base de abertos nem nos encerramentos', prio: 1, pr: p.pr }
+  }));
 }
-function abrirPrio(aba, dia) { prSt.aba = aba; prSt.dia = dia || ''; prDesenhar(); $('prBox').scrollTop = 0; abrirDlg($('dlgPrio')); }
-function prDesenhar() {
-  const pend = prPend(), atend = prAtend(), sp = (bl.dados && bl.dados.prioridades) || {};
-  const abas = [['pend', 'Pendentes', pend.length], ['atend', 'Atendidas', atend.length]];
+// abre a tela de prioridades no mesmo padrão das concluídas: a própria página passa a mostrar só as prioridades (nada abre em outra janela)
+function blModoPrio(aba, dia) {
+  if (!bl.dados || !bl.dados.prioOk) return;
+  const sup = bl.f.sup;
+  bl.modo = 'prio'; bl.prAba = aba || 'pend'; bl.prDia = dia || '';
+  bl.itens = blItensPrio(); blReindex();
+  bl.f = sup ? { sup: sup } : {}; bl.limite = 30; bl.busca = ''; $('bBusca').value = ''; window.scrollTo(0, 0);
+  blRender();
+}
+function blPrioBar() {
+  const bar = $('bPrioBar'), ch = $('bPrChips'), on = bl.modo === 'prio';
+  bar.hidden = ch.hidden = !on;
+  if (!on) return;
+  const sp = bl.dados.prioridades || {};
+  const base = a => a.filter(x => (bl.emp === 'GERAL' || x.emp === bl.emp) && (!bl.f.sup || BLP.sup(x, bl.f.sup)));
+  const nPend = base(bl.itensAbertos.filter(x => x.prio)).length, nAt = prAtend().length;
+  const txt = $('bPrioTxt'); txt.innerHTML = '';
+  txt.appendChild(el('b', '', 'Prioridades'));
+  txt.appendChild(document.createTextNode(': as informações abaixo são dos pedidos de prioridade' + (bl.prAba === 'atend' && sp.atendCortado ? ' (lista cortada: faltam ' + sp.atendCortado + ')' : '') +
+    (bl.prAba === 'semreg' ? ' · ' + (sp.cancel || 0) + ' canceladas (não entram nas contas)' : '')));
+  const bt = $('bPrioBtns'); bt.innerHTML = '';
+  if (blPodeEnc()) bt.appendChild(botaoEncaminhar('btn enc', blEncLista));
+  const v = el('button', 'btn', 'Voltar às abertas'); v.type = 'button'; v.onclick = () => blModoConcl(false); bt.appendChild(v);
+  ch.innerHTML = '';
+  const abas = [['pend', 'Pendentes', nPend], ['atend', 'Atendidas', nAt]];
   if (!ehTec()) abas.push(['semreg', 'Sem registro', sp.semReg || 0]);
-  if (!abas.some(a => a[0] === prSt.aba)) prSt.aba = 'pend';
-  const cb = $('prChips'); cb.innerHTML = '';
   abas.forEach(([k, n, c]) => {
-    const b = el('button', 'chp' + (prSt.aba === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(prSt.aba === k));
+    const b = el('button', 'chp' + (bl.prAba === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(bl.prAba === k));
     b.appendChild(document.createTextNode(n)); b.appendChild(el('b', '', String(c)));
-    b.onclick = () => { prSt.aba = k; prSt.dia = ''; prDesenhar(); }; cb.appendChild(b);
+    b.onclick = () => blModoPrio(k, ''); ch.appendChild(b);
   });
-  const box = $('prLista'); box.innerHTML = '';
-  const vazio = t => { const v = el('div', 'pvazio'); v.innerHTML = ic('star'); v.appendChild(el('b', '', t)); box.appendChild(v); };
-  if (prSt.aba === 'pend') {
-    $('prSub').textContent = pend.length + (pend.length === 1 ? ' prioridade pendente' : ' prioridades pendentes') + ' · ' + pend.filter(x => x.atr).length + ' em atraso';
-    if (!pend.length) return vazio('Nenhuma prioridade pendente');
-    pend.slice().sort(SORTS.atraso).forEach(x => {
-      const c = prCard(x, 'Pendente', 'ag'); c.classList.add('clk'); c.tabIndex = 0; c.setAttribute('role', 'button');
-      c.addEventListener('click', () => abrirOS(x));
-      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirOS(x); } });
-      box.appendChild(c);
-    });
-  } else if (prSt.aba === 'atend') {
-    const l = prSt.dia ? atend.filter(x => x.iso === prSt.dia) : atend;
-    $('prSub').textContent = l.length + (l.length === 1 ? ' prioridade atendida' : ' prioridades atendidas') + (prSt.dia ? ' em ' + rotDia(prSt.dia) : ' nos últimos 30 dias') +
-      (sp.atendCortado ? ' (lista cortada: faltam ' + sp.atendCortado + ')' : '');
-    if (prSt.dia) { const lp = el('button', 'fbtn', 'Ver todos os dias'); lp.type = 'button'; lp.onclick = () => { prSt.dia = ''; prDesenhar(); }; box.appendChild(lp); }
-    if (!l.length) return vazio('Nenhuma prioridade atendida');
-    const g = new Map(); l.forEach(x => { if (!g.has(x.iso)) g.set(x.iso, []); g.get(x.iso).push(x); });
-    Array.from(g.keys()).sort().reverse().forEach(iso => {
-      const arr = g.get(iso), hd = el('div', 'chg'); hd.appendChild(el('b', '', rotDia(iso) + ' · ' + iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4))); hd.appendChild(el('span', '', arr.length + ' OS')); box.appendChild(hd);
-      arr.forEach(x => box.appendChild(prCard(Object.assign({}, x, { cli: x.cli, stN: 'Concluído' }), 'Atendida', 'cc')));
-    });
-  } else {
-    const l = sp.semRegItens || [];
-    $('prSub').textContent = (sp.semReg || 0) + ' sem registro · ' + (sp.cancel || 0) + ' canceladas (não entram nas contas)';
-    if (!l.length) return vazio('Nada sem registro');
-    l.forEach(x => {
-      const c = cartaoOS({ protocolo: x.id, tipo: 'Não está na base de abertos nem nos encerramentos', prio: 1, pr: x.pr }, 'Sem registro', 'ag'); box.appendChild(c);
-    });
+  if (bl.prAba === 'atend' && bl.prDia) {
+    const c = el('button', 'fchip'); c.type = 'button'; c.appendChild(document.createTextNode('Dia: ' + rotDia(bl.prDia))); c.insertAdjacentHTML('beforeend', ic('x'));
+    c.setAttribute('aria-label', 'Remover filtro de dia ' + rotDia(bl.prDia)); c.onclick = () => blModoPrio('atend', ''); ch.appendChild(c);
   }
 }
-$('prFechar').onclick = () => $('dlgPrio').close();
 
 /* ----- Concluídos hoje (Backlog) -----
    Clicar no card "Concluídos hoje" troca o conteúdo da própria página (cards das empresas, tipo, técnico, cidade, comparativo e a lista de OS)

@@ -151,12 +151,17 @@ function cartaoOS(p, rotulo, extra) {
   if (p.prio && p.pr) { const f = el('div', 'pf'); f.appendChild(el('span', '', 'Prioridade')); f.appendChild(el('b', '', prioResumo(p.pr) || 'Pedido de prioridade')); card.appendChild(f); }
   return card;
 }
+// OS em aberto do técnico no formato do texto padrão (Copiar / Encaminhar)
+const osObjPlay = (p, t) => ({ id: p.protocolo, tipo: p.tipo, emp: p.emp, cli: p.cliente, end: '', bai: p.bairro, cid: p.cidade, pz: p.pz, st: p.status, atr: p.atr, tec: t.nome, pr: p.prio ? p.pr : null });
 function abrirPlay(t) {
+  barraEnc($('dlgPlay'), null);
   const sup = t.supervisor ? 'Supervisor: ' + tc(t.supervisor) + ' · ' : '';
   const box = $('pLista'); box.innerHTML = '';
   $('pNome').textContent = tc(t.nome);
   const desenhar = (pl, ag) => {
     box.innerHTML = '';
+    const todas = pl.concat(ag);
+    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto' }) : null);
     const nPr = pl.concat(ag).filter(x => x.prio).length, txtPr = nPr ? ' · Prioridades: ' + nPr : '';
     if (t.play === 'play') {
       $('pSub').textContent = sup + 'Em execução: ' + pl.length + ' · Agendadas: ' + ag.length + txtPr;
@@ -192,6 +197,7 @@ function abrirPlay(t) {
 }
 // clique no valor de Concluídos: lista as OS concluídas do técnico no mesmo padrão dos cartões do Play
 function abrirConcluidos(t, opener) {
+  barraEnc($('dlgPlay'), null);
   const sup = t.supervisor ? 'Supervisor: ' + tc(t.supervisor) + ' · ' : '';
   const box = $('pLista'); box.innerHTML = '';
   $('pNome').textContent = tc(t.nome);

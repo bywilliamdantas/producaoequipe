@@ -113,7 +113,7 @@ function situacaoPrioridades(ss, pm, bk, somenteNome, supsFiltro) {
     if (e) {
       if ((quem && nomeKey(e.at) !== quem) || e.d < lim) return;
       if (filtroSup && filtroSup.indexOf(nomeKey(supT[nomeKey(e.at)] || '')) < 0) return;      // filtro de equipes aplicado no servidor
-      atend.push({ id: m.id, iso: e.iso, ms: e.d, tec: e.at, sup: supT[nomeKey(e.at)] || '', tipo: e.tp, cli: e.cli, cid: e.cid, bai: e.bai, emp: empresaDe(e.tp, '', ''), pr: prioInfo(m) });
+      atend.push({ id: m.id, iso: e.iso, ms: e.d, tec: e.at, sup: supT[nomeKey(e.at)] || '', tipo: e.tp, cli: e.cli, cid: e.cid, bai: e.bai, emp: empresaDe(e.tp, '', ''), cat: categoriaDe(e.tp), pr: prioInfo(m) });
     } else if (!quem && !filtroSup) {          // cancelada / sem registro não pertencem a equipe nenhuma: somem quando há filtro de equipes
       if (canc[k]) r.cancel++;
       else { r.semReg++; if (r.semRegItens.length < 100) r.semRegItens.push({ id: m.id, pr: prioInfo(m) }); }

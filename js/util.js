@@ -118,3 +118,91 @@ async function resolverUrl() {
   const salvo = store.get(K.url, '');
   if (urlValida(salvo)) SCRIPT_URL = salvo;
 }
+
+/* ----- botão Fechar no canto superior direito de todos os diálogos -----
+   Barra fixa no topo do diálogo (continua visível ao rolar). Fora: troca obrigatória de senha e código de acesso (não podem ser dispensados). */
+document.querySelectorAll('dialog').forEach(d => {
+  if (d.id === 'dlgTrocar' || d.id === 'dlgCodigo') return;
+  const corpo = d.querySelector('.dlg'); if (!corpo) return;
+  const bar = document.createElement('div'); bar.className = 'dlg-bar';
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'dlg-x';
+  x.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-close"/></svg>'; x.appendChild(document.createTextNode('Fechar'));
+  x.addEventListener('click', () => d.close());
+  bar.appendChild(x); corpo.insertBefore(bar, corpo.firstChild);
+});
+
+/* ----- texto padrão da OS (usado por Copiar e por Encaminhar) e envio pelo WhatsApp -----
+   o = { id, tipo, emp, cli, end, bai, cid, pz, st, atr, tec, pr }  (pr = pedido de prioridade, se houver) */
+function osTexto(o) {
+  const end = [o.end, o.bai ? tc(o.bai) : '', o.cid ? tc(o.cid) : ''].filter(Boolean).join(', ');
+  const L = ['*OS #' + o.id + '*', '',
+    'Tipo: ' + (o.tipo || '-'),
+    'Status: ' + (o.st || '-'),
+    'Prazo: ' + (fmtDH(o.pz) || '-'),
+    'Atraso: ' + (o.atr ? 'Sim' : 'Não'), '',
+    'Cliente: ' + (o.cli ? tc(o.cli) : '-'),
+    'Endereço: ' + (end || '-'), '',
+    'Técnico: ' + (o.tec ? tc(o.tec) : 'Sem responsável')];
+  if (o.pr) {
+    L.push('', '*PRIORIDADE*');
+    if (o.pr.jus) L.push('Justificativa: ' + o.pr.jus);
+    if (o.pr.sol) L.push('Pedido por: ' + o.pr.sol + (o.pr.set ? ' (' + o.pr.set + ')' : ''));
+    else if (o.pr.set) L.push('Setor: ' + o.pr.set);
+  }
+  return L.join('\n');
+}
+const SEP_OS = '\n\n――――――――――\n\n';
+function listaTexto(arr, titulo) {
+  return '*' + titulo + '* (' + arr.length + (arr.length === 1 ? ' OS' : ' OS') + ')' + SEP_OS + arr.map(osTexto).join(SEP_OS);
+}
+function telWa(v) { const d = String(v || '').replace(/\D/g, ''); return d.length < 10 ? '' : d.length <= 11 ? '55' + d : d; }
+const waUrl = (tel, t) => 'https://wa.me/' + tel + '?text=' + encodeURIComponent(t);
+function abrirLink(url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+const WA_MAX = 3000;           // caracteres por mensagem (o link do WhatsApp tem limite de tamanho)
+function dividirOS(arr, titulo) {
+  const partes = []; let cur = [], tam = 0;
+  arr.forEach(o => { const n = osTexto(o).length + SEP_OS.length; if (cur.length && tam + n > WA_MAX) { partes.push(cur); cur = []; tam = 0; } cur.push(o); tam += n; });
+  if (cur.length) partes.push(cur);
+  return partes.map(p => listaTexto(p, titulo));
+}
+/* grupos = [{ nome, tel, itens: [o] }] (um grupo por técnico). Um técnico só e com contato: abre o WhatsApp direto; senão mostra a lista para escolher. */
+function encaminhar(grupos, titulo) {
+  grupos = grupos.filter(g => g.itens.length);
+  if (!grupos.length) return;
+  const pronto = grupos.map(g => ({ g: g, tel: telWa(g.tel), textos: dividirOS(g.itens, titulo) }));
+  if (pronto.length === 1 && pronto[0].tel && pronto[0].textos.length === 1) { abrirLink(waUrl(pronto[0].tel, pronto[0].textos[0])); return; }
+  const box = $('encLista'); box.innerHTML = '';
+  $('encSub').textContent = pronto.length === 1 ? 'Escolha como enviar.' : 'As OS são de mais de um técnico: cada um recebe só as dele.';
+  pronto.forEach(p => {
+    const row = el('div', 'enc-row');
+    const info = el('div', 'enc-info'); info.appendChild(el('b', '', p.g.nome ? tc(p.g.nome) : 'Sem técnico')); info.appendChild(el('span', '', p.g.itens.length + (p.g.itens.length === 1 ? ' OS' : ' OS'))); row.appendChild(info);
+    const acts = el('div', 'enc-acts');
+    if (!p.tel) acts.appendChild(el('span', 'enc-sem', p.g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável'));
+    else p.textos.forEach((t, i) => {
+      const a = el('a', 'oact wa'); a.innerHTML = ic('chat'); a.appendChild(document.createTextNode(p.textos.length > 1 ? 'Parte ' + (i + 1) + ' de ' + p.textos.length : 'WhatsApp'));
+      a.href = waUrl(p.tel, t); a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a);
+    });
+    row.appendChild(acts); box.appendChild(row);
+  });
+  abrirDlg($('dlgEnc'));
+}
+// agrupa OS por técnico: itens = [{ o: objeto da osTexto, tec, tel }]
+function gruposPorTec(itens) {
+  const m = new Map();
+  itens.forEach(x => { const k = nk(x.tec) || '_'; let g = m.get(k); if (!g) { g = { nome: x.tec || '', tel: x.tel || '', itens: [] }; m.set(k, g); } if (!g.tel && x.tel) g.tel = x.tel; g.itens.push(x.o); });
+  return Array.from(m.values());
+}
+// botão "Encaminhar" (pílula verde). fn() devolve { grupos, titulo } na hora do clique
+function botaoEncaminhar(cls, fn) {
+  const b = el('button', cls); b.type = 'button'; b.innerHTML = ic('chat'); b.appendChild(document.createTextNode('Encaminhar'));
+  b.title = 'Encaminhar pelo WhatsApp do técnico responsável';
+  b.onclick = () => { const r = fn(); if (r) encaminhar(r.grupos, r.titulo); };
+  return b;
+}
+$('encFechar').onclick = () => $('dlgEnc').close();
+// botão Encaminhar na barra superior de um diálogo (fn = null remove)
+function barraEnc(d, fn) {
+  const bar = d.querySelector('.dlg-bar'); if (!bar) return;
+  const v = bar.querySelector('.dlg-enc'); if (v) v.remove();
+  if (fn) bar.insertBefore(botaoEncaminhar('dlg-enc', fn), bar.firstChild);
+}
