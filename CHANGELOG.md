@@ -2,6 +2,9 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 2.2.1 (02/12/2026): Encaminhar achando o contato do técnico
+**Correção**: o botão **Encaminhar** mostrava "Sem contato cadastrado" mesmo com o número na coluna F da aba Técnicos quando o nome do responsável na OS não era idêntico ao da aba (ex.: sobrenome a mais/a menos). `contatosTec` (Backlog.gs) agora tenta o nome idêntico e, se não achar, o técnico com o mesmo primeiro e último nome, só quando houver um único número possível. Nova função `diagnosticoContatos()` para rodar no editor do Apps Script: lista cada responsável das OS abertas e diz se achou o contato e por quê. Só o `Backlog.gs` mudou: publique **nova versão** da implantação.
+
 ## 2.2 (02/12/2026): Manual de utilização por perfil e ajustes de layout
 **Funcionalidade**: item **Manual** no menu (Produção e Backlog) abre o manual com abas **Coordenador, Supervisor, Controlador e Técnico** (abre já no seu perfil), índice, passo a passo numerado e prints com marcações numeradas (os números da imagem são os do texto). Arquivos novos: `js/manual.js`, `js/manual-dados.js` (conteúdo) e `manual/img/` (prints com dados fictícios). Nenhum `.gs` mudou.
 **Correções**: a barra do botão Fechar cobria o título dos diálogos (ex.: "Filtros"); título do Backlog quebrava e cortava botões; faixa de prioridades espremia a tela; diálogo de seleção de prioridades com estilo quebrado; botão ambíguo renomeado para **Enviar prioridades**.
