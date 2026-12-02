@@ -631,7 +631,7 @@ function blEncPrio() {
   const itens = blPrioEnc().sort(SORTS.atraso).map(x => ({ o: osObj(x), tec: x.resp, tel: blContato(x.resp) }));
   if (itens.length) encaminharSelecao(gruposPorTec(itens), 'Prioridades pendentes');
 }
-const botaoEncPrio = cls => { const b = botaoEncaminhar(cls, () => { blEncPrio(); return null; }); b.lastChild.nodeValue = 'Prioridades'; b.innerHTML = ic('star') + 'Prioridades'; b.title = 'Encaminhar só as prioridades, por técnico (todas ou escolhendo)'; return b; };
+const botaoEncPrio = cls => { const b = botaoEncaminhar(cls, () => { blEncPrio(); return null; }); b.lastChild.nodeValue = 'Prioridades'; b.innerHTML = ic('star') + 'Enviar prioridades'; b.title = 'Encaminhar só as prioridades, por técnico (todas ou escolhendo)'; return b; };
 { const be = botaoEncaminhar('fbtn enc', blEncLista); be.id = 'bEnc'; $('bCsv').parentNode.insertBefore(be, $('bCsv')); }
 { const bp = botaoEncPrio('fbtn enc'); bp.id = 'bEncP'; $('bEnc').parentNode.insertBefore(bp, $('bEnc')); }
 async function copiarTexto(t) {

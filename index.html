@@ -47,6 +47,7 @@
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5L12 3.5l9 8M5.5 10v10.5h4.5v-6h4v6h4.5V10"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.6l1.9 4.9-2.4 1.6a11 11 0 0 0 5.4 5.4l1.6-2.4 4.9 1.9V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 3L2.5 10.4l6.6 2.6 2.6 6.6L21.5 3z"/><path d="M9.1 13L21.5 3"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7.2-6.3 7.2-11.8a7.2 7.2 0 0 0-14.4 0c0 5.5 7.2 11.8 7.2 11.8z"/><circle cx="12" cy="9.7" r="2.6"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -145,6 +146,7 @@
       <button class="mi instbtn" id="instBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
+      <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
       <button class="mi sobrebtn" type="button" data-sobre><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Sobre</span></button>
       <button class="mi sairbtn" id="sairBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sair</span></button>
     </div>
@@ -225,6 +227,7 @@
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
+      <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
       <button class="mi sobrebtn" type="button" data-sobre><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Sobre</span></button>
       <button class="mi sairbtn" id="bSairBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sair</span></button>
     </div>
@@ -413,6 +416,15 @@
   <div class="actions"><button type="button" class="btn pri" id="stFechar">Fechar</button></div>
 </div></dialog>
 
+<!-- Manual de utilização (conteúdo em js/manual-dados.js, gerado junto com os prints de manual/img) -->
+<dialog id="dlgManual"><div class="dlg">
+  <h2>Manual de utilização</h2><p class="sub" id="mnSub">Passo a passo com imagens. Escolha o seu perfil.</p>
+  <div class="chips mn-perfis" id="mnPerfis" role="group" aria-label="Perfil"></div>
+  <nav class="mn-idx" id="mnIdx" aria-label="Sumário"></nav>
+  <div id="mnCorpo"></div>
+  <div class="actions"><button type="button" class="btn pri" id="mnFechar">Fechar</button></div>
+</div></dialog>
+
 <!-- Sobre -->
 <dialog id="dlgSobre"><div class="dlg">
   <h2>Produção Parcial</h2><p class="sub">Painel de produção de técnicos de campo.</p>
@@ -444,6 +456,8 @@
 <script src="js/navegacao.js" defer></script>
 <script src="js/visoes.js" defer></script>
 <script src="js/alertas.js" defer></script>
+<script src="js/manual-dados.js" defer></script>
+<script src="js/manual.js" defer></script>
 <script src="js/pwa.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

@@ -3011,7 +3011,7 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 .kpi.clk[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px rgba(255,255,255,.18) }
 
 /* --- botão Fechar no topo dos diálogos, Encaminhar (WhatsApp) e tela de prioridades --- */
-.dlg-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -20px -20px 8px; padding: 10px 14px 6px; background: var(--surface); border-radius: 20px 20px 0 0 }
+.dlg-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 0 8px; background: var(--surface) }
 .dlg-x, .dlg-enc { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer }
 .dlg-x .i, .dlg-enc .i, .fbtn.enc .i { width: 16px; height: 16px; flex: none }
 .dlg-enc, .fbtn.enc, .btn.enc, .oact.enc { color: var(--ok); border-color: var(--ok-line) }
@@ -3057,3 +3057,41 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 @media print { .os-env { display: none !important } }
 .fstrip .fbtn.enc + .fbtn.enc { margin-left: 0 }
 .os-top { flex-wrap: wrap; row-gap: 4px }
+
+/* --- Manual de utilização --- */
+#dlgManual { width: min(820px, calc(100% - 24px)) }
+.mn-perfis { margin-top: 4px }
+.mn-idx { background: var(--surface-2, rgba(127,127,127,.08)); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 4px 0 8px }
+.mn-ind-t { margin: 0 0 4px; font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em }
+.mn-lista { margin: 0; padding-left: 22px; columns: 1 }
+.mn-lista li { margin: 3px 0; font-size: .92rem }
+.mn-lista a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px }
+.mn-grupo { margin: 26px 0 0 !important; padding-top: 14px; border-top: 2px solid var(--line-strong); font-size: .78rem !important; letter-spacing: .08em; text-transform: uppercase; color: var(--marca, #ff8a1f) !important }
+.mn-sec { padding: 14px 0 6px; scroll-margin-top: 64px }
+.mn-sec h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem }
+.mn-n { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--ink); color: var(--surface); font-size: .82rem; font-weight: 700 }
+.mn-intro { margin: 0 0 10px; color: var(--muted); font-size: .92rem; line-height: 1.45 }
+.mn-row { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
+.mn-figs { display: flex; flex-direction: column; gap: 12px; align-items: center }
+.mn-figs figure { margin: 0; width: 100%; max-width: 320px }
+.mn-figs img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface) }
+.mn-figs figcaption { margin-top: 4px; text-align: center; font-size: .78rem; color: var(--muted) }
+.mn-passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
+.mn-passos li { display: flex; gap: 10px; align-items: flex-start; font-size: .93rem; line-height: 1.45 }
+.mn-b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #e11d48; color: #fff; font-size: .8rem; font-weight: 700; margin-top: 1px }
+.mn-t { min-width: 0 }
+.mn-dica { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--ok-bg, rgba(43,227,124,.12)); border: 1px solid var(--ok-line, rgba(43,227,124,.4)); font-size: .88rem; line-height: 1.45 }
+@media (min-width: 720px) { .mn-row { grid-template-columns: 320px minmax(0, 1fr); align-items: start } .mn-lista { columns: 2 } }
+@media print { #dlgManual { max-height: none; overflow: visible } }
+
+.lhead { flex-wrap: wrap; row-gap: 8px }
+.dlg .enc-chk { display: flex; margin: 0; padding: 6px 0; font-size: .9rem; font-weight: 400; color: var(--ink) }
+.dlg .enc-todas { font-weight: 600 }
+.dlg .enc-chk input { margin: 0 }
+.bprio { flex-wrap: wrap }
+.bprio > span { flex: 1 1 220px; min-width: 0 }
+.bprio-btns { flex: 1 1 100%; justify-content: flex-start }
+.bprio-btns .btn { flex: 0 0 auto; min-height: 40px }
+.enc-sel .enc-info, .enc-sel .enc-acts, .enc-sel .enc-itens { flex: none; min-width: 0 }
+.enc-sel .enc-itens { max-width: 100% }
+.dlg .enc-itens .enc-chk { min-width: 0; overflow: hidden }
