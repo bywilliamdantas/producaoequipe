@@ -80,11 +80,43 @@ function lerSupervisoresTec(ss) {
 
 // Contato (WhatsApp) dos técnicos, aba Técnicos coluna F. Devolve { nomeKey: só dígitos } apenas dos técnicos pedidos em "chaves" (lista de nomeKey).
 // Número com menos de 10 dígitos (ou vazio) é ignorado.
+// 1º tenta o nome idêntico (sem acento, maiúsculas, espaços). Se não achar, aceita o técnico que tenha o MESMO primeiro e o MESMO último
+// nome (ignorando "de/da/do/dos/das/e"), mas só quando houver um único número possível: na dúvida não envia (evita mandar a OS para a pessoa errada).
+const NOME_PARTICULAS = { DE: 1, DA: 1, DO: 1, DAS: 1, DOS: 1, E: 1 };
+function nomeTokens(k) { return String(k || '').split(' ').filter(t => t && !NOME_PARTICULAS[t]); }
+function acharContato(com, exato, k) {
+  if (exato[k]) return { tel: exato[k].contato, como: 'nome idêntico' };
+  const t = nomeTokens(k);
+  if (t.length < 2) return null;
+  const nums = {};
+  com.forEach(u => { const tu = nomeTokens(nomeKey(u.nome)); if (tu.length >= 2 && tu[0] === t[0] && tu[tu.length - 1] === t[t.length - 1]) nums[u.contato] = u.nome; });
+  const ks = Object.keys(nums);
+  return ks.length === 1 ? { tel: ks[0], como: 'primeiro e último nome (' + nums[ks[0]] + ')' } : null;
+}
 function contatosTec(ss, chaves) {
   const quer = {}; (chaves || []).forEach(k => { if (k) quer[k] = 1; });
+  const com = lerUsuarios(ss, ABA_TEC).filter(u => u.contato && u.contato.length >= 10);
+  const exato = {};
+  com.forEach(u => { const k = nomeKey(u.nome); if (!exato[k] || (u.ativo && !exato[k].ativo)) exato[k] = u; });
   const o = {};
-  lerUsuarios(ss, ABA_TEC).forEach(u => { const k = nomeKey(u.nome); if (quer[k] && u.contato && u.contato.length >= 10) o[k] = u.contato; });
+  Object.keys(quer).forEach(k => { const r = acharContato(com, exato, k); if (r) o[k] = r.tel; });
   return o;
+}
+/** Diagnóstico (rode no editor do Apps Script): para cada responsável das OS abertas, diz se achou o contato e por quê. */
+function diagnosticoContatos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tec = lerUsuarios(ss, ABA_TEC);
+  const com = tec.filter(u => u.contato && u.contato.length >= 10);
+  Logger.log('Aba Técnicos: ' + tec.length + ' linhas, ' + com.length + ' com contato válido (10+ dígitos).');
+  const exato = {}; com.forEach(u => { exato[nomeKey(u.nome)] = u; });
+  const vistos = {};
+  lerBacklog(ss).itens.forEach(x => {
+    if (x.fila || !x.resp) return;
+    const k = nomeKey(x.resp); if (vistos[k]) return; vistos[k] = 1;
+    const r = acharContato(com, exato, k);
+    const linha = tec.filter(u => nomeKey(u.nome) === k)[0];
+    Logger.log((r ? 'OK      ' : 'SEM CONTATO ') + x.resp + (r ? ' -> ' + r.tel + ' [' + r.como + ']' : (linha ? ' (está na aba, mas a coluna Contato está vazia ou com menos de 10 dígitos: "' + linha.contato + '")' : ' (nome não encontrado na aba Técnicos)')));
+  });
 }
 
 function lerBacklog(ss) { return viaCache('backlog', CACHE_TTL_DADOS, sincMemo(ss).abertos, () => lerBacklogRaw(ss)); }
