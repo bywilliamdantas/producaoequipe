@@ -28,7 +28,7 @@ $('bmCsv').onclick = () => $('bCsv').click();
 
 /* ----- limpar busca e filtros (estado vazio) ----- */
 function limparBuscaFiltros() {
-  state.busca = ''; $('busca').value = '';
+  state.busca = ''; $('busca').value = ''; state.q = 'todos';
   state.sups = []; if (!ehTec()) store.set(supKey(), []);     // vazio = todas as equipes
   render();
 }

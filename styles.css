@@ -3331,3 +3331,159 @@ html { scrollbar-color: var(--line-strong) var(--bg) }
 :root:root .ecard .ea .i { color: var(--nv-bad-fg) }
 :root:root .ecard .eb { background: var(--line) }
 :root:root .ecard .eb u { background: var(--accent); box-shadow: none }
+
+
+/* ===================================================================
+   VERSÃO DESIGNER (v3.0): herói da meta, técnicos com avatar e progresso, abas rápidas, barra inferior flutuante,
+   cores por empresa no Backlog. Mesma paleta e mesmos tokens do NOVO VISUAL (v2.3); fonte Inter.
+   =================================================================== */
+:root { --font: "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --nv-hero: linear-gradient(135deg,#243a78 0%,#16254f 100%); --nv-raise: 0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28) }
+:root[data-theme="light"] { --nv-hero: linear-gradient(135deg,#1f4fd8 0%,#173fb8 100%); --nv-raise: 0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06) }
+body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
+:root:root .brand h1 { letter-spacing: -.02em; font-weight: 700 }
+:root:root .logo { box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) }
+
+/* --- resumo: herói + gap + 4 cartões --- */
+:root:root .kpis.k6 { grid-template-columns: minmax(0,1.6fr) repeat(5,minmax(0,1fr)); gap: 12px }
+:root:root body.m-desk .kpis.k6 { gap: 14px }
+:root:root .kpis.k6 .kpi { box-shadow: var(--nv-raise); border-radius: 18px; padding: 16px 18px }
+:root:root .kpis.k6 .kpi.dest { order: 0 }
+:root:root .kpi small { display: block; margin-top: 4px; font-size: .75rem; font-weight: 500; color: var(--muted); text-align: left }
+:root:root .kpi.gap small { color: var(--nv-bad-fg); font-weight: 600 }
+:root:root .kpi.gap.trofeu small { color: var(--nv-ok-fg) }
+:root:root .kpi.hero { background: var(--nv-hero); background-image: var(--nv-hero); border: 0; color: #fff }
+:root:root .kpi.hero::after { content: ""; position: absolute; left: auto; bottom: auto; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.08); opacity: 1 }
+:root:root .kpi.hero .hk { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1 }
+:root:root .kpi.hero .hk .i { width: 24px; height: 24px; padding: 4px; margin: 0; background: rgba(255,255,255,.2); color: #fff }
+:root:root .kpi.hero .hk span { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #dbe6ff }
+:root:root .kpi.hero .hbig { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; position: relative; z-index: 1 }
+:root:root .kpi.hero .hbig b { font-size: clamp(2.4rem,9vw,3.1rem); line-height: 1; letter-spacing: -.03em; color: #fff }
+:root:root .kpi.hero .hbig em { font-style: normal; font-size: .9rem; font-weight: 500; color: #dbe6ff }
+:root:root .kpi.hero .hbar { position: relative; z-index: 1; height: 8px; margin-top: 14px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden }
+:root:root .kpi.hero .hbar i { display: block; height: 100%; width: var(--fill,0%); border-radius: 99px; background: #fff; transition: width .6s ease }
+:root:root .kpi.hero .hsub { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: .78rem; font-weight: 500; color: #dbe6ff }
+:root:root .kpi.hero .hsub span { margin: 0; font-size: inherit; font-weight: inherit; color: inherit; white-space: nowrap }
+@media print { :root:root .kpi.hero { background: #fff; color: #000 } :root:root .kpi.hero * { color: #000 !important } }
+:root:root body.m-mob .kpis.k6 { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px }
+:root:root body.m-mob .kpis.k6 .kpi.hero { grid-column: 1/-1 }
+:root:root body.m-mob .kpis.k6 .kpi.gap, :root:root body.m-mob .kpis.k6 .kpi:nth-child(3) { grid-column: span 3 }
+:root:root body.m-mob .kpis.k6 .kpi:nth-child(n+4) { grid-column: span 2; padding: 12px 12px 10px }
+:root:root body.m-mob .kpis.k6 .kpi:nth-child(n+4) small { display: none }
+
+/* --- abas rápidas --- */
+.seg { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; width: max-content; max-width: 100%; overflow-x: auto; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); scrollbar-width: none }
+.seg::-webkit-scrollbar { display: none }
+.seg button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; cursor: pointer }
+.seg button b { margin-left: 4px; font-weight: 700; color: var(--ink) }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15,27,51,.16) }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--accent); color: var(--nv-on-accent); box-shadow: none }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] b { color: var(--nv-on-accent) }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+@media (pointer: coarse) { .seg button { min-height: 44px } }
+.p-tec .seg, body.tv .seg { display: none }
+
+/* --- tabela: técnico primeiro (avatar, selos, situação), progresso da meta, números, pílula, Play --- */
+:root:root body .table { border-radius: 18px; box-shadow: var(--nv-raise) }
+:root:root body .grid.row, :root:root body .grid.thead {
+  column-gap: 10px; padding-inline: 18px; align-items: center;
+  grid-template-columns: minmax(230px,2.4fr) minmax(150px,1.5fr) repeat(4,minmax(64px,.7fr)) minmax(84px,.9fr) 56px 28px;
+  grid-template-areas: "nome prog ri rp inst pend concl play chev";
+}
+:root:root body .row > .nome { grid-area: nome; display: flex; align-items: center; gap: 12px; min-width: 0; text-align: left }
+:root:root body .row > .r-prog { grid-area: prog; display: block; min-width: 0 }
+:root:root body .row > [data-c="ri"] { grid-area: ri; display: grid }
+:root:root body .row > [data-c="rp"] { grid-area: rp; display: grid }
+:root:root body .row > [data-c="inst"] { grid-area: inst; display: grid }
+:root:root body .row > [data-c="pend"] { grid-area: pend; display: grid }
+:root:root body .row > [data-c="concl"] { grid-area: concl; display: grid; justify-self: center; width: 60px }
+:root:root body .row > .pl { grid-area: play; display: grid }
+:root:root body .row > .chev { grid-area: chev; display: grid; place-items: center }
+:root:root body .row > .c.mg { display: none !important }
+:root:root body .row > .rs { grid-area: 2/1/3/-1; display: none }
+:root:root body .thead > [data-k="nome"] { grid-area: nome; display: flex; flex-direction: row; justify-content: flex-start; text-align: left }
+:root:root body .thead > .t-prog { grid-area: prog; display: flex; justify-content: flex-start }
+:root:root body .thead > [data-k="reabInst"] { grid-area: ri }
+:root:root body .thead > [data-k="reabPend"] { grid-area: rp }
+:root:root body .thead > [data-k="inst"] { grid-area: inst }
+:root:root body .thead > [data-k="pend"] { grid-area: pend }
+:root:root body .thead > [data-k="concl"] { grid-area: concl }
+:root:root body .thead > .pl-h { grid-area: play }
+:root:root body .thead > .t-sp { grid-area: chev }
+:root:root body .grid.thead > .mg-h { display: none !important }
+:root:root body .thead > div { flex-direction: row; justify-content: center }
+:root:root body .thead > .t-prog span { font-size: inherit }
+.av2 { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nv-info-bg); color: var(--nv-info-fg); font-size: .8rem; font-weight: 700; letter-spacing: 0 }
+.nbx { flex: 1; min-width: 0 }
+.nl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0 }
+.nl .atr-bdg, .nl .pr-bdg, .nl .esc-bdg { margin-left: 0 }
+:root:root .tec-btn { color: var(--ink); font-weight: 600; font-size: .98rem; text-decoration: none; text-align: left }
+@media (hover: hover) { :root:root .tec-btn:hover { color: var(--accent); text-decoration: underline } }
+.nbx .sub { display: block; margin-top: 2px; font-size: .78rem; font-weight: 500; color: var(--muted) }
+.r-prog .pm { font-size: .8rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums }
+.r-prog .pm b { color: var(--ink); font-weight: 700 }
+.r-prog .pm b.neg { color: var(--nv-bad-fg) }
+.r-prog .pm b.pos { color: var(--nv-ok-fg) }
+.r-prog .pb { height: 6px; margin-top: 7px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); overflow: hidden }
+.r-prog .pb i { display: block; height: 100%; border-radius: 99px; background: var(--lv, var(--accent)) }
+:root:root body .row .c { height: 36px; font-size: 1.02rem; font-weight: 600 }
+:root:root body .row .c.zero { font-weight: 500 }
+:root:root body .row .c.normal, :root:root body .row .c.obs, :root:root body .row .c.atencao, :root:root body .row .c.acima { height: 36px; font-size: 1.1rem; font-weight: 700 }
+:root:root body .row .c .nv { top: 2px; right: 5px; font-size: .5rem }
+:root:root body .row { padding-block: 12px }
+:root:root body .row::before { top: 10px; bottom: 10px; border-radius: 0 4px 4px 0 }
+/* equipe: nome + chips */
+:root:root body .grp { background: var(--surface); padding: 12px 18px; gap: 8px 12px; border-top: 1px solid var(--line) }
+:root:root body .grp-btn b { font-size: 1rem; font-weight: 700; color: var(--ink) }
+:root:root body .grp-i { gap: 6px }
+:root:root body .grp-i span { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--line); font-size: .74rem; font-weight: 600; color: var(--muted) }
+:root:root body .grp-i span b { color: var(--ink); font-weight: 700 }
+:root:root body .grp-i span.neg { background: var(--nv-bad-bg); border-color: transparent; color: var(--nv-bad-fg) }
+:root:root body .grp-i span.neg b { color: var(--nv-bad-fg) }
+:root:root body .grp-i span.pos { background: var(--nv-ok-bg); border-color: transparent; color: var(--nv-ok-fg) }
+:root:root body .grp-i span.pos b { color: var(--nv-ok-fg) }
+:root:root body .grp-i span { text-align: left }
+
+/* --- celular (modo Mobile): cartão por técnico: nome + Meta/Gap | Play | Concluídos --- */
+:root:root body.m-mob .grid.row, :root:root body.m-mob .grid.thead {
+  padding-inline: 14px 10px; column-gap: 8px;
+  grid-template-columns: minmax(0,1fr) 48px 62px 28px;
+  grid-template-areas: "nome play concl chev" "mg play concl chev" "rs rs rs rs";
+}
+:root:root body.m-mob .grid.thead { grid-template-areas: "nome play concl chev"; padding-block: 0 }
+:root:root body.m-mob .row > .r-prog, :root:root body.m-mob .row > [data-c="ri"], :root:root body.m-mob .row > [data-c="rp"], :root:root body.m-mob .row > [data-c="inst"], :root:root body.m-mob .row > [data-c="pend"],
+:root:root body.m-mob .thead > .t-prog, :root:root body.m-mob .thead > [data-k="reabInst"], :root:root body.m-mob .thead > [data-k="reabPend"], :root:root body.m-mob .thead > [data-k="inst"], :root:root body.m-mob .thead > [data-k="pend"] { display: none }
+:root:root body.m-mob .row > .c.mg { display: flex !important; grid-area: mg; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 6px; height: auto; font-size: .78rem; font-weight: 500; color: var(--muted); padding-left: 50px }
+:root:root body.m-mob .c.mg b { color: var(--ink); font-weight: 600 }
+:root:root body.m-mob .row > [data-c="concl"] { width: 100% }
+:root:root body.m-mob .row > .rs { grid-area: rs; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 4px 2px 50px; font-size: .8rem; color: var(--muted) }
+:root:root body.m-mob .row > .rs[hidden] { display: none }
+:root:root body.m-mob .rs-tg { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer }
+:root:root body.m-mob .rs-tg .i { width: 18px; height: 18px; transition: transform .2s }
+:root:root body.m-mob .rs-tg.on .i { transform: rotate(180deg) }
+:root:root body.m-mob .row .c { height: 40px }
+:root:root body.m-mob .row .c.normal, :root:root body.m-mob .row .c.obs, :root:root body.m-mob .row .c.atencao, :root:root body.m-mob .row .c.acima { height: 42px; font-size: 1.2rem }
+:root:root body.m-mob .nl { flex-wrap: wrap }
+:root:root body.m-mob .av2 { width: 36px; height: 36px }
+
+/* --- barra inferior flutuante (celular) --- */
+@media (max-width: 520px) {
+  :root:root body:not(.sem-login):not(.dlg-aberto):not(.kb):not(.tv) .bnav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom,0px)); padding: 5px; gap: 4px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface); box-shadow: var(--nv-shadow) }
+  :root:root .bnav button { border-radius: 17px }
+  :root:root body:not(.sem-login) { padding-bottom: calc(96px + env(safe-area-inset-bottom,0px)) }
+}
+
+/* --- Backlog: cada empresa com a sua cor (o matiz --h já vem do código; ver EMP_H em backlog.js) --- */
+.ecard, .etag { --emp: hsl(var(--h) 85% 68%); --emp-bg: hsl(var(--h) 45% 18%); --emp-fg: hsl(var(--h) 90% 84%) }
+:root[data-theme="light"] .ecard, :root[data-theme="light"] .etag { --emp: hsl(var(--h) 72% 40%); --emp-bg: hsl(var(--h) 85% 94%); --emp-fg: hsl(var(--h) 80% 22%) }
+:root:root .ecard { padding-top: 16px; border-color: var(--line-strong) }
+.ecard::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: var(--emp) }
+:root:root .ecard .en { display: flex; align-items: center; gap: 7px; color: var(--emp-fg); font-weight: 700 }
+:root:root .ecard .en::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--emp); flex: none }
+:root:root .ecard .eb u { background: var(--emp) }
+:root:root .ecard.on { background: var(--emp-bg); border-color: var(--emp); box-shadow: 0 0 0 2px color-mix(in srgb, var(--emp) 40%, transparent) }
+:root:root .ecard.on::after { background: var(--emp) }
+:root:root .etag { display: inline-flex; align-items: center; gap: 6px; background: var(--emp-bg); color: var(--emp-fg); border: 1px solid transparent; font-weight: 700 }
+:root:root .etag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--emp); flex: none }
+:root:root .kpis.bk .kpi, :root:root .ecard { box-shadow: var(--nv-raise) }
+:root:root .kpi.ok.dest.hero, :root:root .kpi.ok.prog.hero { background: var(--nv-hero); background-image: var(--nv-hero); border: 0; color: #fff }
+:root:root body.m-mob .rs-tg { width: 44px; height: 44px; margin: -6px -4px -6px 0 }

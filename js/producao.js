@@ -23,11 +23,40 @@ function pintarCabecalho() {
 document.querySelectorAll('.thead .th').forEach(b => { b.addEventListener('click', () => ordenarPor(b.dataset.k)); });
 
 /* ----- cálculo do que aparece ----- */
+/* filtro rápido (abas acima dos cards): Todos · Abaixo da meta · Em play · Pendências */
+state.q = 'todos';
+const abaixoMeta = t => t.metaPer !== undefined ? (Number(t.gap) || 0) < 0 : t.nivel === 'atencao';
+const QF = { todos: () => true, abaixo: abaixoMeta, play: t => nPlay(t) > 0, pend: t => t.pend > 0 };
+function segDesenhar() {
+  const q = QF[state.q] ? state.q : 'todos';
+  document.querySelectorAll('#seg button').forEach(b => {
+    const k = b.dataset.q; b.setAttribute('aria-pressed', String(k === q));
+    const n = b.querySelector('b'); if (n) n.textContent = (state.qN && state.qN[k] != null) ? state.qN[k] : 0;
+  });
+}
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { state.q = b.dataset.q; render(); }));
+const iniciais = nome => { const p = tc(nome).split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+const PLAY_SUB = { play: 'Em play', parado: 'Agendado', fim: 'Agenda concluída', vazio: 'Sem agenda' };
+// progresso até a meta (computador); no celular a mesma informação vai na linha Meta/Gap
+function celulaProg(t) {
+  const c = el('div', 'r-prog'); c.setAttribute('role', 'cell');
+  if (t.metaPer !== undefined) {
+    const m = Number(t.metaPer) || 0, g = Number(t.gap) || 0;
+    const tx = el('div', 'pm'); tx.appendChild(el('b', '', String(t.concl))); tx.appendChild(document.createTextNode(' de ' + fmtN2(m) + ' · '));
+    tx.appendChild(el('b', g >= 0 ? 'pos' : 'neg', (g > 0 ? '+' : '') + fmtN2(g))); c.appendChild(tx);
+    const pb = el('div', 'pb'); pb.setAttribute('aria-hidden', 'true'); const i = document.createElement('i');
+    i.style.width = (m > 0 ? Math.min(100, t.concl / m * 100) : 0).toFixed(0) + '%'; pb.appendChild(i); c.appendChild(pb);
+    c.setAttribute('aria-label', t.concl + ' de ' + fmtN2(m) + ' da meta, gap ' + (g > 0 ? '+' : '') + fmtN2(g));
+  } else c.textContent = '–';
+  return c;
+}
 function listaVisivel() {
   const d = state.dados; if (!d) return [];
   const b = semAcento(state.busca).trim();
   let l = d.tecnicos.filter(t =>
     (!b || semAcento(t.nome).includes(b)));   // o filtro de equipes é aplicado no servidor
+  state.qN = {}; Object.keys(QF).forEach(k => { state.qN[k] = l.filter(QF[k]).length; });   // contagem de cada aba (busca e equipe já aplicadas)
+  l = l.filter(QF[state.q] || QF.todos);
   const ordNivel = { atencao: 0, obs: 1, normal: 2, acima: 3 };
   const nm = (a, c) => a.nome.localeCompare(c.nome, 'pt-BR');
   const o = state.ordem;
@@ -323,27 +352,13 @@ function render() {
     const r = el('div', 'grid row ' + t.nivel);
     r.setAttribute('role', 'row');
     r.setAttribute('aria-label', tc(t.nome) + ': ' + t.concl + ' concluídos, nível ' + (NIVEL_EXT[t.nivel] || t.nivel));
-    r.appendChild(celula(t.reabInst, t.reabInst > 0 ? 'red' : ''));
-    r.appendChild(celula(t.reabPend, t.reabPend > 0 ? 'red' : ''));
-    r.appendChild(celula(t.inst));
-    r.appendChild(celula(t.pend));
-    const cc = celula('', t.nivel + ' clk');
-    const cb = el('button', 'c-btn'); cb.type = 'button';
-    cb.appendChild(document.createTextNode(String(t.concl)));
-    // a cor não é a única pista: símbolo do nível (▼ atenção, ● observação, ✔ normal, ▲ acima) e nível por extenso para leitor de tela
-    const sy = el('span', 'nv', NIVEL_SIM[t.nivel] || ''); sy.setAttribute('aria-hidden', 'true'); cb.appendChild(sy);
-    cb.title = 'Ver OS concluídas · nível ' + (NIVEL_EXT[t.nivel] || t.nivel);
-    cb.setAttribute('aria-label', tc(t.nome) + ': ' + t.concl + ' concluídos, nível ' + (NIVEL_EXT[t.nivel] || t.nivel) + '. Ver as OS concluídas');
-    cb.addEventListener('click', e => { e.stopPropagation(); abrirConcluidos(t, cb); });
-    cc.appendChild(cb);
-    r.appendChild(cc);
-    r.appendChild(celulaMG(t));
-    r.appendChild(celulaPlay(t));
     const n = el('div', 'nome'); n.setAttribute('role', 'cell');
+    const av = el('span', 'av2', iniciais(t.nome)); av.setAttribute('aria-hidden', 'true'); n.appendChild(av);
+    const nbx = el('div', 'nbx'), nl = el('div', 'nl'); nbx.appendChild(nl); n.appendChild(nbx);
     const nb = el('button', 'tec-btn'); nb.type = 'button'; nb.setAttribute('aria-label', 'Abrir detalhes de ' + tc(t.nome));
     nb.addEventListener('click', e => { e.stopPropagation(); abrirTecnico(t, nb); });
     nb.appendChild(document.createTextNode(tc(t.nome)));
-    n.appendChild(nb);
+    nl.appendChild(nb);
     // selos (atraso, prioridade, escala/extra): no celular só 2 ficam visíveis e o resto vira "+N" (abre o detalhe)
     const selos = [];
     const nAtr = (t.playAtr || 0) + (t.agendaAtr || 0);
@@ -358,15 +373,33 @@ function render() {
       const eb = el('span', 'esc-bdg ' + t.escTipo, t.escTipo === 'extra' ? 'EXTRA' : 'ESCALA'); eb.title = t.escCod || '';
       selos.push(eb);
     }
-    selos.forEach((b, i) => { if (i >= 2) b.classList.add('bdg-x'); n.appendChild(b); });
+    selos.forEach((b, i) => { if (i >= 2) b.classList.add('bdg-x'); nl.appendChild(b); });
     if (selos.length > 2) {
       const mais = el('button', 'bdg-mais', '+' + (selos.length - 2)); mais.type = 'button';
       mais.setAttribute('aria-label', 'Mais ' + (selos.length - 2) + ' selos de ' + tc(t.nome) + '. Abrir detalhes');
       mais.addEventListener('click', e => { e.stopPropagation(); abrirTecnico(t, mais); });
-      n.appendChild(mais);
+      nl.appendChild(mais);
     }
-    if (t.semBase) n.appendChild(el('small', '', 'nome não aparece na base'));
+    nbx.appendChild(el('small', 'sub', t.semBase ? 'nome não aparece na base' : (PLAY_SUB[t.play] || '')));
     r.appendChild(n);
+    r.appendChild(celulaProg(t));
+    const cI = celula(t.reabInst, t.reabInst > 0 ? 'red' : ''); cI.dataset.c = 'ri'; r.appendChild(cI);
+    const cP = celula(t.reabPend, t.reabPend > 0 ? 'red' : ''); cP.dataset.c = 'rp'; r.appendChild(cP);
+    const cN = celula(t.inst); cN.dataset.c = 'inst'; r.appendChild(cN);
+    const cD = celula(t.pend); cD.dataset.c = 'pend'; r.appendChild(cD);
+    const cc = celula('', t.nivel + ' clk');
+    const cb = el('button', 'c-btn'); cb.type = 'button';
+    cb.appendChild(document.createTextNode(String(t.concl)));
+    // a cor não é a única pista: símbolo do nível (▼ atenção, ● observação, ✔ normal, ▲ acima) e nível por extenso para leitor de tela
+    const sy = el('span', 'nv', NIVEL_SIM[t.nivel] || ''); sy.setAttribute('aria-hidden', 'true'); cb.appendChild(sy);
+    cb.title = 'Ver OS concluídas · nível ' + (NIVEL_EXT[t.nivel] || t.nivel);
+    cb.setAttribute('aria-label', tc(t.nome) + ': ' + t.concl + ' concluídos, nível ' + (NIVEL_EXT[t.nivel] || t.nivel) + '. Ver as OS concluídas');
+    cb.addEventListener('click', e => { e.stopPropagation(); abrirConcluidos(t, cb); });
+    cc.appendChild(cb);
+    cc.dataset.c = 'concl'; r.appendChild(cc);
+    r.appendChild(celulaMG(t));
+    r.appendChild(celulaPlay(t));
+
     const cv = el('div', 'chev'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = ic('chev'); r.appendChild(cv);
     // resumo recolhível (celular): Reabertura, Instalação e Pendência, que saíram da linha
     const rs = el('div', 'rs'); rs.hidden = true; rs.id = 'rs-' + hash36(t.nome);
@@ -414,7 +447,13 @@ function render() {
     gv.textContent = '--'; gc.style.setProperty('--gf', '0%'); gc.classList.remove('trofeu');
     $('kGapIcon').innerHTML = '<use href="#i-gap"/>';
   }
-  kc.style.setProperty('--fill', (state.periodo === 'hoje' && meta ? Math.min(100, s.concl / meta * 100) : 0).toFixed(1) + '%');
+  kc.style.setProperty('--fill', (meta ? Math.min(100, s.concl / meta * 100) : 0).toFixed(1) + '%');
+  const comMeta = !!((diario || temMeta) && meta), pct = comMeta ? Math.round(s.concl / meta * 100) : null;
+  $('kMetaTxt').textContent = comMeta ? 'de ' + fmtN(meta) + ' na meta' : 'sem meta no período';
+  $('kPct').textContent = pct == null ? '--' : pct + '% da meta';
+  $('kFalta').textContent = pct == null ? '' : s.concl >= meta ? 'meta atingida' : 'faltam ' + fmtN(Math.round((meta - s.concl) * 100) / 100);
+  { const g = comMeta ? Math.round((s.concl - meta) * 100) / 100 : null; $('kGapTxt').textContent = g == null ? '' : g > 0 ? 'acima da meta' : g < 0 ? 'abaixo da meta' : 'na meta'; }
+  segDesenhar();
 
   desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario);
 

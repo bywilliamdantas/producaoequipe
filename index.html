@@ -11,7 +11,7 @@
 <title>Produção Parcial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -169,13 +169,20 @@
     </button>
   </div>
 
+  <div class="seg" id="seg" role="group" aria-label="Filtro rápido">
+    <button type="button" data-q="todos" aria-pressed="true">Todos <b>0</b></button>
+    <button type="button" data-q="abaixo" aria-pressed="false">Abaixo da meta <b>0</b></button>
+    <button type="button" data-q="play" aria-pressed="false">Em play <b>0</b></button>
+    <button type="button" data-q="pend" aria-pressed="false">Pendências <b>0</b></button>
+  </div>
+
   <section class="kpis k6" aria-label="Resumo">
-    <div class="kpi"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span></div>
-    <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span></div>
-    <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span></div>
-    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span></div>
-    <div class="kpi ok dest"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><b id="kConcl">0</b><span>Concluídos</span></div>
-    <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span></div>
+    <div class="kpi ok dest hero"><div class="hk"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><span>Concluídos</span></div><div class="hbig"><b id="kConcl">0</b><em id="kMetaTxt">sem meta</em></div><div class="hbar" aria-hidden="true"><i></i></div><div class="hsub"><span id="kPct">--</span><span id="kFalta"></span></div></div>
+    <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span><small id="kGapTxt"></small></div>
+    <div class="kpi"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span><small>técnicos</small></div>
+    <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span><small>em aberto</small></div>
+    <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span><small>no período</small></div>
+    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span><small>em execução</small></div>
   </section>
 
   <div class="modo" id="modo" role="status"></div>
@@ -186,6 +193,8 @@
 
   <section class="table" role="table" aria-label="Desempenho por técnico">
     <div class="grid thead" role="row">
+      <div class="tec" role="columnheader" data-k="nome"><button type="button" class="th" data-k="nome" aria-label="Ordenar por Técnico"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg><span>Técnico</span></button></div>
+      <div class="t-prog" role="columnheader"><span>Progresso da meta</span></div>
       <div class="rb" role="columnheader" data-k="reabInst"><button type="button" class="th" data-k="reabInst" aria-label="Ordenar por Reabertura de Instalação"><svg class="i" style="color:var(--ic-reab-i)" aria-hidden="true"><use href="#i-warn"/></svg><span>Reab.<br>Inst.</span></button></div>
       <div class="rb" role="columnheader" data-k="reabPend"><button type="button" class="th" data-k="reabPend" aria-label="Ordenar por Reabertura de Pendência"><svg class="i" style="color:var(--ic-reab-p)" aria-hidden="true"><use href="#i-warn"/></svg><span>Reab.<br>Pend.</span></button></div>
       <div role="columnheader" data-k="inst"><button type="button" class="th" data-k="inst" aria-label="Ordenar por Instalação"><svg class="i" style="color:var(--ic-inst)" aria-hidden="true"><use href="#i-bars"/></svg><span><span class="l">Instalação</span><span class="s">Inst.</span></span></button></div>
@@ -193,8 +202,7 @@
       <div role="columnheader" data-k="concl"><button type="button" class="th" data-k="concl" aria-label="Ordenar por Concluídos"><svg class="i" style="color:var(--ic-concl)" aria-hidden="true"><use href="#i-check"/></svg><span><span class="l">Concluídos</span><span class="s">Concl.</span></span></button></div>
       <div class="mg-h" role="columnheader"><span>Meta / Gap</span></div>
       <div class="pl-h" role="columnheader" data-k="play"><button type="button" class="th" data-k="play" aria-label="Ordenar por Play"><svg class="i" style="color:var(--ic-play)" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button></div>
-      <div class="tec" role="columnheader" data-k="nome"><button type="button" class="th" data-k="nome" aria-label="Ordenar por Técnico"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg><span>Técnico</span></button></div>
-      <div></div>
+      <div class="t-sp"></div>
     </div>
     <div class="rows" id="rows" role="rowgroup" aria-live="polite"></div>
   </section>
