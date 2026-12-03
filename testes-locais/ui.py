@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.click('#rows .row .rs-tg'); pg.wait_for_timeout(100)
     t('resumo abre ao tocar', pg.is_visible('#rows .row .rs') and pg.get_attribute('#rows .row .rs-tg','aria-expanded')=='true')
     # KPIs
-    t('KPIs: Concluídos e Gap maiores que os demais', pg.evaluate("(()=>{const f=s=>parseFloat(getComputedStyle(document.querySelector(s+' b')).fontSize);return f('.kpi.ok.dest')>f('.kpi.plk')&&f('#kGapCard')>f('.kpi.plk')})()"))
+    t('KPIs (novo visual): só Concluídos e Gap coloridos; os demais neutros', pg.evaluate("(()=>{const bg=s=>getComputedStyle(document.querySelector(s)).backgroundColor;const neutro=bg('.kpi.plk');return bg('.kpi.ok.dest')!==neutro&&bg('#kGapCard')!==neutro&&bg('.kpi.warn:not(.dest)')===neutro&&bg('.kpi.inst')===neutro})()"))
     # botão atualizar + menu
     t('botão atualizar fora do menu', pg.is_visible('#refBtn') and pg.get_attribute('#refBtn','aria-label')=='Atualizar dados')
     pg.click('#menuBtn'); pg.wait_for_timeout(150)

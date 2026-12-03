@@ -3095,3 +3095,239 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 .enc-sel .enc-info, .enc-sel .enc-acts, .enc-sel .enc-itens { flex: none; min-width: 0 }
 .enc-sel .enc-itens { max-width: 100% }
 .dlg .enc-itens .enc-chk { min-width: 0; overflow: hidden }
+
+
+/* ===================================================================
+   NOVO VISUAL (v2.3): fundo e cartões neutros, um único azul de destaque.
+   Verde, âmbar e vermelho só onde significam algo (concluído, pendência, gap/atraso), em fundo suave.
+   Uma única paleta para os dois temas: todos os pares texto/fundo têm 4,5:1 ou mais; bordas de campos, 3:1 ou mais.
+   Esta seção vem por último de propósito: ela troca os tokens e as aparências sem mexer na lógica das telas.
+   =================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #0a1020; --surface: #111a2e; --surface2: #17223a;
+  --ink: #e8edf8; --muted: #a3b1cf; --dim: #8d9bb8;
+  --line: #25314b; --line-strong: #34425f; --nv-border: #6b7ea6;
+  --accent: #7aa7ff; --nv-on-accent: #0a1a40; --nv-link: #8db4ff;
+  --nv-ok-bg: #12382a;   --nv-ok-fg: #6ee7a4;   --nv-ok-solid: #4ade80;   --nv-ok-on: #052e16;
+  --nv-warn-bg: #3a290b; --nv-warn-fg: #fbbf5a; --nv-warn-solid: #fbbf5a; --nv-warn-on: #2b1a00;
+  --nv-bad-bg: #4a1820;  --nv-bad-fg: #ff9aa2;  --nv-bad-solid: #ff8a93;  --nv-bad-on: #3b0509;
+  --nv-info-bg: #162a5c; --nv-info-fg: #9cbcff; --nv-info-solid: #8db4ff; --nv-info-on: #0a1a40;
+  --nv-play-bg: #0f3a40; --nv-play-fg: #6fdbe8;
+  --ok: var(--nv-ok-fg); --warn: var(--nv-warn-fg); --bad: var(--nv-bad-fg);
+  --ok-bg: var(--nv-ok-bg); --warn-bg: var(--nv-warn-bg); --bad-bg: var(--nv-bad-bg);
+  --ok-line: rgba(110,231,164,.4); --warn-line: rgba(251,191,90,.45); --bad-line: rgba(255,154,162,.45);
+  --marca: var(--accent); --sem-sucesso: var(--nv-ok-fg); --sem-atencao: var(--nv-warn-fg); --sem-critico: var(--nv-bad-fg);
+  --sem-escala: var(--nv-info-fg); --sem-extra: var(--nv-play-fg);
+  --ic-reab-i: var(--nv-bad-fg); --ic-reab-p: var(--nv-warn-fg); --ic-inst: var(--nv-info-fg); --ic-pend: var(--nv-warn-fg); --ic-concl: var(--nv-ok-fg); --ic-play: var(--nv-ok-fg);
+  --nv-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fb; --surface: #ffffff; --surface2: #eef2f9;
+  --ink: #0f1b33; --muted: #46577a; --dim: #566888;
+  --line: #dbe2ef; --line-strong: #b9c5db; --nv-border: #7487ab;
+  --accent: #1d4ed8; --nv-on-accent: #ffffff; --nv-link: #1d4ed8;
+  --nv-ok-bg: #dcf3e4;   --nv-ok-fg: #0a5c30;   --nv-ok-solid: #0a5c30;   --nv-ok-on: #ffffff;
+  --nv-warn-bg: #fdebc6; --nv-warn-fg: #7a4300; --nv-warn-solid: #7a4300; --nv-warn-on: #ffffff;
+  --nv-bad-bg: #fde1e1;  --nv-bad-fg: #a01616;  --nv-bad-solid: #a01616;  --nv-bad-on: #ffffff;
+  --nv-info-bg: #e0eafd; --nv-info-fg: #1a46b5; --nv-info-solid: #1a46b5; --nv-info-on: #ffffff;
+  --nv-play-bg: #d8f0f3; --nv-play-fg: #0b5967;
+  --ok: var(--nv-ok-fg); --warn: var(--nv-warn-fg); --bad: var(--nv-bad-fg);
+  --ok-line: rgba(10,92,48,.4); --warn-line: rgba(122,67,0,.42); --bad-line: rgba(160,22,22,.42);
+  --sem-sucesso: var(--nv-ok-fg); --sem-atencao: var(--nv-warn-fg); --sem-critico: var(--nv-bad-fg);
+  --sem-escala: var(--nv-info-fg); --sem-extra: var(--nv-play-fg);
+  --ic-reab-i: var(--nv-bad-fg); --ic-reab-p: var(--nv-warn-fg); --ic-inst: var(--nv-info-fg); --ic-pend: var(--nv-warn-fg); --ic-concl: var(--nv-ok-fg); --ic-play: var(--nv-ok-fg);
+  --nv-shadow: 0 10px 30px rgba(15,27,51,.08);
+}
+
+/* --- base: fundo liso, rolagem discreta --- */
+:root:root body { background: var(--bg) }
+html { scrollbar-color: var(--line-strong) var(--bg) }
+::-webkit-scrollbar-track { background: var(--bg) }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-color: var(--bg) }
+::-webkit-scrollbar-thumb:hover { background: var(--nv-border) }
+:focus-visible { outline-color: var(--accent) }
+
+/* --- topo: logo quadrado azul, botões neutros --- */
+:root:root .logo { background: var(--accent); color: var(--nv-on-accent); border-radius: 12px; padding: 9px; width: 40px; height: 40px }
+:root:root body.m-desk .logo { width: 46px; height: 46px; padding: 10px }
+.logo svg path { stroke: currentColor }
+.logo svg path:nth-child(2) { display: none }
+:root:root .brand h1 { color: var(--ink) }
+:root:root .brand p { color: var(--muted) }
+:root:root .icon-btn { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: none; color: var(--ink); border-radius: 12px }
+@media (hover: hover) { :root:root .icon-btn:hover { border-color: var(--accent) } }
+:root:root .search, :root:root .filter-btn { background: var(--surface); border: 1.5px solid var(--nv-border); border-radius: 12px; box-shadow: none; color: var(--ink) }
+:root:root .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent) }
+:root:root .filter-btn { color: var(--ink) }
+:root:root .filter-btn.on { border-color: var(--nv-warn-fg) }
+.search input::placeholder { color: var(--muted) }
+.ofic { color: var(--muted) }
+
+/* --- KPIs: cartão neutro, ícone em círculo, número grande, rótulo legível; só Concluídos e Gap coloridos --- */
+:root:root .kpis { gap: 8px }
+:root:root .kpis.k6, :root:root .kpis.bk, :root:root body.m-desk .kpis.bk { grid-template-columns: repeat(6,minmax(0,1fr)) }
+:root:root body.m-desk .kpis { gap: 12px }
+:root:root .kpi, :root:root .kpi + .kpi {
+  position: relative; overflow: hidden; text-align: left; padding: 12px 12px 10px; border-radius: 14px;
+  background: var(--surface); background-image: none; border: 1px solid var(--line-strong); box-shadow: none; transition: border-color .15s, background-color .15s;
+}
+:root:root .kpi .i { display: grid; width: 30px; height: 30px; padding: 6px; margin: 0 0 8px; border-radius: 50%; background: var(--nv-info-bg); color: var(--nv-info-fg); stroke-width: 2.2 }
+:root:root .kpi.warn .i { background: var(--nv-warn-bg); color: var(--nv-warn-fg) }
+:root:root .kpi.plk .i, :root:root .kpi.ok:not(.dest) .i { background: var(--nv-play-bg); color: var(--nv-play-fg) }
+:root:root .kpi.pur .i, :root:root .kpi.inst .i { background: var(--nv-info-bg); color: var(--nv-info-fg) }
+:root:root .kpis .kpi b, :root:root .kpis .kpi:not(.dest) b, :root:root body.m-desk .kpi b, :root:root body.m-desk .kpis.bk .kpi b { color: var(--ink); font-size: clamp(1.5rem,6.4vw,2.1rem); font-weight: 700; line-height: 1.05; text-align: left }
+:root:root .kpi span, :root:root body.m-desk .kpi span, :root:root body.m-desk .kpis.bk .kpi span { color: var(--muted); font-size: clamp(.76rem,3vw,.9rem); font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left }
+:root:root .kpis .kpi:not(.dest) { padding-block: 12px 10px }
+:root:root .kpis .kpi.dest { order: -1 }
+/* os dois destaques */
+:root:root .kpi.ok.dest { background: var(--nv-ok-bg); border-color: transparent }
+:root:root .kpi.ok.dest .i { background: color-mix(in srgb, var(--nv-ok-fg) 18%, transparent); color: var(--nv-ok-fg) }
+:root:root .kpi.ok.dest b, :root:root .kpi.ok.dest span { color: var(--nv-ok-fg) }
+:root:root .kpi.gap { background: var(--nv-bad-bg); border-color: transparent }
+:root:root .kpi.gap .i { background: color-mix(in srgb, var(--nv-bad-fg) 18%, transparent); color: var(--nv-bad-fg); filter: none }
+:root:root .kpi.gap b, :root:root .kpi.gap span { color: var(--nv-bad-fg) }
+:root:root .kpi.gap.trofeu { background: var(--nv-ok-bg) }
+:root:root .kpi.gap.trofeu .i { background: color-mix(in srgb, var(--nv-ok-fg) 18%, transparent); color: var(--nv-ok-fg); filter: none }
+:root:root .kpi.gap.trofeu b, :root:root .kpi.gap.trofeu span { color: var(--nv-ok-fg) }
+/* progresso do dia no card Concluídos: barra fina na base */
+:root:root .kpi.ok.prog { background: var(--nv-ok-bg); background-image: none }
+.kpi.ok.dest.prog::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--fill,0%); background: var(--nv-ok-fg); opacity: .6; border-radius: 0 4px 4px 0 }
+/* Backlog: Em atraso e Taxa de atraso são os destaques da tela */
+:root:root .kpi.bad.dest { background: var(--nv-bad-bg); border-color: transparent }
+:root:root .kpi.bad.dest .i { background: color-mix(in srgb, var(--nv-bad-fg) 18%, transparent); color: var(--nv-bad-fg) }
+:root:root .kpi.bad.dest b, :root:root .kpi.bad.dest span { color: var(--nv-bad-fg) }
+:root:root .kpi.warn.dest { background: var(--nv-warn-bg); border-color: transparent }
+:root:root .kpi.warn.dest .i { background: color-mix(in srgb, var(--nv-warn-fg) 18%, transparent); color: var(--nv-warn-fg) }
+:root:root .kpi.warn.dest b, :root:root .kpi.warn.dest span { color: var(--nv-warn-fg) }
+@media (hover: hover) { :root:root .kpi.clk:hover { filter: none; border-color: var(--accent) } }
+:root:root .kpi.clk[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent) }
+@media (max-width: 520px) {
+  :root:root .kpis.k6, :root:root .kpis.bk, :root:root body.m-desk .kpis.bk { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  :root:root .kpis .kpi.dest { grid-column: auto }
+}
+
+/* --- faixa "Produção de hoje" --- */
+:root:root .modo { --mt: var(--nv-ok-fg); background: var(--nv-ok-bg); background-image: none; border: 0; box-shadow: none; color: var(--ink); border-radius: 14px }
+:root:root .modo.hist { --mt: var(--nv-info-fg); background: var(--nv-info-bg) }
+:root:root .modo.sync-warn { --mt: var(--nv-warn-fg); background: var(--nv-warn-bg) }
+:root:root .modo.sync-bad { --mt: var(--nv-bad-fg); background: var(--nv-bad-bg) }
+:root:root .modo .mi .i, :root:root .modo .mt b, :root:root .modo b { color: var(--ink) }
+:root:root .modo .mi .i { color: var(--mt) }
+:root:root .modo .mt .up, :root:root .modo span.up, :root:root .modo.sync-warn .up, :root:root .modo.sync-bad .up { color: var(--muted) }
+:root:root .modo .mt .up em { color: var(--ink) }
+:root:root .modo button { color: var(--ink) }
+:root:root .modo .dot, :root:root .modo.hist .dot, :root:root .modo.sync-warn .dot, :root:root .modo.sync-bad .dot { background: var(--mt); box-shadow: none }
+:root:root .modo .live { background: var(--nv-ok-solid); color: var(--nv-ok-on); box-shadow: none }
+:root:root .modo.hist .live { background: var(--nv-info-solid); color: var(--nv-info-on) }
+:root:root .modo.sync-warn .live { background: var(--nv-warn-solid); color: var(--nv-warn-on) }
+:root:root .modo.sync-bad .live { background: var(--nv-bad-solid); color: var(--nv-bad-on) }
+
+/* --- tabela: cabeçalho discreto, valor de Concluídos em pílula, barra lateral com a situação da linha --- */
+:root:root .table { background: var(--surface); background-image: none; border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: none; overflow: hidden }
+:root:root .thead { background: var(--surface2); background-image: none; border-radius: 0; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; min-height: 48px }
+:root:root .thead .rb, :root:root .thead .th, :root:root .thead .tec, :root:root .thead .th.on { color: var(--muted) }
+:root:root .thead .th.on { color: var(--ink) }
+:root:root .thead .th .i, :root:root .thead .tec .i { display: none }
+:root:root .grp { background: var(--surface2); border-top: 1px solid var(--line); color: var(--muted) }
+:root:root .grp-btn { color: var(--ink) }
+:root:root .row { border-top: 1px solid var(--line) }
+:root:root .row:hover, :root:root .row:active { background: var(--surface2) }
+:root:root .row::before { top: 0; bottom: 0; width: 4px; border-radius: 0; box-shadow: none }
+:root:root .row.atencao { --lv: var(--nv-bad-solid) }
+:root:root .row.obs { --lv: var(--nv-warn-solid) }
+:root:root .row.normal { --lv: var(--nv-ok-solid) }
+:root:root .row.acima { --lv: var(--nv-info-solid) }
+:root:root .c { color: var(--ink); border-radius: 10px }
+:root:root .c.zero { color: var(--muted); font-weight: 500 }
+:root:root .c.normal, :root:root .c.obs, :root:root .c.atencao, :root:root .c.red, :root:root .c.acima { border: 0; box-shadow: none; background-image: none }
+:root:root .c.normal { background: var(--nv-ok-bg); color: var(--nv-ok-fg) }
+:root:root .c.obs { background: var(--nv-warn-bg); color: var(--nv-warn-fg) }
+:root:root .c.atencao, :root:root .c.red { background: var(--nv-bad-bg); color: var(--nv-bad-fg) }
+:root:root .c.acima { background: var(--nv-info-bg); color: var(--nv-info-fg) }
+:root:root .pl-btn.play { color: var(--nv-ok-fg); filter: none }
+:root:root .pl-btn.parado { color: var(--nv-info-fg); opacity: 1 }
+:root:root .pl-btn.fim { color: var(--nv-info-fg); filter: none }
+:root:root .pl-btn.vazio { color: var(--muted); opacity: 1 }
+:root:root .atr-bdg { background: var(--nv-bad-bg); border-color: transparent; color: var(--nv-bad-fg) }
+:root:root body:not(.tv) .c.mg small.pos { color: var(--nv-ok-fg) }
+:root:root body:not(.tv) .c.mg small.neg { color: var(--nv-bad-fg) }
+
+/* --- barra inferior (celular) --- */
+:root:root .bnav { background: var(--surface); border-top: 1px solid var(--line-strong); box-shadow: none }
+:root:root .bnav button.on { background: var(--nv-info-bg); color: var(--nv-info-fg) }
+
+/* --- cartões e superfícies do Backlog, do Play e dos diálogos: mesma linguagem, sem brilho --- */
+:root:root .bsec, :root:root .ecard, :root:root .os, :root:root .pcard, :root:root .bsel, :root:root .chp, :root:root .fstrip, :root:root .oact, :root:root .opill {
+  background: var(--surface); background-image: none; box-shadow: none; border-color: var(--line-strong);
+}
+:root:root .pcard.fim, :root:root .pcard.cc, :root:root .chp.on, :root:root .ecard.on { background: var(--nv-info-bg); border-color: var(--accent) }
+:root:root .pcard.ag { background: var(--nv-warn-bg); border-color: var(--warn-line) }
+:root:root .pcard .live, :root:root .pcard.cc .live { color: var(--ink) }
+:root:root .pcard .live i, :root:root .pcard.cc .live i { background: var(--nv-ok-solid); box-shadow: none }
+:root:root .pcard.ag .live i { background: var(--nv-warn-solid); box-shadow: none }
+:root:root .pcard.cc .live i { background: var(--nv-info-solid) }
+:root:root .os::before { box-shadow: none }
+:root:root dialog { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--nv-shadow) }
+:root:root dialog::backdrop { background: rgba(5,9,20,.6) }
+:root:root .tema-menu, :root:root .hmenu { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--nv-shadow) }
+
+/* --- login: segue o tema claro/escuro, rótulo acima do campo, erro junto ao campo --- */
+#login { color: var(--ink); background: radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--bg) }
+#login .ln-card { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--nv-shadow); padding: 28px clamp(18px,4vw,30px) 20px; text-align: center }
+#login .ln-logo { width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border: 0; border-radius: 16px; background: var(--accent); color: var(--nv-on-accent); box-shadow: none }
+#login .ln-logo svg { width: 30px; height: 30px }
+#login .ln-logo svg path { stroke: currentColor }
+#login .ln-logo svg path:nth-child(2) { display: none }
+#login .ln-h { color: var(--ink); font-size: clamp(1.5rem,6vw,1.9rem) }
+#login .ln-sub { color: var(--muted); font-size: .95rem; margin: 8px 0 20px }
+#login .ln-grp { text-align: left; margin-top: 14px }
+#login .ln-grp label { display: block; margin: 0 0 6px; font-size: .85rem; font-weight: 700; color: var(--ink) }
+#login .ln-field { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 6px 0 14px; border: 1.5px solid var(--nv-border); border-radius: 12px; background: var(--surface); box-shadow: none; transition: border-color .15s, box-shadow .15s }
+#login .ln-field + .ln-field { margin-top: 0 }
+#login .ln-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent) }
+#login .ln-field:has(input[aria-invalid="true"]) { border-color: var(--nv-bad-fg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-bad-fg) 22%, transparent) }
+#login .ln-ic { width: 20px; height: 20px; color: var(--muted) }
+#login .ln-in { flex: 1; min-width: 0; display: block }
+#login .ln-in input { width: 100%; height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 1rem }
+#login .ln-in input[aria-invalid="true"] { border: 0 !important; box-shadow: none !important }
+#login .ln-in input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 40px var(--surface) inset; caret-color: var(--ink) }
+#login .ln-eye { color: var(--muted); width: 44px; height: 44px; display: grid; place-items: center }
+#login .ln-eye .i { width: 20px; height: 20px }
+#login .ln-eye.on { color: var(--accent) }
+#login .ln-ferr { display: flex; align-items: center; gap: 6px; margin: 6px 2px 0; font-size: .82rem; font-weight: 600; color: var(--nv-bad-fg) }
+#login .ln-ferr::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.5v.01'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.5v.01'/%3E%3C/svg%3E") center/contain no-repeat }
+#login .ln-ferr[hidden] { display: none }
+#login .ln-row { margin-top: 6px }
+#login .ln-keep { color: var(--ink) }
+#login .ln-keep input { border-color: var(--nv-border); background: var(--surface) }
+#login .ln-keep input:checked { background: var(--accent); border-color: var(--accent) }
+#login .ln-forgot { color: var(--nv-link); font-weight: 700 }
+#login .ln-help { background: var(--nv-info-bg); border: 0; color: var(--ink) }
+#login .ln-msg { color: var(--muted) }
+#login .ln-msg.erro { color: var(--nv-bad-fg) }
+#login .ln-msg.ok { color: var(--nv-ok-fg) }
+#login .ln-btn { height: 50px; border: 0; border-radius: 12px; background: var(--accent); background-image: none; color: var(--nv-on-accent); font-weight: 700; box-shadow: none }
+#login .ln-btn:disabled { opacity: .55 }
+#login .ln-foot { color: var(--muted); border-top: 1px solid var(--line) }
+#login .ln-eye:focus-visible, #login .ln-forgot:focus-visible, #login .ln-btn:focus-visible, #login .ln-keep input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+@media (max-width: 520px) { #login .ln-card { padding: 22px 14px 16px } #login .ln-btn { height: 52px } }
+@media print { :root:root .kpi, :root:root .modo, :root:root .table { background: #fff; color: #000; border: 1px solid #999 } :root:root .kpi b, :root:root .kpi span, :root:root .modo b { color: #000 } }
+:root:root .kpi b, :root:root .ecard .ev { text-shadow: none }
+@media (hover: hover) { :root:root .c.clk:hover { filter: none; box-shadow: inset 0 0 0 2px var(--accent) } }
+:root:root .c .nv { color: currentColor; text-shadow: none; filter: none }
+#login .ln-row { flex-wrap: nowrap; gap: 8px }
+#login .ln-keep, #login .ln-forgot { font-size: .88rem; white-space: nowrap }
+#login .ln-keep span { overflow: hidden; text-overflow: ellipsis }
+
+/* --- Backlog: cartões de empresa neutros (sem matiz por empresa) --- */
+:root:root .ecard { color: var(--ink); border: 1px solid var(--line-strong) }
+:root:root .ecard.on { background: var(--nv-info-bg); border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent) }
+:root:root .ecard.on::after { background: var(--accent); box-shadow: none }
+:root:root .ecard .en { color: var(--muted); opacity: 1 }
+:root:root .ecard .ev { color: var(--ink) }
+:root:root .ecard .ea { color: var(--nv-bad-fg) }
+:root:root .ecard .ea .i { color: var(--nv-bad-fg) }
+:root:root .ecard .eb { background: var(--line) }
+:root:root .ecard .eb u { background: var(--accent); box-shadow: none }

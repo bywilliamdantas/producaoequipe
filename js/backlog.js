@@ -298,9 +298,9 @@ function blKpis() {
     ['', 'stack', String(tot), 'OS abertas'],
     ['bad dest', 'alert', String(at), 'Em atraso'],
     ['warn dest', 'percent', tot ? pct1(at / tot * 100) : '0%', 'Taxa de atraso'],
-    ['ok', 'play', String(pl), 'Em play'],
+    ['ok', 'playo', String(pl), 'Em play'],
     ['inst', 'queue', String(fi), 'Sem técnico'],
-    ['pur', 'check', ch == null ? '--' : String(ch), 'Concluídos hoje']
+    ['pur', 'tick', ch == null ? '--' : String(ch), 'Concluídos hoje']
   ];
   const box = $('bKpis'); box.innerHTML = '';
   const temLista = ch != null && (Array.isArray(bl.dados.concluidosHojeItens) || bl.dados.concluidosHojeDet === true);   // Code.gs antigo: só o número, sem clique

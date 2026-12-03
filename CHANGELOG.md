@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 2.3 (03/12/2026): novo visual (só front-end)
+**Design**: fundo e cartões neutros com um único azul de destaque; verde, âmbar e vermelho só onde significam algo (concluído, pendência, gap/atraso), em fundo suave com texto escuro (claro no tema escuro). **[substituído]** os blocos coloridos fortes, o brilho (glow) e o laranja da marca. KPIs: ícone em círculo, número grande e rótulo legível; só **Concluídos** e **Gap** (no Backlog, **Em atraso** e **Taxa de atraso**) ficam coloridos; no celular os cards ficam em 3 colunas. Tabela: cabeçalho discreto, Concluídos em pílula colorida e barra lateral com a situação da linha. Os dois temas usam a mesma paleta (tokens `--nv-*` no fim do `styles.css`): texto com 5,6:1 a 17,1:1 no claro e 6,0:1 a 16,2:1 no escuro (mínimo WCAG 4,5:1); bordas de campo com 3,6:1 e 4,3:1 (mínimo 3:1).
+**Login**: passa a respeitar o tema claro/escuro; rótulo acima do campo; erro com ícone junto ao campo.
+**Arquivos**: `styles.css` (seção NOVO VISUAL no fim), `index.html` (login e dois ícones em traço: `i-playo`, `i-tick`), `js/backlog.js` (ícones dos KPIs), `js/tema.js` (cor da barra do navegador), `sw.js` (versão). Nenhum `.gs` mudou: não precisa publicar nova versão do Apps Script. Teste `testes-locais/ui.py` atualizado para a nova regra dos KPIs.
+
 ## 2.2.1 (02/12/2026): Encaminhar achando o contato do técnico
 **Correção**: o botão **Encaminhar** mostrava "Sem contato cadastrado" mesmo com o número na coluna F da aba Técnicos quando o nome do responsável na OS não era idêntico ao da aba (ex.: sobrenome a mais/a menos). `contatosTec` (Backlog.gs) agora tenta o nome idêntico e, se não achar, o técnico com o mesmo primeiro e último nome, só quando houver um único número possível. Nova função `diagnosticoContatos()` para rodar no editor do Apps Script: lista cada responsável das OS abertas e diz se achou o contato e por quê. Só o `Backlog.gs` mudou: publique **nova versão** da implantação.
 

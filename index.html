@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a111f">
+<meta name="theme-color" content="#0a1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>/* aplica o tema antes de pintar a página (sem piscar) */(function(){try{var e=localStorage.getItem("dp_tema")||"auto",c=e==="claro"||(e==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",c?"light":"dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",c?"#eef3fb":"#0a111f")}catch(_){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<script>/* aplica o tema antes de pintar a página (sem piscar) */(function(){try{var e=localStorage.getItem("dp_tema")||"auto",c=e==="claro"||(e==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",c?"light":"dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",c?"#f4f6fb":"#0a1020")}catch(_){document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <title>Produção Parcial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +68,7 @@
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="currentColor" stroke="none"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
 <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7c2 0 3.8.8 5.3 1.9M22 12s-4 7-10 7c-2 0-3.8-.8-5.3-1.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M4 4l16 16"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="i-playo" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.4"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
@@ -93,22 +94,22 @@
       <h1 class="ln-h" id="lgTitulo">Produção Parcial</h1>
       <p class="ln-sub">As informações registradas no sistema não representam valores oficialmente validados para fins de premiação.</p>
 
-      <div class="ln-field">
-        <svg class="i ln-ic" aria-hidden="true"><use href="#i-user"/></svg>
-        <div class="ln-in">
-          <label for="lgUser">Login</label>
-          <input id="lgUser" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-invalid="false">
-          <p class="ln-ferr" id="lgUserErr" hidden></p>
+      <div class="ln-grp">
+        <label for="lgUser">Login</label>
+        <div class="ln-field">
+          <svg class="i ln-ic" aria-hidden="true"><use href="#i-user"/></svg>
+          <div class="ln-in"><input id="lgUser" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-invalid="false"></div>
         </div>
+        <p class="ln-ferr" id="lgUserErr" hidden></p>
       </div>
-      <div class="ln-field">
-        <svg class="i ln-ic" aria-hidden="true"><use href="#i-lock"/></svg>
-        <div class="ln-in">
-          <label for="lgPass">Senha</label>
-          <input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" aria-invalid="false">
-          <p class="ln-ferr" id="lgPassErr" hidden></p>
+      <div class="ln-grp">
+        <label for="lgPass">Senha</label>
+        <div class="ln-field">
+          <svg class="i ln-ic" aria-hidden="true"><use href="#i-lock"/></svg>
+          <div class="ln-in"><input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" aria-invalid="false"></div>
+          <button type="button" class="ln-eye" id="lgEye" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
         </div>
-        <button type="button" class="ln-eye" id="lgEye" aria-label="Mostrar senha" title="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <p class="ln-ferr" id="lgPassErr" hidden></p>
       </div>
 
       <div class="ln-row">
@@ -172,8 +173,8 @@
     <div class="kpi"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span></div>
     <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span></div>
     <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span></div>
-    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b id="kPlay">0</b><span>Play</span></div>
-    <div class="kpi ok dest"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><b id="kConcl">0</b><span>Concluídos</span></div>
+    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span></div>
+    <div class="kpi ok dest"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><b id="kConcl">0</b><span>Concluídos</span></div>
     <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span></div>
   </section>
 
