@@ -340,7 +340,7 @@ function render() {
     rows.appendChild(v);
   }
   // linhas de equipe só na ordenação por supervisor (a padrão); recolher não altera os KPIs, que somam a lista inteira
-  const agrupar = state.ordem === 'sup' && lista.length > 0;
+  const agrupar = state.ordem === 'sup' && lista.length > 0 && !ehTec();
   const temMetaL = lista.some(t => t.metaPer !== undefined);
   let grpAtual = null;
   lista.forEach(t => {

@@ -2529,7 +2529,7 @@ body.sem-vivo .modo .dot, body.sem-vivo .pl-btn.play { animation: none !importan
   body:not(.sem-login) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .blkbtn, .homebtn { display: none; }
   .tvbtn { display: none; }
-  .p-tec .bnav button[data-a="filtro"] { display: none; }}
+  .p-tec.v-blk .bnav button[data-a="filtro"] { display: none; }}
 /* modo TV (Etapa 20) */
 .tvbar, .tv-sair { display: none; }
 body.tv .tvbar { display: flex; align-items: baseline; gap: 20px; position: sticky; top: 0; z-index: 60; padding: 10px 24px; background: var(--surface2); border-bottom: 1px solid var(--line-strong); font-size: 1.4rem; }
@@ -3584,3 +3584,35 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
 :root:root .os .os-info > * { align-items: flex-start; text-align: left }
 :root:root .tools .bsel { background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; padding: 0 38px 0 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") }
 :root:root .os .os-info > * { align-items: stretch }
+
+/* Backlog no celular: a busca ocupa a linha inteira; Equipes e Ordenar dividem a linha de baixo (sem espremer a busca) */
+@media (max-width: 520px) {
+  .bwrap .tools { flex-wrap: wrap }
+  .bwrap .tools .search { flex: 1 1 100% }
+  .bwrap .tools .fbtn.beq { flex: 1 1 0; justify-content: center }
+  .bwrap .tools .bsel { flex: 1 1 0; max-width: none; min-width: 0 }
+}
+
+
+/* ===== v4.3: ajustes do acesso do técnico ===== */
+/* ícone do Backlog / Minhas OS: as duas camadas (igual ao botão da barra inferior) em todos os perfis */
+:root:root #blk .logo svg path:nth-child(2) { display: inline }
+/* técnico: sem Encaminhar, Copiar nem Exportar CSV; sem comparativo por empresa */
+.p-tec .os-env, .p-tec .os-cp, .p-tec #bCsv, .p-tec .enc, .p-tec #bEnc, .p-tec #bEncP,
+.p-tec .bsec[aria-label="Comparativo por empresa"] { display: none !important }
+/* técnico: sem o card Ativos (técnicos); o Gap ocupa a largura do card Concluídos */
+.p-tec .kpis.k6 .kpi:nth-child(3) { display: none }
+:root:root body.p-tec .kpis.k6 { grid-template-columns: minmax(0,1.6fr) minmax(0,1.6fr) repeat(3,minmax(0,1fr)) }
+:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { grid-column: 1/-1 }
+:root:root body.p-tec .kpi.gap { padding: 16px 18px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center }
+:root:root body.p-tec .kpi.gap .i { grid-row: 1 / span 3; width: 44px; height: 44px; padding: 10px; margin: 0; border-radius: 50% }
+:root:root body.p-tec .kpi.gap b { font-size: clamp(2.4rem,9vw,3.1rem); line-height: 1; letter-spacing: -.03em }
+:root:root body.p-tec .kpi.gap span { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase }
+:root:root body.p-tec .kpi.gap small { font-size: .9rem }
+@media (max-width: 520px) {
+  /* técnico, celular: o filtro sai da tela e vira botão da barra inferior */
+  .p-tec .wrap .tools { display: none }
+}
+:root:root body.p-tec.m-mob .kpis.k6 { grid-template-columns: repeat(3,minmax(0,1fr)) }
+:root:root body.p-tec.m-mob .kpis.k6 .kpi.hero, :root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { grid-column: 1/-1 }
+:root:root body.p-tec.m-mob .kpis.k6 .kpi:nth-child(n+4) { grid-column: auto }

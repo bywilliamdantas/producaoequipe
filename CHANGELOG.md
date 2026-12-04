@@ -2,10 +2,21 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.3 (03/12/2026): acesso do técnico mais limpo
+**Técnico**: sem os botões Encaminhar, Copiar e Exportar CSV; no Backlog (Minhas OS) só o card **Geral** (sem cards por empresa) e sem o comparativo por empresa; na Produção o card **Ativos** saiu e o **Gap** ocupa a largura do Concluídos; a linha do supervisor (Ativos, Concl., Meta, Gap) deixou de aparecer na lista. No celular o filtro saiu da tela e virou botão da barra inferior, **entre Produção e Backlog** (em todos os perfis a ordem agora é Produção, Filtros/Equipes, Backlog; no computador o filtro continua na tela).
+**Todos os perfis**: o ícone do Backlog / Minhas OS no topo agora mostra as duas camadas, igual ao botão da barra inferior.
+**Manual**: imagens e textos regenerados para essas mudanças.
+**Arquivos**: `index.html`, `styles.css`, `js/backlog.js`, `js/producao.js`, `js/manual-dados.js`, `manual/img/*`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
+## 4.2 (03/12/2026): manual novo, todo atualizado
+**Manual (tela)**: regenerado do zero com o visual atual, para os 4 perfis (coordenador 31 seções, supervisor 30, controlador 27, técnico 22), com bolinhas numeradas ligadas aos passos. Seções novas: Histórico e ranking, Aparência e passeio, Comentários e pedido de troca, Sessões, Auditoria, cartão da OS novo e Equipes.
+**Correção**: no celular, a barra de busca do Backlog não encolhe mais ao lado do botão Equipes e da ordenação (os controles quebram de linha).
+**Gerador**: `testes-locais/manual/` (`servidor-manual.js` com dados fictícios + `gerar_manual.py`) refaz as imagens e o `js/manual-dados.js` quando o visual mudar. Veja `testes-locais/LEIA.txt`.
+**Arquivos**: `js/manual-dados.js`, `manual/img/*`, `styles.css`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 4.1 (03/12/2026): cartão da OS padronizado e botão Equipes
 **Design**: todo cartão de OS segue a mesma ordem: (1) protocolo e as ações Encaminhar e Copiar; (2) etiquetas de empresa, categoria e Em play; (3) cliente; (4) grade **Local / Técnico / Tipo** com rótulo fixo; (5) linha de situação (prazo, status, prioridade). O aviso "Em atraso" não se repete quando o prazo já diz "Atrasada há...". Valores longos viram reticências em vez de invadir o vizinho. **Botão Equipes** com a mesma altura e acabamento da busca e dos filtros (48 px, 52 px no computador); a ordenação voltou a ter a setinha.
 **Arquivos**: `js/backlog.js` (`osCard`), `styles.css`, `sw.js`. Nenhum `.gs` mudou.
-**Em andamento (não incluído)**: gerador do manual novo (`testes-locais/manual/`), ainda sem imagens finais.
 
 ## 4.0 (03/12/2026): gestão (histórico, ranking, comentários, sessões, rotinas) mantendo o Google Planilhas
 **Funcionalidade (tela)**: menu **Histórico e ranking** (14 a 90 dias): KPIs, gráfico diário acessível, tabela por dia/semana/mês, ranking de equipes e técnicos, taxa de reabertura, média por dia útil (fim de semana e aba Feriados fora), tendência e **Exportar CSV** (abre no Excel). Supervisor e coordenador ganham **Sessões** (desconectar alguém); coordenador ganha **Auditoria**. **Aparência**: tamanho do texto e densidade (por aparelho). **Passeio** no primeiro acesso. **Comentários e pedido de troca de técnico** em cada OS (só registro; a troca é feita no sistema de origem). Carregamento com esqueleto.

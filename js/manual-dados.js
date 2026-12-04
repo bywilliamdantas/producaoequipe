@@ -1,4 +1,4 @@
-/* Gerado por t/gen_manual.py: conteúdo do Manual (um passo = uma bolinha numerada na imagem). Não editar à mão. */
+/* Gerado por testes-locais/manual/gerar_manual.py: conteúdo do Manual (um passo = uma bolinha numerada na imagem). Não editar à mão. */
 const MANUAL = {
  "perfis": {
   "coordenador": [
@@ -6,7 +6,9 @@ const MANUAL = {
    "co-trocar",
    "co-menu",
    "co-atualizar",
+   "co-apar",
    "co-prod",
+   "co-lista",
    "co-filtros",
    "co-calend",
    "co-tec",
@@ -15,18 +17,21 @@ const MANUAL = {
    "co-mais",
    "co-alerta",
    "co-exportar",
+   "co-hist",
    "co-tv",
    "co-btop",
    "co-bkpis",
    "co-bprios",
    "co-blista",
    "co-bos",
+   "co-bcom",
    "co-benc",
    "co-bprio",
    "co-bencp",
    "co-beq",
    "co-bconcl",
    "co-acess",
+   "co-audit",
    "co-contatos"
   ],
   "supervisor": [
@@ -34,7 +39,9 @@ const MANUAL = {
    "su-trocar",
    "su-menu",
    "su-atualizar",
+   "su-apar",
    "su-prod",
+   "su-lista",
    "su-filtros",
    "su-calend",
    "su-tec",
@@ -43,12 +50,14 @@ const MANUAL = {
    "su-mais",
    "su-alerta",
    "su-exportar",
+   "su-hist",
    "su-tv",
    "su-btop",
    "su-bkpis",
    "su-bprios",
    "su-blista",
    "su-bos",
+   "su-bcom",
    "su-benc",
    "su-bprio",
    "su-bencp",
@@ -62,7 +71,9 @@ const MANUAL = {
    "ct-trocar",
    "ct-menu",
    "ct-atualizar",
+   "ct-apar",
    "ct-prod",
+   "ct-lista",
    "ct-filtros",
    "ct-calend",
    "ct-tec",
@@ -71,12 +82,14 @@ const MANUAL = {
    "ct-mais",
    "ct-alerta",
    "ct-exportar",
+   "ct-hist",
    "ct-tv",
    "ct-btop",
    "ct-bkpis",
    "ct-bprios",
    "ct-blista",
    "ct-bos",
+   "ct-bcom",
    "ct-benc",
    "ct-bprio",
    "ct-bencp",
@@ -87,18 +100,22 @@ const MANUAL = {
    "te-trocar",
    "te-menu",
    "te-atualizar",
+   "te-apar",
    "te-prod",
+   "te-lista",
    "te-tec",
    "te-play",
    "te-concl",
    "te-mais",
    "te-exportar",
+   "te-hist",
    "te-tv",
    "te-btop",
    "te-bkpis",
    "te-bprios",
    "te-blista",
    "te-bos",
+   "te-bcom",
    "te-bprio",
    "te-bconcl"
   ]
@@ -117,32 +134,32 @@ const MANUAL = {
    ],
    "passos": [
     "Digite seu **usuário**.",
-    "Digite sua **senha**. O olho, ao lado, mostra ou esconde o que foi digitado.",
+    "Digite sua **senha**.",
+    "O **olho** mostra ou esconde o que foi digitado.",
     "Marque **Manter conectado** apenas em aparelho seu.",
-    "Toque em **Entrar**.",
     "**Esqueceu a senha?** Toque aqui para ver como pedir uma nova.",
-    "Se esqueceu a senha, peça ao seu supervisor (ou ao coordenador). Ele gera uma **senha temporária**, mostrada uma única vez."
+    "Peça ao seu supervisor (ou ao coordenador): ele gera uma **senha temporária**, mostrada uma única vez.",
+    "Toque em **Entrar**."
    ],
    "dica": "Em computador ou celular de uso coletivo, não marque Manter conectado e use **Sair** ao terminar."
   },
   "co-trocar": {
    "grupo": "Primeiros passos",
    "t": "Primeiro acesso e senha temporária",
-   "intro": "Depois que a senha é redefinida, o sistema pede uma senha nova no primeiro acesso.",
+   "intro": "Depois de uma redefinição, o sistema pede uma senha nova antes de mostrar qualquer dado.",
    "imgs": [
     {
      "f": "comum-trocar.webp",
-     "leg": "Troca de senha no primeiro acesso",
-     "alt": "Troca de senha no primeiro acesso (coordenador)"
+     "leg": "Troca de senha",
+     "alt": "Troca de senha (coordenador)"
     }
    ],
    "passos": [
-    "Digite a **senha temporária** que você recebeu.",
-    "Escolha a **nova senha**: no mínimo 8 caracteres, com letras e números.",
+    "Digite a **senha atual** (a temporária que você recebeu).",
+    "Escolha a **nova senha**: mínimo de 8 caracteres, com letras e números.",
     "**Repita** a nova senha.",
-    "Toque em **Salvar nova senha**. Se quiser desistir, use **Sair**."
-   ],
-   "dica": "Use uma senha que só você conhece. Ela vale a partir do próximo acesso."
+    "Toque em **Salvar nova senha**. Se preferir, **Sair** volta para a tela de entrada."
+   ]
   },
   "co-menu": {
    "grupo": "Primeiros passos",
@@ -151,59 +168,104 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-menu.webp",
-     "leg": "Menu do canto superior direito",
-     "alt": "Menu do canto superior direito (coordenador)"
+     "leg": "Menu",
+     "alt": "Menu (coordenador)"
     }
    ],
    "passos": [
     "**Quem está logado**: quem já entrou no sistema, o último acesso e a geração de senha temporária.",
     "**Exportar CSV**: baixa a tabela da tela para abrir no Excel.",
     "**Imprimir ou salvar PDF**: abre a impressão; escolha \"Salvar como PDF\" para gerar um arquivo.",
+    "**Histórico e ranking**: produção dos últimos dias, gráfico, ranking e taxa de reabertura.",
+    "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
     "**Backlog**: OS abertas, atrasadas e prioridades.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
+    "**Sobre**: mostra a versão do painel.",
     "**Sair**: encerra o acesso neste aparelho."
    ]
   },
   "co-atualizar": {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
-    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar a opção \"Adicionar à tela inicial\" do navegador.",
+    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar \"Adicionar à tela inicial\" do navegador.",
     "**Atualizar versão:** no menu, carrega a versão mais nova do aplicativo.",
     "**Tema:** no menu, escolha Automático, Claro ou Escuro."
+   ]
+  },
+  "co-apar": {
+   "grupo": "Primeiros passos",
+   "t": "Aparência e passeio inicial",
+   "intro": "Ajustes que valem só para o seu aparelho.",
+   "imgs": [
+    {
+     "f": "comum-apar.webp",
+     "leg": "Aparência",
+     "alt": "Aparência (coordenador)"
+    },
+    {
+     "f": "comum-tour.webp",
+     "leg": "Passeio inicial",
+     "alt": "Passeio inicial (coordenador)"
+    }
+   ],
+   "passos": [
+    "**Tamanho do texto**: Normal, Grande ou Muito grande.",
+    "**Densidade da lista**: Compacta mostra mais técnicos de uma vez.",
+    "**Rever o passeio**: repete a apresentação rápida do primeiro acesso.",
+    "No primeiro acesso aparece um **passeio de 3 telas**. **Próximo** avança e **Pular** encerra. Ele não volta a aparecer sozinho."
    ]
   },
   "co-prod": {
    "grupo": "Produção",
    "t": "Produção: visão geral",
-   "intro": "Mostra o resultado do dia por técnico e a produção da equipe.",
+   "intro": "A primeira tela mostra o resultado do dia e a situação de cada técnico.",
    "imgs": [
     {
      "f": "co-prod.webp",
-     "leg": "Tela de Produção",
-     "alt": "Tela de Produção (coordenador)"
+     "leg": "Tela principal",
+     "alt": "Tela principal (coordenador)"
     }
    ],
    "passos": [
-    "**Atualizar** agora. O painel também se atualiza sozinho, no intervalo definido pela empresa.",
-    "**Menu**: exportar, imprimir, Modo TV, Backlog, tema, Manual e Sair.",
-    "**Pesquisar técnico** pelo nome.",
-    "**Filtros**: período, equipes, escala, ordenação e visões salvas.",
-    "**Resumo do período**: técnicos ativos, pendências, instalações, Play, concluídos e o **Gap** (quanto passou ou falta para a meta).",
-    "**Quando os dados foram atualizados**: ao vivo, guardados no aparelho ou sem conexão.",
-    "Toque no **nome do técnico** para ver o detalhe dele.",
-    "**Play**: a atividade que o técnico está executando agora.",
-    "**Concluídos** do técnico: toque para ver a lista de OS."
+    "**Atualizar** os dados agora.",
+    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Pesquisar** um técnico pelo nome.",
+    "**Filtros**: período, equipes, ordem e visões salvas.",
+    "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
+    "**Concluídos** do período contra a meta, com a barra de avanço e quanto falta.",
+    "**Gap**: quanto falta (vermelho) ou sobra (verde) em relação à meta.",
+    "**Ativos**, **Pendências**, **Instalações** e **Play**: os demais números do período.",
+    "Faixa **Produção de hoje**: se os dados são ao vivo e a hora da última atualização."
    ],
-   "dica": "Os números são do sistema, sem validade oficial para premiação."
+   "dica": "O verde significa meta batida, o amarelo atenção e o vermelho abaixo da meta. A cor nunca vem sozinha: sempre há um texto junto."
+  },
+  "co-lista": {
+   "grupo": "Produção",
+   "t": "A lista de técnicos",
+   "intro": "Cada linha é um técnico. Os grupos mostram o total da equipe.",
+   "imgs": [
+    {
+     "f": "co-lista.webp",
+     "leg": "Lista de técnicos",
+     "alt": "Lista de técnicos (coordenador)"
+    }
+   ],
+   "passos": [
+    "**Cabeçalho da equipe**: ativos, concluídos, meta e gap do grupo. Toque para recolher ou abrir.",
+    "**Técnico**: toque no nome para ver o detalhe. Os selos mostram OS em atraso e prioridades na agenda.",
+    "**Meta e Gap** do técnico.",
+    "**Seta**: toque para expandir o resumo de reaberturas, instalações e pendências.",
+    "**Play**: situação do técnico agora (em execução, agendado, agenda concluída ou sem atividade). Toque para ver as OS.",
+    "**Concluídos**: toque no número para ver as OS que o técnico finalizou."
+   ],
+   "dica": "A linha ganha uma faixa colorida na esquerda: verde (meta batida), amarelo (atenção) ou vermelho (abaixo)."
   },
   "co-filtros": {
    "grupo": "Produção",
@@ -212,8 +274,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-filtros.webp",
-     "leg": "Janela de Filtros",
-     "alt": "Janela de Filtros (coordenador)"
+     "leg": "Filtros",
+     "alt": "Filtros (coordenador)"
     }
    ],
    "passos": [
@@ -221,7 +283,7 @@ const MANUAL = {
     "**Supervisores**: marque uma, várias ou todas as equipes.",
     "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
     "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "Toque em **Aplicar** para atualizar a tela, **Limpar** para voltar ao padrão ou **Fechar** para sair sem mudar."
+    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
    ]
   },
   "co-calend": {
@@ -231,8 +293,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-calend.webp",
-     "leg": "Calendário de produção mensal",
-     "alt": "Calendário de produção mensal (coordenador)"
+     "leg": "Calendário",
+     "alt": "Calendário (coordenador)"
     }
    ],
    "passos": [
@@ -266,8 +328,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-play.webp",
-     "leg": "OS em execução e agendadas do técnico",
-     "alt": "OS em execução e agendadas do técnico (coordenador)"
+     "leg": "OS do técnico",
+     "alt": "OS do técnico (coordenador)"
     }
    ],
    "passos": [
@@ -283,13 +345,13 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-concl.webp",
-     "leg": "OS concluídas do técnico",
-     "alt": "OS concluídas do técnico (coordenador)"
+     "leg": "OS concluídas",
+     "alt": "OS concluídas (coordenador)"
     }
    ],
    "passos": [
     "**Fechar**.",
-    "Cada cartão é uma **OS concluída** pelo técnico."
+    "Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro."
    ]
   },
   "co-mais": {
@@ -311,9 +373,15 @@ const MANUAL = {
    "grupo": "Produção",
    "t": "Alerta de meta",
    "intro": "Quando o dia está em andamento, o sistema calcula uma projeção com base no que já foi concluído.",
-   "imgs": [],
+   "imgs": [
+    {
+     "f": "co-alerta.webp",
+     "leg": "Alerta de meta",
+     "alt": "Alerta de meta (coordenador)"
+    }
+   ],
    "passos": [
-    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso amarelo sob o resumo, com os nomes.",
+    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso sob o resumo, com os nomes. Se o navegador permitir, aparece também um botão para ativar notificações enquanto o painel estiver aberto.",
     "O aviso só aparece **depois do horário mínimo** configurado e no período **Hoje**.",
     "Os valores (percentual e horário) são definidos pela empresa na aba **Config**."
    ]
@@ -321,13 +389,38 @@ const MANUAL = {
   "co-exportar": {
    "grupo": "Produção",
    "t": "Exportar e imprimir",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "No **menu**, toque em **Exportar CSV** para baixar a tabela que está na tela. O arquivo abre direto no Excel, em português.",
     "Toque em **Imprimir ou salvar PDF** para imprimir ou gerar um PDF do painel.",
-    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas."
+    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas. Em **Histórico e ranking** há outro CSV, com a série diária e o ranking."
    ]
+  },
+  "co-hist": {
+   "grupo": "Produção",
+   "t": "Histórico e ranking",
+   "intro": "Veja como a produção evoluiu nos últimos dias e quem está na frente.",
+   "imgs": [
+    {
+     "f": "co-hist.webp",
+     "leg": "Histórico",
+     "alt": "Histórico (coordenador)"
+    },
+    {
+     "f": "co-rank.webp",
+     "leg": "Ranking",
+     "alt": "Ranking (coordenador)"
+    }
+   ],
+   "passos": [
+    "Abas: **Histórico** e **Ranking**; supervisor e coordenador também têm **Sessões**, e o coordenador, **Auditoria**.",
+    "**Período**: 14, 30, 60 ou 90 dias.",
+    "**Exportar CSV**: série diária e ranking, para abrir no Excel.",
+    "**Resumo**: total concluído, média por dia útil (fim de semana e feriados ficam de fora), taxa de reabertura e a tendência da segunda metade do período contra a primeira.",
+    "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
+    "**Equipes**: concluídos, técnicos, média por técnico por dia e reaberturas (aparece quando você vê mais de uma equipe).",
+    "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
+   ],
+   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
   },
   "co-tv": {
    "grupo": "Produção",
@@ -342,7 +435,7 @@ const MANUAL = {
    ],
    "passos": [
     "Abra **Menu › Modo TV**. A tela fica cheia e passa sozinha de um painel para o outro.",
-    "Para sair: tecla **Esc**, toque no canto superior direito ou o botão de sair.",
+    "Para sair: tecla **Esc**, toque longo no canto superior direito ou o botão de sair.",
     "Para pausar ou retomar: **Espaço**, **Enter** ou toque na tela."
    ]
   },
@@ -353,31 +446,28 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-btop.webp",
-     "leg": "Tela de Backlog",
-     "alt": "Tela de Backlog (coordenador)"
+     "leg": "Backlog",
+     "alt": "Backlog (coordenador)"
     }
    ],
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas."
+    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
    ]
   },
   "co-bkpis": {
    "grupo": "Backlog",
    "t": "Resumo, pesquisa e filtros",
-   "intro": "",
    "imgs": [
     {
      "f": "co-bkpis.webp",
-     "leg": "Resumo, pesquisa e filtros",
-     "alt": "Resumo, pesquisa e filtros (coordenador)"
+     "leg": "Resumo e filtros",
+     "alt": "Resumo e filtros (coordenador)"
     }
    ],
    "passos": [
-    "**OS abertas**: total da lista. Toque para voltar a ver todas as abertas.",
-    "**Em atraso**, **Em play** e **Sem técnico**: toque para filtrar a lista só por essa situação.",
-    "**Concluídos hoje**: abre as OS encerradas hoje.",
+    "**Em atraso**, **Em play**, **Sem técnico** e **OS abertas**: toque para filtrar a lista só por essa situação.",
     "**Pesquisar** por protocolo, cliente, status ou tipo. Para um campo só: status:atrasada, tipo:instalação.",
     "**Ordenar**: mais atrasadas, prazo mais próximo, mais antigas, mais recentes, cidade ou técnico.",
     "**Situação**: atalhos para filtrar a lista."
@@ -390,32 +480,32 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-bprios.webp",
-     "leg": "Prioridades no Backlog",
-     "alt": "Prioridades no Backlog (coordenador)"
+     "leg": "Prioridades",
+     "alt": "Prioridades (coordenador)"
     }
    ],
    "passos": [
     "**Prioridades**: OS que a operação pediu para tratar primeiro.",
     "**Ver lista**: abre a lista só das OS prioritárias.",
-    "Toque em **Pendentes**, **Atendidas** ou **Sem registro** para ver cada grupo."
+    "Os quadros mostram quantas estão **Pendentes**, **Atendidas** ou **Sem registro**."
    ]
   },
   "co-blista": {
    "grupo": "Backlog",
-   "t": "Lista de OS e ícone de encaminhar",
-   "intro": "",
+   "t": "Lista de OS",
    "imgs": [
     {
      "f": "co-blista.webp",
-     "leg": "Lista de ordens de serviço",
-     "alt": "Lista de ordens de serviço (coordenador)"
+     "leg": "Lista de OS",
+     "alt": "Lista de OS (coordenador)"
     }
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
     "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
     "**Exportar CSV** da lista.",
-    "Cada cartão é uma **OS**. Toque nele para abrir o detalhe.",
+    "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
+    "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
     "**Ícone de avião**: encaminha só essa OS ao WhatsApp do técnico responsável."
    ],
    "dica": "O contato do técnico vem da coluna **Contato** da aba Técnicos. Sem contato, o botão avisa que o técnico não tem número cadastrado."
@@ -423,7 +513,6 @@ const MANUAL = {
   "co-bos": {
    "grupo": "Backlog",
    "t": "Detalhe da OS",
-   "intro": "",
    "imgs": [
     {
      "f": "co-bos.webp",
@@ -433,12 +522,28 @@ const MANUAL = {
    ],
    "passos": [
     "**Situação** da OS: atraso, agendamento, prioridade, play.",
-    "**Mapa**: abre o endereço no mapa.",
-    "**Copiar resumo**: copia o texto padrão da OS.",
-    "**Encaminhar**: envia o mesmo texto pelo WhatsApp do técnico.",
+    "**Ligar**, **Mapa** (abre o endereço), **WhatsApp** do cliente, **Copiar resumo** e **Encaminhar** (envia o mesmo texto ao técnico).",
     "**Dados da OS**: cliente, endereço, abertura, prazo, responsável e equipe.",
     "**Fechar**."
    ]
+  },
+  "co-bcom": {
+   "grupo": "Backlog",
+   "t": "Comentários e pedido de troca",
+   "intro": "Cada OS tem um espaço para anotações da equipe.",
+   "imgs": [
+    {
+     "f": "co-bcom.webp",
+     "leg": "Comentários",
+     "alt": "Comentários (coordenador)"
+    }
+   ],
+   "passos": [
+    "Os **comentários** anteriores aparecem aqui, com quem escreveu e quando.",
+    "Escreva a **observação** (até 400 caracteres).",
+    "**Comentar** grava o texto. **Pedir troca de técnico** grava o pedido para a coordenação."
+   ],
+   "dica": "É só um registro na planilha: a troca de técnico em si continua sendo feita no sistema de origem das OS."
   },
   "co-benc": {
    "grupo": "Backlog",
@@ -447,31 +552,30 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-benc.webp",
-     "leg": "Escolha do técnico para encaminhar",
-     "alt": "Escolha do técnico para encaminhar (coordenador)"
+     "leg": "Escolha do técnico",
+     "alt": "Escolha do técnico (coordenador)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
-   ]
+   ],
+   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
   "co-bprio": {
    "grupo": "Backlog",
    "t": "Ver só as prioridades",
-   "intro": "",
    "imgs": [
     {
      "f": "co-bprio.webp",
-     "leg": "Lista de prioridades",
-     "alt": "Lista de prioridades (coordenador)"
+     "leg": "Só prioridades",
+     "alt": "Só prioridades (coordenador)"
     }
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
     "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
-    "**Voltar às abertas**.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
@@ -482,45 +586,24 @@ const MANUAL = {
    "imgs": [
     {
      "f": "co-bencp.webp",
-     "leg": "Selecionar prioridades por técnico",
-     "alt": "Selecionar prioridades por técnico (coordenador)"
+     "leg": "Prioridades por técnico",
+     "alt": "Prioridades por técnico (coordenador)"
     }
    ],
    "passos": [
     "Cada técnico aparece com as **prioridades** dele.",
-    "**Todas**: marca ou desmarca todas as prioridades do técnico.",
-    "Marque só as OS que quer enviar.",
-    "**Fechar**.",
-    "Toque em **Enviar (n)** no técnico desejado: o WhatsApp abre com o texto pronto."
+    "**Fechar**."
    ],
    "dica": "Se nenhuma OS estiver marcada, o sistema avisa antes de enviar."
-  },
-  "co-bconcl": {
-   "grupo": "Backlog",
-   "t": "Concluídas hoje",
-   "intro": "",
-   "imgs": [
-    {
-     "f": "co-bconcl.webp",
-     "leg": "OS concluídas hoje",
-     "alt": "OS concluídas hoje (coordenador)"
-    }
-   ],
-   "passos": [
-    "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
-    "**Voltar às abertas**.",
-    "Os números passam a mostrar as OS concluídas."
-   ]
   },
   "co-beq": {
    "grupo": "Backlog",
    "t": "Filtrar por equipe",
-   "intro": "",
    "imgs": [
     {
      "f": "co-beq.webp",
-     "leg": "Filtro de equipes no Backlog",
-     "alt": "Filtro de equipes no Backlog (coordenador)"
+     "leg": "Equipes",
+     "alt": "Equipes (coordenador)"
     }
    ],
    "passos": [
@@ -528,10 +611,24 @@ const MANUAL = {
     "**Aplicar** filtra o backlog; **Limpar** volta a todas."
    ]
   },
+  "co-bconcl": {
+   "grupo": "Backlog",
+   "t": "Concluídas hoje",
+   "imgs": [
+    {
+     "f": "co-bconcl.webp",
+     "leg": "Concluídas hoje",
+     "alt": "Concluídas hoje (coordenador)"
+    }
+   ],
+   "passos": [
+    "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
+    "**Voltar às abertas**."
+   ]
+  },
   "co-acess": {
    "grupo": "Administração",
-   "t": "Quem está logado e redefinição de senha",
-   "intro": "",
+   "t": "Quem está logado, sessões e senhas",
    "imgs": [
     {
      "f": "co-acess.webp",
@@ -542,23 +639,43 @@ const MANUAL = {
      "f": "comum-senhatemp.webp",
      "leg": "Senha temporária",
      "alt": "Senha temporária (coordenador)"
+    },
+    {
+     "f": "co-sess.webp",
+     "leg": "Sessões",
+     "alt": "Sessões (coordenador)"
     }
    ],
    "passos": [
-    "**Filtros**: todos, online ou offline.",
+    "**Filtros**: todos, online, offline ou por perfil.",
     "Cada linha mostra a pessoa, o perfil, a equipe e o **último acesso**.",
-    "**Redefinir senha**: gera uma senha temporária para quem esqueceu a senha.",
+    "**Redefinir senha**: gera uma senha temporária para quem esqueceu a senha. O sistema pede confirmação: a senha antiga deixa de valer e a pessoa é desconectada.",
     "**Fechar**.",
     "A senha temporária aparece **uma única vez**.",
     "**Copiar** e passe à pessoa. No primeiro acesso, ela será obrigada a escolher uma senha nova.",
-    "Em **Redefinir senha** o sistema pede confirmação: a senha antiga deixa de valer e a pessoa é desconectada."
+    "Em **Histórico e ranking › Sessões** aparecem as pessoas conectadas agora e quantos aparelhos cada uma usa. **Desconectar** encerra todas as sessões da pessoa (ela entra de novo quando precisar)."
+   ],
+   "dica": "Só dá para redefinir a senha e desconectar pessoas da sua própria equipe."
+  },
+  "co-audit": {
+   "grupo": "Administração",
+   "t": "Auditoria",
+   "intro": "O coordenador vê o registro de quem redefiniu senha e quem desconectou alguém.",
+   "imgs": [
+    {
+     "f": "co-audit.webp",
+     "leg": "Auditoria",
+     "alt": "Auditoria (coordenador)"
+    }
+   ],
+   "passos": [
+    "Cada linha mostra **quando**, **quem**, a **ação** e o **alvo**. A senha nunca é gravada."
    ]
   },
   "co-contatos": {
    "grupo": "Administração",
    "t": "Cadastrar o contato do técnico",
    "intro": "O botão **Encaminhar** usa o número da coluna **Contato** (coluna F) da aba **Técnicos**.",
-   "imgs": [],
    "passos": [
     "Escreva só números: **DDD + número** (mínimo de 10 dígitos). Ex.: 85 99999-1234 ou 85999991234.",
     "O **55** do Brasil é acrescentado automaticamente.",
@@ -579,32 +696,32 @@ const MANUAL = {
    ],
    "passos": [
     "Digite seu **usuário**.",
-    "Digite sua **senha**. O olho, ao lado, mostra ou esconde o que foi digitado.",
+    "Digite sua **senha**.",
+    "O **olho** mostra ou esconde o que foi digitado.",
     "Marque **Manter conectado** apenas em aparelho seu.",
-    "Toque em **Entrar**.",
     "**Esqueceu a senha?** Toque aqui para ver como pedir uma nova.",
-    "Se esqueceu a senha, peça ao seu supervisor (ou ao coordenador). Ele gera uma **senha temporária**, mostrada uma única vez."
+    "Peça ao seu supervisor (ou ao coordenador): ele gera uma **senha temporária**, mostrada uma única vez.",
+    "Toque em **Entrar**."
    ],
    "dica": "Em computador ou celular de uso coletivo, não marque Manter conectado e use **Sair** ao terminar."
   },
   "su-trocar": {
    "grupo": "Primeiros passos",
    "t": "Primeiro acesso e senha temporária",
-   "intro": "Depois que a senha é redefinida, o sistema pede uma senha nova no primeiro acesso.",
+   "intro": "Depois de uma redefinição, o sistema pede uma senha nova antes de mostrar qualquer dado.",
    "imgs": [
     {
      "f": "comum-trocar.webp",
-     "leg": "Troca de senha no primeiro acesso",
-     "alt": "Troca de senha no primeiro acesso (supervisor)"
+     "leg": "Troca de senha",
+     "alt": "Troca de senha (supervisor)"
     }
    ],
    "passos": [
-    "Digite a **senha temporária** que você recebeu.",
-    "Escolha a **nova senha**: no mínimo 8 caracteres, com letras e números.",
+    "Digite a **senha atual** (a temporária que você recebeu).",
+    "Escolha a **nova senha**: mínimo de 8 caracteres, com letras e números.",
     "**Repita** a nova senha.",
-    "Toque em **Salvar nova senha**. Se quiser desistir, use **Sair**."
-   ],
-   "dica": "Use uma senha que só você conhece. Ela vale a partir do próximo acesso."
+    "Toque em **Salvar nova senha**. Se preferir, **Sair** volta para a tela de entrada."
+   ]
   },
   "su-menu": {
    "grupo": "Primeiros passos",
@@ -613,59 +730,104 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-menu.webp",
-     "leg": "Menu do canto superior direito",
-     "alt": "Menu do canto superior direito (supervisor)"
+     "leg": "Menu",
+     "alt": "Menu (supervisor)"
     }
    ],
    "passos": [
     "**Quem está logado**: quem já entrou no sistema, o último acesso e a geração de senha temporária.",
     "**Exportar CSV**: baixa a tabela da tela para abrir no Excel.",
     "**Imprimir ou salvar PDF**: abre a impressão; escolha \"Salvar como PDF\" para gerar um arquivo.",
+    "**Histórico e ranking**: produção dos últimos dias, gráfico, ranking e taxa de reabertura.",
+    "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
     "**Backlog**: OS abertas, atrasadas e prioridades.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
+    "**Sobre**: mostra a versão do painel.",
     "**Sair**: encerra o acesso neste aparelho."
    ]
   },
   "su-atualizar": {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
-    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar a opção \"Adicionar à tela inicial\" do navegador.",
+    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar \"Adicionar à tela inicial\" do navegador.",
     "**Atualizar versão:** no menu, carrega a versão mais nova do aplicativo.",
     "**Tema:** no menu, escolha Automático, Claro ou Escuro."
+   ]
+  },
+  "su-apar": {
+   "grupo": "Primeiros passos",
+   "t": "Aparência e passeio inicial",
+   "intro": "Ajustes que valem só para o seu aparelho.",
+   "imgs": [
+    {
+     "f": "comum-apar.webp",
+     "leg": "Aparência",
+     "alt": "Aparência (supervisor)"
+    },
+    {
+     "f": "comum-tour.webp",
+     "leg": "Passeio inicial",
+     "alt": "Passeio inicial (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Tamanho do texto**: Normal, Grande ou Muito grande.",
+    "**Densidade da lista**: Compacta mostra mais técnicos de uma vez.",
+    "**Rever o passeio**: repete a apresentação rápida do primeiro acesso.",
+    "No primeiro acesso aparece um **passeio de 3 telas**. **Próximo** avança e **Pular** encerra. Ele não volta a aparecer sozinho."
    ]
   },
   "su-prod": {
    "grupo": "Produção",
    "t": "Produção: visão geral",
-   "intro": "Mostra o resultado do dia por técnico e a produção da equipe.",
+   "intro": "A primeira tela mostra o resultado do dia e a situação de cada técnico.",
    "imgs": [
     {
      "f": "su-prod.webp",
-     "leg": "Tela de Produção",
-     "alt": "Tela de Produção (supervisor)"
+     "leg": "Tela principal",
+     "alt": "Tela principal (supervisor)"
     }
    ],
    "passos": [
-    "**Atualizar** agora. O painel também se atualiza sozinho, no intervalo definido pela empresa.",
-    "**Menu**: exportar, imprimir, Modo TV, Backlog, tema, Manual e Sair.",
-    "**Pesquisar técnico** pelo nome.",
-    "**Filtros**: período, equipes, escala, ordenação e visões salvas.",
-    "**Resumo do período**: técnicos ativos, pendências, instalações, Play, concluídos e o **Gap** (quanto passou ou falta para a meta).",
-    "**Quando os dados foram atualizados**: ao vivo, guardados no aparelho ou sem conexão.",
-    "Toque no **nome do técnico** para ver o detalhe dele.",
-    "**Play**: a atividade que o técnico está executando agora.",
-    "**Concluídos** do técnico: toque para ver a lista de OS."
+    "**Atualizar** os dados agora.",
+    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Pesquisar** um técnico pelo nome.",
+    "**Filtros**: período, equipes, ordem e visões salvas.",
+    "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
+    "**Concluídos** do período contra a meta, com a barra de avanço e quanto falta.",
+    "**Gap**: quanto falta (vermelho) ou sobra (verde) em relação à meta.",
+    "**Ativos**, **Pendências**, **Instalações** e **Play**: os demais números do período.",
+    "Faixa **Produção de hoje**: se os dados são ao vivo e a hora da última atualização."
    ],
-   "dica": "Os números são do sistema, sem validade oficial para premiação."
+   "dica": "O verde significa meta batida, o amarelo atenção e o vermelho abaixo da meta. A cor nunca vem sozinha: sempre há um texto junto."
+  },
+  "su-lista": {
+   "grupo": "Produção",
+   "t": "A lista de técnicos",
+   "intro": "Cada linha é um técnico. Os grupos mostram o total da equipe.",
+   "imgs": [
+    {
+     "f": "su-lista.webp",
+     "leg": "Lista de técnicos",
+     "alt": "Lista de técnicos (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Cabeçalho da equipe**: ativos, concluídos, meta e gap do grupo. Toque para recolher ou abrir.",
+    "**Técnico**: toque no nome para ver o detalhe. Os selos mostram OS em atraso e prioridades na agenda.",
+    "**Meta e Gap** do técnico.",
+    "**Seta**: toque para expandir o resumo de reaberturas, instalações e pendências.",
+    "**Play**: situação do técnico agora (em execução, agendado, agenda concluída ou sem atividade). Toque para ver as OS.",
+    "**Concluídos**: toque no número para ver as OS que o técnico finalizou."
+   ],
+   "dica": "A linha ganha uma faixa colorida na esquerda: verde (meta batida), amarelo (atenção) ou vermelho (abaixo)."
   },
   "su-filtros": {
    "grupo": "Produção",
@@ -674,15 +836,15 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-filtros.webp",
-     "leg": "Janela de Filtros",
-     "alt": "Janela de Filtros (supervisor)"
+     "leg": "Filtros",
+     "alt": "Filtros (supervisor)"
     }
    ],
    "passos": [
     "**Período**: hoje (ao vivo), ontem, último dia com dados, 7 dias, mês atual, personalizado ou produção mensal (calendário).",
     "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
     "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "Toque em **Aplicar** para atualizar a tela, **Limpar** para voltar ao padrão ou **Fechar** para sair sem mudar."
+    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
    ]
   },
   "su-calend": {
@@ -692,8 +854,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-calend.webp",
-     "leg": "Calendário de produção mensal",
-     "alt": "Calendário de produção mensal (supervisor)"
+     "leg": "Calendário",
+     "alt": "Calendário (supervisor)"
     }
    ],
    "passos": [
@@ -727,8 +889,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-play.webp",
-     "leg": "OS em execução e agendadas do técnico",
-     "alt": "OS em execução e agendadas do técnico (supervisor)"
+     "leg": "OS do técnico",
+     "alt": "OS do técnico (supervisor)"
     }
    ],
    "passos": [
@@ -744,13 +906,13 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-concl.webp",
-     "leg": "OS concluídas do técnico",
-     "alt": "OS concluídas do técnico (supervisor)"
+     "leg": "OS concluídas",
+     "alt": "OS concluídas (supervisor)"
     }
    ],
    "passos": [
     "**Fechar**.",
-    "Cada cartão é uma **OS concluída** pelo técnico."
+    "Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro."
    ]
   },
   "su-mais": {
@@ -772,9 +934,15 @@ const MANUAL = {
    "grupo": "Produção",
    "t": "Alerta de meta",
    "intro": "Quando o dia está em andamento, o sistema calcula uma projeção com base no que já foi concluído.",
-   "imgs": [],
+   "imgs": [
+    {
+     "f": "su-alerta.webp",
+     "leg": "Alerta de meta",
+     "alt": "Alerta de meta (supervisor)"
+    }
+   ],
    "passos": [
-    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso amarelo sob o resumo, com os nomes.",
+    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso sob o resumo, com os nomes. Se o navegador permitir, aparece também um botão para ativar notificações enquanto o painel estiver aberto.",
     "O aviso só aparece **depois do horário mínimo** configurado e no período **Hoje**.",
     "Os valores (percentual e horário) são definidos pela empresa na aba **Config**."
    ]
@@ -782,13 +950,37 @@ const MANUAL = {
   "su-exportar": {
    "grupo": "Produção",
    "t": "Exportar e imprimir",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "No **menu**, toque em **Exportar CSV** para baixar a tabela que está na tela. O arquivo abre direto no Excel, em português.",
     "Toque em **Imprimir ou salvar PDF** para imprimir ou gerar um PDF do painel.",
-    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas."
+    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas. Em **Histórico e ranking** há outro CSV, com a série diária e o ranking."
    ]
+  },
+  "su-hist": {
+   "grupo": "Produção",
+   "t": "Histórico e ranking",
+   "intro": "Veja como a produção evoluiu nos últimos dias e quem está na frente.",
+   "imgs": [
+    {
+     "f": "su-hist.webp",
+     "leg": "Histórico",
+     "alt": "Histórico (supervisor)"
+    },
+    {
+     "f": "su-rank.webp",
+     "leg": "Ranking",
+     "alt": "Ranking (supervisor)"
+    }
+   ],
+   "passos": [
+    "Abas: **Histórico** e **Ranking**; supervisor e coordenador também têm **Sessões**, e o coordenador, **Auditoria**.",
+    "**Período**: 14, 30, 60 ou 90 dias.",
+    "**Exportar CSV**: série diária e ranking, para abrir no Excel.",
+    "**Resumo**: total concluído, média por dia útil (fim de semana e feriados ficam de fora), taxa de reabertura e a tendência da segunda metade do período contra a primeira.",
+    "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
+    "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
+   ],
+   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
   },
   "su-tv": {
    "grupo": "Produção",
@@ -803,7 +995,7 @@ const MANUAL = {
    ],
    "passos": [
     "Abra **Menu › Modo TV**. A tela fica cheia e passa sozinha de um painel para o outro.",
-    "Para sair: tecla **Esc**, toque no canto superior direito ou o botão de sair.",
+    "Para sair: tecla **Esc**, toque longo no canto superior direito ou o botão de sair.",
     "Para pausar ou retomar: **Espaço**, **Enter** ou toque na tela."
    ]
   },
@@ -814,31 +1006,28 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-btop.webp",
-     "leg": "Tela de Backlog",
-     "alt": "Tela de Backlog (supervisor)"
+     "leg": "Backlog",
+     "alt": "Backlog (supervisor)"
     }
    ],
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas."
+    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
    ]
   },
   "su-bkpis": {
    "grupo": "Backlog",
    "t": "Resumo, pesquisa e filtros",
-   "intro": "",
    "imgs": [
     {
      "f": "su-bkpis.webp",
-     "leg": "Resumo, pesquisa e filtros",
-     "alt": "Resumo, pesquisa e filtros (supervisor)"
+     "leg": "Resumo e filtros",
+     "alt": "Resumo e filtros (supervisor)"
     }
    ],
    "passos": [
-    "**OS abertas**: total da lista. Toque para voltar a ver todas as abertas.",
-    "**Em atraso**, **Em play** e **Sem técnico**: toque para filtrar a lista só por essa situação.",
-    "**Concluídos hoje**: abre as OS encerradas hoje.",
+    "**Em atraso**, **Em play**, **Sem técnico** e **OS abertas**: toque para filtrar a lista só por essa situação.",
     "**Pesquisar** por protocolo, cliente, status ou tipo. Para um campo só: status:atrasada, tipo:instalação.",
     "**Ordenar**: mais atrasadas, prazo mais próximo, mais antigas, mais recentes, cidade ou técnico.",
     "**Situação**: atalhos para filtrar a lista."
@@ -851,32 +1040,32 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-bprios.webp",
-     "leg": "Prioridades no Backlog",
-     "alt": "Prioridades no Backlog (supervisor)"
+     "leg": "Prioridades",
+     "alt": "Prioridades (supervisor)"
     }
    ],
    "passos": [
     "**Prioridades**: OS que a operação pediu para tratar primeiro.",
     "**Ver lista**: abre a lista só das OS prioritárias.",
-    "Toque em **Pendentes**, **Atendidas** ou **Sem registro** para ver cada grupo."
+    "Os quadros mostram quantas estão **Pendentes**, **Atendidas** ou **Sem registro**."
    ]
   },
   "su-blista": {
    "grupo": "Backlog",
-   "t": "Lista de OS e ícone de encaminhar",
-   "intro": "",
+   "t": "Lista de OS",
    "imgs": [
     {
      "f": "su-blista.webp",
-     "leg": "Lista de ordens de serviço",
-     "alt": "Lista de ordens de serviço (supervisor)"
+     "leg": "Lista de OS",
+     "alt": "Lista de OS (supervisor)"
     }
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
     "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
     "**Exportar CSV** da lista.",
-    "Cada cartão é uma **OS**. Toque nele para abrir o detalhe.",
+    "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
+    "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
     "**Ícone de avião**: encaminha só essa OS ao WhatsApp do técnico responsável."
    ],
    "dica": "O contato do técnico vem da coluna **Contato** da aba Técnicos. Sem contato, o botão avisa que o técnico não tem número cadastrado."
@@ -884,7 +1073,6 @@ const MANUAL = {
   "su-bos": {
    "grupo": "Backlog",
    "t": "Detalhe da OS",
-   "intro": "",
    "imgs": [
     {
      "f": "su-bos.webp",
@@ -894,12 +1082,28 @@ const MANUAL = {
    ],
    "passos": [
     "**Situação** da OS: atraso, agendamento, prioridade, play.",
-    "**Mapa**: abre o endereço no mapa.",
-    "**Copiar resumo**: copia o texto padrão da OS.",
-    "**Encaminhar**: envia o mesmo texto pelo WhatsApp do técnico.",
+    "**Ligar**, **Mapa** (abre o endereço), **WhatsApp** do cliente, **Copiar resumo** e **Encaminhar** (envia o mesmo texto ao técnico).",
     "**Dados da OS**: cliente, endereço, abertura, prazo, responsável e equipe.",
     "**Fechar**."
    ]
+  },
+  "su-bcom": {
+   "grupo": "Backlog",
+   "t": "Comentários e pedido de troca",
+   "intro": "Cada OS tem um espaço para anotações da equipe.",
+   "imgs": [
+    {
+     "f": "su-bcom.webp",
+     "leg": "Comentários",
+     "alt": "Comentários (supervisor)"
+    }
+   ],
+   "passos": [
+    "Os **comentários** anteriores aparecem aqui, com quem escreveu e quando.",
+    "Escreva a **observação** (até 400 caracteres).",
+    "**Comentar** grava o texto. **Pedir troca de técnico** grava o pedido para a coordenação."
+   ],
+   "dica": "É só um registro na planilha: a troca de técnico em si continua sendo feita no sistema de origem das OS."
   },
   "su-benc": {
    "grupo": "Backlog",
@@ -908,31 +1112,30 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-benc.webp",
-     "leg": "Escolha do técnico para encaminhar",
-     "alt": "Escolha do técnico para encaminhar (supervisor)"
+     "leg": "Escolha do técnico",
+     "alt": "Escolha do técnico (supervisor)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
-   ]
+   ],
+   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
   "su-bprio": {
    "grupo": "Backlog",
    "t": "Ver só as prioridades",
-   "intro": "",
    "imgs": [
     {
      "f": "su-bprio.webp",
-     "leg": "Lista de prioridades",
-     "alt": "Lista de prioridades (supervisor)"
+     "leg": "Só prioridades",
+     "alt": "Só prioridades (supervisor)"
     }
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
     "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
-    "**Voltar às abertas**.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
@@ -943,28 +1146,24 @@ const MANUAL = {
    "imgs": [
     {
      "f": "su-bencp.webp",
-     "leg": "Selecionar prioridades por técnico",
-     "alt": "Selecionar prioridades por técnico (supervisor)"
+     "leg": "Prioridades por técnico",
+     "alt": "Prioridades por técnico (supervisor)"
     }
    ],
    "passos": [
     "Cada técnico aparece com as **prioridades** dele.",
-    "**Todas**: marca ou desmarca todas as prioridades do técnico.",
-    "Marque só as OS que quer enviar.",
-    "**Fechar**.",
-    "Toque em **Enviar (n)** no técnico desejado: o WhatsApp abre com o texto pronto."
+    "**Fechar**."
    ],
    "dica": "Se nenhuma OS estiver marcada, o sistema avisa antes de enviar."
   },
   "su-beq": {
    "grupo": "Backlog",
    "t": "Filtrar por equipe",
-   "intro": "",
    "imgs": [
     {
      "f": "su-beq.webp",
-     "leg": "Filtro de equipes no Backlog",
-     "alt": "Filtro de equipes no Backlog (supervisor)"
+     "leg": "Equipes",
+     "alt": "Equipes (supervisor)"
     }
    ],
    "passos": [
@@ -975,24 +1174,21 @@ const MANUAL = {
   "su-bconcl": {
    "grupo": "Backlog",
    "t": "Concluídas hoje",
-   "intro": "",
    "imgs": [
     {
      "f": "su-bconcl.webp",
-     "leg": "OS concluídas hoje",
-     "alt": "OS concluídas hoje (supervisor)"
+     "leg": "Concluídas hoje",
+     "alt": "Concluídas hoje (supervisor)"
     }
    ],
    "passos": [
     "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
-    "**Voltar às abertas**.",
-    "Os números passam a mostrar as OS concluídas."
+    "**Voltar às abertas**."
    ]
   },
   "su-acess": {
    "grupo": "Administração",
-   "t": "Quem está logado e redefinição de senha",
-   "intro": "",
+   "t": "Quem está logado, sessões e senhas",
    "imgs": [
     {
      "f": "su-acess.webp",
@@ -1003,23 +1199,28 @@ const MANUAL = {
      "f": "comum-senhatemp.webp",
      "leg": "Senha temporária",
      "alt": "Senha temporária (supervisor)"
+    },
+    {
+     "f": "su-sess.webp",
+     "leg": "Sessões",
+     "alt": "Sessões (supervisor)"
     }
    ],
    "passos": [
-    "**Filtros**: todos, online ou offline.",
+    "**Filtros**: todos, online, offline ou por perfil.",
     "Cada linha mostra a pessoa, o perfil, a equipe e o **último acesso**.",
-    "**Redefinir senha**: gera uma senha temporária para quem esqueceu a senha.",
+    "**Redefinir senha**: gera uma senha temporária para quem esqueceu a senha. O sistema pede confirmação: a senha antiga deixa de valer e a pessoa é desconectada.",
     "**Fechar**.",
     "A senha temporária aparece **uma única vez**.",
     "**Copiar** e passe à pessoa. No primeiro acesso, ela será obrigada a escolher uma senha nova.",
-    "Em **Redefinir senha** o sistema pede confirmação: a senha antiga deixa de valer e a pessoa é desconectada."
-   ]
+    "Em **Histórico e ranking › Sessões** aparecem as pessoas conectadas agora e quantos aparelhos cada uma usa. **Desconectar** encerra todas as sessões da pessoa (ela entra de novo quando precisar)."
+   ],
+   "dica": "Só dá para redefinir a senha e desconectar pessoas da sua própria equipe."
   },
   "su-contatos": {
    "grupo": "Administração",
    "t": "Cadastrar o contato do técnico",
    "intro": "O botão **Encaminhar** usa o número da coluna **Contato** (coluna F) da aba **Técnicos**.",
-   "imgs": [],
    "passos": [
     "Escreva só números: **DDD + número** (mínimo de 10 dígitos). Ex.: 85 99999-1234 ou 85999991234.",
     "O **55** do Brasil é acrescentado automaticamente.",
@@ -1040,32 +1241,32 @@ const MANUAL = {
    ],
    "passos": [
     "Digite seu **usuário**.",
-    "Digite sua **senha**. O olho, ao lado, mostra ou esconde o que foi digitado.",
+    "Digite sua **senha**.",
+    "O **olho** mostra ou esconde o que foi digitado.",
     "Marque **Manter conectado** apenas em aparelho seu.",
-    "Toque em **Entrar**.",
     "**Esqueceu a senha?** Toque aqui para ver como pedir uma nova.",
-    "Se esqueceu a senha, peça ao seu supervisor (ou ao coordenador). Ele gera uma **senha temporária**, mostrada uma única vez."
+    "Peça ao seu supervisor (ou ao coordenador): ele gera uma **senha temporária**, mostrada uma única vez.",
+    "Toque em **Entrar**."
    ],
    "dica": "Em computador ou celular de uso coletivo, não marque Manter conectado e use **Sair** ao terminar."
   },
   "ct-trocar": {
    "grupo": "Primeiros passos",
    "t": "Primeiro acesso e senha temporária",
-   "intro": "Depois que a senha é redefinida, o sistema pede uma senha nova no primeiro acesso.",
+   "intro": "Depois de uma redefinição, o sistema pede uma senha nova antes de mostrar qualquer dado.",
    "imgs": [
     {
      "f": "comum-trocar.webp",
-     "leg": "Troca de senha no primeiro acesso",
-     "alt": "Troca de senha no primeiro acesso (controlador)"
+     "leg": "Troca de senha",
+     "alt": "Troca de senha (controlador)"
     }
    ],
    "passos": [
-    "Digite a **senha temporária** que você recebeu.",
-    "Escolha a **nova senha**: no mínimo 8 caracteres, com letras e números.",
+    "Digite a **senha atual** (a temporária que você recebeu).",
+    "Escolha a **nova senha**: mínimo de 8 caracteres, com letras e números.",
     "**Repita** a nova senha.",
-    "Toque em **Salvar nova senha**. Se quiser desistir, use **Sair**."
-   ],
-   "dica": "Use uma senha que só você conhece. Ela vale a partir do próximo acesso."
+    "Toque em **Salvar nova senha**. Se preferir, **Sair** volta para a tela de entrada."
+   ]
   },
   "ct-menu": {
    "grupo": "Primeiros passos",
@@ -1074,58 +1275,103 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-menu.webp",
-     "leg": "Menu do canto superior direito",
-     "alt": "Menu do canto superior direito (controlador)"
+     "leg": "Menu",
+     "alt": "Menu (controlador)"
     }
    ],
    "passos": [
     "**Exportar CSV**: baixa a tabela da tela para abrir no Excel.",
     "**Imprimir ou salvar PDF**: abre a impressão; escolha \"Salvar como PDF\" para gerar um arquivo.",
+    "**Histórico e ranking**: produção dos últimos dias, gráfico, ranking e taxa de reabertura.",
+    "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
     "**Backlog**: OS abertas, atrasadas e prioridades.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
+    "**Sobre**: mostra a versão do painel.",
     "**Sair**: encerra o acesso neste aparelho."
    ]
   },
   "ct-atualizar": {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
-    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar a opção \"Adicionar à tela inicial\" do navegador.",
+    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar \"Adicionar à tela inicial\" do navegador.",
     "**Atualizar versão:** no menu, carrega a versão mais nova do aplicativo.",
     "**Tema:** no menu, escolha Automático, Claro ou Escuro."
+   ]
+  },
+  "ct-apar": {
+   "grupo": "Primeiros passos",
+   "t": "Aparência e passeio inicial",
+   "intro": "Ajustes que valem só para o seu aparelho.",
+   "imgs": [
+    {
+     "f": "comum-apar.webp",
+     "leg": "Aparência",
+     "alt": "Aparência (controlador)"
+    },
+    {
+     "f": "comum-tour.webp",
+     "leg": "Passeio inicial",
+     "alt": "Passeio inicial (controlador)"
+    }
+   ],
+   "passos": [
+    "**Tamanho do texto**: Normal, Grande ou Muito grande.",
+    "**Densidade da lista**: Compacta mostra mais técnicos de uma vez.",
+    "**Rever o passeio**: repete a apresentação rápida do primeiro acesso.",
+    "No primeiro acesso aparece um **passeio de 3 telas**. **Próximo** avança e **Pular** encerra. Ele não volta a aparecer sozinho."
    ]
   },
   "ct-prod": {
    "grupo": "Produção",
    "t": "Produção: visão geral",
-   "intro": "Mostra o resultado do dia por técnico e a produção da equipe.",
+   "intro": "A primeira tela mostra o resultado do dia e a situação de cada técnico.",
    "imgs": [
     {
      "f": "ct-prod.webp",
-     "leg": "Tela de Produção",
-     "alt": "Tela de Produção (controlador)"
+     "leg": "Tela principal",
+     "alt": "Tela principal (controlador)"
     }
    ],
    "passos": [
-    "**Atualizar** agora. O painel também se atualiza sozinho, no intervalo definido pela empresa.",
-    "**Menu**: exportar, imprimir, Modo TV, Backlog, tema, Manual e Sair.",
-    "**Pesquisar técnico** pelo nome.",
-    "**Filtros**: período, equipes, escala, ordenação e visões salvas.",
-    "**Resumo do período**: técnicos ativos, pendências, instalações, Play, concluídos e o **Gap** (quanto passou ou falta para a meta).",
-    "**Quando os dados foram atualizados**: ao vivo, guardados no aparelho ou sem conexão.",
-    "Toque no **nome do técnico** para ver o detalhe dele.",
-    "**Play**: a atividade que o técnico está executando agora.",
-    "**Concluídos** do técnico: toque para ver a lista de OS."
+    "**Atualizar** os dados agora.",
+    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Pesquisar** um técnico pelo nome.",
+    "**Filtros**: período, equipes, ordem e visões salvas.",
+    "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
+    "**Concluídos** do período contra a meta, com a barra de avanço e quanto falta.",
+    "**Gap**: quanto falta (vermelho) ou sobra (verde) em relação à meta.",
+    "**Ativos**, **Pendências**, **Instalações** e **Play**: os demais números do período.",
+    "Faixa **Produção de hoje**: se os dados são ao vivo e a hora da última atualização."
    ],
-   "dica": "Os números são do sistema, sem validade oficial para premiação."
+   "dica": "O verde significa meta batida, o amarelo atenção e o vermelho abaixo da meta. A cor nunca vem sozinha: sempre há um texto junto."
+  },
+  "ct-lista": {
+   "grupo": "Produção",
+   "t": "A lista de técnicos",
+   "intro": "Cada linha é um técnico. Os grupos mostram o total da equipe.",
+   "imgs": [
+    {
+     "f": "ct-lista.webp",
+     "leg": "Lista de técnicos",
+     "alt": "Lista de técnicos (controlador)"
+    }
+   ],
+   "passos": [
+    "**Cabeçalho da equipe**: ativos, concluídos, meta e gap do grupo. Toque para recolher ou abrir.",
+    "**Técnico**: toque no nome para ver o detalhe. Os selos mostram OS em atraso e prioridades na agenda.",
+    "**Meta e Gap** do técnico.",
+    "**Seta**: toque para expandir o resumo de reaberturas, instalações e pendências.",
+    "**Play**: situação do técnico agora (em execução, agendado, agenda concluída ou sem atividade). Toque para ver as OS.",
+    "**Concluídos**: toque no número para ver as OS que o técnico finalizou."
+   ],
+   "dica": "A linha ganha uma faixa colorida na esquerda: verde (meta batida), amarelo (atenção) ou vermelho (abaixo)."
   },
   "ct-filtros": {
    "grupo": "Produção",
@@ -1134,15 +1380,15 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-filtros.webp",
-     "leg": "Janela de Filtros",
-     "alt": "Janela de Filtros (controlador)"
+     "leg": "Filtros",
+     "alt": "Filtros (controlador)"
     }
    ],
    "passos": [
     "**Período**: hoje (ao vivo), ontem, último dia com dados, 7 dias, mês atual, personalizado ou produção mensal (calendário).",
     "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
     "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "Toque em **Aplicar** para atualizar a tela, **Limpar** para voltar ao padrão ou **Fechar** para sair sem mudar."
+    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
    ]
   },
   "ct-calend": {
@@ -1152,8 +1398,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-calend.webp",
-     "leg": "Calendário de produção mensal",
-     "alt": "Calendário de produção mensal (controlador)"
+     "leg": "Calendário",
+     "alt": "Calendário (controlador)"
     }
    ],
    "passos": [
@@ -1187,8 +1433,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-play.webp",
-     "leg": "OS em execução e agendadas do técnico",
-     "alt": "OS em execução e agendadas do técnico (controlador)"
+     "leg": "OS do técnico",
+     "alt": "OS do técnico (controlador)"
     }
    ],
    "passos": [
@@ -1204,13 +1450,13 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-concl.webp",
-     "leg": "OS concluídas do técnico",
-     "alt": "OS concluídas do técnico (controlador)"
+     "leg": "OS concluídas",
+     "alt": "OS concluídas (controlador)"
     }
    ],
    "passos": [
     "**Fechar**.",
-    "Cada cartão é uma **OS concluída** pelo técnico."
+    "Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro."
    ]
   },
   "ct-mais": {
@@ -1232,9 +1478,15 @@ const MANUAL = {
    "grupo": "Produção",
    "t": "Alerta de meta",
    "intro": "Quando o dia está em andamento, o sistema calcula uma projeção com base no que já foi concluído.",
-   "imgs": [],
+   "imgs": [
+    {
+     "f": "ct-alerta.webp",
+     "leg": "Alerta de meta",
+     "alt": "Alerta de meta (controlador)"
+    }
+   ],
    "passos": [
-    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso amarelo sob o resumo, com os nomes.",
+    "Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso sob o resumo, com os nomes. Se o navegador permitir, aparece também um botão para ativar notificações enquanto o painel estiver aberto.",
     "O aviso só aparece **depois do horário mínimo** configurado e no período **Hoje**.",
     "Os valores (percentual e horário) são definidos pela empresa na aba **Config**."
    ]
@@ -1242,13 +1494,37 @@ const MANUAL = {
   "ct-exportar": {
    "grupo": "Produção",
    "t": "Exportar e imprimir",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "No **menu**, toque em **Exportar CSV** para baixar a tabela que está na tela. O arquivo abre direto no Excel, em português.",
     "Toque em **Imprimir ou salvar PDF** para imprimir ou gerar um PDF do painel.",
-    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas."
+    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas. Em **Histórico e ranking** há outro CSV, com a série diária e o ranking."
    ]
+  },
+  "ct-hist": {
+   "grupo": "Produção",
+   "t": "Histórico e ranking",
+   "intro": "Veja como a produção evoluiu nos últimos dias e quem está na frente.",
+   "imgs": [
+    {
+     "f": "ct-hist.webp",
+     "leg": "Histórico",
+     "alt": "Histórico (controlador)"
+    },
+    {
+     "f": "ct-rank.webp",
+     "leg": "Ranking",
+     "alt": "Ranking (controlador)"
+    }
+   ],
+   "passos": [
+    "Abas: **Histórico** e **Ranking**; supervisor e coordenador também têm **Sessões**, e o coordenador, **Auditoria**.",
+    "**Período**: 14, 30, 60 ou 90 dias.",
+    "**Exportar CSV**: série diária e ranking, para abrir no Excel.",
+    "**Resumo**: total concluído, média por dia útil (fim de semana e feriados ficam de fora), taxa de reabertura e a tendência da segunda metade do período contra a primeira.",
+    "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
+    "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
+   ],
+   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
   },
   "ct-tv": {
    "grupo": "Produção",
@@ -1263,7 +1539,7 @@ const MANUAL = {
    ],
    "passos": [
     "Abra **Menu › Modo TV**. A tela fica cheia e passa sozinha de um painel para o outro.",
-    "Para sair: tecla **Esc**, toque no canto superior direito ou o botão de sair.",
+    "Para sair: tecla **Esc**, toque longo no canto superior direito ou o botão de sair.",
     "Para pausar ou retomar: **Espaço**, **Enter** ou toque na tela."
    ]
   },
@@ -1274,31 +1550,28 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-btop.webp",
-     "leg": "Tela de Backlog",
-     "alt": "Tela de Backlog (controlador)"
+     "leg": "Backlog",
+     "alt": "Backlog (controlador)"
     }
    ],
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas."
+    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
    ]
   },
   "ct-bkpis": {
    "grupo": "Backlog",
    "t": "Resumo, pesquisa e filtros",
-   "intro": "",
    "imgs": [
     {
      "f": "ct-bkpis.webp",
-     "leg": "Resumo, pesquisa e filtros",
-     "alt": "Resumo, pesquisa e filtros (controlador)"
+     "leg": "Resumo e filtros",
+     "alt": "Resumo e filtros (controlador)"
     }
    ],
    "passos": [
-    "**OS abertas**: total da lista. Toque para voltar a ver todas as abertas.",
-    "**Em atraso**, **Em play** e **Sem técnico**: toque para filtrar a lista só por essa situação.",
-    "**Concluídos hoje**: abre as OS encerradas hoje.",
+    "**Em atraso**, **Em play**, **Sem técnico** e **OS abertas**: toque para filtrar a lista só por essa situação.",
     "**Pesquisar** por protocolo, cliente, status ou tipo. Para um campo só: status:atrasada, tipo:instalação.",
     "**Ordenar**: mais atrasadas, prazo mais próximo, mais antigas, mais recentes, cidade ou técnico.",
     "**Situação**: atalhos para filtrar a lista."
@@ -1311,32 +1584,32 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-bprios.webp",
-     "leg": "Prioridades no Backlog",
-     "alt": "Prioridades no Backlog (controlador)"
+     "leg": "Prioridades",
+     "alt": "Prioridades (controlador)"
     }
    ],
    "passos": [
     "**Prioridades**: OS que a operação pediu para tratar primeiro.",
     "**Ver lista**: abre a lista só das OS prioritárias.",
-    "Toque em **Pendentes**, **Atendidas** ou **Sem registro** para ver cada grupo."
+    "Os quadros mostram quantas estão **Pendentes**, **Atendidas** ou **Sem registro**."
    ]
   },
   "ct-blista": {
    "grupo": "Backlog",
-   "t": "Lista de OS e ícone de encaminhar",
-   "intro": "",
+   "t": "Lista de OS",
    "imgs": [
     {
      "f": "ct-blista.webp",
-     "leg": "Lista de ordens de serviço",
-     "alt": "Lista de ordens de serviço (controlador)"
+     "leg": "Lista de OS",
+     "alt": "Lista de OS (controlador)"
     }
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
     "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
     "**Exportar CSV** da lista.",
-    "Cada cartão é uma **OS**. Toque nele para abrir o detalhe.",
+    "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
+    "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
     "**Ícone de avião**: encaminha só essa OS ao WhatsApp do técnico responsável."
    ],
    "dica": "O contato do técnico vem da coluna **Contato** da aba Técnicos. Sem contato, o botão avisa que o técnico não tem número cadastrado."
@@ -1344,7 +1617,6 @@ const MANUAL = {
   "ct-bos": {
    "grupo": "Backlog",
    "t": "Detalhe da OS",
-   "intro": "",
    "imgs": [
     {
      "f": "ct-bos.webp",
@@ -1354,12 +1626,28 @@ const MANUAL = {
    ],
    "passos": [
     "**Situação** da OS: atraso, agendamento, prioridade, play.",
-    "**Mapa**: abre o endereço no mapa.",
-    "**Copiar resumo**: copia o texto padrão da OS.",
-    "**Encaminhar**: envia o mesmo texto pelo WhatsApp do técnico.",
+    "**Ligar**, **Mapa** (abre o endereço), **WhatsApp** do cliente, **Copiar resumo** e **Encaminhar** (envia o mesmo texto ao técnico).",
     "**Dados da OS**: cliente, endereço, abertura, prazo, responsável e equipe.",
     "**Fechar**."
    ]
+  },
+  "ct-bcom": {
+   "grupo": "Backlog",
+   "t": "Comentários e pedido de troca",
+   "intro": "Cada OS tem um espaço para anotações da equipe.",
+   "imgs": [
+    {
+     "f": "ct-bcom.webp",
+     "leg": "Comentários",
+     "alt": "Comentários (controlador)"
+    }
+   ],
+   "passos": [
+    "Os **comentários** anteriores aparecem aqui, com quem escreveu e quando.",
+    "Escreva a **observação** (até 400 caracteres).",
+    "**Comentar** grava o texto. **Pedir troca de técnico** grava o pedido para a coordenação."
+   ],
+   "dica": "É só um registro na planilha: a troca de técnico em si continua sendo feita no sistema de origem das OS."
   },
   "ct-benc": {
    "grupo": "Backlog",
@@ -1368,31 +1656,30 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-benc.webp",
-     "leg": "Escolha do técnico para encaminhar",
-     "alt": "Escolha do técnico para encaminhar (controlador)"
+     "leg": "Escolha do técnico",
+     "alt": "Escolha do técnico (controlador)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
-   ]
+   ],
+   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
   "ct-bprio": {
    "grupo": "Backlog",
    "t": "Ver só as prioridades",
-   "intro": "",
    "imgs": [
     {
      "f": "ct-bprio.webp",
-     "leg": "Lista de prioridades",
-     "alt": "Lista de prioridades (controlador)"
+     "leg": "Só prioridades",
+     "alt": "Só prioridades (controlador)"
     }
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
     "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
-    "**Voltar às abertas**.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
@@ -1403,34 +1690,29 @@ const MANUAL = {
    "imgs": [
     {
      "f": "ct-bencp.webp",
-     "leg": "Selecionar prioridades por técnico",
-     "alt": "Selecionar prioridades por técnico (controlador)"
+     "leg": "Prioridades por técnico",
+     "alt": "Prioridades por técnico (controlador)"
     }
    ],
    "passos": [
     "Cada técnico aparece com as **prioridades** dele.",
-    "**Todas**: marca ou desmarca todas as prioridades do técnico.",
-    "Marque só as OS que quer enviar.",
-    "**Fechar**.",
-    "Toque em **Enviar (n)** no técnico desejado: o WhatsApp abre com o texto pronto."
+    "**Fechar**."
    ],
    "dica": "Se nenhuma OS estiver marcada, o sistema avisa antes de enviar."
   },
   "ct-bconcl": {
    "grupo": "Backlog",
    "t": "Concluídas hoje",
-   "intro": "",
    "imgs": [
     {
      "f": "ct-bconcl.webp",
-     "leg": "OS concluídas hoje",
-     "alt": "OS concluídas hoje (controlador)"
+     "leg": "Concluídas hoje",
+     "alt": "Concluídas hoje (controlador)"
     }
    ],
    "passos": [
     "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
-    "**Voltar às abertas**.",
-    "Os números passam a mostrar as OS concluídas."
+    "**Voltar às abertas**."
    ]
   },
   "te-entrar": {
@@ -1446,32 +1728,32 @@ const MANUAL = {
    ],
    "passos": [
     "Digite seu **usuário**.",
-    "Digite sua **senha**. O olho, ao lado, mostra ou esconde o que foi digitado.",
+    "Digite sua **senha**.",
+    "O **olho** mostra ou esconde o que foi digitado.",
     "Marque **Manter conectado** apenas em aparelho seu.",
-    "Toque em **Entrar**.",
     "**Esqueceu a senha?** Toque aqui para ver como pedir uma nova.",
-    "Se esqueceu a senha, peça ao seu supervisor (ou ao coordenador). Ele gera uma **senha temporária**, mostrada uma única vez."
+    "Peça ao seu supervisor (ou ao coordenador): ele gera uma **senha temporária**, mostrada uma única vez.",
+    "Toque em **Entrar**."
    ],
    "dica": "Em computador ou celular de uso coletivo, não marque Manter conectado e use **Sair** ao terminar."
   },
   "te-trocar": {
    "grupo": "Primeiros passos",
    "t": "Primeiro acesso e senha temporária",
-   "intro": "Depois que a senha é redefinida, o sistema pede uma senha nova no primeiro acesso.",
+   "intro": "Depois de uma redefinição, o sistema pede uma senha nova antes de mostrar qualquer dado.",
    "imgs": [
     {
      "f": "comum-trocar.webp",
-     "leg": "Troca de senha no primeiro acesso",
-     "alt": "Troca de senha no primeiro acesso (tecnico)"
+     "leg": "Troca de senha",
+     "alt": "Troca de senha (tecnico)"
     }
    ],
    "passos": [
-    "Digite a **senha temporária** que você recebeu.",
-    "Escolha a **nova senha**: no mínimo 8 caracteres, com letras e números.",
+    "Digite a **senha atual** (a temporária que você recebeu).",
+    "Escolha a **nova senha**: mínimo de 8 caracteres, com letras e números.",
     "**Repita** a nova senha.",
-    "Toque em **Salvar nova senha**. Se quiser desistir, use **Sair**."
-   ],
-   "dica": "Use uma senha que só você conhece. Ela vale a partir do próximo acesso."
+    "Toque em **Salvar nova senha**. Se preferir, **Sair** volta para a tela de entrada."
+   ]
   },
   "te-menu": {
    "grupo": "Primeiros passos",
@@ -1480,56 +1762,98 @@ const MANUAL = {
    "imgs": [
     {
      "f": "te-menu.webp",
-     "leg": "Menu do canto superior direito",
-     "alt": "Menu do canto superior direito (tecnico)"
+     "leg": "Menu",
+     "alt": "Menu (tecnico)"
     }
    ],
    "passos": [
     "**Exportar CSV**: baixa a tabela da tela para abrir no Excel.",
     "**Imprimir ou salvar PDF**: abre a impressão; escolha \"Salvar como PDF\" para gerar um arquivo.",
+    "**Histórico e ranking**: produção dos últimos dias, gráfico, ranking e taxa de reabertura.",
+    "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
     "**Backlog**: OS abertas, atrasadas e prioridades.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
+    "**Sobre**: mostra a versão do painel.",
     "**Sair**: encerra o acesso neste aparelho."
    ]
   },
   "te-atualizar": {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
-    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar a opção \"Adicionar à tela inicial\" do navegador.",
+    "**Instalar o aplicativo:** quando o navegador permite, aparece **Instalar aplicativo** no menu. Também dá para usar \"Adicionar à tela inicial\" do navegador.",
     "**Atualizar versão:** no menu, carrega a versão mais nova do aplicativo.",
     "**Tema:** no menu, escolha Automático, Claro ou Escuro."
+   ]
+  },
+  "te-apar": {
+   "grupo": "Primeiros passos",
+   "t": "Aparência e passeio inicial",
+   "intro": "Ajustes que valem só para o seu aparelho.",
+   "imgs": [
+    {
+     "f": "comum-apar.webp",
+     "leg": "Aparência",
+     "alt": "Aparência (tecnico)"
+    },
+    {
+     "f": "comum-tour.webp",
+     "leg": "Passeio inicial",
+     "alt": "Passeio inicial (tecnico)"
+    }
+   ],
+   "passos": [
+    "**Tamanho do texto**: Normal, Grande ou Muito grande.",
+    "**Densidade da lista**: Compacta mostra mais técnicos de uma vez.",
+    "**Rever o passeio**: repete a apresentação rápida do primeiro acesso.",
+    "No primeiro acesso aparece um **passeio de 3 telas**. **Próximo** avança e **Pular** encerra. Ele não volta a aparecer sozinho."
    ]
   },
   "te-prod": {
    "grupo": "Produção",
    "t": "Produção: visão geral",
-   "intro": "Mostra o resultado do dia por técnico e a produção da equipe.",
+   "intro": "A primeira tela mostra o resultado do dia e a situação de cada técnico.",
    "imgs": [
     {
      "f": "te-prod.webp",
-     "leg": "Tela de Produção",
-     "alt": "Tela de Produção (tecnico)"
+     "leg": "Tela principal",
+     "alt": "Tela principal (tecnico)"
     }
    ],
    "passos": [
-    "**Atualizar** agora. O painel também se atualiza sozinho, no intervalo definido pela empresa.",
-    "**Menu**: exportar, imprimir, Modo TV, Backlog, tema, Manual e Sair.",
-    "**Resumo do período**: técnicos ativos, pendências, instalações, Play, concluídos e o **Gap** (quanto passou ou falta para a meta).",
-    "**Quando os dados foram atualizados**: ao vivo, guardados no aparelho ou sem conexão.",
-    "Toque no **nome do técnico** para ver o detalhe dele.",
-    "**Play**: a atividade que o técnico está executando agora.",
-    "**Concluídos** do técnico: toque para ver a lista de OS."
+    "**Atualizar** os dados agora.",
+    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Concluídos** do período contra a meta, com a barra de avanço e quanto falta.",
+    "**Gap**: quanto falta (vermelho) ou sobra (verde) em relação à meta.",
+    "Faixa **Produção de hoje**: se os dados são ao vivo e a hora da última atualização."
    ],
-   "dica": "Os números são do sistema, sem validade oficial para premiação."
+   "dica": "O verde significa meta batida, o amarelo atenção e o vermelho abaixo da meta. A cor nunca vem sozinha: sempre há um texto junto."
+  },
+  "te-lista": {
+   "grupo": "Produção",
+   "t": "A lista de técnicos",
+   "intro": "Cada linha é um técnico. Os grupos mostram o total da equipe.",
+   "imgs": [
+    {
+     "f": "te-lista.webp",
+     "leg": "Lista de técnicos",
+     "alt": "Lista de técnicos (tecnico)"
+    }
+   ],
+   "passos": [
+    "**Técnico**: toque no nome para ver o detalhe. Os selos mostram OS em atraso e prioridades na agenda.",
+    "**Meta e Gap** do técnico.",
+    "**Seta**: toque para expandir o resumo de reaberturas, instalações e pendências.",
+    "**Play**: situação do técnico agora (em execução, agendado, agenda concluída ou sem atividade). Toque para ver as OS.",
+    "**Concluídos**: toque no número para ver as OS que o técnico finalizou."
+   ],
+   "dica": "A linha ganha uma faixa colorida na esquerda: verde (meta batida), amarelo (atenção) ou vermelho (abaixo)."
   },
   "te-tec": {
    "grupo": "Produção",
@@ -1555,8 +1879,8 @@ const MANUAL = {
    "imgs": [
     {
      "f": "te-play.webp",
-     "leg": "OS em execução e agendadas do técnico",
-     "alt": "OS em execução e agendadas do técnico (tecnico)"
+     "leg": "OS do técnico",
+     "alt": "OS do técnico (tecnico)"
     }
    ],
    "passos": [
@@ -1571,19 +1895,19 @@ const MANUAL = {
    "imgs": [
     {
      "f": "te-concl.webp",
-     "leg": "OS concluídas do técnico",
-     "alt": "OS concluídas do técnico (tecnico)"
+     "leg": "OS concluídas",
+     "alt": "OS concluídas (tecnico)"
     }
    ],
    "passos": [
     "**Fechar**.",
-    "Cada cartão é uma **OS concluída** pelo técnico."
+    "Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro."
    ]
   },
   "te-mais": {
    "grupo": "Produção",
    "t": "Mais detalhes",
-   "intro": "Abaixo da lista de técnicos há o botão **Mais detalhes**, com o resumo e as comparações.",
+   "intro": "Abaixo da lista de técnicos há o botão **Mais detalhes**, com o resumo da equipe e as comparações.",
    "imgs": [
     {
      "f": "te-mais.webp",
@@ -1592,19 +1916,43 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "**Sua produção**: dias produzidos, concluídos, média por dia, próxima meta e metas atingidas."
+    "**Mais detalhes**: resultado da equipe, técnicos por meta e situação do dia."
    ]
   },
   "te-exportar": {
    "grupo": "Produção",
    "t": "Exportar e imprimir",
-   "intro": "",
-   "imgs": [],
    "passos": [
     "No **menu**, toque em **Exportar CSV** para baixar a tabela que está na tela. O arquivo abre direto no Excel, em português.",
     "Toque em **Imprimir ou salvar PDF** para imprimir ou gerar um PDF do painel.",
-    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas."
+    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas. Em **Histórico e ranking** há outro CSV, com a série diária e o ranking."
    ]
+  },
+  "te-hist": {
+   "grupo": "Produção",
+   "t": "Histórico e ranking",
+   "intro": "Veja como a produção evoluiu nos últimos dias e quem está na frente.",
+   "imgs": [
+    {
+     "f": "te-hist.webp",
+     "leg": "Histórico",
+     "alt": "Histórico (tecnico)"
+    },
+    {
+     "f": "te-rank.webp",
+     "leg": "Ranking",
+     "alt": "Ranking (tecnico)"
+    }
+   ],
+   "passos": [
+    "Abas: **Histórico** e **Ranking**; supervisor e coordenador também têm **Sessões**, e o coordenador, **Auditoria**.",
+    "**Período**: 14, 30, 60 ou 90 dias.",
+    "**Exportar CSV**: série diária e ranking, para abrir no Excel.",
+    "**Resumo**: total concluído, média por dia útil (fim de semana e feriados ficam de fora), taxa de reabertura e a tendência da segunda metade do período contra a primeira.",
+    "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
+    "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
+   ],
+   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
   },
   "te-tv": {
    "grupo": "Produção",
@@ -1619,7 +1967,7 @@ const MANUAL = {
    ],
    "passos": [
     "Abra **Menu › Modo TV**. A tela fica cheia e passa sozinha de um painel para o outro.",
-    "Para sair: tecla **Esc**, toque no canto superior direito ou o botão de sair.",
+    "Para sair: tecla **Esc**, toque longo no canto superior direito ou o botão de sair.",
     "Para pausar ou retomar: **Espaço**, **Enter** ou toque na tela."
    ]
   },
@@ -1630,31 +1978,27 @@ const MANUAL = {
    "imgs": [
     {
      "f": "te-btop.webp",
-     "leg": "Tela de Backlog",
-     "alt": "Tela de Backlog (tecnico)"
+     "leg": "Backlog",
+     "alt": "Backlog (tecnico)"
     }
    ],
    "passos": [
     "**Atualizar** o backlog.",
-    "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas."
+    "**Quando os dados foram atualizados** e a visão atual."
    ]
   },
   "te-bkpis": {
    "grupo": "Backlog",
    "t": "Resumo, pesquisa e filtros",
-   "intro": "",
    "imgs": [
     {
      "f": "te-bkpis.webp",
-     "leg": "Resumo, pesquisa e filtros",
-     "alt": "Resumo, pesquisa e filtros (tecnico)"
+     "leg": "Resumo e filtros",
+     "alt": "Resumo e filtros (tecnico)"
     }
    ],
    "passos": [
-    "**OS abertas**: total da lista. Toque para voltar a ver todas as abertas.",
-    "**Em atraso**, **Em play** e **Sem técnico**: toque para filtrar a lista só por essa situação.",
-    "**Concluídos hoje**: abre as OS encerradas hoje.",
+    "**Em atraso**, **Em play**, **Sem técnico** e **OS abertas**: toque para filtrar a lista só por essa situação.",
     "**Pesquisar** por protocolo, cliente, status ou tipo. Para um campo só: status:atrasada, tipo:instalação.",
     "**Ordenar**: mais atrasadas, prazo mais próximo, mais antigas, mais recentes, cidade ou técnico.",
     "**Situação**: atalhos para filtrar a lista."
@@ -1667,37 +2011,34 @@ const MANUAL = {
    "imgs": [
     {
      "f": "te-bprios.webp",
-     "leg": "Prioridades no Backlog",
-     "alt": "Prioridades no Backlog (tecnico)"
+     "leg": "Prioridades",
+     "alt": "Prioridades (tecnico)"
     }
    ],
    "passos": [
     "**Prioridades**: OS que a operação pediu para tratar primeiro.",
     "**Ver lista**: abre a lista só das OS prioritárias.",
-    "Toque em **Pendentes**, **Atendidas** ou **Sem registro** para ver cada grupo."
+    "Os quadros mostram quantas estão **Pendentes**, **Atendidas** ou **Sem registro**."
    ]
   },
   "te-blista": {
    "grupo": "Backlog",
-   "t": "Lista de OS e ícone de encaminhar",
-   "intro": "",
+   "t": "Lista de OS",
    "imgs": [
     {
      "f": "te-blista.webp",
-     "leg": "Lista de ordens de serviço",
-     "alt": "Lista de ordens de serviço (tecnico)"
+     "leg": "Lista de OS",
+     "alt": "Lista de OS (tecnico)"
     }
    ],
    "passos": [
-    "**Exportar CSV** da lista.",
-    "Cada cartão é uma **OS**. Toque nele para abrir o detalhe."
+    "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe."
    ],
    "dica": "O contato do técnico vem da coluna **Contato** da aba Técnicos. Sem contato, o botão avisa que o técnico não tem número cadastrado."
   },
   "te-bos": {
    "grupo": "Backlog",
    "t": "Detalhe da OS",
-   "intro": "",
    "imgs": [
     {
      "f": "te-bos.webp",
@@ -1707,44 +2048,57 @@ const MANUAL = {
    ],
    "passos": [
     "**Situação** da OS: atraso, agendamento, prioridade, play.",
-    "**Mapa**: abre o endereço no mapa.",
-    "**Copiar resumo**: copia o texto padrão da OS.",
+    "**Ligar**, **Mapa** (abre o endereço), **WhatsApp** do cliente, **Copiar resumo** e **Encaminhar** (envia o mesmo texto ao técnico).",
     "**Dados da OS**: cliente, endereço, abertura, prazo, responsável e equipe.",
     "**Fechar**."
    ]
   },
+  "te-bcom": {
+   "grupo": "Backlog",
+   "t": "Comentários e pedido de troca",
+   "intro": "Cada OS tem um espaço para anotações da equipe.",
+   "imgs": [
+    {
+     "f": "te-bcom.webp",
+     "leg": "Comentários",
+     "alt": "Comentários (tecnico)"
+    }
+   ],
+   "passos": [
+    "Os **comentários** anteriores aparecem aqui, com quem escreveu e quando.",
+    "Escreva a **observação** (até 400 caracteres).",
+    "**Comentar** grava o texto. **Pedir troca de técnico** grava o pedido para a coordenação."
+   ],
+   "dica": "É só um registro na planilha: a troca de técnico em si continua sendo feita no sistema de origem das OS."
+  },
   "te-bprio": {
    "grupo": "Backlog",
    "t": "Ver só as prioridades",
-   "intro": "",
    "imgs": [
     {
      "f": "te-bprio.webp",
-     "leg": "Lista de prioridades",
-     "alt": "Lista de prioridades (tecnico)"
+     "leg": "Só prioridades",
+     "alt": "Só prioridades (tecnico)"
     }
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
-    "**Voltar às abertas**.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
   "te-bconcl": {
    "grupo": "Backlog",
    "t": "Concluídas hoje",
-   "intro": "",
    "imgs": [
     {
      "f": "te-bconcl.webp",
-     "leg": "OS concluídas hoje",
-     "alt": "OS concluídas hoje (tecnico)"
+     "leg": "Concluídas hoje",
+     "alt": "Concluídas hoje (tecnico)"
     }
    ],
    "passos": [
     "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
-    "**Voltar às abertas**.",
-    "Os números passam a mostrar as OS concluídas."
+    "**Voltar às abertas**."
    ]
   }
  }

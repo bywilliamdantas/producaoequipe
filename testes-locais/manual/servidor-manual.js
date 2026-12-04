@@ -42,6 +42,13 @@ set('Prioridades', [['SOLICITANTE', 'SETOR', 'JUSTIFICATIVA', 'RELATO', 'DT REQU
   ['Pedro (Ouvidoria)', 'Ouvidoria', 'Reclamação formal', 'Reclamação registrada no órgão de defesa do consumidor.', dts(menos(0), 8, 40), PROTS[3]],
   ['Carla (Comercial)', 'Comercial', 'Cliente VIP', 'Cliente solicitou prioridade.', dts(menos(2), 15, 10), PROTS[9]]]);
 set('Config', [['Item', 'Valor'], ['Alerta meta limite (%)', 80], ['Alerta meta horario minimo', '11:00']]);
+// sessões abertas (para a tela Sessões e o "online agora"), comentários e auditoria de exemplo
+['ta1:Tec1A1234', 'ta2:Tec2A1234', 'tb1:Tec1B1234', 'tb2:Tec2B1234', 'ctla:CtlA1234'].forEach(x => { const [l, s] = x.split(':'); post({ acao: 'login', login: l, senha: s }); });
+const tkS = post({ acao: 'login', login: 'supa', senha: 'SupA1234' }).token;
+post({ acao: 'comentario', token: tkS, os: PROTS[14], texto: 'Cliente ausente na primeira visita; reagendar para amanhã cedo.' });
+post({ acao: 'comentario', token: tkS, os: PROTS[14], tipo: 'reatribuir', texto: 'Técnico está sem carro hoje, pedir troca.' });
+const iso = n => new Date(Date.now() - n * 3600e3).toISOString();
+set('Auditoria', [['Data/hora', 'Quem', 'Papel', 'Ação', 'Alvo', 'Papel do alvo'], [iso(26), 'RAFAEL MOURA', 'supervisor', 'Redefiniu senha', 'CARLOS SOUZA', 'tecnico'], [iso(5), 'MARINA DUARTE', 'coordenador', 'Redefiniu senha', 'LUCAS VIANA', 'controlador'], [iso(2), 'HELENA PRADO', 'supervisor', 'Encerrou sessões', 'TIAGO NUNES', '']]);
 http.createServer((req, res) => {
   let b = ''; req.on('data', d => b += d); req.on('end', () => {
     let out; try { out = post(JSON.parse(b || '{}')); } catch (e) { out = { ok: false, error: String(e) }; }

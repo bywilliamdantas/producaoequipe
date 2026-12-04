@@ -244,7 +244,7 @@ $('bfForm').addEventListener('submit', () => {
 
 function blEmps() {
   const base = blFiltrar(null, true), box = $('bEmps'); box.innerHTML = '';
-  blEmpresas().forEach(e => {
+  blEmpresas().filter(e => !ehTec() || e === 'GERAL').forEach(e => {
     const l = e === 'GERAL' ? base : base.filter(x => x.emp === e);
     const tot = l.length, at = l.filter(x => x.atr).length, pc = tot ? at / tot * 100 : 0;
     const b = el('button', 'ecard' + (e === 'GERAL' ? ' geral' : '') + (bl.emp === e ? ' on' : '')); b.type = 'button';

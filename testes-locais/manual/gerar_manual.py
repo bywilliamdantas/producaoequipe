@@ -177,20 +177,20 @@ T('tec', 'Produção', 'Detalhe do técnico', 'co su ct te',
   [Frame('{p}-tec', 'Detalhe do técnico', seq(rolar_lista, clicar('.row .tec-btn', '#dlgTec[open]')), [
     St('**Situação** do técnico em relação à meta.', '#tChip'),
     St('**Números do período**: concluídos, instalações, pendências, reaberturas, na agenda, em Play e prioridades.', '#tDet'),
-    St('**Fechar** (canto superior direito).', '#dlgTec .dlg')])])
+    St('**Fechar** (canto superior direito).', '#dlgTec .dlg-x')])])
 
 T('play', 'Produção', 'Play: OS em andamento', 'co su ct te',
   'Mostra o que o técnico está atendendo agora e o que tem agendado.',
   [Frame('{p}-play', 'OS do técnico', seq(rolar_lista, clicar('.row .pl-btn.play', '#dlgPlay[open]')), [
-    St('**Encaminhar**: abre o WhatsApp do técnico com a lista pronta para enviar.', '#dlgPlay .actions .btn >> nth=0', 'co su ct'),
-    St('**Fechar**.', '#pFechar'),
+    St('**Encaminhar**: abre o WhatsApp do técnico com a lista pronta para enviar.', '#dlgPlay .dlg-enc', 'co su ct'),
+    St('**Fechar**.', '#dlgPlay .dlg-x'),
     St('Cada cartão é uma **OS em aberto do técnico**: situação, tipo, protocolo, cliente, cidade e bairro. As marcações Em execução, Agendado, Em atraso e Priorizado aparecem no topo do cartão.', '#pLista > * >> nth=0')])])
 
 T('concl', 'Produção', 'OS concluídas do técnico', 'co su ct te',
   'Lista as OS que o técnico finalizou no período.',
   [Frame('{p}-concl', 'OS concluídas', seq(rolar_lista, clicar('.row [data-c=concl] button', '#dlgConcl[open], dialog[open]')), [
-    St('**Fechar**.', 'dialog[open] .actions .btn'),
-    St('Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro.', 'dialog[open] .dlg >> nth=0')])])
+    St('**Fechar**.', 'dialog[open] .dlg-x'),
+    St('Cada cartão é uma **OS concluída** pelo técnico, com cliente, cidade e bairro.', 'dialog[open] .pcard >> nth=0')])])
 
 T('mais', 'Produção', 'Mais detalhes', 'co su ct te',
   'Abaixo da lista de técnicos há o botão **Mais detalhes**, com o resumo da equipe e as comparações.',
@@ -199,8 +199,8 @@ T('mais', 'Produção', 'Mais detalhes', 'co su ct te',
 
 T('alerta', 'Produção', 'Alerta de meta', 'co su ct',
   'Quando o dia está em andamento, o sistema calcula uma projeção com base no que já foi concluído.',
-  [Frame('{p}-alerta', 'Alerta de meta', nada, [
-    St('Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso sob o resumo, com os nomes. Toque em **Ativar avisos** para receber também uma notificação do navegador enquanto o painel estiver aberto.', '#alertaMeta'),
+  [Frame('{p}-alerta', 'Alerta de meta', seq(js("alertaMetaDesenhar()"), rolar_para('#alertaMeta', 200)), [
+    St('Se a projeção de um técnico ficar abaixo do percentual definido da **Meta I**, aparece um aviso sob o resumo, com os nomes. Se o navegador permitir, aparece também um botão para ativar notificações enquanto o painel estiver aberto.', '#alertaMeta'),
     St('O aviso só aparece **depois do horário mínimo** configurado e no período **Hoje**.'),
     St('Os valores (percentual e horário) são definidos pela empresa na aba **Config**.')])])
 
@@ -267,7 +267,7 @@ T('bos', 'Backlog', 'Detalhe da OS', 'co su ct te', '',
     St('**Situação** da OS: atraso, agendamento, prioridade, play.', '#oChips'),
     St('**Ligar**, **Mapa** (abre o endereço), **WhatsApp** do cliente, **Copiar resumo** e **Encaminhar** (envia o mesmo texto ao técnico).', '#oActs'),
     St('**Dados da OS**: cliente, endereço, abertura, prazo, responsável e equipe.', '#oDet'),
-    St('**Fechar**.', '#oFechar')])])
+    St('**Fechar**.', '#dlgOS .dlg-x')])])
 
 T('bcom', 'Backlog', 'Comentários e pedido de troca', 'co su ct te',
   'Cada OS tem um espaço para anotações da equipe.',
@@ -282,7 +282,7 @@ T('benc', 'Backlog', 'Encaminhar para o técnico (WhatsApp)', 'co su ct',
   [Frame('{p}-benc', 'Escolha do técnico', seq(blk, rolar_para('#bLista', 40), clicar('#bEnc', '#dlgEnc[open]', 600)), [
     St('Cada linha é um **técnico** com a quantidade de OS dele.', '#encLista > * >> nth=0'),
     St('**WhatsApp**: abre a conversa com o técnico com o texto pronto.', '#encLista a, #encLista button >> nth=0'),
-    St('**Fechar**.', '#encFechar')])],
+    St('**Fechar**.', '#dlgEnc .dlg-x')])],
   dica='A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número.')
 
 T('bprio', 'Backlog', 'Ver só as prioridades', 'co su ct te', '',
@@ -295,7 +295,7 @@ T('bencp', 'Backlog', 'Enviar prioridades por técnico', 'co su ct',
   'Se o técnico tem mais de uma prioridade, escolha todas ou só algumas.',
   [Frame('{p}-bencp', 'Prioridades por técnico', seq(blk, rolar_para('#bLista', 40), clicar('#bEncP', '#dlgEnc[open]', 600)), [
     St('Cada técnico aparece com as **prioridades** dele.', '#encLista > * >> nth=0'),
-    St('**Fechar**.', '#encFechar')])],
+    St('**Fechar**.', '#dlgEnc .dlg-x')])],
   dica='Se nenhuma OS estiver marcada, o sistema avisa antes de enviar.')
 
 T('beq', 'Backlog', 'Filtrar por equipe', 'co su',
@@ -315,7 +315,7 @@ T('acess', 'Administração', 'Quem está logado, sessões e senhas', 'co su',
     St('**Filtros**: todos, online, offline ou por perfil.', '#acChips'),
     St('Cada linha mostra a pessoa, o perfil, a equipe e o **último acesso**.', '#acLista .acrow >> nth=0'),
     St('**Redefinir senha**: gera uma senha temporária para quem esqueceu a senha. O sistema pede confirmação: a senha antiga deixa de valer e a pessoa é desconectada.', '#acLista .ac-rd >> nth=0'),
-    St('**Fechar**.', '#acFechar')]),
+    St('**Fechar**.', '#dlgAcess .dlg-x')]),
    Frame('comum-senhatemp', 'Senha temporária', js("document.getElementById('stSub').textContent='Senha temporária de Carlos Souza:'; document.getElementById('stSenha').textContent='K7m2-Qx9P'; document.getElementById('dlgSenhaTemp').showModal()"), [
     St('A senha temporária aparece **uma única vez**.', '#stSenha'),
     St('**Copiar** e passe à pessoa. No primeiro acesso, ela será obrigada a escolher uma senha nova.', '#stCopiar')], comum=True),
@@ -386,10 +386,12 @@ def capturar(b, papel, tela, frame, avisos):
     ctx, pg = novo_login(b, papel)
     try:
         abrir(pg, papel, logar=frame.arq not in ('comum-login',))
+        if 'alerta' in frame.arq:
+            pg.clock.set_fixed_time('2026-12-03T17:30:00Z'); pg.wait_for_timeout(200)
         if frame.arq == 'comum-trocar': pass
         try: frame.setup(pg, papel)
         except Exception as e: avisos.append(f'  - {papel}/{tela.key}: setup falhou: ' + str(e).split(chr(10))[0][:120])
-        pg.wait_for_timeout(350)
+        pg.wait_for_timeout(750)
         manter, caixas, n_int = [], [], 0
         for st in frame.steps:
             if st.roles and papel not in st.roles: continue

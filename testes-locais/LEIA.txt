@@ -3,3 +3,9 @@ Testes feitos fora do Apps Script (dados fictícios):
   node e2e.js     fluxo completo pelo doPost: login, token, bloqueio, migração, redefinição, visões, sair
   node server.js + python3 -m http.server 8080 (na pasta do projeto) + python3 ui.py / ui2.py   navegador real (Playwright)
 Ajuste os caminhos no início de run.js se mover a pasta. Nada aqui vai para o Apps Script nem para o GitHub Pages.
+
+MANUAL (testes-locais/manual/)
+  node testes-locais/manual/servidor-manual.js      (dados fictícios, porta 8788)
+  python3 -m http.server 8080                        (na raiz do projeto)
+  python3 testes-locais/manual/gerar_manual.py [co su ct te] [--so=tela1,tela2]
+  Sem argumentos refaz os 4 perfis e grava js/manual-dados.js e manual/img/.
