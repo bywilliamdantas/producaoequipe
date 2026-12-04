@@ -547,17 +547,16 @@ function osCard(x) {
   const s = sitOS(x), c = catDe(x.cat);
   const r = el('div', 'os ' + s + (x.prio ? ' prio' : '')); r.tabIndex = 0; r.setAttribute('role', 'button');
   r.setAttribute('aria-label', 'OS ' + x.id + ', ' + (x.cli || 'sem cliente') + ', ' + prazoTxt(x));
+  // Padrão do cartão (v4.1): 1) protocolo + ações · 2) etiquetas · 3) cliente · 4) Local / Técnico / Tipo em grade · 5) situação
   const top = el('div', 'os-top');
   top.appendChild(realce(el('span', 'os-id'), '#' + x.id, bt.livre));
-  const p = el('span', 'opill'); p.style.setProperty('--h', c.h); p.innerHTML = ic(c.i); p.appendChild(document.createTextNode(c.n)); top.appendChild(p);
-  if (x.play) { const pl = el('span', 'os-play'); pl.title = 'Em play'; pl.innerHTML = ic('play'); top.appendChild(pl); }
-  const et = el('span', 'etag', x.emp); et.style.setProperty('--h', empH(x.emp)); top.appendChild(et);
+  const acts = el('div', 'os-acts');
   // ícone de encaminhar só esta OS (WhatsApp do técnico responsável)
   const env = el('button', 'os-env'); env.type = 'button'; env.innerHTML = ic('send');
   env.title = 'Encaminhar esta OS pelo WhatsApp'; env.setAttribute('aria-label', 'Encaminhar a OS ' + x.id + ' pelo WhatsApp');
   env.addEventListener('click', e => { e.stopPropagation(); blEncUma(x); });
   env.addEventListener('keydown', e => e.stopPropagation());
-  top.appendChild(env);
+  acts.appendChild(env);
   // copiar o texto padrão da OS (ao lado do enviar)
   const cpb = el('button', 'os-cp'); cpb.type = 'button'; cpb.innerHTML = ic('copy');
   cpb.title = 'Copiar o texto desta OS'; cpb.setAttribute('aria-label', 'Copiar o texto da OS ' + x.id);
@@ -567,17 +566,25 @@ function osCard(x) {
     setTimeout(() => { cpb.innerHTML = ic('copy'); cpb.classList.remove('feito'); cpb.title = 'Copiar o texto desta OS'; }, 1600);
   });
   cpb.addEventListener('keydown', e => e.stopPropagation());
-  top.appendChild(cpb);
+  acts.appendChild(cpb);
+  top.appendChild(acts);
   r.appendChild(top);
+  const tags = el('div', 'os-tags');
+  const et = el('span', 'etag', x.emp); et.style.setProperty('--h', empH(x.emp)); tags.appendChild(et);
+  const p = el('span', 'opill'); p.style.setProperty('--h', c.h); p.innerHTML = ic(c.i); p.appendChild(document.createTextNode(c.n)); tags.appendChild(p);
+  if (x.play) { const pl = el('span', 'os-play'); pl.title = 'Em play'; pl.innerHTML = ic('play'); pl.appendChild(document.createTextNode('Em play')); tags.appendChild(pl); }
+  r.appendChild(tags);
   r.appendChild(realce(el('div', 'os-cli'), x.cli ? tc(x.cli) : 'Cliente não informado', bt.livre));
-  const sub = el('div', 'os-sub'); sub.innerHTML = ic('pin'); sub.appendChild(realce(el('span'), [x.cidN !== 'Sem cidade' ? x.cidN : '', x.bai ? tc(x.bai) : ''].filter(Boolean).join(' · ') || 'Sem endereço', bt.livre)); r.appendChild(sub);
-  r.appendChild(realceVarios(el('div', 'os-tipo'), x.tipo, bt.tipo.concat(bt.livre)));
+  const info = el('div', 'os-info');
+  const sub = el('div', 'os-sub'); sub.innerHTML = ic('pin'); sub.appendChild(realce(el('span'), [x.cidN !== 'Sem cidade' ? x.cidN : '', x.bai ? tc(x.bai) : ''].filter(Boolean).join(' · ') || 'Sem endereço', bt.livre)); info.appendChild(sub);
+  const tec = el('div', 'os-tec' + (x.fila ? ' fila' : '')); tec.innerHTML = ic(x.fila ? 'queue' : 'wrench'); tec.appendChild(realce(el('span'), tecTxt(x), bt.livre)); info.appendChild(tec);
+  info.appendChild(realceVarios(el('div', 'os-tipo'), x.tipo, bt.tipo.concat(bt.livre)));
+  r.appendChild(info);
   const bot = el('div', 'os-bot');
   const tg = el('span', 'tag ' + s); tg.innerHTML = ic(s === 'bad' ? 'alert' : 'clock'); tg.appendChild(document.createTextNode(prazoTxt(x))); bot.appendChild(tg);
   bot.appendChild(realceVarios(el('span', 'tag st'), x.stN, bt.status.concat(bt.livre)));
-  if (x.atr) bot.appendChild(seloAtraso('tag'));
+  if (x.atr && s !== 'bad') bot.appendChild(seloAtraso('tag'));        // quando o prazo já diz "Atrasada há ...", não repete
   if (x.prio) bot.appendChild(seloPrio('tag'));
-  const tec = el('span', 'os-tec' + (x.fila ? ' fila' : '')); tec.innerHTML = ic(x.fila ? 'queue' : 'wrench'); tec.appendChild(realce(el('span'), tecTxt(x), bt.livre)); bot.appendChild(tec);
   r.appendChild(bot);
   const abrir = () => abrirOS(x);
   r.addEventListener('click', abrir);

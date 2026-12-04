@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.1 (03/12/2026): cartão da OS padronizado e botão Equipes
+**Design**: todo cartão de OS segue a mesma ordem: (1) protocolo e as ações Encaminhar e Copiar; (2) etiquetas de empresa, categoria e Em play; (3) cliente; (4) grade **Local / Técnico / Tipo** com rótulo fixo; (5) linha de situação (prazo, status, prioridade). O aviso "Em atraso" não se repete quando o prazo já diz "Atrasada há...". Valores longos viram reticências em vez de invadir o vizinho. **Botão Equipes** com a mesma altura e acabamento da busca e dos filtros (48 px, 52 px no computador); a ordenação voltou a ter a setinha.
+**Arquivos**: `js/backlog.js` (`osCard`), `styles.css`, `sw.js`. Nenhum `.gs` mudou.
+**Em andamento (não incluído)**: gerador do manual novo (`testes-locais/manual/`), ainda sem imagens finais.
+
 ## 4.0 (03/12/2026): gestão (histórico, ranking, comentários, sessões, rotinas) mantendo o Google Planilhas
 **Funcionalidade (tela)**: menu **Histórico e ranking** (14 a 90 dias): KPIs, gráfico diário acessível, tabela por dia/semana/mês, ranking de equipes e técnicos, taxa de reabertura, média por dia útil (fim de semana e aba Feriados fora), tendência e **Exportar CSV** (abre no Excel). Supervisor e coordenador ganham **Sessões** (desconectar alguém); coordenador ganha **Auditoria**. **Aparência**: tamanho do texto e densidade (por aparelho). **Passeio** no primeiro acesso. **Comentários e pedido de troca de técnico** em cada OS (só registro; a troca é feita no sistema de origem). Carregamento com esqueleto.
 **Servidor (novo `Gestao.gs`)**: ações `tendencia`, `comentario`, `sessoes`, `auditoria`; aba **Erros** (todo erro do servidor); `arquivarAntigos` (aba Encerramentos_Arquivo); `backupPlanilha` (pasta no Drive, 8 últimas); `resumoDiarioEmail` (coluna Email nas abas Supervisor/Coordenador); `instalarGatilhos()` agenda tudo. **Publique o Code.gs e o Gestao.gs numa nova versão da implantação** e rode `instalarGatilhos()` uma vez.
