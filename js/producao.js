@@ -77,11 +77,34 @@ function celulaProg(t) {
   } else c.textContent = '–';
   return c;
 }
+/* ----- escala do dia (aba Escala): em período de um dia, só os escalados; "Mostrar todos" traz todo mundo ----- */
+state.escTodos = false;                                     // false = só os escalados (padrão a cada carga da tela)
+const ESC_SIT = { folga: 'FOLGA', dayoff: 'D.O.', ferias: 'FÉRIAS', afast: 'AFASTADO' };
+const ESC_SIT_EXT = { folga: 'Folga', dayoff: 'Day off', ferias: 'Férias', afast: 'Afastado' };
+const escDiaAtivo = () => !!(state.dados && state.dados.escalaDia && !ehTec());
+const escOculto = t => escDiaAtivo() && !state.escTodos && !!t.escFora;
+function escBarDesenhar() {
+  const bar = $('escBar'); if (!bar) return;
+  const d = state.dados, l = escDiaAtivo() ? d.tecnicos.filter(t => t.escFora) : [];
+  bar.hidden = !l.length; bar.innerHTML = ''; if (!l.length) return;
+  const cont = {}; l.forEach(t => { cont[t.escSit] = (cont[t.escSit] || 0) + 1; });
+  const det = Object.keys(ESC_SIT_EXT).filter(k => cont[k]).map(k => cont[k] + ' ' + ESC_SIT_EXT[k].toLowerCase()).join(' · ');
+  const ico = el('span', 'eb-ic'); ico.innerHTML = ic('calcheck'); bar.appendChild(ico);
+  const tx = el('div', 'eb-tx');
+  tx.appendChild(el('b', '', state.escTodos ? 'Mostrando todos os técnicos' : 'Só os escalados em ' + rotEsc(d.escalaDia.data)));
+  tx.appendChild(el('span', '', (state.escTodos ? 'Inclui ' : '') + l.length + (l.length === 1 ? ' fora da escala' : ' fora da escala') + (det ? ' (' + det + ')' : '') + (state.escTodos ? '' : ' fora da lista, dos cards e do Gap')));
+  bar.appendChild(tx);
+  const b = el('button', 'btn eb-btn', state.escTodos ? 'Só escalados' : 'Mostrar todos'); b.type = 'button';
+  b.setAttribute('aria-pressed', String(state.escTodos));
+  b.title = state.escTodos ? 'Voltar a mostrar só os técnicos escalados no dia' : 'Mostrar todos os técnicos, independente da escala';
+  b.onclick = () => { state.escTodos = !state.escTodos; render(); };
+  bar.appendChild(b);
+}
 function listaVisivel() {
   const d = state.dados; if (!d) return [];
   const b = semAcento(state.busca).trim();
   let l = d.tecnicos.filter(t =>
-    (!b || semAcento(t.nome).includes(b)));   // o filtro de equipes é aplicado no servidor
+    (!b || semAcento(t.nome).includes(b)) && !escOculto(t));   // o filtro de equipes é aplicado no servidor; escala do dia aqui
   state.qN = {}; Object.keys(QF).forEach(k => { state.qN[k] = l.filter(QF[k]).length; });   // contagem de cada aba (busca e equipe já aplicadas)
   l = l.filter(QF[state.q] || QF.todos);
   const ordNivel = { atencao: 0, obs: 1, normal: 2, acima: 3 };
@@ -202,7 +225,7 @@ function cartaoOS(p, rotulo, extra) {
   if (p.prio) hd.appendChild(seloPrio('pchip'));
   card.appendChild(hd);
   [['Tipo', p.tipo], ['Protocolo', p.protocolo], ['Cliente', p.cliente], ['Cidade', p.cidade], ['Bairro', p.bairro]].concat(p.tecnico ? [['Técnico', tc(p.tecnico)]] : []).forEach(([k, v]) => {
-    const f = el('div', 'pf'); f.appendChild(el('span', '', k)); f.appendChild(el('b', '', v || '—')); card.appendChild(f);
+    const f = el('div', 'pf'), vb = el('b', '', v || '—'); f.appendChild(el('span', '', k)); f.appendChild(k === 'Protocolo' ? protoCopiavel(vb, v) : vb); card.appendChild(f);
   });
   if (p.prio && p.pr) { const f = el('div', 'pf'); f.appendChild(el('span', '', 'Prioridade')); f.appendChild(el('b', '', prioResumo(p.pr) || 'Pedido de prioridade')); card.appendChild(f); }
   return card;
@@ -277,7 +300,7 @@ function abrirConcluidos(t, opener) {
 }
 $('pFechar').onclick = () => $('dlgPlay').close();
 
-/* ----- filtro de escala / extra (aba Escala_FDS) ----- */
+/* ----- filtro de escala / extra (aba Escala) ----- */
 const DIA_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const rotEsc = iso => { const [y, m, d] = iso.split('-').map(Number); return DIA_SEM[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + pad2(d) + '/' + pad2(m); };
 function escOpcoes() {
@@ -358,12 +381,15 @@ function render() {
   if (d.baseVazia) aviso('A aba Encerramentos ainda não tem dados. Importe o relatório de encerrados.', 'info');
   else aviso('');
 
+  escBarDesenhar();
   const lista = listaVisivel();
   const rows = $('rows'); rows.innerHTML = '';
   if (!lista.length) {
     const filtrado = state.busca || state.sups.length || state.q !== 'todos';
-    const v = el('div', 'vazio', filtrado ? 'Nenhum técnico encontrado.' : state.escala ? 'Ninguém de escala ou extra nesta data.' : 'Nenhum técnico cadastrado.');
+    const ocultos = escDiaAtivo() && !state.escTodos && d.tecnicos.some(t => t.escFora);
+    const v = el('div', 'vazio', filtrado ? 'Nenhum técnico encontrado.' : state.escala ? 'Ninguém de escala ou extra nesta data.' : ocultos ? 'Nenhum técnico escalado neste dia.' : 'Nenhum técnico cadastrado.');
     if (filtrado) { const b = el('button', 'btn vz-btn', 'Limpar busca e filtros'); b.type = 'button'; b.onclick = limparBuscaFiltros; v.appendChild(b); }
+    if (ocultos) { const b = el('button', 'btn vz-btn', 'Mostrar todos os técnicos'); b.type = 'button'; b.onclick = () => { state.escTodos = true; render(); }; v.appendChild(b); }
     rows.appendChild(v);
   }
   // linhas de equipe só na ordenação por supervisor (a padrão); recolher não altera os KPIs, que somam a lista inteira
@@ -399,6 +425,10 @@ function render() {
     if (t.escTipo) {                              // filtro de escala: distingue ESCALA de EXTRA
       const eb = el('span', 'esc-bdg ' + t.escTipo, t.escTipo === 'extra' ? 'EXTRA' : 'ESCALA'); eb.title = t.escCod || '';
       selos.push(eb);
+    }
+    if (ESC_SIT[t.escSit]) {                      // escala do dia: fora da escala (aparece com "Mostrar todos" ou quando trabalhou mesmo assim)
+      const fb = el('span', 'esc-bdg fora', ESC_SIT[t.escSit]); fb.title = ESC_SIT_EXT[t.escSit] + ' na escala' + (t.escDiaCod ? ' (' + t.escDiaCod + ')' : '');
+      selos.push(fb);
     }
     selos.forEach((b, i) => { if (i >= 2) b.classList.add('bdg-x'); nl.appendChild(b); });
     if (selos.length > 2) {
@@ -811,6 +841,7 @@ function abrirTecnico(t, opener) {
   ch.textContent = t.nivel === 'acima' ? 'Acima' : t.nivel === 'normal' ? 'Normal' : t.nivel === 'obs' ? 'Observação' : 'Atenção';
   const dl = $('tDet'); dl.innerHTML = '';
   if (t.escTipo) { dl.appendChild(el('dt', '', 'Escala')); dl.appendChild(el('dd', '', (t.escTipo === 'extra' ? 'Extra' : 'Escala') + (t.escCod ? ' (' + t.escCod + ')' : ''))); }
+  else if (t.escSit) { dl.appendChild(el('dt', '', 'Escala do dia')); dl.appendChild(el('dd', '', t.escSit === 'sem' ? 'Sem registro na aba Escala' : (ESC_SIT_EXT[t.escSit] || (t.escSit === 'extra' ? 'Extra' : 'Trabalho')) + (t.escDiaCod ? ' (' + t.escDiaCod + ')' : ''))); }
   [['Concluídos', t.concl], ['Instalação', t.inst], ['Pendência', t.pend], ['Prest. de contas', t.outros],
    ['Reab. Instalação', t.reabInst], ['Reab. Pendência', t.reabPend], ['Reab. prest. contas', t.reabOutros],
    ['Cancelados', t.cancel], ['Concluídos em atraso', t.atraso],

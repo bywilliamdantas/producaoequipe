@@ -32,7 +32,7 @@ Os `.gs` são arquivos do mesmo projeto do Apps Script (a ordem não importa). O
 - `Config.gs`: `VERSAO`, nomes das abas. `Auth.gs`: `SESSAO_H` (12 h), `SESSAO_LONGA_H` (30 dias), `HASH_ITER`, `TENT_MAX` (5), `TENT_BLOQ_S` (15 min), `SENHA_MIN`. `Acessos.gs`: `ACESSO_GRAVA_S`, `ACESSO_COTA_DIA`.
 
 ## Abas da planilha
-Coordenador, Supervisor, Controlador e Técnicos: nome | vínculo (supervisor / coordenador / CEO) | Login | Senha | Ativo (NÃO = inativo). A migração acrescenta **SenhaHash**, **Sal** e **TrocarSenha**. Encerramentos, Encerramentos_Hoje, Base_Abertos, Metas, Sincronismo, Prioridades, Escala_FDS e **Auditoria** (criada sozinha; quem redefiniu senha de quem, sem a senha).
+Coordenador, Supervisor, Controlador e Técnicos: nome | vínculo (supervisor / coordenador / CEO) | Login | Senha | Ativo (NÃO = inativo). A migração acrescenta **SenhaHash**, **Sal** e **TrocarSenha**. Encerramentos, Encerramentos_Hoje, Base_Abertos, Metas, Sincronismo, Prioridades, Escala e **Auditoria** (criada sozinha; quem redefiniu senha de quem, sem a senha).
 
 ### Aba Config (coluna A = item, coluna B = valor)
 | Item | Padrão | O que faz |
@@ -52,7 +52,7 @@ Linha ausente ou vazia = valor padrão. O cache de configuração dura até 5 mi
 ## Regras
 - **Classificação e níveis**: `classificarOS`, `calcularNivel`, `nivelDia` (Producao.gs). Nível de cor: ▼ atenção, ● observação, ✔ normal, ▲ acima da meta.
 - **Prioridades**: cada linha da aba Prioridades é um pedido; cruzamento por protocolo (só dígitos) com `protocolo_novo` e `Código`. Pendente = ainda na Base_Abertos; atendida = ENCERRAMENTO no dia do pedido ou depois; cancelada; sem registro. Com filtro de equipes, canceladas e sem registro não aparecem (não pertencem a equipe).
-- **Escala**: aba Escala_FDS; EXTRA = extra; TRA = escala só em fim de semana/feriado; FOL/F. ESCALAVEL/F. OBRIGATORIA = folga.
+- **Escala**: aba Escala (todos os dias); T = trabalho, F = folga, D.O. = day off, EXTRA = extra, FÉRIAS, INSS/atestado = afastado. Na produção de um dia a tela mostra só os escalados (botão **Mostrar todos** traz todo mundo); no fim de semana/feriado, T = escala.
 - **Acessos**: online = atividade nos últimos 4 min. Presença agrupada em 4 propriedades, no máximo 1 gravação por ~80 s por usuário, contador diário, intervalo triplica acima de 70% da cota e sextuplica acima de 90%. Com a cota de 50.000 gravações/dia (conta Google comum) cabem ~97 usuários simultâneos o dia todo dentro de 70% da cota; em Workspace (500.000/dia), ~970. Rode `diagnosticoAcessos()`.
 - **Alerta de meta**: projeção linear = concluídos / fração do expediente. Faixa na Produção (supervisor e coordenador) e, se a pessoa aceitar, notificação do navegador (no máximo 1 por técnico por dia).
 - **Atualização**: intervalo por perfil; pausa com a aba oculta, atualiza na hora ao voltar; "Atualizado em HH:MM" sempre visível e selo "Defasado" quando passa de 2 intervalos.

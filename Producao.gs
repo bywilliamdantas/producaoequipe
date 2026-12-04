@@ -272,7 +272,7 @@ function montar(p, a) {
   const escIso = /^\d{4}-\d{2}-\d{2}$/.test(String(p.escala || '')) ? String(p.escala) : '';
   let esc = null, nEsc = 0, nExt = 0;
   if (usr.papel !== 'tecnico') { try { esc = lerEscala(ss); } catch (e) { esc = null; } }     // técnico não usa o filtro de escala
-  const escDia = escIso && esc && esc.ok ? (esc.porDia[escIso] || {}) : null;
+  const escDia = escIso && esc && esc.ok ? (esc.mapaDia(escIso) || {}) : null;
   lerUsuarios(ss, ABA_TEC).forEach(u => {
     if (!u.ativo) return;
     if (usr.papel === 'tecnico' && nomeKey(u.nome) !== nomeKey(usr.nome)) return;
@@ -329,6 +329,10 @@ function montar(p, a) {
   const nDias = sel ? Math.max(1, sel.n) : Math.max(1, Math.round((fim - ini) / 86400000) + 1);
   // período de um dia só (Hoje, Ontem ou início = fim): sem meta por tipo, o nível segue nivelDia
   const diario = per === 'hoje' || per === 'ontem' || !!(ini && fim && isoDia(ini) === isoDia(fim));
+  // escala do dia (aba Escala): num período de um dia só, cada técnico ganha a situação na escala (T, F, D.O. ...)
+  // e quem está de folga / day off / férias / afastado sai da lista padrão da tela (o botão "Mostrar todos" traz de volta)
+  const escDiaIso = diario && !escIso && esc && esc.ok && ini ? isoDia(dia(ini)) : '';
+  const escMapaDia = escDiaIso && esc.temDia(escDiaIso) ? esc.mapaDia(escDiaIso) : null;
   const leve = String(p.leve || '') === '1';   // resposta leve: sem as listas de OS (vêm sob demanda por acao=detalhe)
 
   // comparativo (Etapa 13): concluídos por técnico no dia anterior e no mesmo dia da semana passada (mesma regra de concluídos, aba Encerramentos)
@@ -412,12 +416,17 @@ function montar(p, a) {
     const tk = nomeKey(t.nome);
     const playIt = a ? a.play.map(it => comPrio(it, it.protocolo, pm)) : [];       // OS em execução / agendadas, com a marca de prioridade
     const agIt = a ? a.agenda.map(it => comPrio(it, it.protocolo, pm)) : [];
+    const eD = escMapaDia ? escMapaDia[tk] : null;
+    const escSit = !escMapaDia ? undefined : (eD && eD.t !== 'vazio' ? eD.t : 'sem');      // 'sem' = não está na escala (continua aparecendo)
     const regTec = {
       nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel,
       reabInst: m.reabInst, reabPend: m.reabPend, inst: m.inst, pend: m.pend, concl: m.concl,
       outros: m.outros, reabOutros: m.reabOutros, cancel: m.cancel, atraso: m.atraso,
       nivel: nivel,
       escTipo: t.esc ? t.esc.tp : undefined, escCod: t.esc ? t.esc.cod : undefined,    // só com o filtro de escala ligado
+      escSit: escSit, escDiaCod: eD && eD.c ? eD.c : undefined,                         // escala do dia (só em período de um dia)
+      // fora da escala do dia: folga / D.O. / férias / afastado e sem produção nem OS em play (quem trabalhou continua na lista)
+      escFora: escSit && ESC_FORA[escSit] && !produziu && !playIt.length ? true : undefined,
       metasTipo: metas,                 // [Meta I, II, III, IV] ou null (sem Tipo / Tipo fora da aba Metas)
       metaRef: metaRef,                 // meta diária usada no GAP
       diasProd: diasProd, diasMeta: diasMeta,
@@ -464,6 +473,7 @@ function montar(p, a) {
     prioOk: pm.ok,
     escalaDatas: usr.papel === 'tecnico' || !esc || !esc.ok ? null : escalaDatasEscopo(esc, escopo, ss),      // datas do filtro de escala, contadas só no escopo
     escala: escIso ? { ok: !!(esc && esc.ok), data: escIso, nEscala: nEsc, nExtra: nExt } : null,
+    escalaDia: escMapaDia ? { data: escDiaIso } : null,     // escala do dia aplicada à lista (o front esconde quem está fora)
     metas: { normal: metaN, obs: metaO },
     metaGap: cfg.metaGap,
     metasOk: mt.ok,
@@ -484,7 +494,7 @@ function escalaDatasEscopo(esc, escopo, ss) {
   const nomes = {};
   lerUsuarios(ss, ABA_TEC).forEach(u => { if (u.ativo && escopo.set[nomeKey(u.ref)]) nomes[nomeKey(u.nome)] = 1; });
   return esc.datas.map(d => {
-    let nE = 0, nX = 0; const dia = esc.porDia[d.iso] || {};
+    let nE = 0, nX = 0; const dia = esc.mapaDia(d.iso) || {};
     Object.keys(nomes).forEach(k => { const e = dia[k]; if (!e) return; if (e.t === 'extra') nX++; else if (e.t === 'trab' && d.escala) nE++; });
     return { iso: d.iso, escala: d.escala, nEscala: nE, nExtra: nX };
   });

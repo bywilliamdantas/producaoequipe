@@ -131,11 +131,29 @@ document.querySelectorAll('dialog').forEach(d => {
   bar.appendChild(x); corpo.insertBefore(bar, corpo.firstChild);
 });
 
+/* ----- protocolo copiável: um toque (ou Enter) copia só o número, sem abrir o cartão; mostra "Copiado" por um instante ----- */
+function protoCopiavel(no, id) {
+  const v = String(id == null ? '' : id).trim();
+  if (!v || v === '—') return no;
+  no.classList.add('proto-cp'); no.setAttribute('role', 'button'); no.tabIndex = 0;
+  no.title = 'Toque para copiar o protocolo'; no.setAttribute('aria-label', 'Protocolo ' + v + '. Toque para copiar');
+  const copiar = async e => {
+    e.stopPropagation(); e.preventDefault();
+    if (no._t) return;                                         // já mostrando o retorno do toque anterior
+    const ok = await copiarTexto(v), orig = Array.from(no.childNodes);
+    no.textContent = ok ? 'Copiado ✓' : 'Não copiou'; no.classList.add(ok ? 'copiado' : 'nao');
+    no._t = setTimeout(() => { no.textContent = ''; orig.forEach(n => no.appendChild(n)); no.classList.remove('copiado', 'nao'); no._t = null; }, 1300);
+  };
+  no.addEventListener('click', copiar);
+  no.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') copiar(e); });
+  return no;
+}
+
 /* ----- texto padrão da OS (usado por Copiar e por Encaminhar) e envio pelo WhatsApp -----
    o = { id, tipo, emp, cli, end, bai, cid, pz, st, atr, tec, pr }  (pr = pedido de prioridade, se houver) */
 function osTexto(o) {
   const end = [o.end, o.bai ? tc(o.bai) : '', o.cid ? tc(o.cid) : ''].filter(Boolean).join(', ');
-  const L = ['*OS #' + o.id + '*', ''];
+  const L = ['*OS ' + o.id + '*', ''];
   if (o.atr) L.push('*⚠️ OS EM ATRASO, PRIORIZAR!*', '');     // aviso no topo de toda OS atrasada (Copiar, Encaminhar e lista)
   L.push(
     'Tipo: ' + (o.tipo || '-'),
@@ -225,7 +243,7 @@ function encaminharSelecao(grupos, titulo) {
     const acts = el('div', 'enc-acts'); row.appendChild(acts);
     const cks = g.itens.map((o, i) => {
       const lb = el('label', 'enc-chk'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
-      lb.appendChild(c); lb.appendChild(el('span', 'enc-os', '#' + o.id)); lb.appendChild(el('span', 'enc-cli', o.cli ? tc(o.cli) : 'Cliente não informado'));
+      lb.appendChild(c); lb.appendChild(el('span', 'enc-os', String(o.id))); lb.appendChild(el('span', 'enc-cli', o.cli ? tc(o.cli) : 'Cliente não informado'));
       c.onchange = () => { sel[i] = c.checked; atualiza(); }; lista.appendChild(lb); return c;
     });
     ct.onchange = () => { cks.forEach((c, i) => { c.checked = ct.checked; sel[i] = ct.checked; }); atualiza(); };

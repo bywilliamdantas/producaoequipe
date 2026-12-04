@@ -3700,3 +3700,34 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
   .fsheet .fhead { padding-top: 30px }
   .fsheet .fgrab { display: block; position: absolute; top: 10px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line-strong) }
 }
+
+/* ===== 4.8: escala do dia (aba Escala) e protocolo copiável ===== */
+.escbar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 10px 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2) }
+.escbar[hidden] { display: none }
+.eb-ic { flex: none; display: grid; color: var(--accent) } .eb-ic .i { width: 20px; height: 20px }
+.eb-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3 }
+.eb-tx b { font-size: .86rem; font-weight: 700; color: var(--ink) }
+.eb-tx span { font-size: .76rem; color: var(--muted) }
+:root:root .eb-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: .8rem; font-weight: 700; white-space: nowrap }
+.eb-btn[aria-pressed="true"] { background: var(--accent); color: var(--nv-on-accent, #fff); border-color: var(--accent) }
+@media (pointer: coarse) { :root:root .eb-btn { min-height: 44px } }
+@media (max-width: 520px) { .escbar { flex-wrap: wrap } :root:root .eb-btn { margin-left: auto } }
+body.tv .escbar { display: none }
+.esc-bdg.fora { background: rgba(140,150,170,.16); border-color: var(--line-strong); color: var(--muted) }
+/* protocolo: um toque copia */
+.proto-cp { cursor: copy; border-radius: 6px; text-decoration: underline dotted; text-decoration-color: var(--line-strong); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s }
+.proto-cp:hover { text-decoration-color: var(--accent) }
+.proto-cp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+:root:root .proto-cp.copiado { color: var(--nv-ok-fg, #1a9e5c); text-decoration: none }
+:root:root .proto-cp.nao { color: var(--sem-critico, #d33); text-decoration: none }
+.pf b.proto-cp { display: inline-block }
+/* ===== 4.9: liga/desliga das notificações no menu ===== */
+.hmenu .mi.notifbtn .nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
+.hmenu .mi.notifbtn .nt-tx small { font-size: .74rem; font-weight: 500; color: var(--muted) }
+.hmenu .mi.notifbtn.on .nt-tx small { color: var(--nv-ok-fg, #1a9e5c) }
+.hmenu .mi.notifbtn.bloq .nt-tx small { color: var(--sem-critico, #d33) }
+.nt-sw { flex: none; position: relative; width: 38px; height: 22px; border-radius: 99px; background: var(--line-strong); transition: background .15s }
+.nt-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s }
+.notifbtn.on .nt-sw { background: var(--accent) }
+.notifbtn.on .nt-sw::after { transform: translateX(16px) }
+.notifbtn.bloq .nt-sw { opacity: .45 }

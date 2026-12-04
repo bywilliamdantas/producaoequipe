@@ -32,7 +32,7 @@ if (mqClaro.addEventListener) mqClaro.addEventListener('change', aplicarTema); e
   }));
   document.querySelectorAll('.hmenu').forEach(m => {
     // captura: fecha o menu e devolve o foco ao botão antes da ação do item (o foco volta certo depois dos diálogos)
-    m.addEventListener('click', e => { if (e.target.closest('.mi')) { fechar(false); const b = m.parentElement.querySelector('.menu-btn'); if (b) b.focus({ preventScroll: true }); } }, true);
+    m.addEventListener('click', e => { if (e.target.closest('.mi') && !e.target.closest('.mi-keep')) { fechar(false); const b = m.parentElement.querySelector('.menu-btn'); if (b) b.focus({ preventScroll: true }); } }, true);
     m.addEventListener('keydown', e => {
       const l = itens(m), i = l.indexOf(document.activeElement);
       if (e.key === 'ArrowDown') { e.preventDefault(); l[(i + 1) % l.length].focus(); }

@@ -93,21 +93,54 @@ function tituloAba() {
   document.title = (n ? '(' + n + ') ' : '') + (emBacklog() ? 'Backlog' : 'Produção Parcial');
 }
 const NOTIF_K = 'dp_notif';
+/* ----- liga/desliga das notificações (menu): vale para "OS perto do vencimento" e "Abaixo da meta" neste aparelho ----- */
+const NOTIF_ON_K = 'dp_notif_on';                 // '1' ligadas · '0' desligadas · vazio = ligadas se o navegador já permitiu
+const notifSuporta = () => 'Notification' in window;
+function notifLigadas() {
+  if (!notifSuporta() || Notification.permission !== 'granted') return false;
+  let v = null; try { v = localStorage.getItem(NOTIF_ON_K); } catch (_) {}
+  return v !== '0';
+}
+function notifGravar(on) { try { localStorage.setItem(NOTIF_ON_K, on ? '1' : '0'); } catch (_) {} }
+function notifMenuDesenhar() {
+  document.querySelectorAll('.notifbtn').forEach(b => {
+    b.hidden = !notifSuporta();
+    if (b.hidden) return;
+    const neg = Notification.permission === 'denied', on = notifLigadas();
+    b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); b.classList.toggle('bloq', neg);
+    b.querySelector('small').textContent = neg ? 'Bloqueadas no navegador' : on ? 'Ligadas' : 'Desligadas';
+    b.title = neg ? 'O navegador bloqueou as notificações deste site. Libere nas configurações do navegador (cadeado ao lado do endereço) e toque de novo.'
+      : on ? 'Toque para desligar os avisos de OS perto do vencimento e de técnico abaixo da meta' : 'Toque para ligar os avisos de OS perto do vencimento e de técnico abaixo da meta';
+  });
+}
+function notifAlternar() {
+  if (!notifSuporta()) return;
+  const p = Notification.permission;
+  if (p === 'denied') { notifMenuDesenhar(); try { alert('As notificações estão bloqueadas no navegador. Libere nas configurações do site (cadeado ao lado do endereço) e toque de novo em Notificações.'); } catch (_) {} return; }
+  if (p === 'granted') { notifGravar(!notifLigadas()); notifMenuDesenhar(); botaoNotif(); if (notifLigadas()) notificarVencimentos(); return; }
+  try {                                           // ainda não perguntou: pede a permissão e liga se o usuário aceitar
+    const fim = () => { if (Notification.permission === 'granted') notifGravar(true); notifMenuDesenhar(); botaoNotif(); notificarVencimentos(); if (typeof alertaMetaDesenhar === 'function') alertaMetaDesenhar(); };
+    const r = Notification.requestPermission(fim); if (r && r.then) r.then(fim, fim);
+  } catch (_) { notifMenuDesenhar(); }
+}
+document.querySelectorAll('.notifbtn').forEach(b => b.addEventListener('click', notifAlternar));
+notifMenuDesenhar();
 function notificarVencimentos() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !bl.dados) return;
+  if (!notifLigadas() || !bl.dados) return;
   try {
     let vistos = []; try { vistos = JSON.parse(localStorage.getItem(NOTIF_K) || '[]'); } catch (_) {}
     const novos = (bl.itensAbertos || bl.itens).filter(vence4).filter(x => vistos.indexOf(x.id + ':' + x.pz) < 0);
-    novos.slice(0, 5).forEach(x => { try { new Notification('OS perto do vencimento', { body: '#' + x.id + ' · ' + (x.cli ? tc(x.cli) : 'cliente') + ' · vence às ' + fmtDH(x.pz).slice(11), tag: 'os-' + x.id }); } catch (_) {} });
+    novos.slice(0, 5).forEach(x => { try { new Notification('OS perto do vencimento', { body: x.id + ' · ' + (x.cli ? tc(x.cli) : 'cliente') + ' · vence às ' + fmtDH(x.pz).slice(11), tag: 'os-' + x.id }); } catch (_) {} });
     if (novos.length) { vistos = vistos.concat(novos.map(x => x.id + ':' + x.pz)).slice(-300); localStorage.setItem(NOTIF_K, JSON.stringify(vistos)); }
   } catch (_) {}
 }
 function botaoNotif() {
   const b = $('bNotif'); if (!b) return;
   b.hidden = !('Notification' in window) || Notification.permission !== 'default';
+  notifMenuDesenhar();
 }
 $('bNotif').onclick = () => {
-  try { const r = Notification.requestPermission(); const fim = () => { botaoNotif(); notificarVencimentos(); }; if (r && r.then) r.then(fim, fim); else fim(); } catch (_) { botaoNotif(); }
+  try { const r = Notification.requestPermission(); const fim = () => { if (Notification.permission === 'granted') notifGravar(true); botaoNotif(); notificarVencimentos(); }; if (r && r.then) r.then(fim, fim); else fim(); } catch (_) { botaoNotif(); }
 };
 
 /* ----- aviso ----- */

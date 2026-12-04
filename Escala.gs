@@ -1,4 +1,4 @@
-/* ---------- ESCALA (aba Escala_FDS) ---------- */
+/* ---------- ESCALA (aba Escala: todos os dias da semana) ---------- */
 const MES_ABREV = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
 // cabeçalho de data: data real, "dd/mm/aaaa" ou "1/nov." (sem ano: o mais próximo de hoje). Devolve "aaaa-mm-dd" ou ''
 function isoDataEscala(v) {
@@ -14,43 +14,82 @@ function isoDataEscala(v) {
   const d = new Date(y, mo, +m[1]);
   return d.getMonth() === mo ? isoDia(d) : '';
 }
-// tipo do código da célula: extra | trab | folga | ferias | outro
+// tipo do código da célula (legenda: T = trabalho · F = folga · D.O. = day off · EXTRA = extra)
+//   extra | trab | folga | dayoff | ferias | afast (INSS, atestado, licença...) | outro | vazio
 function tipoEscala(cod) {
   const t = tipoLimpo(cod);
   if (!t) return 'vazio';
   if (t.indexOf('EXTRA') >= 0) return 'extra';
-  if (t === 'TRA' || t === 'TRABALHO' || t === 'ESCALA' || t === 'ESC') return 'trab';
+  if (t === 'T' || t === 'TRA' || t === 'TRABALHO' || t === 'ESCALA' || t === 'ESC') return 'trab';
+  if (t === 'D O' || t === 'DO' || t.indexOf('DAY OFF') === 0 || t.indexOf('DAYOFF') === 0) return 'dayoff';
   if (t.indexOf('FERIAS') >= 0) return 'ferias';
   if (t === 'FOL' || t === 'F' || t.indexOf('F ') === 0 || t.indexOf('FOLGA') === 0) return 'folga';
+  if (/^(INSS|AT |ATEST|AFAST|LICEN|FALTA|SUSPENS|BH |DECL|CARRO)/.test(t + ' ')) return 'afast';
   return 'outro';
 }
-function lerEscala(ss) { return viaCache('escala', CACHE_TTL_DADOS, null, () => lerEscalaRaw(ss)); }
-/** { ok, datas: [{ iso, escala (dia de escala), nEscala, nExtra }], porDia: { iso: { nomeKey: { c: código, t: tipo } } } } (só dias de escala ou com extra) */
+// tipos que tiram o técnico da escala do dia (não está trabalhando)
+const ESC_FORA = { folga: 1, dayoff: 1, ferias: 1, afast: 1 };
+const ESC_JANELA_ANT = 120;   // dias antes de hoje guardados da escala (produção de dias passados)
+const ESC_JANELA_POS = 31;    // dias depois de hoje guardados (escala futura)
+const ESC_LISTA_POS = 14;     // datas futuras de escala/extra mostradas no filtro "Escala / extra"
+
+function lerEscala(ss) { return prepEscala(viaCache('escala2', CACHE_TTL_DADOS, null, () => lerEscalaRaw(ss))); }
+// o cache guarda a escala compacta; aqui ela ganha o acesso por dia (montado só para os dias usados)
+function prepEscala(e) {
+  if (!e || !e.ok) return e || { ok: false, datas: [] };
+  const idx = {}; (e.dias || []).forEach((iso, i) => { idx[iso] = i; });
+  const memo = {};
+  e.temDia = iso => idx[iso] != null;
+  e.mapaDia = iso => {                                  // { nomeKey: { c: código, t: tipo } } do dia (ou null fora da escala)
+    if (memo[iso]) return memo[iso];
+    const i = idx[iso]; if (i == null) return null;
+    const cods = String(e.cods[i] || '').split('\u0001'), m = {};
+    e.nomes.forEach((k, j) => { const c = cods[j] || ''; m[k] = { c: c, t: tipoEscala(c) }; });
+    return (memo[iso] = m);
+  };
+  return e;
+}
+/** { ok, nomes: [nomeKey], dias: [iso], cods: [códigos do dia separados por \u0001, na ordem de nomes],
+ *    datas: [{ iso, escala (dia de escala), nEscala, nExtra }] (só dias de escala ou com extra, para o filtro) } */
 function lerEscalaRaw(ss) {
   const sh = ss.getSheetByName(ABA_ESC);
-  if (!sh) return { ok: false, motivo: 'A aba ' + ABA_ESC + ' não foi encontrada.', datas: [], porDia: {} };
+  if (!sh) return { ok: false, motivo: 'A aba ' + ABA_ESC + ' não foi encontrada.', datas: [] };
   const v = sh.getLastRow() < 2 ? [] : sh.getDataRange().getValues();
   let h = -1, iCol = -1;
-  for (let i = 0; i < Math.min(v.length, 10) && h < 0; i++) { const k = v[i].findIndex(c => chaveH(c) === 'colaborador'); if (k >= 0) { h = i; iCol = k; } }
-  if (h < 0) return { ok: false, motivo: 'Não achei a coluna COLABORADOR na aba ' + ABA_ESC + '.', datas: [], porDia: {} };
-  const cols = [];
-  for (let j = iCol + 1; j < v[h].length; j++) { const iso = isoDataEscala(v[h][j]); if (iso) cols.push({ j: j, iso: iso }); }
-  const linhas = v.slice(h + 1).filter(r => String(r[iCol] == null ? '' : r[iCol]).trim());
-  const datas = [], porDia = {};
+  for (let i = 0; i < Math.min(v.length, 40) && h < 0; i++) { const k = v[i].findIndex(c => chaveH(c) === 'colaborador'); if (k >= 0) { h = i; iCol = k; } }
+  if (h < 0) return { ok: false, motivo: 'Não achei a coluna COLABORADOR na aba ' + ABA_ESC + '.', datas: [] };
+  // colunas de data do cabeçalho, só dentro da janela (a aba pode ter o ano inteiro); data repetida vale a primeira
+  const hj = dia(new Date()), addD = n => isoDia(new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() + n));
+  const de = addD(-ESC_JANELA_ANT), ate = addD(ESC_JANELA_POS), ateLista = addD(ESC_LISTA_POS);
+  const cols = [], vistos = {};
+  for (let j = iCol + 1; j < v[h].length; j++) {
+    const iso = isoDataEscala(v[h][j]);
+    if (!iso || vistos[iso] || iso < de || iso > ate) continue;
+    vistos[iso] = 1; cols.push({ j: j, iso: iso });
+  }
+  // pessoas: toda linha abaixo do cabeçalho com nome (a aba repete o cabeçalho COLABORADOR em cada bloco; essas linhas são puladas)
+  const lin = {}, nomes = [];
+  v.slice(h + 1).forEach(r => {
+    const k = nomeKey(r[iCol]);
+    if (!k || chaveH(k) === 'colaborador') return;
+    if (lin[k]) { cols.forEach(c => { if (!String(lin[k][c.j] == null ? '' : lin[k][c.j]).trim()) lin[k][c.j] = r[c.j]; }); return; }   // nome repetido: completa os vazios
+    lin[k] = r.slice(); nomes.push(k);
+  });
+  const dias = [], cods = [], datas = [];
   cols.forEach(c => {
-    const mapa = {}; let nF = 0, nExt = 0, nTra = 0;
-    linhas.forEach(r => {
-      const cod = corrigeTexto(r[c.j]).replace(/\s+/g, ' ').trim(), t = tipoEscala(cod);
-      mapa[nomeKey(r[iCol])] = { c: cod, t: t };
+    let nF = 0, nExt = 0, nTra = 0;
+    const lst = nomes.map(k => {
+      const cod = corrigeTexto(lin[k][c.j]).replace(/\s+/g, ' ').replace(/\u0001/g, '').trim(), t = tipoEscala(cod);
       if (t === 'folga' && /^F\b/i.test(sa(cod))) nF++;
       if (t === 'extra') nExt++; if (t === 'trab') nTra++;
+      return cod;
     });
+    dias.push(c.iso); cods.push(lst.join('\u0001'));
     const d = new Date(+c.iso.slice(0, 4), +c.iso.slice(5, 7) - 1, +c.iso.slice(8, 10)), fim = d.getDay() === 0 || d.getDay() === 6;
-    const escala = fim || (linhas.length > 0 && nF / linhas.length >= ESC_FERIADO_PCT);
-    if (!escala && !nExt) return;                    // dia comum sem extra: fora da lista
+    const escala = fim || (nomes.length > 0 && nF / nomes.length >= ESC_FERIADO_PCT);
+    if ((!escala && !nExt) || c.iso > ateLista) return;   // dia comum sem extra (ou longe demais): fora da lista do filtro
     datas.push({ iso: c.iso, escala: escala, nEscala: escala ? nTra : 0, nExtra: nExt });
-    porDia[c.iso] = mapa;
   });
   datas.sort((a, b) => a.iso < b.iso ? 1 : -1);
-  return { ok: true, datas: datas, porDia: porDia };
+  return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas };
 }

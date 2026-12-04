@@ -558,7 +558,7 @@ function osCard(x) {
   r.setAttribute('aria-label', 'OS ' + x.id + ', ' + (x.cli || 'sem cliente') + ', ' + prazoTxt(x));
   // Padrão do cartão (v4.1): 1) protocolo + ações · 2) etiquetas · 3) cliente · 4) Local / Técnico / Tipo em grade · 5) situação
   const top = el('div', 'os-top');
-  top.appendChild(realce(el('span', 'os-id'), '#' + x.id, bt.livre));
+  top.appendChild(protoCopiavel(realce(el('span', 'os-id'), String(x.id), bt.livre), x.id));      // um toque copia o protocolo
   const acts = el('div', 'os-acts');
   // ícone de encaminhar só esta OS (WhatsApp do técnico responsável)
   const env = el('button', 'os-env'); env.type = 'button'; env.innerHTML = ic('send');
@@ -667,7 +667,7 @@ async function copiarTexto(t) {
 function abrirOS(x) {
   const s = sitOS(x), c = catDe(x.cat);
   $('oTipo').textContent = x.tipo || c.n;
-  $('oSub').textContent = '#' + x.id + ' · ' + x.emp + ' · ' + c.n;
+  $('oSub').textContent = ''; $('oSub').appendChild(protoCopiavel(el('span', 'os-id', String(x.id)), x.id)); $('oSub').appendChild(document.createTextNode(' · ' + x.emp + ' · ' + c.n));
   const ch = $('oChips'); ch.innerHTML = '';
   const t1 = el('span', 'tag ' + s); t1.innerHTML = ic(s === 'bad' ? 'alert' : 'clock'); t1.appendChild(document.createTextNode(prazoTxt(x))); ch.appendChild(t1);
   ch.appendChild(el('span', 'tag st', x.stN));
@@ -694,7 +694,7 @@ function abrirOS(x) {
       const t = resumoOS(x), ok = await copiarTexto(t);
       tx.nodeValue = ok ? 'Copiado' : 'Não copiou'; b.classList.toggle('feito', ok);
       setTimeout(() => { tx.nodeValue = 'Copiar resumo'; b.classList.remove('feito'); }, 2000);
-      if (navigator.share) { try { await navigator.share({ title: 'OS #' + x.id, text: t }); } catch (_) {} }
+      if (navigator.share) { try { await navigator.share({ title: 'OS ' + x.id, text: t }); } catch (_) {} }
     };
     ac.appendChild(b);
     const be = el('button', 'oact cp enc'); be.type = 'button'; be.innerHTML = ic('chat'); const tx2 = document.createTextNode('Encaminhar'); be.appendChild(tx2);

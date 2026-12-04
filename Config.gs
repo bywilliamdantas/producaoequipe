@@ -60,9 +60,14 @@
  *     coordenador -> produção de todas as equipes (ou das equipes pedidas, validadas no servidor) + backlog geral
  *   Ativo = NÃO bloqueia o login e tira a pessoa das listas. Vazio conta como ativo.
  *
- * ESCALA (aba Escala_FDS): linha com "COLABORADOR" = cabeçalho; a partir da coluna seguinte, uma coluna por data (aceita data real ou texto "1/nov.").
- *   Código da célula: contém EXTRA = extra · TRA (ou TRABALHO / ESCALA) = trabalha · FOL ou "F. ..." = folga · FÉRIAS.
- *   Dia de escala = sábado, domingo ou feriado (dia útil com 30% ou mais de "F." na coluna). Nesses dias, TRA = técnico de ESCALA.
+ * ESCALA (aba Escala, com todos os dias): a primeira linha com "COLABORADOR" (nas 40 primeiras) = cabeçalho; a partir da coluna
+ *   seguinte, uma coluna por data (data real ou texto "1/nov."). Linhas que repetem COLABORADOR (outros blocos) são puladas.
+ *   Só a janela de 120 dias para trás até 31 dias para a frente é lida (a aba pode ter o ano inteiro).
+ *   Legenda da célula: T = trabalho · F = folga · D.O. = day off · contém EXTRA = extra · FÉRIAS · INSS / atestado / licença = afastado.
+ *   PRODUÇÃO DE UM DIA (Hoje, Ontem ou um dia só): a lista mostra só os técnicos escalados no dia (T, EXTRA ou sem registro na aba).
+ *     Quem está de F, D.O., férias ou afastado sai da lista, dos cards e do Gap, a não ser que tenha produzido ou tenha OS em play.
+ *     O botão "Mostrar todos" na tela traz de volta todos os técnicos, independente da escala.
+ *   Dia de escala = sábado, domingo ou feriado (dia útil com 30% ou mais de "F" na coluna). Nesses dias, T = técnico de ESCALA.
  *   EXTRA conta em qualquer dia. O filtro (parâmetro escala=aaaa-mm-dd) mostra só quem está de escala ou extra na data.
  *
  * ACESSOS (quem está logado): cada chamada autenticada grava o horário do usuário (PropertiesService, agrupado em poucas propriedades e no máx. 1 vez por ~80 s; ver Acessos.gs).
@@ -118,7 +123,7 @@ const ABA_ABERTOS = 'Base_Abertos';
 const ABA_SUP = 'Supervisor';
 const ABA_COORD = 'Coordenador';
 const ABA_CONTR = 'Controlador';    // Controlador | Supervisor | Login | Senha | Ativo
-const ABA_ESC = 'Escala_FDS';        // escala de fim de semana / feriado e extras (ver o bloco ESCALA no topo)
+const ABA_ESC = 'Escala';            // escala de todos os dias, fins de semana, feriados e extras (ver o bloco ESCALA no topo)
 const ABA_PRIO = 'Prioridades';     // pedidos de prioridade (ver o bloco PRIORIDADES no topo)
 const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/feriado) na escala conta como feriado
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela

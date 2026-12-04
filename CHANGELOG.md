@@ -2,6 +2,15 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.8 (04/12/2026): escala de todos os dias e protocolo copiável
+**Escala**: a aba agora se chama **Escala** (antes Escala_FDS) e tem todos os dias. Legenda: **T** = trabalho, **F** = folga, **D.O.** = day off, **EXTRA** = extra, **FÉRIAS**, **INSS** / atestado / licença = afastado. O cabeçalho COLABORADOR pode estar em qualquer uma das 40 primeiras linhas; os cabeçalhos repetidos de cada bloco são pulados; só a janela de 120 dias para trás até 31 dias para a frente é lida (a aba tem o ano inteiro).
+**Produção de um dia** (Hoje, Ontem ou um dia escolhido; supervisor, controlador e coordenador): a lista, os cards e o **Gap** mostram só os técnicos escalados no dia. Quem está de F, D.O., férias ou afastado sai, **a não ser que tenha produzido ou tenha OS em play** (aí continua, com o selo FOLGA / D.O. / FÉRIAS / AFASTADO). Técnico que não aparece na aba Escala continua na lista. Uma faixa acima do filtro rápido mostra quantos estão fora e o botão **Mostrar todos** (e **Só escalados** para voltar). O alerta de meta também ignora quem está fora da escala. Mês e períodos longos não mudam.
+**Filtro Escala / extra**: lista só as datas de escala dos últimos 120 dias até 14 dias à frente.
+**Protocolo**: o **#** saiu da frente do número da OS (cartão do Backlog, detalhe da OS, lista do Encaminhar, texto do WhatsApp e notificação). Um toque no protocolo (cartão do Backlog, detalhe da OS e cartões de Play/Concluídos da Produção) copia o número e mostra "Copiado ✓", sem abrir o cartão.
+**Notificações (menu ☰, em Exibição, na Produção e no Backlog)**: item **Notificações** com chave de liga/desliga, que vale para os avisos de "OS perto do vencimento" e "Abaixo da meta" neste aparelho. Se o navegador ainda não perguntou, tocar pede a permissão e já liga; se o navegador bloqueou, o item mostra "Bloqueadas no navegador" e explica como liberar. O menu fica aberto ao tocar, para ver a chave mudar. A escolha fica salva no aparelho.
+**Arquivos**: `Escala.gs`, `Producao.gs`, `Config.gs`, `index.html`, `styles.css`, `js/producao.js`, `js/alertas.js`, `js/util.js`, `js/backlog.js`, `js/api.js`, `js/tema.js`, `sw.js`, `README.md`, `CHANGELOG.md`.
+**Publicar**: copie os 3 `.gs` alterados para o Apps Script e faça uma nova implantação; publique o front. Na planilha, a aba precisa se chamar exatamente **Escala**.
+
 ## 4.7 (04/12/2026): correção da rolagem nos Filtros e Equipes
 **Correção**: os diálogos **Filtros** (Produção) e **Equipes** (Backlog) não rolavam: uma regra de CSS do 4.5 anulava o limite de altura e o conteúdo passava do tamanho da tela. Agora a folha tem a altura da tela, só o miolo rola (com o dedo, roda do mouse ou teclado) e o cabeçalho (X e Limpar) e o rodapé (resumo e Aplicar filtros) ficam sempre visíveis, inclusive com o calendário de Trocar mês aberto e com o teclado do celular aberto.
 **Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.

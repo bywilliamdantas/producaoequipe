@@ -9,7 +9,7 @@ function alertasMeta() {
   const hm = String(d.alerta.horaMin || '11:00').split(':'); if (minutosAgora() < (+hm[0]) * 60 + (+hm[1] || 0)) return null;
   const lim = (Number(d.alerta.pct) || 80) / 100, abaixo = [], eq = {};
   (d.tecnicos || []).forEach(t => {
-    if (t.ativo === false) return;
+    if (t.ativo === false || escOculto(t)) return;          // fora da escala do dia não entra no alerta
     const m1 = t.metasTipo ? Number(t.metasTipo[0]) : 0; if (!m1) return;
     const proj = (Number(t.concl) || 0) / fr, alvo = m1 * lim, g = nk(t.supervisor) || '_sem';
     const e = eq[g] || (eq[g] = { nome: t.supervisor || 'Sem supervisor', proj: 0, alvo: 0 }); e.proj += proj; e.alvo += alvo;
@@ -31,13 +31,13 @@ function alertaMetaDesenhar() {
   box.appendChild(tx);
   if ('Notification' in window && Notification.permission === 'default') {
     const b = el('button', 'btn am-bt', 'Receber aviso'); b.type = 'button';
-    b.onclick = () => Notification.requestPermission().then(() => alertaMetaDesenhar());
+    b.onclick = () => Notification.requestPermission().then(() => { if (Notification.permission === 'granted') notifGravar(true); notifMenuDesenhar(); alertaMetaDesenhar(); });
     box.appendChild(b);
   }
   alertaNotificar(a);
 }
 function alertaNotificar(a) {                                   // no máximo 1 notificação por técnico por dia
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!notifLigadas()) return;                               // desligadas no menu (ou sem permissão do navegador)
   let reg = {}; try { reg = JSON.parse(localStorage.getItem(ALERTA_K) || '{}'); } catch (_) {}
   const dia = dataHoje(); if (reg.dia !== dia) reg = { dia: dia, ids: [] };
   a.abaixo.forEach(x => {
