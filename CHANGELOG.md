@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.7 (04/12/2026): correção da rolagem nos Filtros e Equipes
+**Correção**: os diálogos **Filtros** (Produção) e **Equipes** (Backlog) não rolavam: uma regra de CSS do 4.5 anulava o limite de altura e o conteúdo passava do tamanho da tela. Agora a folha tem a altura da tela, só o miolo rola (com o dedo, roda do mouse ou teclado) e o cabeçalho (X e Limpar) e o rodapé (resumo e Aplicar filtros) ficam sempre visíveis, inclusive com o calendário de Trocar mês aberto e com o teclado do celular aberto.
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 4.6 (04/12/2026): Equipes do Backlog no mesmo modelo dos Filtros
 **Equipes (Backlog)**: mesmo visual do novo diálogo de Filtros: um só X no topo com o link **Limpar** ao lado; seção **Supervisores** com texto de ajuda; rodapé fixo com o resumo do que está marcado ("Todas as equipes (2)", o nome de até duas equipes ou "3 de 5 equipes") e um único botão **Aplicar filtros**. No celular abre como folha de baixo para cima. Subtítulo conforme o perfil (coordenador: "Backlog das equipes marcadas"; supervisor/controlador: "Backlog das equipes que você acompanha"). A lista continua mostrando só as equipes que o usuário logado alcança; o técnico segue sem o botão.
 **Arquivos**: `index.html`, `styles.css` (estilos do 4.5 agora pela classe `.fsheet`, usada pelos dois diálogos), `js/backlog.js`, `js/util.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
