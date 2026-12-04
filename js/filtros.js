@@ -86,12 +86,13 @@ function calResumo() {
 }
 
 function calAtualiza() {
-  $('fPeriodo').value = 'cal';
-  calDesenhar();
+  $('fPeriodo').value = calVazio() ? 'mes' : 'cal';     // sem nada marcado volta ao mês atual
+  if ($('dlgFiltro').open) fSync(); else calDesenhar();
 }
 function calDesenhar() {
-  $('calRes').textContent = calResumo();
-  $('calToggle').textContent = cal.aberto ? 'Fechar' : 'Abrir calendário';
+  $('calRes').textContent = $('fPeriodo').value === 'mes' && calVazio() ? MESES[HM] + ' de ' + HY + ' (até hoje)' : calResumo();
+  $('calToggle').textContent = cal.aberto ? 'Pronto' : 'Trocar mês';
+  $('calToggle').setAttribute('aria-expanded', String(cal.aberto));
   const box = $('calBody'); box.hidden = !cal.aberto; box.innerHTML = '';
   if (!cal.aberto) return;
   const btn = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = fn; return b; };
@@ -131,11 +132,11 @@ function calDesenhar() {
 
   const ac = el('div', 'cal-ac');
   ac.appendChild(btn('cal-q', dias ? 'Mês inteiro' : 'Ano inteiro', () => { if (dias) toggleMes(cal.y, cal.m); else toggleAno(cal.y); calAtualiza(); }));
-  ac.appendChild(btn('cal-q', 'Limpar seleção', () => { cal.dias.clear(); cal.meses.clear(); calDesenhar(); }));
+  ac.appendChild(btn('cal-q', 'Limpar seleção', () => { cal.dias.clear(); cal.meses.clear(); calAtualiza(); }));
   box.appendChild(ac);
   box.appendChild(el('p', 'cal-dica', dias ? 'Toque nos dias para marcar vários. Navegue pelos meses para juntar dias de meses diferentes.' : 'Toque nos meses para marcar vários. Use as setas para trocar de ano.'));
 }
-$('calToggle').onclick = () => { cal.aberto = !cal.aberto; calDesenhar(); };
+$('calToggle').onclick = () => { cal.aberto = !cal.aberto; if (cal.aberto && $('fPeriodo').value === 'mes') { cal.y = HY; } calDesenhar(); };
 
 /* ----- seleção múltipla de equipes (vazio = todas) ----- */
 function mselDesenhar(box, lista, sel) {
@@ -160,27 +161,142 @@ function mselDesenhar(box, lista, sel) {
 let fSupSel = new Set(), bfSel = new Set();
 const listaSups = () => ((state.dados && state.dados.supervisores) || []).slice().sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-/* ----- filtros ----- */
+/* ----- filtros (4.5: seções numeradas, só o que vale para quem está logado) ----- */
+const ORD_LBL = { sup: 'Supervisor A–Z', concl: 'Mais concluídos', nome: 'Técnico A–Z', atencao: 'Atenção primeiro', reab: 'Mais reaberturas',
+  reabInst: 'Reab. Instalação', reabPend: 'Reab. Pendência', inst: 'Instalações', pend: 'Pendências', play: 'Play' };
+const PER_LBL = { ontem: 'Ontem', ultimo: 'Último dia com dados', tudo: 'Todo o período', '7d': 'Últimos 7 dias' };
+const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
+const isoOntem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return isoD(d.getFullYear(), d.getMonth(), d.getDate()); };
+const escDatas = () => (state.dados && Array.isArray(state.dados.escalaDatas)) ? state.dados.escalaDatas : [];
+// opções de ordenação conforme o perfil (técnico não ordena: vê só a própria linha)
+function ordOpcoes() {
+  if (ehTec()) return [];
+  const coord = papel() === 'coordenador';
+  return [
+    ['sup', coord ? 'Supervisor (A–Z)' : 'Minha equipe', coord ? 'Agrupa por supervisor, mais concluídos primeiro' : 'Agrupa a equipe com o resumo, mais concluídos primeiro'],
+    ['concl', 'Mais concluídos', coord ? 'Ranking geral da equipe' : 'Ranking da equipe, sem agrupar'],
+    ['nome', 'Técnico (A–Z)', 'Ordem alfabética pelo nome']
+  ];
+}
+// qual botão do Período está marcado: hoje, mes, dia ou '' (período antigo de visão salva: 7 dias, todo o período...)
+let fModo = '';
+function fPerModo() { return fModo; }
+function fPerModoCalc() {
+  const p = $('fPeriodo').value;
+  if (p === 'hoje') return 'hoje';
+  if (p === 'mes' || (p === 'cal' && (cal.meses.size || cal.dias.size > 1))) return 'mes';
+  if (p === 'ontem' || p === 'cal' || (p === 'custom' && $('fIni').value && $('fIni').value === $('fFim').value)) return 'dia';
+  return '';
+}
+function fPerTexto() {
+  const p = $('fPeriodo').value;
+  if (p === 'hoje') return 'Hoje';
+  if (p === 'mes') return MESES[HM] + ' de ' + HY;
+  if (p === 'cal') return calVazio() ? 'Nenhuma seleção' : calResumo();
+  if (p === 'custom') return $('fIni').value === $('fFim').value ? dataBR($('fIni').value) : dataBR($('fIni').value) + ' a ' + dataBR($('fFim').value);
+  return PER_LBL[p] || p;
+}
+function fSeg(box, attr, val) {
+  box.querySelectorAll('button').forEach(b => { const on = b.dataset[attr] === val; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!val && b === box.firstElementChild) ? 0 : -1; });
+}
+function fSync() {
+  const tec = ehTec(), coord = papel() === 'coordenador', ld = escDatas();
+  const esc = $('fEsc').value, emEsc = !!esc;
+  // 1. Período
+  const m = fPerModo(); fSeg($('fPerSeg'), 'p', emEsc ? '' : m);   // na escala nenhum período fica marcado
+  $('fsPer').classList.toggle('fdim', emEsc);
+  $('fPerHoje').hidden = m !== 'hoje' || emEsc;
+  $('fCal').hidden = m !== 'mes' || emEsc;
+  $('fDiaWrap').hidden = m !== 'dia' || emEsc;
+  if (m === 'dia') { const p = $('fPeriodo').value; $('fDia').value = p === 'ontem' ? isoOntem() : p === 'cal' ? (cal.dias.values().next().value || '') : $('fIni').value; }
+  const outro = $('fPerOutro');
+  outro.hidden = !(emEsc || !m);
+  outro.textContent = emEsc ? 'O dia vem da escala escolhida em Técnicos. Toque num período para voltar a todos os técnicos.' : !m ? 'Período atual: ' + fPerTexto() + '. Toque numa opção para trocar.' : '';
+  if (m === 'mes') calDesenhar();
+  // 2. Equipes (só coordenador)
+  $('fSupWrap').hidden = !coord;
+  // 3. Técnicos: escala / extra (só se houver datas de escala e não for técnico)
+  $('fEscWrap').hidden = tec || !ld.length;
+  fSeg($('fEscSeg'), 'e', emEsc ? 'esc' : 'todos');
+  $('fEscDia').hidden = !emEsc || ld.length < 2;
+  const x = ld.find(d => d.iso === esc);
+  $('fEscHelp').textContent = emEsc && x
+    ? 'Mostra só quem está de escala ou extra em ' + rotEsc(x.iso) + ' (' + (x.escala ? x.nEscala + ' escala · ' : '') + x.nExtra + ' extra) e leva a produção para esse dia.'
+    : 'Mostra toda a equipe no período escolhido.';
+  // 4. Ordenar por
+  const ops = ordOpcoes(), o = $('fOrd').value, lista = $('fOrdLista');
+  $('fOrdWrap').hidden = !ops.length;
+  const todas = ops.some(op => op[0] === o) || !ORD_LBL[o] ? ops : ops.concat([[o, ORD_LBL[o], 'Escolhida pelo cabeçalho da tabela']]);
+  lista.innerHTML = '';
+  todas.forEach(([v, t, d]) => {
+    const b = el('button', 'fradio'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.o = v;
+    const on = v === o; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+    const tx = el('span', 'fradio-t'); tx.appendChild(el('b', '', t)); tx.appendChild(el('small', '', d));
+    b.appendChild(tx); b.appendChild(el('span', 'fdot'));
+    b.onclick = () => { $('fOrd').value = v; fSync(); };
+    lista.appendChild(b);
+  });
+  // números das seções visíveis (1, 2, 3...) e subtítulo conforme o que aparece
+  const secs = ['fsPer', 'fSupWrap', 'fEscWrap', 'fOrdWrap'].map($).filter(n => !n.hidden);
+  secs.forEach((n, i) => { const f = n.querySelector('.fnum'); f.textContent = String(i + 1); f.hidden = secs.length < 2; });
+  $('fSubt').textContent = tec ? 'Período da sua produção' : 'Período' + (coord ? ', equipes' : !$('fEscWrap').hidden ? ', técnicos' : '') + ' e ordenação';
+  // resumo do rodapé
+  const r = [emEsc && x ? 'Escala/extra de ' + rotEsc(x.iso) : fPerTexto()];
+  if (coord) { const n = fSupSel.size; r.push(!n ? 'Todas as equipes' : n === 1 ? '1 equipe' : n + ' equipes'); }
+  if (!emEsc && !$('fEscWrap').hidden) r.push('Todos os técnicos');
+  if (ops.length) { const op = ops.find(x => x[0] === o); r.push(op ? op[1].replace(/[()]/g, '').replace(' A–Z', ' A–Z') : ORD_LBL[o] || o); }
+  $('fResumo').textContent = r.join(' · ');
+}
 function abrirFiltro() {
   $('fPeriodo').value = state.periodo;
   $('fIni').value = state.ini; $('fFim').value = state.fim;
-  $('fCustom').hidden = state.periodo !== 'custom';
   cal.dias = new Set((state.cal && state.cal.dias) || []); cal.meses = new Set((state.cal && state.cal.meses) || []);
-  cal.y = HY; cal.m = HM; cal.aberto = state.periodo === 'cal'; calDesenhar();
-  $('fSupWrap').hidden = papel() !== 'coordenador';   // só o coordenador escolhe equipes; os demais já vêm limitados pelo servidor
+  cal.y = HY; cal.m = HM; cal.tab = 'meses'; cal.aberto = false;
   fSupSel = new Set(state.sups); mselDesenhar($('fSupBox'), listaSups(), fSupSel);
   escOpcoes();
   $('fOrd').value = state.ordem;
+  fModo = fPerModoCalc();
+  fSync();
   abrirDlg($('dlgFiltro'));
 }
 $('filtroBtn').onclick = abrirFiltro;
 $('fFechar').onclick = () => $('dlgFiltro').close();
-$('fPeriodo').onchange = () => { $('fCustom').hidden = $('fPeriodo').value !== 'custom'; if ($('fPeriodo').value === 'cal' && !cal.aberto) { cal.aberto = true; calDesenhar(); } };
+// Período: Hoje / Mês / Outro dia (escolher um período sai da escala)
+$('fPerSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.p, atual = fPerModo();
+  $('fEsc').value = '';
+  if (k === 'hoje') $('fPeriodo').value = 'hoje';
+  else if (k === 'mes' && atual !== 'mes') { $('fPeriodo').value = 'mes'; cal.dias.clear(); cal.meses.clear(); cal.aberto = false; }
+  else if (k === 'dia' && atual !== 'dia') { const d = isoOntem(); $('fPeriodo').value = 'custom'; $('fIni').value = $('fFim').value = d; }
+  fModo = k; fSync();
+}));
+$('fDia').max = isoD(HY, HM, HD);
+$('fDia').addEventListener('change', () => {
+  const d = $('fDia').value; if (!d) return;
+  $('fPeriodo').value = 'custom'; $('fIni').value = $('fFim').value = d;
+  if (d === isoD(HY, HM, HD)) { $('fPeriodo').value = 'hoje'; fModo = 'hoje'; }
+  fSync();
+});
+// Técnicos: Todos / Escala e extra
+$('fEscSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const ld = escDatas();
+  $('fEsc').value = b.dataset.e === 'esc' ? ($('fEsc').value || (ld[0] && ld[0].iso) || '') : '';
+  fSync();
+}));
+$('fEsc').addEventListener('change', fSync);
+// setas do teclado nos grupos de opção (padrão de radiogroup)
+['fPerSeg', 'fEscSeg', 'fOrdLista'].forEach(id => $(id).addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].indexOf(e.key) < 0) return;
+  const bs = Array.from($(id).querySelectorAll('button')).filter(b => b.offsetParent), i = bs.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault(); const n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]; n.click(); n.focus();
+}));
+$('fSupBox').addEventListener('click', () => setTimeout(fSync, 0));
 $('fLimpar').onclick = () => {
   $('fPeriodo').value = 'hoje'; $('fOrd').value = 'sup'; $('fEsc').value = '';
   fSupSel = new Set(supsPadrao()); mselDesenhar($('fSupBox'), listaSups(), fSupSel);
-  $('fCustom').hidden = true; $('fIni').value = ''; $('fFim').value = '';
-  cal.dias.clear(); cal.meses.clear(); cal.aberto = false; calDesenhar();
+  $('fIni').value = ''; $('fFim').value = '';
+  cal.dias.clear(); cal.meses.clear(); cal.aberto = false;
+  fModo = 'hoje'; fSync();
 };
 $('fForm').addEventListener('submit', () => {
   const sig = () => state.periodo + state.ini + state.fim + state.escala + (state.periodo === 'cal' ? JSON.stringify(state.cal) : '') + (papel() === 'coordenador' ? state.sups.join(',') : '');

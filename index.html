@@ -67,6 +67,7 @@
 <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10.4 5.6h3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 9.2v6M9.3 12.9l2.7 2.9 2.7-2.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="currentColor" stroke="none"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
 <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7c2 0 3.8.8 5.3 1.9M22 12s-4 7-10 7c-2 0-3.8-.8-5.3-1.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M4 4l16 16"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
 <symbol id="i-playo" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
@@ -299,72 +300,103 @@
 </div>
 
 <!-- Filtros -->
-<dialog id="dlgFiltro"><form method="dialog" class="dlg" id="fForm">
-  <h2>Filtros</h2><p class="sub">Escolha o período e como ordenar.</p>
-  <label for="fPeriodo">Período</label>
-  <select id="fPeriodo" class="ctl">
-    <option value="hoje">Hoje (produção ao vivo)</option>
-    <option value="ontem">Ontem</option>
-    <option value="ultimo">Último dia com dados</option>
-    <option value="tudo">Todo o período da base</option>
-    <option value="7d">Últimos 7 dias</option>
-    <option value="mes">Mês atual</option>
-    <option value="custom">Personalizado</option>
-    <option value="cal">Produção mensal (calendário)</option>
-  </select>
-  <div id="fCustom" hidden>
-    <label for="fIni">De</label><input id="fIni" type="date" class="ctl">
-    <label for="fFim">Até</label><input id="fFim" type="date" class="ctl">
+<dialog id="dlgFiltro" class="fsheet"><form method="dialog" class="dlg fdlg" id="fForm">
+  <div class="fhead">
+    <span class="fgrab" aria-hidden="true"></span>
+    <div class="fhead-t"><h2>Filtros</h2><p class="sub" id="fSubt">Período, equipe e ordenação</p></div>
+    <button type="button" class="flink" id="fLimpar">Limpar</button>
+    <button type="button" class="fx" id="fFechar" aria-label="Fechar filtros" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <div class="cal-sec" id="fCal">
-    <div class="cal-top"><div><b>Produção mensal</b><span id="calRes">Nenhuma seleção</span></div><button type="button" class="btn" id="calToggle">Abrir calendário</button></div>
-    <div id="calBody" hidden></div>
+  <div class="fbody">
+    <!-- controles internos (valores que o restante do sistema lê); a interface abaixo escreve neles -->
+    <div hidden>
+      <select id="fPeriodo" class="ctl" aria-hidden="true" tabindex="-1">
+        <option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="ultimo">Último dia com dados</option>
+        <option value="tudo">Todo o período da base</option><option value="7d">Últimos 7 dias</option><option value="mes">Mês atual</option>
+        <option value="custom">Personalizado</option><option value="cal">Produção mensal (calendário)</option>
+      </select>
+      <div id="fCustom"><input id="fIni" type="date" tabindex="-1"><input id="fFim" type="date" tabindex="-1"></div>
+      <select id="fOrd" class="ctl" aria-hidden="true" tabindex="-1">
+        <option value="sup">Supervisor (A a Z) + mais concluídos</option><option value="concl">Mais concluídos (geral)</option>
+        <option value="atencao">Atenção primeiro</option><option value="reab">Mais reaberturas</option>
+        <option value="reabInst">Reab. Instalação (maior primeiro)</option><option value="reabPend">Reab. Pendência (maior primeiro)</option>
+        <option value="inst">Instalações (maior primeiro)</option><option value="pend">Pendências (maior primeiro)</option>
+        <option value="nome">Nome (A a Z)</option><option value="play">Play (A a Z)</option>
+      </select>
+    </div>
+
+    <section class="fsec" id="fsPer" aria-labelledby="fsPerT">
+      <h3 class="fsec-t" id="fsPerT"><span class="fnum" aria-hidden="true"></span>Período</h3>
+      <div class="fseg" id="fPerSeg" role="radiogroup" aria-labelledby="fsPerT">
+        <button type="button" role="radio" data-p="hoje">Hoje</button>
+        <button type="button" role="radio" data-p="mes">Mês</button>
+        <button type="button" role="radio" data-p="dia">Outro dia</button>
+      </div>
+      <p class="fhelp fvivo" id="fPerHoje"><i aria-hidden="true"></i>Produção de hoje, atualizada ao vivo</p>
+      <div class="cal-sec fmes" id="fCal" hidden>
+        <div class="cal-top"><div><span class="fmes-l">Mês escolhido</span><b id="calRes">Nenhuma seleção</b></div><button type="button" class="flink" id="calToggle">Trocar mês</button></div>
+        <div id="calBody" hidden></div>
+      </div>
+      <div class="fdia" id="fDiaWrap" hidden>
+        <label for="fDia">Dia</label><input id="fDia" type="date" class="ctl">
+      </div>
+      <p class="fhelp" id="fPerOutro" hidden></p>
+    </section>
+
+    <section class="fsec" id="fSupWrap" aria-labelledby="fSupLbl" hidden>
+      <h3 class="fsec-t" id="fSupLbl"><span class="fnum" aria-hidden="true"></span>Equipes</h3>
+      <div class="msel" id="fSupBox" role="group" aria-labelledby="fSupLbl"></div>
+      <p class="fhelp">Marque uma, várias ou todas as equipes.</p>
+    </section>
+
+    <section class="fsec" id="fEscWrap" aria-labelledby="fsEscT" hidden>
+      <h3 class="fsec-t" id="fsEscT"><span class="fnum" aria-hidden="true"></span>Técnicos</h3>
+      <div class="fseg" id="fEscSeg" role="radiogroup" aria-labelledby="fsEscT">
+        <button type="button" role="radio" data-e="todos">Todos</button>
+        <button type="button" role="radio" data-e="esc">Escala / extra</button>
+      </div>
+      <div class="fdia" id="fEscDia" hidden><label for="fEsc">Dia da escala</label><select id="fEsc" class="ctl"><option value="">Todos os técnicos</option></select></div>
+      <p class="fhelp" id="fEscHelp">Mostra toda a equipe no período escolhido.</p>
+    </section>
+
+    <section class="fsec" id="fOrdWrap" aria-labelledby="fsOrdT">
+      <h3 class="fsec-t" id="fsOrdT"><span class="fnum" aria-hidden="true"></span>Ordenar por</h3>
+      <div class="fradios" id="fOrdLista" role="radiogroup" aria-labelledby="fsOrdT"></div>
+    </section>
+
+    <section class="fsec fvis" id="fVisWrap" aria-labelledby="vsLbl">
+      <div class="fvis-h"><h3 class="fsec-t" id="vsLbl">Visões salvas</h3><span id="vsCont">Nenhuma ainda</span></div>
+      <div class="vs-box" role="group" aria-labelledby="vsLbl">
+        <div id="vsLista" class="vs-lista"></div>
+        <div class="vs-novo"><input id="vsNome" class="ctl" type="text" maxlength="30" placeholder="Ex.: Minha equipe" aria-label="Nome da nova visão"><button type="button" class="btn" id="vsSalvar"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg>Salvar</button></div>
+        <p class="mhint" id="vsMsg" role="status"></p>
+      </div>
+    </section>
   </div>
-  <div id="fSupWrap" hidden>
-    <div class="mlabel" id="fSupLbl">Supervisores</div>
-    <div class="msel" id="fSupBox" role="group" aria-labelledby="fSupLbl"></div>
-    <p class="mhint">Marque uma, várias ou todas as equipes.</p>
-  </div>
-  <div id="fEscWrap" hidden>
-    <label for="fEsc">Escala e extra (fim de semana / feriado)</label>
-    <select id="fEsc" class="ctl"><option value="">Todos os técnicos</option></select>
-    <p class="mhint">Mostra só quem está de escala ou extra na data escolhida e leva a produção para esse dia. Para sair, escolha "Todos os técnicos".</p>
-  </div>
-  <label for="fOrd">Ordenar por</label>
-  <select id="fOrd" class="ctl">
-    <option value="sup">Supervisor (A a Z) + mais concluídos</option>
-    <option value="concl">Mais concluídos (geral)</option>
-    <option value="atencao">Atenção primeiro</option>
-    <option value="reab">Mais reaberturas</option>
-    <option value="reabInst">Reab. Instalação (maior primeiro)</option>
-    <option value="reabPend">Reab. Pendência (maior primeiro)</option>
-    <option value="inst">Instalações (maior primeiro)</option>
-    <option value="pend">Pendências (maior primeiro)</option>
-    <option value="nome">Nome (A a Z)</option>
-    <option value="play">Play (A a Z)</option>
-  </select>
-  <div class="mlabel" id="vsLbl">Visões salvas</div>
-  <div class="vs-box" role="group" aria-labelledby="vsLbl">
-    <div id="vsLista" class="vs-lista"></div>
-    <div class="vs-novo"><input id="vsNome" class="ctl" type="text" maxlength="30" placeholder="Nome da visão (ex.: Minha equipe, mês)" aria-label="Nome da nova visão"><button type="button" class="btn" id="vsSalvar">Salvar filtros atuais</button></div>
-    <p class="mhint" id="vsMsg" role="status"></p>
-  </div>
-  <div class="actions">
-    <button type="button" class="btn" id="fFechar">Fechar</button>
-    <button type="button" class="btn" id="fLimpar">Limpar</button>
-    <button type="submit" class="btn pri" value="ok">Aplicar</button>
+  <div class="ffoot">
+    <p class="fres" id="fResumo" aria-live="polite"></p>
+    <button type="submit" class="fapl" value="ok">Aplicar filtros</button>
   </div>
 </form></dialog>
 
 <!-- Filtro do Backlog (supervisor) -->
-<dialog id="dlgBFiltro"><form method="dialog" class="dlg" id="bfForm">
-  <h2>Filtrar backlog</h2><p class="sub">Veja o backlog apenas das OS dos técnicos das equipes marcadas.</p>
-  <div class="mlabel" id="bfLbl">Supervisores</div>
-  <div class="msel" id="bfBox" role="group" aria-labelledby="bfLbl"></div>
-  <div class="actions">
-    <button type="button" class="btn" id="bfFechar">Fechar</button>
-    <button type="button" class="btn" id="bfLimpar">Limpar</button>
-    <button type="submit" class="btn pri" value="ok">Aplicar</button>
+<dialog id="dlgBFiltro" class="fsheet"><form method="dialog" class="dlg fdlg" id="bfForm">
+  <div class="fhead">
+    <span class="fgrab" aria-hidden="true"></span>
+    <div class="fhead-t"><h2>Equipes</h2><p class="sub" id="bfSubt">Backlog das equipes marcadas</p></div>
+    <button type="button" class="flink" id="bfLimpar">Limpar</button>
+    <button type="button" class="fx" id="bfFechar" aria-label="Fechar equipes" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="fbody">
+    <section class="fsec" aria-labelledby="bfLbl">
+      <h3 class="fsec-t" id="bfLbl">Supervisores</h3>
+      <div class="msel" id="bfBox" role="group" aria-labelledby="bfLbl"></div>
+      <p class="fhelp" id="bfHelp">Marque uma, várias ou todas as equipes. O backlog mostra só as OS dos técnicos delas.</p>
+    </section>
+  </div>
+  <div class="ffoot">
+    <p class="fres" id="bfResumo" aria-live="polite"></p>
+    <button type="submit" class="fapl" value="ok">Aplicar filtros</button>
   </div>
 </form></dialog>
 

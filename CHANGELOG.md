@@ -2,6 +2,20 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.6 (04/12/2026): Equipes do Backlog no mesmo modelo dos Filtros
+**Equipes (Backlog)**: mesmo visual do novo diálogo de Filtros: um só X no topo com o link **Limpar** ao lado; seção **Supervisores** com texto de ajuda; rodapé fixo com o resumo do que está marcado ("Todas as equipes (2)", o nome de até duas equipes ou "3 de 5 equipes") e um único botão **Aplicar filtros**. No celular abre como folha de baixo para cima. Subtítulo conforme o perfil (coordenador: "Backlog das equipes marcadas"; supervisor/controlador: "Backlog das equipes que você acompanha"). A lista continua mostrando só as equipes que o usuário logado alcança; o técnico segue sem o botão.
+**Arquivos**: `index.html`, `styles.css` (estilos do 4.5 agora pela classe `.fsheet`, usada pelos dois diálogos), `js/backlog.js`, `js/util.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
+## 4.5 (04/12/2026): Filtros da Produção reorganizados e adaptados a cada perfil
+**Cabeçalho**: um só X para fechar (o "Fechar" duplicado saiu) e o **Limpar** virou um link discreto ao lado dele. Subtítulo conforme o perfil: coordenador "Período, equipes e ordenação"; supervisor/controlador "Período, técnicos e ordenação" (ou "Período e ordenação" quando não há escala); técnico "Período da sua produção".
+**Seções numeradas** (só as que valem para quem está logado; numeração automática): **Período** → **Equipes** (só coordenador) → **Técnicos** (só quando há datas de escala/extra; nunca para o técnico) → **Ordenar por** (não aparece para o técnico).
+**Período**: seletor único **Hoje / Mês / Outro dia**. Hoje mostra o ponto verde "atualizada ao vivo"; Mês mostra o mês escolhido com o link **Trocar mês** (abre o calendário, que continua aceitando vários meses ou dias); Outro dia mostra um campo de data. Visão salva com período antigo (7 dias, todo o período etc.) continua valendo e aparece descrita.
+**Técnicos**: **Todos | Escala / extra**, com texto de ajuda que muda conforme a escolha; com mais de uma data de escala aparece o campo do dia. Escolher um período volta para Todos.
+**Ordenar por**: três opções de marcar com uma linha de explicação (coordenador: Supervisor A–Z, Mais concluídos, Técnico A–Z; supervisor/controlador: Minha equipe, Mais concluídos, Técnico A–Z). Se a ordem atual veio do cabeçalho da tabela, ela aparece como quarta opção.
+**Visões salvas** no fim, separadas por uma linha, com contador e campo + **Salvar** na mesma linha (não aparece para o técnico).
+**Rodapé fixo** com o resumo do que está escolhido e um único botão **Aplicar filtros**. No celular o diálogo abre como folha de baixo para cima. Botões com 44 px ou mais; azul só no selecionado e na ação principal; temas escuro e claro.
+**Arquivos**: `index.html`, `styles.css`, `js/filtros.js`, `js/visoes.js`, `js/util.js`, `sw.js`, `testes-locais/ui.py`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 4.4 (04/12/2026): celular mais limpo e cards da Produção clicáveis
 **Celular, Produção (supervisor, controlador e coordenador)**: o campo **Pesquisar técnico** e o botão **Filtros** saíram da tela e viraram botões da barra inferior, na ordem Produção, Pesquisar, Filtros, Backlog. Tocar em Pesquisar abre o campo no topo já com o teclado; se a busca ficar vazia o campo some de novo, e com busca ativa o botão ganha um ponto azul. No Backlog o botão Pesquisar não aparece (ele tem a própria busca). Técnico e computador sem mudança.
 **Todos os perfis**: os cards da Produção ficaram clicáveis como os do Backlog: Concluídos (técnicos com OS concluídas), Gap (abaixo da meta), Ativos, Pendências, Instalações e Play mostram só os técnicos daquele card; clicar de novo volta a Todos. Quando o filtro não encontra ninguém aparece "Limpar busca e filtros".

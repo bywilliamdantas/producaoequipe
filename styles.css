@@ -3627,3 +3627,74 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
   body.busca-on:not(.p-tec) .wrap .tools .filter-btn { display: none }
   body.busca-on:not(.p-tec) .wrap .tools .search { flex: 1 }
 }
+
+/* ===== 4.5/4.6: Filtros da Produção e Equipes do Backlog (classe .fsheet) (cabeçalho com X, seções numeradas, rodapé fixo) ===== */
+:root { --f-sel: #2563eb; --f-sel-on: #ffffff; --f-ok: #22c55e }
+:root[data-theme="light"] { --f-sel: #1d4ed8; --f-ok: #15803d }
+:root:root dialog.fsheet { width: min(520px, calc(100% - 24px)); overflow: hidden; border-radius: 24px; padding: 0 }
+.fsheet .fdlg { display: flex; flex-direction: column; max-height: calc(var(--vh, 100dvh) - 24px); padding: 0; overflow: hidden }
+.fsheet .fhead { position: relative; display: flex; align-items: center; gap: 12px; padding: 22px 20px 16px; border-bottom: 1px solid var(--line); flex: none }
+.fsheet .fgrab { display: none }
+.fsheet .fhead-t { flex: 1; min-width: 0 }
+.fsheet .fhead h2 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em }
+.fsheet .fhead .sub { margin: 2px 0 0; font-size: .95rem }
+.fsheet .flink { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--nv-link, var(--accent)); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 10px }
+.fsheet .flink:hover { text-decoration: underline }
+.fsheet .fx { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface2, transparent); color: var(--ink); cursor: pointer }
+.fsheet .fx .i { width: 20px; height: 20px }
+.fsheet .fbody { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 20px 20px }
+.fsheet .fsec { margin-top: 22px }
+.fsheet .fsec[hidden] { display: none }
+.fsheet .fsec-t { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 1.1rem; font-weight: 700; color: var(--ink) }
+.fsheet .fnum { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--nv-info-bg); color: var(--nv-info-fg); font-size: .85rem; font-weight: 700 }
+.fsheet .fnum[hidden] { display: none }
+.fsheet .fseg { display: flex; gap: 4px; padding: 5px; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--bg) }
+.fsheet .fseg button { flex: 1 1 0; min-height: 48px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer }
+.fsheet .fseg button:hover { color: var(--ink) }
+.fsheet .fseg button[aria-checked="true"] { background: var(--f-sel); color: var(--f-sel-on) }
+.fsheet .fseg button:focus-visible, .fsheet .fradio:focus-visible, .fsheet .fx:focus-visible, .fsheet .flink:focus-visible, .fsheet .fapl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.fsheet .fhelp { margin: 10px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.4 }
+.fsheet .fhelp[hidden] { display: none }
+.fsheet .fvivo { display: flex; align-items: center; gap: 8px }
+.fsheet .fvivo i { width: 9px; height: 9px; border-radius: 50%; background: var(--f-ok); flex: none }
+.fsheet .fdim .fseg { opacity: .55 }
+.fsheet .fmes { margin-top: 12px }
+.fsheet .fmes .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.fsheet .fmes .cal-top > div { display: grid; gap: 2px; min-width: 0 }
+.fsheet .fmes-l { font-size: .8rem; color: var(--muted) }
+.fsheet .fmes b { font-size: 1.05rem }
+.fsheet .fdia { margin-top: 12px }
+.fsheet .fdia[hidden], .fsheet .fmes[hidden] { display: none }
+.fsheet .fdia label { margin: 0 0 6px }
+.fsheet .ctl { min-height: 48px }
+.fsheet .fradios { border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden }
+.fsheet .fradio { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 18px; border: 0; border-top: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.fsheet .fradio:first-child { border-top: 0 }
+.fsheet .fradio[aria-checked="true"] { background: var(--nv-info-bg) }
+.fsheet .fradio-t { flex: 1; min-width: 0; display: grid; gap: 2px }
+.fsheet .fradio-t b { font-size: 1.05rem; font-weight: 600 }
+.fsheet .fradio-t small { color: var(--muted); font-size: .88rem; line-height: 1.3 }
+.fsheet .fdot { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid var(--nv-border) }
+.fsheet .fradio[aria-checked="true"] .fdot { border-color: var(--f-sel); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 12px var(--f-sel) }
+.fsheet .fvis { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line-strong) }
+.fsheet .fvis[hidden] { display: none }
+.fsheet .fvis-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px }
+.fsheet .fvis-h .fsec-t { margin: 0 }
+.fsheet #vsCont { color: var(--muted); font-size: .92rem }
+.fsheet .vs-box { margin: 0 }
+.fsheet .vs-novo { display: flex; gap: 10px }
+.fsheet .vs-novo .ctl { flex: 1; min-width: 0 }
+.fsheet #vsSalvar { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; font-weight: 600 }
+.fsheet #vsSalvar .i { width: 18px; height: 18px }
+.fsheet .mhint:empty { display: none }
+.fsheet .ffoot { flex: none; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface) }
+.fsheet .fres { margin: 0 0 10px; text-align: center; color: var(--muted); font-size: .92rem; line-height: 1.35 }
+.fsheet .fapl { width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--f-sel); color: var(--f-sel-on); font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer }
+.fsheet .fapl:hover { filter: brightness(1.08) }
+#fForm, #bfForm { max-height: none }
+@media (max-width: 560px) {
+  :root:root dialog.fsheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 24px 24px 0 0; border-bottom: 0 }
+  .fsheet .fdlg { max-height: calc(var(--vh, 100dvh) - 32px) }
+  .fsheet .fhead { padding-top: 30px }
+  .fsheet .fgrab { display: block; position: absolute; top: 10px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line-strong) }
+}

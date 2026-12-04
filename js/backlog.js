@@ -232,10 +232,19 @@ function blSupervisores() {
 $('bFiltBtn').onclick = () => {
   bfSel = new Set(Array.isArray(bl.f.sup) ? bl.f.sup : []);
   mselDesenhar($('bfBox'), blSupervisores(), bfSel);
+  bfResumo();
   abrirDlg($('dlgBFiltro'));
 };
 $('bfFechar').onclick = () => $('dlgBFiltro').close();
-$('bfLimpar').onclick = () => { bfSel.clear(); mselDesenhar($('bfBox'), blSupervisores(), bfSel); };
+$('bfLimpar').onclick = () => { bfSel.clear(); mselDesenhar($('bfBox'), blSupervisores(), bfSel); bfResumo(); };
+// resumo do rodapé: quais equipes ficam no backlog (só as equipes que o usuário logado alcança)
+function bfResumo() {
+  const l = blSupervisores(), n = bfSel.size;
+  const nomes = l.filter(x => bfSel.has(nk(x))).map(tc);
+  $('bfResumo').textContent = !n ? 'Todas as equipes' + (l.length ? ' (' + l.length + ')' : '') : n <= 2 ? nomes.join(' · ') : n + ' de ' + l.length + ' equipes';
+  $('bfSubt').textContent = papel() === 'coordenador' ? 'Backlog das equipes marcadas' : 'Backlog das equipes que você acompanha';
+}
+$('bfBox').addEventListener('click', () => setTimeout(bfResumo, 0));
 $('bfForm').addEventListener('submit', () => {
   const antes = JSON.stringify(bl.f.sup || []);
   bl.f.sup = bfSel.size ? Array.from(bfSel) : ''; bl.limite = 30;

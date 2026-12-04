@@ -60,7 +60,7 @@ with sync_playwright() as p:
     pg.click('#bnFiltro'); pg.wait_for_selector('#dlgFiltro[open]')
     t('Exportar saiu do diálogo de Filtros', pg.locator('#dlgFiltro #fCsv').count()==0)
     t('fundo travado com diálogo aberto', pg.evaluate("document.body.classList.contains('dlg-trava')"))
-    pg.fill('#vsNome','Mes'); pg.select_option('#fPeriodo','mes'); pg.click('#vsSalvar'); pg.wait_for_timeout(700)
+    pg.fill('#vsNome','Mes'); pg.click('#fPerSeg [data-p=mes]'); pg.click('#vsSalvar'); pg.wait_for_timeout(700)
     t('visão salva aparece na lista', pg.locator('#vsLista .vs-item').count()==1, pg.inner_text('#vsMsg'))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     t('rolagem do fundo liberada ao fechar', not pg.evaluate("document.body.classList.contains('dlg-trava')"))

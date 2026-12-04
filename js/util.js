@@ -122,7 +122,7 @@ async function resolverUrl() {
 /* ----- botão Fechar no canto superior direito de todos os diálogos -----
    Barra fixa no topo do diálogo (continua visível ao rolar). Fora: troca obrigatória de senha e código de acesso (não podem ser dispensados). */
 document.querySelectorAll('dialog').forEach(d => {
-  if (d.id === 'dlgTrocar' || d.id === 'dlgCodigo') return;
+  if (d.id === 'dlgTrocar' || d.id === 'dlgCodigo' || d.id === 'dlgFiltro' || d.id === 'dlgBFiltro') return;   // Filtros e Equipes têm o próprio X no cabeçalho
   const corpo = d.querySelector('.dlg'); if (!corpo) return;
   const bar = document.createElement('div'); bar.className = 'dlg-bar';
   const x = document.createElement('button'); x.type = 'button'; x.className = 'dlg-x';

@@ -48,7 +48,7 @@ function vChipsDesenhar() {
 function vsDesenhar() {
   const box = $('vsLista'); if (!box) return;
   box.innerHTML = '';
-  if (!state.visoes.length) box.appendChild(el('p', 'mhint', 'Nenhuma visão salva ainda.'));
+  const n = state.visoes.length, c = $('vsCont'); if (c) c.textContent = !n ? 'Nenhuma ainda' : n === 1 ? '1 salva' : n + ' salvas';
   state.visoes.forEach(v => {
     const r = el('div', 'vs-item');
     const a = el('button', 'btn vs-ap', v.nome); a.type = 'button'; a.onclick = () => aplicarVisao(v);
@@ -59,7 +59,7 @@ function vsDesenhar() {
     };
     r.appendChild(a); r.appendChild(x); box.appendChild(r);
   });
-  const t = ehTec(); [$('vsLbl'), document.querySelector('.vs-box')].forEach(n => { if (n) n.hidden = t; });
+  const w = $('fVisWrap'); if (w) w.hidden = ehTec();
 }
 $('vsSalvar').onclick = async () => {
   const nome = $('vsNome').value.trim();
