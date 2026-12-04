@@ -157,6 +157,7 @@ async function carregar() {
     if (!j || !j.ok) throw new Error((j && j.error) || 'Resposta inválida.');
     if (!j.usuario) throw new Error('O Apps Script ainda está na versão antiga. Cole o novo Code.gs e publique uma nova versão da implantação.');
     definirUsuario(j.usuario);
+    if (typeof tourSeNovo === 'function') tourSeNovo();
     state.dados = j;
     state.ultimaCarga = Date.now();
     state.offline = false; state.dadosEm = state.ultimaCarga; state.doCache = false; state.dadosSig = lcSig();

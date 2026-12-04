@@ -11,12 +11,13 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  let p = {};
   try {
-    let p = {};
     try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {}; } catch (x) { return json({ ok: false, error: 'Pedido inválido.' }); }
     _SINC = null;
     return json(rotear(p));
   } catch (err) {
+    try { registrarErro(String((p && p.acao) || ''), String(err && err.message || err), ''); } catch (x) {}
     return json({ ok: false, error: String(err && err.message || err) });
   }
 }
@@ -40,6 +41,10 @@ function rotear(p) {
     case 'visoesListar': return visoesListar(a);
     case 'visoesSalvar': return visoesSalvar(a, p);
     case 'visoesExcluir': return visoesExcluir(a, p);
+    case 'tendencia': return acaoTendencia(p, a);
+    case 'comentario': return acaoComentario(p, a);
+    case 'sessoes': return acaoSessoes(p, a);
+    case 'auditoria': return acaoAuditoria(p, a);
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }

@@ -3487,3 +3487,60 @@ body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
 :root:root .kpis.bk .kpi, :root:root .ecard { box-shadow: var(--nv-raise) }
 :root:root .kpi.ok.dest.hero, :root:root .kpi.ok.prog.hero { background: var(--nv-hero); background-image: var(--nv-hero); border: 0; color: #fff }
 :root:root body.m-mob .rs-tg { width: 44px; height: 44px; margin: -6px -4px -6px 0 }
+
+/* --- Copiar ao lado do Enviar no cartão da OS --- */
+.os-env { right: 40px }
+.os-cp { position: absolute; top: 6px; right: 6px; z-index: 2; width: 34px; height: 34px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: var(--accent); cursor: pointer }
+.os-cp .i { width: 19px; height: 19px }
+.os-cp:hover { background: var(--nv-info-bg) }
+.os-cp.feito { color: var(--ok) }
+.os-cp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.os-top { padding-right: 76px }
+@media (pointer: coarse), (max-width: 520px) { .os-cp { width: 44px; height: 44px; top: 2px; right: 2px } .os-env { right: 46px } .os-top { padding-right: 92px } }
+body.tv .os-cp { display: none !important }
+@media print { .os-cp { display: none !important } }
+:root:root .opill { color: var(--ink); border: 1px solid var(--line-strong); background: var(--surface2) }
+:root:root .opill .i { color: hsl(var(--h) 70% 45%) }
+:root[data-theme="dark"] .opill .i { color: hsl(var(--h) 85% 72%) }
+:root:root .oact { color: var(--ink) }
+:root:root .os-id { color: var(--ink) }
+
+
+/* ============ GESTÃO (v4.0) ============ */
+.gs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.gs-dlg { width: min(720px, 100%) }
+.gs-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0 }
+.gs-bar .ctl { max-width: 220px; min-height: 44px }
+.gs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px }
+.gs-kpi { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px }
+.gs-kpi span, .gs-kpi small { font-size: .78rem; color: var(--ink-2, var(--muted)) }
+.gs-kpi b { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--ink) }
+.gs-kpi.up b { color: #137a3c } .gs-kpi.down b { color: #b3261e }
+:root[data-theme="dark"] .gs-kpi.up b { color: #5fd28a } :root[data-theme="dark"] .gs-kpi.down b { color: #ff8a80 }
+.gs-svg { width: 100%; height: auto; display: block; margin: 4px 0 10px }
+.gs-bar-r, .gs-svg .gs-bar { fill: var(--accent) } .gs-svg .gs-bar.fds { fill: var(--line-strong); opacity: .8 }
+.gs-svg .gs-eixo { stroke: var(--line-strong); stroke-width: 1 } .gs-svg .gs-tx { fill: var(--ink-2, var(--muted)); font-size: 20px }
+.gs-seg { margin: 6px 0 }
+.gs-seg button { min-height: 44px }
+.gs-h { font-size: .95rem; margin: 14px 0 6px }
+.gs-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px }
+.gs-tab { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums }
+.gs-tab th, .gs-tab td { padding: 8px 10px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap }
+.gs-tab thead th { border-top: 0; background: var(--surface2); font-weight: 600; font-size: .78rem; color: var(--ink-2, var(--muted)) }
+.gs-tab tbody th { font-weight: 600 }
+.gs-nota { font-size: .85rem; color: var(--ink-2, var(--muted)); margin: 6px 0 }
+.skel { display: grid; gap: 10px } .skel i { display: block; height: 54px; border-radius: 12px; background: linear-gradient(90deg, var(--surface2) 25%, var(--line) 50%, var(--surface2) 75%); background-size: 200% 100%; animation: skel 1.3s linear infinite }
+@keyframes skel { to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .skel i { animation: none } }
+.gs-com { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-size: .9rem } .gs-com b { display: block; font-size: .78rem; color: var(--ink-2, var(--muted)) }
+.gs-com.reat { border-left: 3px solid #b26a00 }
+#oComTxt { width: 100%; margin: 8px 0 }
+.gs-com-acts { display: flex; gap: 8px; flex-wrap: wrap } .gs-com-acts .btn { min-height: 44px }
+html.fs-g { font-size: 112.5% } html.fs-gg { font-size: 125% }
+body.dens-comp .row { padding-block: 3px }
+
+.gsg { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; width: max-content; max-width: 100%; overflow-x: auto; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line) }
+.gsg button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 600; white-space: nowrap; cursor: pointer }
+.gsg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15,27,51,.16) }
+.gsg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+#gsCsv { white-space: nowrap }

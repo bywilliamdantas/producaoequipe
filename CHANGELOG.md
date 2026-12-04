@@ -2,6 +2,22 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.0 (03/12/2026): gestão (histórico, ranking, comentários, sessões, rotinas) mantendo o Google Planilhas
+**Funcionalidade (tela)**: menu **Histórico e ranking** (14 a 90 dias): KPIs, gráfico diário acessível, tabela por dia/semana/mês, ranking de equipes e técnicos, taxa de reabertura, média por dia útil (fim de semana e aba Feriados fora), tendência e **Exportar CSV** (abre no Excel). Supervisor e coordenador ganham **Sessões** (desconectar alguém); coordenador ganha **Auditoria**. **Aparência**: tamanho do texto e densidade (por aparelho). **Passeio** no primeiro acesso. **Comentários e pedido de troca de técnico** em cada OS (só registro; a troca é feita no sistema de origem). Carregamento com esqueleto.
+**Servidor (novo `Gestao.gs`)**: ações `tendencia`, `comentario`, `sessoes`, `auditoria`; aba **Erros** (todo erro do servidor); `arquivarAntigos` (aba Encerramentos_Arquivo); `backupPlanilha` (pasta no Drive, 8 últimas); `resumoDiarioEmail` (coluna Email nas abas Supervisor/Coordenador); `instalarGatilhos()` agenda tudo. **Publique o Code.gs e o Gestao.gs numa nova versão da implantação** e rode `instalarGatilhos()` uma vez.
+**Infra**: CI do GitHub Actions (`.github/workflows/testes.yml`), pasta `docs/` (arquitetura, publicar e restaurar, modelo de aviso LGPD). Testes novos: `testes-locais/gestao.js` (21) e `ui3.py` (28).
+**Arquivos**: `Gestao.gs`, `Code.gs`, `js/gestao.js`, `js/api.js`, `js/backlog.js`, `index.html`, `styles.css`, `sw.js`.
+
+## 3.1 (03/12/2026): aviso de atraso no encaminhamento e botão Copiar no cartão da OS
+**Funcionalidade**: toda OS em atraso passa a levar, logo abaixo do número, a linha **"OS EM ATRASO, PRIORIZAR!"** (em negrito, com ⚠️). Vale para Encaminhar (uma OS, lista, prioridades, agenda Play) e para Copiar resumo, porque os dois usam o mesmo texto (`osTexto` em `util.js`). OS sem atraso não mudam. Botão **Copiar** (ícone) ao lado do ícone de enviar no cartão de cada OS do Backlog; vira ✓ por 1,6 s ao copiar. **Correção**: a etiqueta de categoria da OS estava sem texto legível no visual novo.
+**Arquivos**: `js/util.js`, `js/backlog.js`, `styles.css`, `sw.js`. Nenhum `.gs` mudou.
+
+## 3.0 (03/12/2026): versão designer (só front-end)
+**Design**: card-herói **Concluídos** com a meta do dia (barra, % e quanto falta); **Gap** com texto de situação; cartões menores de Ativos, Pendências, Instalações e Play. Técnicos com avatar de iniciais, selos junto ao nome, situação do Play e barra de progresso até a meta; grupo da equipe com chips (Ativos, Concl., Meta, Gap). Celular: cartão por técnico (Meta/Gap sob o nome, Play e Concluídos à direita) e barra inferior flutuante. Fonte **Inter** **[substituiu]** Barlow Semi Condensed.
+**Funcionalidade**: abas rápidas **Todos / Abaixo da meta / Em play / Pendências** com contagem (respeitam busca e equipe; "Limpar busca e filtros" volta para Todos).
+**Backlog**: **cada empresa com a sua cor** (faixa no topo do cartão, ponto no nome, barra e etiqueta nas OS), usando o matiz de `EMP_H`. Para trocar a cor de uma empresa, edite o número dela em `js/backlog.js`.
+**Arquivos**: `index.html`, `styles.css` (seção VERSÃO DESIGNER), `js/producao.js`, `js/filtros.js`, `sw.js`; testes `testes-locais/ui.py` ajustados à nova ordem das colunas. Nenhum `.gs` mudou.
+
 ## 2.3 (03/12/2026): novo visual (só front-end)
 **Design**: fundo e cartões neutros com um único azul de destaque; verde, âmbar e vermelho só onde significam algo (concluído, pendência, gap/atraso), em fundo suave com texto escuro (claro no tema escuro). **[substituído]** os blocos coloridos fortes, o brilho (glow) e o laranja da marca. KPIs: ícone em círculo, número grande e rótulo legível; só **Concluídos** e **Gap** (no Backlog, **Em atraso** e **Taxa de atraso**) ficam coloridos; no celular os cards ficam em 3 colunas. Tabela: cabeçalho discreto, Concluídos em pílula colorida e barra lateral com a situação da linha. Os dois temas usam a mesma paleta (tokens `--nv-*` no fim do `styles.css`): texto com 5,6:1 a 17,1:1 no claro e 6,0:1 a 16,2:1 no escuro (mínimo WCAG 4,5:1); bordas de campo com 3,6:1 e 4,3:1 (mínimo 3:1).
 **Login**: passa a respeitar o tema claro/escuro; rótulo acima do campo; erro com ícone junto ao campo.

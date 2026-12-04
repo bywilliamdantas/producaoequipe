@@ -11,7 +11,7 @@ erros=[]
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w in (360,390,430,520):
-        ctx=b.new_context(viewport={'width':w,'height':780}, service_workers='block'); pg=ctx.new_page()
+        ctx=b.new_context(viewport={'width':w,'height':780}, service_workers='block'); ctx.add_init_script("localStorage.setItem('dp_tour','1')"); pg=ctx.new_page()
         pg.on('pageerror', lambda e: erros.append(str(e))); pg.route('**/script.google.com/**', rota); pg.route('**/fonts.g*/**', lambda r: r.abort())
         pg.goto('http://localhost:8080/index.html'); pg.fill('#lgUser','coord'); pg.fill('#lgPass','Coord1234'); pg.click('#lgBtn'); pg.wait_for_selector('#rows .row')
         t('%dpx: sem rolagem horizontal'%w, pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"), pg.evaluate("document.documentElement.scrollWidth"))

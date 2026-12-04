@@ -17,6 +17,8 @@ class Sheet {
     };
   }
   appendRow(r) { this.v.push(r); }
+  deleteRow(n) { this.v.splice(n - 1, 1); }
+  deleteRows(n, k) { this.v.splice(n - 1, k); }
 }
 function mkCache() { const m = new Map(); return { get: k => m.has(k) ? m.get(k) : null, put: (k, v) => m.set(k, v), putAll: o => Object.keys(o).forEach(k => m.set(k, o[k])), getAll: ks => { const r = {}; ks.forEach(k => { if (m.has(k)) r[k] = m.get(k); }); return r; }, remove: k => m.delete(k) }; }
 function mkProps() { const m = new Map(); return { getProperty: k => m.has(k) ? m.get(k) : null, setProperty: (k, v) => m.set(k, String(v)), deleteProperty: k => m.delete(k), getProperties: () => Object.fromEntries(m) }; }
@@ -50,7 +52,7 @@ function ambiente() {
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return s; } }) }
   };
   vm.createContext(ctx);
-  const src = ['Config.gs', 'Cache.gs', 'Auth.gs', 'Producao.gs', 'Backlog.gs', 'Acessos.gs', 'Escala.gs', 'Prioridades.gs', 'Visoes.gs', 'Code.gs', 'Testes.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const src = ['Config.gs', 'Cache.gs', 'Auth.gs', 'Producao.gs', 'Backlog.gs', 'Acessos.gs', 'Escala.gs', 'Prioridades.gs', 'Visoes.gs', 'Gestao.gs', 'Code.gs', 'Testes.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   vm.runInContext(src, ctx, { filename: 'gs' });
   const post = obj => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
   return { ctx, ss, sheets, post, cache, props };

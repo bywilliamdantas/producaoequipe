@@ -135,14 +135,16 @@ document.querySelectorAll('dialog').forEach(d => {
    o = { id, tipo, emp, cli, end, bai, cid, pz, st, atr, tec, pr }  (pr = pedido de prioridade, se houver) */
 function osTexto(o) {
   const end = [o.end, o.bai ? tc(o.bai) : '', o.cid ? tc(o.cid) : ''].filter(Boolean).join(', ');
-  const L = ['*OS #' + o.id + '*', '',
+  const L = ['*OS #' + o.id + '*', ''];
+  if (o.atr) L.push('*⚠️ OS EM ATRASO, PRIORIZAR!*', '');     // aviso no topo de toda OS atrasada (Copiar, Encaminhar e lista)
+  L.push(
     'Tipo: ' + (o.tipo || '-'),
     'Status: ' + (o.st || '-'),
     'Prazo: ' + (fmtDH(o.pz) || '-'),
     'Atraso: ' + (o.atr ? 'Sim' : 'Não'), '',
     'Cliente: ' + (o.cli ? tc(o.cli) : '-'),
     'Endereço: ' + (end || '-'), '',
-    'Técnico: ' + (o.tec ? tc(o.tec) : 'Sem responsável')];
+    'Técnico: ' + (o.tec ? tc(o.tec) : 'Sem responsável'));
   if (o.pr) {
     L.push('', '*PRIORIDADE*');
     if (o.pr.jus) L.push('Justificativa: ' + o.pr.jus);

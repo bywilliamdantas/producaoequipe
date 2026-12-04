@@ -1,0 +1,15 @@
+# Publicar, agendar e restaurar
+
+## Publicar uma versão
+1. Front-end: suba os arquivos para o GitHub (a Pages publica sozinha). Troque `VERSAO` em `sw.js`.
+2. Servidor: cole TODOS os `.gs` no projeto do Apps Script (inclusive o novo **Gestao.gs**) e faça **Implantar > Gerenciar implantações > Editar > Nova versão**. Sem isso o painel não vê as novidades.
+
+## Agendamentos (uma vez só)
+No editor do Apps Script, execute `instalarGatilhos()` e autorize. Cria: resumo diário por e-mail (07:30), backup semanal (domingo 03:00) e arquivamento mensal (dia 1, 04:00).
+- E-mail: coloque uma coluna **Email** nas abas Supervisor e/ou Coordenador.
+- Backup: cópia da planilha na pasta "Backup Produção Parcial" do Drive (mantém as 8 últimas).
+- Arquivamento: move para `Encerramentos_Arquivo` as linhas com mais de 400 dias.
+
+## Restaurar
+Abra a cópia mais recente da pasta de backup, copie as abas necessárias de volta (ou use a cópia como planilha principal e reimplante o Apps Script nela).
+Erros do servidor ficam na aba **Erros**; quem redefiniu senha ou desconectou alguém fica em **Auditoria**.

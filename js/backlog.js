@@ -558,6 +558,16 @@ function osCard(x) {
   env.addEventListener('click', e => { e.stopPropagation(); blEncUma(x); });
   env.addEventListener('keydown', e => e.stopPropagation());
   top.appendChild(env);
+  // copiar o texto padrão da OS (ao lado do enviar)
+  const cpb = el('button', 'os-cp'); cpb.type = 'button'; cpb.innerHTML = ic('copy');
+  cpb.title = 'Copiar o texto desta OS'; cpb.setAttribute('aria-label', 'Copiar o texto da OS ' + x.id);
+  cpb.addEventListener('click', async e => {
+    e.stopPropagation(); const ok = await copiarTexto(resumoOS(x));
+    cpb.innerHTML = ic(ok ? 'tick' : 'x'); cpb.classList.toggle('feito', ok); cpb.title = ok ? 'Copiado' : 'Não copiou: copie manualmente';
+    setTimeout(() => { cpb.innerHTML = ic('copy'); cpb.classList.remove('feito'); cpb.title = 'Copiar o texto desta OS'; }, 1600);
+  });
+  cpb.addEventListener('keydown', e => e.stopPropagation());
+  top.appendChild(cpb);
   r.appendChild(top);
   r.appendChild(realce(el('div', 'os-cli'), x.cli ? tc(x.cli) : 'Cliente não informado', bt.livre));
   const sub = el('div', 'os-sub'); sub.innerHTML = ic('pin'); sub.appendChild(realce(el('span'), [x.cidN !== 'Sem cidade' ? x.cidN : '', x.bai ? tc(x.bai) : ''].filter(Boolean).join(' · ') || 'Sem endereço', bt.livre)); r.appendChild(sub);
@@ -681,6 +691,7 @@ function abrirOS(x) {
     };
     ac.appendChild(be);
   }
+  comCarregarOS(x);
   const dl = $('oDet'); dl.innerHTML = '';
   const par = (k, v) => { if (v == null || v === '') return; dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', String(v))); };
   par('Cliente', x.cli ? tc(x.cli) : '');

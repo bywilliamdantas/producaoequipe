@@ -140,7 +140,9 @@
       <button class="mi acessbtn" id="acessBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Quem está logado</span></button>
       <button class="mi" id="mCsv" type="button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Exportar CSV</span></button>
       <button class="mi" id="mPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
-      <div class="msec" role="presentation">Exibição</div>
+            <button class="mi" id="gestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
+<div class="msec" role="presentation">Exibição</div>
+      <button class="mi" id="exibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
@@ -228,7 +230,9 @@
       <button class="mi acessbtn" id="bAcessBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Quem está logado</span></button>
       <button class="mi" id="bmCsv" type="button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Exportar CSV</span></button>
       <button class="mi" id="bmPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
-      <div class="msec" role="presentation">Exibição</div>
+            <button class="mi" id="bGestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
+<div class="msec" role="presentation">Exibição</div>
+      <button class="mi" id="bExibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
       <button class="mi tvbtn" id="bTvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi instbtn" id="bInstBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
@@ -386,6 +390,9 @@
   <dl class="det" id="oDet"></dl>
   <div class="odesc oprio" id="oPrioBox" hidden><h3>Pedido de prioridade</h3><dl class="det" id="oPrioDet"></dl><p id="oPrioRel"></p></div>
   <div class="odesc" id="oDescBox"><h3>Descrição da abertura</h3><p id="oDesc"></p><div id="oDescAux"></div></div>
+  <div class="odesc" id="oComBox"><h3>Comentários</h3><div id="oComLista" aria-live="polite"></div>
+    <label for="oComTxt" class="gs-sr">Novo comentário</label><textarea id="oComTxt" class="ctl" rows="2" maxlength="400" placeholder="Registrar observação sobre esta OS"></textarea>
+    <div class="gs-com-acts"><button type="button" class="btn" id="oComEnv">Comentar</button><button type="button" class="btn" id="oComReat" title="Só registra o pedido; a troca de técnico é feita no sistema de origem">Pedir troca de técnico</button></div><p class="gs-nota" id="oComMsg" role="status"></p></div>
   <div class="actions"><button type="button" class="btn pri" id="oFechar">Fechar</button></div>
 </div></dialog>
 
@@ -405,6 +412,32 @@
   <div class="chips" id="acChips" role="group" aria-label="Filtro de acessos"></div>
   <div id="acLista"></div>
   <div class="actions"><button type="button" class="btn pri" id="acFechar">Fechar</button></div>
+</div></dialog>
+
+
+<!-- Histórico, ranking, sessões e auditoria -->
+<dialog id="dlgGestao"><div class="dlg gs-dlg">
+  <h2>Histórico e gestão</h2>
+  <div class="chips" id="gsAbas" role="group" aria-label="Seção"></div>
+  <div class="gs-bar"><label for="gsPer" class="gs-sr">Período</label><select id="gsPer" class="ctl"><option value="14">Últimos 14 dias</option><option value="30" selected>Últimos 30 dias</option><option value="60">Últimos 60 dias</option><option value="90">Últimos 90 dias</option></select><button type="button" class="btn" id="gsCsv">Exportar CSV</button></div>
+  <div id="gsCorpo" aria-live="polite"></div>
+  <div class="actions"><button type="button" class="btn pri" id="gsFechar">Fechar</button></div>
+</div></dialog>
+
+<!-- Aparência -->
+<dialog id="dlgApar"><div class="dlg">
+  <h2>Aparência</h2><p class="sub">Vale só para este aparelho.</p>
+  <h3 class="gs-h">Tamanho do texto</h3>
+  <div class="gsg" role="group" aria-label="Tamanho do texto"><button type="button" data-fs="m" aria-pressed="true">Normal</button><button type="button" data-fs="g" aria-pressed="false">Grande</button><button type="button" data-fs="gg" aria-pressed="false">Muito grande</button></div>
+  <h3 class="gs-h">Densidade da lista</h3>
+  <div class="gsg" role="group" aria-label="Densidade"><button type="button" data-dens="conf" aria-pressed="true">Confortável</button><button type="button" data-dens="comp" aria-pressed="false">Compacta</button></div>
+  <div class="actions"><button type="button" class="btn" id="aparTour">Rever o passeio</button><button type="button" class="btn pri" id="aparFechar">Fechar</button></div>
+</div></dialog>
+
+<!-- Primeiro acesso -->
+<dialog id="dlgTour"><div class="dlg">
+  <p class="sub" id="tourN"></p><h2 id="tourT"></h2><p id="tourP"></p>
+  <div class="actions"><button type="button" class="btn" id="tourPular">Pular</button><button type="button" class="btn pri" id="tourProx">Próximo</button></div>
 </div></dialog>
 
 <!-- Troca de senha (obrigatória após redefinição) -->
@@ -459,6 +492,7 @@
 <script src="js/filtros.js" defer></script>
 <script src="js/login.js" defer></script>
 <script src="js/acessos.js" defer></script>
+<script src="js/gestao.js" defer></script>
 <script src="js/backlog.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>

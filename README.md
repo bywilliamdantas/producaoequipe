@@ -22,7 +22,7 @@ Auth.gs        login, sessão por token, hash de senha, limite de tentativas, tr
 Cache.gs       cache do servidor (CacheService)
 Producao.gs    leitura dos encerramentos, classificação, metas, níveis, montar() e ações detalhe/os/concluidosHoje
 Backlog.gs     Base_Abertos, backlog e concluídos de hoje
-Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Testes.gs
+Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Gestao.gs · Testes.gs
 ```
 Os `.gs` são arquivos do mesmo projeto do Apps Script (a ordem não importa). Os `js/*.js` são scripts clássicos com `defer`, na ordem do `index.html`, sem build. Eles compartilham o mesmo escopo global (não são módulos ES): a divisão é por responsabilidade, não isolamento.
 
@@ -68,7 +68,7 @@ Linha ausente ou vazia = valor padrão. O cache de configuração dura até 5 mi
 
 ## Como publicar (nessa ordem)
 1. **Backup**: copie a pasta atual para `backup-original/` (crie você mesmo; ela não vai no zip). 
-2. **Code.gs**: no Apps Script, crie/atualize os arquivos `.gs` (Code, Config, Auth, Cache, Producao, Backlog, Prioridades, Escala, Acessos, Visoes, Testes). Implantar > Gerenciar implantações > Editar > **Nova versão** (mantém a mesma URL).
+2. **Code.gs**: no Apps Script, crie/atualize os arquivos `.gs` (Code, Config, Auth, Cache, Producao, Backlog, Prioridades, Escala, Acessos, Visoes, Gestao, Testes). Implantar > Gerenciar implantações > Editar > **Nova versão** (mantém a mesma URL).
 3. **Front** logo em seguida (o front antigo não conversa com o novo servidor, e vice-versa): suba `index.html`, `styles.css`, `manifest.webmanifest`, `sw.js`, `icons/` e `js/` **juntos**; troque `VERSAO` em `sw.js`. Faça 1 e 3 num horário de pouco uso: nos poucos minutos entre eles o painel mostra erro de login.
 4. No editor do Apps Script rode: `testarClassificacao`, `testarNiveis`, `testarSeguranca`, `testarEscopo`.
 5. **Migrar senhas**: rode `migrarSenhas()` uma vez (idempotente; confere o hash antes de limpar a senha em texto; registra no Logger quantas migrou). Enquanto a conta não for migrada o texto puro ainda vale (transição). Para senha nova de um login: `definirSenha('login', 'NovaSenha123', true)`.
@@ -93,3 +93,7 @@ Duplicidades corrigidas: violeta era Prioridade **e** Extra (Extra agora é turq
 - Servidor (editor do Apps Script): `testarClassificacao`, `testarNiveis`, `testarSeguranca`, `testarEscopo` (prova que cada perfil não recebe dados fora do escopo, usando usuário simulado), `testarCache`, `testarPrioridades`, `testarControlador`, `testarLogin`, `diagnosticoAcessos`.
 - **Checklist manual por perfil** (técnico, controlador, supervisor, coordenador): login e erro de login; sair e voltar; Produção (KPIs, linhas, Play, Concluídos, Mais detalhes, períodos, calendário, escala); Backlog (cartões, chips, busca com `status:` e `tipo:`, filtro por equipe, lista e detalhe da OS); Prioridades; Acessos e redefinição de senha (supervisor/coordenador); troca obrigatória de senha; visões salvas; alerta de meta; exportar CSV e imprimir/PDF (aviso de dados não oficiais aparece); tema claro/escuro; Modo TV (dica, pausa, saída por Esc e toque longo); celular em 360, 390, 430 e 520 px.
 - **Depende de teste manual**: leitor de tela (TalkBack, VoiceOver, NVDA); notificações do navegador; TV real com controle remoto; iPhone/Safari (diálogos: rolagem do fundo travada e restaurada, foco inicial e retorno, Esc/teclado, rolagem interna com teclado aberto, giro da tela); Lighthouse (PWA); instalar em Android/iOS; Apps Script real e planilha real.
+
+
+## Documentação adicional
+`docs/ARQUITETURA.md`, `docs/PUBLICAR-E-RESTAURAR.md` (inclui `instalarGatilhos()`), `docs/LGPD-modelo.md`. CI: `.github/workflows/testes.yml`.

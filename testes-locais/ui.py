@@ -12,7 +12,7 @@ def rota(route):
     route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin':'*'}, body=resp)
 with sync_playwright() as p:
     b=p.chromium.launch()
-    ctx=b.new_context(viewport={'width':390,'height':800}, service_workers='block')
+    ctx=b.new_context(viewport={'width':390,'height':800}, service_workers='block'); ctx.add_init_script("localStorage.setItem('dp_tour','1')")
     pg=ctx.new_page()
     pg.on('console', lambda m: erros.append(m.text) if m.type=='error' else None)
     pg.on('pageerror', lambda e: erros.append('PAGEERROR '+str(e)))
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.screenshot(path='shots/mobile-390.png', full_page=False)
     # tabela enxuta no celular
     disp=lambda sel: pg.evaluate("s=>getComputedStyle(document.querySelector(s)).display", sel)
-    t('celular: colunas Reab/Inst/Pend escondidas', disp('#rows .row > :nth-child(1)')=='none' and disp('#rows .row > :nth-child(4)')=='none')
+    t('celular: colunas Reab/Inst/Pend escondidas', disp('#rows .row > [data-c=ri]')=='none' and disp('#rows .row > [data-c=pend]')=='none')
     t('celular: Meta/Gap visível', disp('#rows .row .c.mg')!='none')
     t('celular: botão de resumo recolhível >= 44px', pg.evaluate("(()=>{const r=document.querySelector('.rs-tg').getBoundingClientRect();return r.width>=44&&r.height>=44})()"))
     pg.click('#rows .row .rs-tg'); pg.wait_for_timeout(100)
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     t('sair volta ao login e apaga o token', pg.is_visible('#lgForm') and pg.evaluate("sessionStorage.getItem('dp_tok')")is None)
     # desktop
     pg.set_viewport_size({'width':1280,'height':800}); pg.fill('#lgUser','supa'); pg.fill('#lgPass','SupA1234'); pg.click('#lgBtn'); pg.wait_for_selector('#rows .row')
-    t('desktop: todas as colunas (Meta/Gap escondida)', pg.evaluate("getComputedStyle(document.querySelector('#rows .row > :nth-child(1)')).display")!='none' and pg.evaluate("getComputedStyle(document.querySelector('#rows .row .c.mg')).display")=='none')
+    t('desktop: todas as colunas (Meta/Gap escondida)', pg.evaluate("getComputedStyle(document.querySelector('#rows .row > [data-c=ri]')).display")!='none' and pg.evaluate("getComputedStyle(document.querySelector('#rows .row .c.mg')).display")=='none')
     t('supervisor só vê a própria equipe (2 técnicos)', pg.locator('#rows .row').count()==2, pg.locator('#rows .row').count())
     pg.screenshot(path='shots/desktop-supervisor.png')
     b.close()
