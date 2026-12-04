@@ -26,15 +26,42 @@ document.querySelectorAll('.thead .th').forEach(b => { b.addEventListener('click
 /* filtro rápido (abas acima dos cards): Todos · Abaixo da meta · Em play · Pendências */
 state.q = 'todos';
 const abaixoMeta = t => t.metaPer !== undefined ? (Number(t.gap) || 0) < 0 : t.nivel === 'atencao';
-const QF = { todos: () => true, abaixo: abaixoMeta, play: t => nPlay(t) > 0, pend: t => t.pend > 0 };
+const QF = { todos: () => true, abaixo: abaixoMeta, play: t => nPlay(t) > 0, pend: t => t.pend > 0,
+  concl: t => t.concl > 0, ativos: t => t.ativo !== false, inst: t => t.inst > 0 };   // concl, ativos e inst: usados pelos cards clicáveis
 function segDesenhar() {
   const q = QF[state.q] ? state.q : 'todos';
   document.querySelectorAll('#seg button').forEach(b => {
     const k = b.dataset.q; b.setAttribute('aria-pressed', String(k === q));
     const n = b.querySelector('b'); if (n) n.textContent = (state.qN && state.qN[k] != null) ? state.qN[k] : 0;
   });
+  kpiProdDesenhar(q);
 }
 document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { state.q = b.dataset.q; render(); }));
+/* cards da Produção clicáveis (como os do Backlog): mostram só os técnicos daquele card; clicar de novo volta a Todos */
+const KPI_PROD = [
+  ['concl', () => $('kConcl').closest('.kpi'), 'Concluídos', 'técnicos com OS concluídas'],
+  ['abaixo', () => $('kGapCard'), 'Gap', 'técnicos abaixo da meta'],
+  ['ativos', () => $('kTec').closest('.kpi'), 'Ativos', 'técnicos ativos'],
+  ['pend', () => $('kPend').closest('.kpi'), 'Pendências', 'técnicos com pendências'],
+  ['inst', () => $('kInst').closest('.kpi'), 'Instalações', 'técnicos com instalações'],
+  ['play', () => $('kPlay').closest('.kpi'), 'Play', 'técnicos em play']
+];
+function kpiProdAcao(q) { state.q = state.q === q ? 'todos' : q; render(); }
+KPI_PROD.forEach(([q, get]) => {
+  const k = get(); if (!k) return;
+  k.classList.add('clk'); k.setAttribute('role', 'button'); k.tabIndex = 0;
+  k.addEventListener('click', () => kpiProdAcao(q));
+  k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kpiProdAcao(q); } });
+});
+function kpiProdDesenhar(q) {
+  KPI_PROD.forEach(([k, get, lb, desc]) => {
+    const c = get(); if (!c) return;
+    const on = q === k, v = (c.querySelector('b') || {}).textContent || '';
+    c.setAttribute('aria-pressed', String(on));
+    c.title = on ? 'Voltar a todos os técnicos' : 'Ver só os ' + desc;
+    c.setAttribute('aria-label', lb + ': ' + v + '. ' + (on ? 'Voltar a todos os técnicos' : 'Ver só os ' + desc));
+  });
+}
 const iniciais = nome => { const p = tc(nome).split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
 const PLAY_SUB = { play: 'Em play', parado: 'Agendado', fim: 'Agenda concluída', vazio: 'Sem agenda' };
 // progresso até a meta (computador); no celular a mesma informação vai na linha Meta/Gap
@@ -334,7 +361,7 @@ function render() {
   const lista = listaVisivel();
   const rows = $('rows'); rows.innerHTML = '';
   if (!lista.length) {
-    const filtrado = state.busca || state.sups.length;
+    const filtrado = state.busca || state.sups.length || state.q !== 'todos';
     const v = el('div', 'vazio', filtrado ? 'Nenhum técnico encontrado.' : state.escala ? 'Ninguém de escala ou extra nesta data.' : 'Nenhum técnico cadastrado.');
     if (filtrado) { const b = el('button', 'btn vz-btn', 'Limpar busca e filtros'); b.type = 'button'; b.onclick = limparBuscaFiltros; v.appendChild(b); }
     rows.appendChild(v);

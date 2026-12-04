@@ -3616,3 +3616,14 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
 :root:root body.p-tec.m-mob .kpis.k6 { grid-template-columns: repeat(3,minmax(0,1fr)) }
 :root:root body.p-tec.m-mob .kpis.k6 .kpi.hero, :root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { grid-column: 1/-1 }
 :root:root body.p-tec.m-mob .kpis.k6 .kpi:nth-child(n+4) { grid-column: auto }
+
+/* 4.4: celular, Produção (supervisor, controlador e coordenador): Pesquisar técnico e Filtros saem da tela e viram botões da barra inferior */
+#bnBusca { display: none }
+.bn-dot { min-width: 10px; width: 10px; height: 10px; padding: 0; left: calc(50% + 8px) }
+@media (max-width: 520px) {
+  body:not(.p-tec):not(.v-blk) .bnav #bnBusca { display: flex }
+  body:not(.p-tec) .wrap .tools { display: none }
+  body.busca-on:not(.p-tec) .wrap .tools { display: flex }
+  body.busca-on:not(.p-tec) .wrap .tools .filter-btn { display: none }
+  body.busca-on:not(.p-tec) .wrap .tools .search { flex: 1 }
+}

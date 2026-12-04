@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 4.4 (04/12/2026): celular mais limpo e cards da Produção clicáveis
+**Celular, Produção (supervisor, controlador e coordenador)**: o campo **Pesquisar técnico** e o botão **Filtros** saíram da tela e viraram botões da barra inferior, na ordem Produção, Pesquisar, Filtros, Backlog. Tocar em Pesquisar abre o campo no topo já com o teclado; se a busca ficar vazia o campo some de novo, e com busca ativa o botão ganha um ponto azul. No Backlog o botão Pesquisar não aparece (ele tem a própria busca). Técnico e computador sem mudança.
+**Todos os perfis**: os cards da Produção ficaram clicáveis como os do Backlog: Concluídos (técnicos com OS concluídas), Gap (abaixo da meta), Ativos, Pendências, Instalações e Play mostram só os técnicos daquele card; clicar de novo volta a Todos. Quando o filtro não encontra ninguém aparece "Limpar busca e filtros".
+**Arquivos**: `index.html`, `styles.css`, `js/barra.js`, `js/producao.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 4.3 (03/12/2026): acesso do técnico mais limpo
 **Técnico**: sem os botões Encaminhar, Copiar e Exportar CSV; no Backlog (Minhas OS) só o card **Geral** (sem cards por empresa) e sem o comparativo por empresa; na Produção o card **Ativos** saiu e o **Gap** ocupa a largura do Concluídos; a linha do supervisor (Ativos, Concl., Meta, Gap) deixou de aparecer na lista. No celular o filtro saiu da tela e virou botão da barra inferior, **entre Produção e Backlog** (em todos os perfis a ordem agora é Produção, Filtros/Equipes, Backlog; no computador o filtro continua na tela).
 **Todos os perfis**: o ícone do Backlog / Minhas OS no topo agora mostra as duas camadas, igual ao botão da barra inferior.
