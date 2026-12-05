@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.4.1 (05/12/2026): barra inferior do técnico
+**Técnico (celular)**: na barra inferior, o botão ao lado de Filtros passou de "Backlog" para **Minhas OS** (igual ao menu). Demais perfis continuam com "Backlog".
+**Arquivos**: `index.html`, `sw.js`, `CHANGELOG.md`.
+
 ## 5.4 (05/12/2026): ajustes no acesso do técnico
 **Técnico**: saiu o card **Ativos** da Produção; na lista, o cabeçalho ao lado de Play mostra **Concluídos** por extenso (no celular era "Concl."). No celular, o "Atualizado em" começa alinhado ao título (Produção Parcial, Minhas OS…), em todos os perfis.
 **Avisar OS perto de vencer**: o botão saiu da tela do Backlog/Minhas OS e virou opção do menu: no menu lateral fica em **Configurações** (junto de Notificações) para todos os perfis, e no menu ☰ do celular fica junto de Notificações. Aparece enquanto o navegador ainda não tiver recebido a permissão de aviso (mesma regra do botão antigo).
