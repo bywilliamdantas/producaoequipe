@@ -30,6 +30,11 @@ const MANUAL = {
    "co-bencp",
    "co-beq",
    "co-bconcl",
+   "co-rot",
+   "co-rotlista",
+   "co-rotfiltros",
+   "co-rotreg",
+   "co-rotage",
    "co-acess",
    "co-audit",
    "co-contatos"
@@ -63,6 +68,11 @@ const MANUAL = {
    "su-bencp",
    "su-beq",
    "su-bconcl",
+   "su-rot",
+   "su-rotlista",
+   "su-rotfiltros",
+   "su-rotreg",
+   "su-rotage",
    "su-acess",
    "su-contatos"
   ],
@@ -93,7 +103,12 @@ const MANUAL = {
    "ct-benc",
    "ct-bprio",
    "ct-bencp",
-   "ct-bconcl"
+   "ct-bconcl",
+   "ct-rot",
+   "ct-rotlista",
+   "ct-rotfiltros",
+   "ct-rotreg",
+   "ct-rotage"
   ],
   "tecnico": [
    "te-entrar",
@@ -107,9 +122,6 @@ const MANUAL = {
    "te-play",
    "te-concl",
    "te-mais",
-   "te-exportar",
-   "te-hist",
-   "te-tv",
    "te-btop",
    "te-bkpis",
    "te-bprios",
@@ -164,7 +176,7 @@ const MANUAL = {
   "co-menu": {
    "grupo": "Primeiros passos",
    "t": "Menu: tudo o que o sistema oferece",
-   "intro": "O menu fica no canto superior direito de cada tela.",
+   "intro": "O menu (☰) fica no canto superior esquerdo de cada tela. No computador, as telas principais também ficam no menu lateral, abaixo da marca CURUJITO.",
    "imgs": [
     {
      "f": "co-menu.webp",
@@ -180,7 +192,10 @@ const MANUAL = {
     "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
-    "**Backlog**: OS abertas, atrasadas e prioridades.",
+    "**Notificações**: liga ou desliga os avisos de OS perto do vencimento e de abaixo da meta neste aparelho.",
+    "**WhatsApp do Encaminhar**: escolhe se o Encaminhar abre o aplicativo do WhatsApp ou o WhatsApp Web.",
+    "**Backlog** (para o técnico, **Minhas OS**): OS abertas, atrasadas e prioridades.",
+    "**Roteirizador**: distribui as OS que estão sem técnico.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
     "**Sobre**: mostra a versão do painel.",
@@ -191,6 +206,9 @@ const MANUAL = {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
    "passos": [
+    "**Atualizado em:** no alto da tela, o ponto verde e a hora mostram quando os dados chegaram (ponto âmbar = dados guardados no aparelho).",
+    "**Sino:** mostra quantas OS vencem nas próximas 4 horas; toque para ver essas OS no Backlog.",
+    "**Lua / sol:** alterna entre o tema escuro e o claro com um toque.",
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
@@ -235,7 +253,8 @@ const MANUAL = {
    ],
    "passos": [
     "**Atualizar** os dados agora.",
-    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Menu** (☰): todas as opções do sistema.",
+    "**Sino**: OS que vencem nas próximas 4 horas.",
     "**Pesquisar** um técnico pelo nome.",
     "**Filtros**: período, equipes, ordem e visões salvas.",
     "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
@@ -270,7 +289,7 @@ const MANUAL = {
   "co-filtros": {
    "grupo": "Produção",
    "t": "Filtros e visões salvas",
-   "intro": "Escolha o período, as equipes e a ordem da lista.",
+   "intro": "No celular, abra pelo botão **Filtros** da barra inferior; no computador, pelo botão **Filtros** ao lado da pesquisa.",
    "imgs": [
     {
      "f": "co-filtros.webp",
@@ -279,11 +298,13 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "**Período**: hoje (ao vivo), ontem, último dia com dados, 7 dias, mês atual, personalizado ou produção mensal (calendário).",
-    "**Supervisores**: marque uma, várias ou todas as equipes.",
-    "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
-    "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
+    "**Período**: **Hoje** (ao vivo), **Mês** (com Trocar mês) ou **Outro dia**.",
+    "**Equipes**: marque uma, várias ou todas.",
+    "**Técnicos**: todos ou só quem está na escala / extra do dia.",
+    "**Ordenar por**: minha equipe (ou supervisor), mais concluídos ou técnico A–Z.",
+    "**Visões salvas**: dê um nome e toque em **Salvar** para voltar a esse filtro com um toque depois.",
+    "**Limpar** volta ao padrão e o **X** fecha sem mudar.",
+    "O rodapé resume o que foi escolhido; toque em **Aplicar filtros**."
    ]
   },
   "co-calend": {
@@ -298,10 +319,10 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "Em **Período**, escolha Produção mensal (calendário).",
-    "**Abrir calendário** / **Fechar**: mostra ou esconde o calendário.",
-    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar. O resumo logo acima mostra o que foi escolhido.",
-    "Depois de marcar, toque em **Aplicar**."
+    "Em **Período**, escolha **Mês**.",
+    "**Trocar mês** abre o calendário e **Pronto** fecha.",
+    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar.",
+    "Depois de marcar, toque em **Aplicar filtros**."
    ]
   },
   "co-tec": {
@@ -420,7 +441,7 @@ const MANUAL = {
     "**Equipes**: concluídos, técnicos, média por técnico por dia e reaberturas (aparece quando você vê mais de uma equipe).",
     "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
    ],
-   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
+   "dica": "Supervisor e controlador veem a equipe; o coordenador, todas as equipes."
   },
   "co-tv": {
    "grupo": "Produção",
@@ -442,7 +463,7 @@ const MANUAL = {
   "co-btop": {
    "grupo": "Backlog",
    "t": "Backlog: visão geral",
-   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior.",
+   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior (para o técnico, a tela se chama **Minhas OS** e mostra só as OS dele).",
    "imgs": [
     {
      "f": "co-btop.webp",
@@ -453,7 +474,7 @@ const MANUAL = {
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
+    "**Empresas**: cada uma tem cor e ícone próprios, o total de OS, quantas estão em atraso e o percentual. Toque em uma para ver só as OS dela; Geral mostra todas."
    ]
   },
   "co-bkpis": {
@@ -554,12 +575,21 @@ const MANUAL = {
      "f": "co-benc.webp",
      "leg": "Escolha do técnico",
      "alt": "Escolha do técnico (coordenador)"
+    },
+    {
+     "f": "comum-wa.webp",
+     "leg": "Aplicativo ou WhatsApp Web",
+     "alt": "Aplicativo ou WhatsApp Web (coordenador)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
-    "**Fechar**."
+    "**Fechar**.",
+    "Na **primeira vez** que você encaminha, o sistema pergunta como abrir o WhatsApp neste aparelho.",
+    "**Aplicativo**: abre o WhatsApp Desktop no computador ou o app no celular, já na conversa do técnico.",
+    "**WhatsApp Web**: abre no navegador, sempre na mesma aba.",
+    "A escolha fica guardada. Para trocar depois: **Menu › WhatsApp do Encaminhar**."
    ],
    "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
@@ -624,6 +654,105 @@ const MANUAL = {
    "passos": [
     "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
     "**Voltar às abertas**."
+   ]
+  },
+  "co-rot": {
+   "grupo": "Roteirizador",
+   "t": "Roteirizador: visão geral",
+   "intro": "Ajuda a distribuir as OS em aberto que ainda estão **sem técnico**. Abra por **Menu › Roteirizador** (ou pelo menu lateral, no computador).",
+   "imgs": [
+    {
+     "f": "co-rot.webp",
+     "leg": "Roteirizador",
+     "alt": "Roteirizador (coordenador)"
+    }
+   ],
+   "passos": [
+    "Três abas: **A agendar**, **Técnicos e regiões** e **Agendadas**, com a contagem de cada uma.",
+    "**Resumo**: sem técnico, em atraso, com sugestão, sem região e prioridades. Toque em um número para filtrar a lista.",
+    "**Carga da equipe**: para cada técnico, as OS que já tem (azul), as agendadas aqui (verde-água) e as sugeridas agora (âmbar), contra o limite. Toque em um técnico para ver só as OS sugeridas para ele.",
+    "**Limite por técnico** e o que conta na carga (todas as OS ou só as que vencem até hoje)."
+   ],
+   "dica": "A sugestão segue esta ordem: técnico escalado hoje › atende o bairro › atende a cidade › tem menos OS › ainda não chegou no limite. As sugestões são distribuídas em conjunto, então ficam equilibradas entre a equipe."
+  },
+  "co-rotlista": {
+   "grupo": "Roteirizador",
+   "t": "Agendar as OS",
+   "imgs": [
+    {
+     "f": "co-rotlista.webp",
+     "leg": "OS para agendar",
+     "alt": "OS para agendar (coordenador)"
+    }
+   ],
+   "passos": [
+    "**Grupo** (cidade, bairro, empresa, categoria ou técnico sugerido): toque para recolher. Ao lado, quem atende a região e **Agendar grupo**.",
+    "**Protocolo**: um toque copia o número, para usar no sistema de agendamento.",
+    "**Técnico sugerido** para a OS, com o motivo (bairro ou cidade) e a carga dele.",
+    "**Trocar técnico**: a lista vem ordenada (na região, outros, fora da escala).",
+    "**Agendar**: registra o agendamento e já **copia o protocolo**. Depois aparece um aviso com **Enviar ao técnico** e **Desfazer**."
+   ],
+   "dica": "O agendamento de verdade continua no sistema de origem: o Roteirizador organiza, sugere, registra quem ficou com cada OS e evita que duas pessoas agendem a mesma OS."
+  },
+  "co-rotfiltros": {
+   "grupo": "Roteirizador",
+   "t": "Filtros do Roteirizador",
+   "imgs": [
+    {
+     "f": "co-rotfiltros.webp",
+     "leg": "Filtros",
+     "alt": "Filtros (coordenador)"
+    }
+   ],
+   "passos": [
+    "**Empresas**, cada uma com a sua cor.",
+    "**Pesquisar** por protocolo, cliente, bairro ou tipo.",
+    "**Categoria**, **Cidade** (e depois **Bairro**), **Agrupar por** e **Ordenar**.",
+    "**Agendar sugestões**: agenda de uma vez todas as OS da lista que têm técnico sugerido (pede confirmação)."
+   ]
+  },
+  "co-rotreg": {
+   "grupo": "Roteirizador",
+   "t": "Técnicos e regiões",
+   "intro": "Cada técnico pode atender a cidade inteira ou bairros escolhidos. Sem regiões, o sistema não consegue sugerir.",
+   "imgs": [
+    {
+     "f": "co-rottec.webp",
+     "leg": "Técnicos e regiões",
+     "alt": "Técnicos e regiões (coordenador)"
+    },
+    {
+     "f": "co-rotdlg.webp",
+     "leg": "Editar regiões",
+     "alt": "Editar regiões (coordenador)"
+    }
+   ],
+   "passos": [
+    "Cada cartão mostra o **técnico**, a equipe e se está **escalado hoje**.",
+    "Números do técnico: na carteira, em atraso, vencem hoje, agendadas aqui e concluídas hoje.",
+    "**Regiões** atuais do técnico.",
+    "**Editar regiões** e **Ver sugeridas** (as OS sugeridas para ele na aba A agendar).",
+    "Escolha a **cidade**. Entre parênteses, quantas OS estão sem técnico nela.",
+    "Marque **Cidade inteira** ou os **bairros** (cada bairro mostra quantas OS estão sem técnico).",
+    "**Regiões marcadas**: toque em uma para tirar.",
+    "**Salvar regiões**."
+   ]
+  },
+  "co-rotage": {
+   "grupo": "Roteirizador",
+   "t": "Agendadas",
+   "intro": "O que foi agendado hoje e ontem pelo Roteirizador, por técnico.",
+   "imgs": [
+    {
+     "f": "co-rotage.webp",
+     "leg": "Agendadas",
+     "alt": "Agendadas (coordenador)"
+    }
+   ],
+   "passos": [
+    "**Copiar protocolos pendentes** (um por linha) e **Encaminhar aos técnicos** (cada um recebe só as OS dele).",
+    "Cada linha mostra o **protocolo** (toque para copiar), a empresa e a situação: **Aguardando o sistema** (a OS ainda está sem técnico na base) ou **No sistema**.",
+    "**Encaminhar** pelo WhatsApp ou **Desfazer** o agendamento."
    ]
   },
   "co-acess": {
@@ -726,7 +855,7 @@ const MANUAL = {
   "su-menu": {
    "grupo": "Primeiros passos",
    "t": "Menu: tudo o que o sistema oferece",
-   "intro": "O menu fica no canto superior direito de cada tela.",
+   "intro": "O menu (☰) fica no canto superior esquerdo de cada tela. No computador, as telas principais também ficam no menu lateral, abaixo da marca CURUJITO.",
    "imgs": [
     {
      "f": "su-menu.webp",
@@ -742,7 +871,10 @@ const MANUAL = {
     "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
-    "**Backlog**: OS abertas, atrasadas e prioridades.",
+    "**Notificações**: liga ou desliga os avisos de OS perto do vencimento e de abaixo da meta neste aparelho.",
+    "**WhatsApp do Encaminhar**: escolhe se o Encaminhar abre o aplicativo do WhatsApp ou o WhatsApp Web.",
+    "**Backlog** (para o técnico, **Minhas OS**): OS abertas, atrasadas e prioridades.",
+    "**Roteirizador**: distribui as OS que estão sem técnico.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
     "**Sobre**: mostra a versão do painel.",
@@ -753,6 +885,9 @@ const MANUAL = {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
    "passos": [
+    "**Atualizado em:** no alto da tela, o ponto verde e a hora mostram quando os dados chegaram (ponto âmbar = dados guardados no aparelho).",
+    "**Sino:** mostra quantas OS vencem nas próximas 4 horas; toque para ver essas OS no Backlog.",
+    "**Lua / sol:** alterna entre o tema escuro e o claro com um toque.",
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
@@ -797,7 +932,8 @@ const MANUAL = {
    ],
    "passos": [
     "**Atualizar** os dados agora.",
-    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Menu** (☰): todas as opções do sistema.",
+    "**Sino**: OS que vencem nas próximas 4 horas.",
     "**Pesquisar** um técnico pelo nome.",
     "**Filtros**: período, equipes, ordem e visões salvas.",
     "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
@@ -832,7 +968,7 @@ const MANUAL = {
   "su-filtros": {
    "grupo": "Produção",
    "t": "Filtros e visões salvas",
-   "intro": "Escolha o período, as equipes e a ordem da lista.",
+   "intro": "No celular, abra pelo botão **Filtros** da barra inferior; no computador, pelo botão **Filtros** ao lado da pesquisa.",
    "imgs": [
     {
      "f": "su-filtros.webp",
@@ -841,10 +977,12 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "**Período**: hoje (ao vivo), ontem, último dia com dados, 7 dias, mês atual, personalizado ou produção mensal (calendário).",
-    "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
-    "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
+    "**Período**: **Hoje** (ao vivo), **Mês** (com Trocar mês) ou **Outro dia**.",
+    "**Técnicos**: todos ou só quem está na escala / extra do dia.",
+    "**Ordenar por**: minha equipe (ou supervisor), mais concluídos ou técnico A–Z.",
+    "**Visões salvas**: dê um nome e toque em **Salvar** para voltar a esse filtro com um toque depois.",
+    "**Limpar** volta ao padrão e o **X** fecha sem mudar.",
+    "O rodapé resume o que foi escolhido; toque em **Aplicar filtros**."
    ]
   },
   "su-calend": {
@@ -859,10 +997,10 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "Em **Período**, escolha Produção mensal (calendário).",
-    "**Abrir calendário** / **Fechar**: mostra ou esconde o calendário.",
-    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar. O resumo logo acima mostra o que foi escolhido.",
-    "Depois de marcar, toque em **Aplicar**."
+    "Em **Período**, escolha **Mês**.",
+    "**Trocar mês** abre o calendário e **Pronto** fecha.",
+    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar.",
+    "Depois de marcar, toque em **Aplicar filtros**."
    ]
   },
   "su-tec": {
@@ -980,7 +1118,7 @@ const MANUAL = {
     "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
     "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
    ],
-   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
+   "dica": "Supervisor e controlador veem a equipe; o coordenador, todas as equipes."
   },
   "su-tv": {
    "grupo": "Produção",
@@ -1002,7 +1140,7 @@ const MANUAL = {
   "su-btop": {
    "grupo": "Backlog",
    "t": "Backlog: visão geral",
-   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior.",
+   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior (para o técnico, a tela se chama **Minhas OS** e mostra só as OS dele).",
    "imgs": [
     {
      "f": "su-btop.webp",
@@ -1013,7 +1151,7 @@ const MANUAL = {
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
+    "**Empresas**: cada uma tem cor e ícone próprios, o total de OS, quantas estão em atraso e o percentual. Toque em uma para ver só as OS dela; Geral mostra todas."
    ]
   },
   "su-bkpis": {
@@ -1114,12 +1252,21 @@ const MANUAL = {
      "f": "su-benc.webp",
      "leg": "Escolha do técnico",
      "alt": "Escolha do técnico (supervisor)"
+    },
+    {
+     "f": "comum-wa.webp",
+     "leg": "Aplicativo ou WhatsApp Web",
+     "alt": "Aplicativo ou WhatsApp Web (supervisor)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
-    "**Fechar**."
+    "**Fechar**.",
+    "Na **primeira vez** que você encaminha, o sistema pergunta como abrir o WhatsApp neste aparelho.",
+    "**Aplicativo**: abre o WhatsApp Desktop no computador ou o app no celular, já na conversa do técnico.",
+    "**WhatsApp Web**: abre no navegador, sempre na mesma aba.",
+    "A escolha fica guardada. Para trocar depois: **Menu › WhatsApp do Encaminhar**."
    ],
    "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
@@ -1184,6 +1331,106 @@ const MANUAL = {
    "passos": [
     "Faixa que mostra que a tela está com as **OS concluídas hoje**.",
     "**Voltar às abertas**."
+   ]
+  },
+  "su-rot": {
+   "grupo": "Roteirizador",
+   "t": "Roteirizador: visão geral",
+   "intro": "Ajuda a distribuir as OS em aberto que ainda estão **sem técnico**. Abra por **Menu › Roteirizador** (ou pelo menu lateral, no computador).",
+   "imgs": [
+    {
+     "f": "su-rot.webp",
+     "leg": "Roteirizador",
+     "alt": "Roteirizador (supervisor)"
+    }
+   ],
+   "passos": [
+    "Três abas: **A agendar**, **Técnicos e regiões** e **Agendadas**, com a contagem de cada uma.",
+    "**Resumo**: sem técnico, em atraso, com sugestão, sem região e prioridades. Toque em um número para filtrar a lista.",
+    "**Carga da equipe**: para cada técnico, as OS que já tem (azul), as agendadas aqui (verde-água) e as sugeridas agora (âmbar), contra o limite. Toque em um técnico para ver só as OS sugeridas para ele.",
+    "**Limite por técnico** e o que conta na carga (todas as OS ou só as que vencem até hoje)."
+   ],
+   "dica": "A sugestão segue esta ordem: técnico escalado hoje › atende o bairro › atende a cidade › tem menos OS › ainda não chegou no limite. As sugestões são distribuídas em conjunto, então ficam equilibradas entre a equipe."
+  },
+  "su-rotlista": {
+   "grupo": "Roteirizador",
+   "t": "Agendar as OS",
+   "imgs": [
+    {
+     "f": "su-rotlista.webp",
+     "leg": "OS para agendar",
+     "alt": "OS para agendar (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Grupo** (cidade, bairro, empresa, categoria ou técnico sugerido): toque para recolher. Ao lado, quem atende a região e **Agendar grupo**.",
+    "**Protocolo**: um toque copia o número, para usar no sistema de agendamento.",
+    "**Técnico sugerido** para a OS, com o motivo (bairro ou cidade) e a carga dele.",
+    "**Trocar técnico**: a lista vem ordenada (na região, outros, fora da escala).",
+    "**Agendar**: registra o agendamento e já **copia o protocolo**. Depois aparece um aviso com **Enviar ao técnico** e **Desfazer**."
+   ],
+   "dica": "O agendamento de verdade continua no sistema de origem: o Roteirizador organiza, sugere, registra quem ficou com cada OS e evita que duas pessoas agendem a mesma OS."
+  },
+  "su-rotfiltros": {
+   "grupo": "Roteirizador",
+   "t": "Filtros do Roteirizador",
+   "imgs": [
+    {
+     "f": "su-rotfiltros.webp",
+     "leg": "Filtros",
+     "alt": "Filtros (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Empresas**, cada uma com a sua cor.",
+    "**Pesquisar** por protocolo, cliente, bairro ou tipo.",
+    "**Categoria**, **Cidade** (e depois **Bairro**), **Agrupar por** e **Ordenar**.",
+    "**Agendar sugestões**: agenda de uma vez todas as OS da lista que têm técnico sugerido (pede confirmação)."
+   ]
+  },
+  "su-rotreg": {
+   "grupo": "Roteirizador",
+   "t": "Técnicos e regiões",
+   "intro": "Cada técnico pode atender a cidade inteira ou bairros escolhidos. Sem regiões, o sistema não consegue sugerir.",
+   "imgs": [
+    {
+     "f": "su-rottec.webp",
+     "leg": "Técnicos e regiões",
+     "alt": "Técnicos e regiões (supervisor)"
+    },
+    {
+     "f": "su-rotdlg.webp",
+     "leg": "Editar regiões",
+     "alt": "Editar regiões (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Bairros sem técnico na região**: toque em um bairro para escolher quem vai atendê-lo.",
+    "Cada cartão mostra o **técnico**, a equipe e se está **escalado hoje**.",
+    "Números do técnico: na carteira, em atraso, vencem hoje, agendadas aqui e concluídas hoje.",
+    "**Regiões** atuais do técnico.",
+    "**Editar regiões** e **Ver sugeridas** (as OS sugeridas para ele na aba A agendar).",
+    "Escolha a **cidade**. Entre parênteses, quantas OS estão sem técnico nela.",
+    "Marque **Cidade inteira** ou os **bairros** (cada bairro mostra quantas OS estão sem técnico).",
+    "**Regiões marcadas**: toque em uma para tirar.",
+    "**Salvar regiões**."
+   ]
+  },
+  "su-rotage": {
+   "grupo": "Roteirizador",
+   "t": "Agendadas",
+   "intro": "O que foi agendado hoje e ontem pelo Roteirizador, por técnico.",
+   "imgs": [
+    {
+     "f": "su-rotage.webp",
+     "leg": "Agendadas",
+     "alt": "Agendadas (supervisor)"
+    }
+   ],
+   "passos": [
+    "**Copiar protocolos pendentes** (um por linha) e **Encaminhar aos técnicos** (cada um recebe só as OS dele).",
+    "Cada linha mostra o **protocolo** (toque para copiar), a empresa e a situação: **Aguardando o sistema** (a OS ainda está sem técnico na base) ou **No sistema**.",
+    "**Encaminhar** pelo WhatsApp ou **Desfazer** o agendamento."
    ]
   },
   "su-acess": {
@@ -1271,7 +1518,7 @@ const MANUAL = {
   "ct-menu": {
    "grupo": "Primeiros passos",
    "t": "Menu: tudo o que o sistema oferece",
-   "intro": "O menu fica no canto superior direito de cada tela.",
+   "intro": "O menu (☰) fica no canto superior esquerdo de cada tela. No computador, as telas principais também ficam no menu lateral, abaixo da marca CURUJITO.",
    "imgs": [
     {
      "f": "ct-menu.webp",
@@ -1286,7 +1533,10 @@ const MANUAL = {
     "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
     "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
-    "**Backlog**: OS abertas, atrasadas e prioridades.",
+    "**Notificações**: liga ou desliga os avisos de OS perto do vencimento e de abaixo da meta neste aparelho.",
+    "**WhatsApp do Encaminhar**: escolhe se o Encaminhar abre o aplicativo do WhatsApp ou o WhatsApp Web.",
+    "**Backlog** (para o técnico, **Minhas OS**): OS abertas, atrasadas e prioridades.",
+    "**Roteirizador**: distribui as OS que estão sem técnico.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
     "**Sobre**: mostra a versão do painel.",
@@ -1297,6 +1547,9 @@ const MANUAL = {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
    "passos": [
+    "**Atualizado em:** no alto da tela, o ponto verde e a hora mostram quando os dados chegaram (ponto âmbar = dados guardados no aparelho).",
+    "**Sino:** mostra quantas OS vencem nas próximas 4 horas; toque para ver essas OS no Backlog.",
+    "**Lua / sol:** alterna entre o tema escuro e o claro com um toque.",
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
@@ -1341,7 +1594,8 @@ const MANUAL = {
    ],
    "passos": [
     "**Atualizar** os dados agora.",
-    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Menu** (☰): todas as opções do sistema.",
+    "**Sino**: OS que vencem nas próximas 4 horas.",
     "**Pesquisar** um técnico pelo nome.",
     "**Filtros**: período, equipes, ordem e visões salvas.",
     "**Atalhos**: Todos, Abaixo da meta, Em play e Pendências, com a contagem de cada um.",
@@ -1376,7 +1630,7 @@ const MANUAL = {
   "ct-filtros": {
    "grupo": "Produção",
    "t": "Filtros e visões salvas",
-   "intro": "Escolha o período, as equipes e a ordem da lista.",
+   "intro": "No celular, abra pelo botão **Filtros** da barra inferior; no computador, pelo botão **Filtros** ao lado da pesquisa.",
    "imgs": [
     {
      "f": "ct-filtros.webp",
@@ -1385,10 +1639,12 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "**Período**: hoje (ao vivo), ontem, último dia com dados, 7 dias, mês atual, personalizado ou produção mensal (calendário).",
-    "**Ordenar por**: supervisor, mais concluídos, atenção primeiro, reaberturas, nome, Play etc.",
-    "**Visões salvas**: digite um nome e toque em Salvar filtros atuais para voltar a esse filtro com um toque depois.",
-    "**Aplicar** atualiza a tela, **Limpar** volta ao padrão e **Fechar** sai sem mudar."
+    "**Período**: **Hoje** (ao vivo), **Mês** (com Trocar mês) ou **Outro dia**.",
+    "**Técnicos**: todos ou só quem está na escala / extra do dia.",
+    "**Ordenar por**: minha equipe (ou supervisor), mais concluídos ou técnico A–Z.",
+    "**Visões salvas**: dê um nome e toque em **Salvar** para voltar a esse filtro com um toque depois.",
+    "**Limpar** volta ao padrão e o **X** fecha sem mudar.",
+    "O rodapé resume o que foi escolhido; toque em **Aplicar filtros**."
    ]
   },
   "ct-calend": {
@@ -1403,10 +1659,10 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "Em **Período**, escolha Produção mensal (calendário).",
-    "**Abrir calendário** / **Fechar**: mostra ou esconde o calendário.",
-    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar. O resumo logo acima mostra o que foi escolhido.",
-    "Depois de marcar, toque em **Aplicar**."
+    "Em **Período**, escolha **Mês**.",
+    "**Trocar mês** abre o calendário e **Pronto** fecha.",
+    "Marque os **dias**, os **meses** ou o **ano inteiro** que quer somar.",
+    "Depois de marcar, toque em **Aplicar filtros**."
    ]
   },
   "ct-tec": {
@@ -1524,7 +1780,7 @@ const MANUAL = {
     "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
     "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
    ],
-   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
+   "dica": "Supervisor e controlador veem a equipe; o coordenador, todas as equipes."
   },
   "ct-tv": {
    "grupo": "Produção",
@@ -1546,7 +1802,7 @@ const MANUAL = {
   "ct-btop": {
    "grupo": "Backlog",
    "t": "Backlog: visão geral",
-   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior.",
+   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior (para o técnico, a tela se chama **Minhas OS** e mostra só as OS dele).",
    "imgs": [
     {
      "f": "ct-btop.webp",
@@ -1557,7 +1813,7 @@ const MANUAL = {
    "passos": [
     "**Atualizar** o backlog.",
     "**Quando os dados foram atualizados** e a visão atual.",
-    "**Empresas**: toque em uma para ver só as OS dela; Geral mostra todas. Cada empresa tem a sua cor."
+    "**Empresas**: cada uma tem cor e ícone próprios, o total de OS, quantas estão em atraso e o percentual. Toque em uma para ver só as OS dela; Geral mostra todas."
    ]
   },
   "ct-bkpis": {
@@ -1658,12 +1914,21 @@ const MANUAL = {
      "f": "ct-benc.webp",
      "leg": "Escolha do técnico",
      "alt": "Escolha do técnico (controlador)"
+    },
+    {
+     "f": "comum-wa.webp",
+     "leg": "Aplicativo ou WhatsApp Web",
+     "alt": "Aplicativo ou WhatsApp Web (controlador)"
     }
    ],
    "passos": [
     "Cada linha é um **técnico** com a quantidade de OS dele.",
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
-    "**Fechar**."
+    "**Fechar**.",
+    "Na **primeira vez** que você encaminha, o sistema pergunta como abrir o WhatsApp neste aparelho.",
+    "**Aplicativo**: abre o WhatsApp Desktop no computador ou o app no celular, já na conversa do técnico.",
+    "**WhatsApp Web**: abre no navegador, sempre na mesma aba.",
+    "A escolha fica guardada. Para trocar depois: **Menu › WhatsApp do Encaminhar**."
    ],
    "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
   },
@@ -1715,6 +1980,106 @@ const MANUAL = {
     "**Voltar às abertas**."
    ]
   },
+  "ct-rot": {
+   "grupo": "Roteirizador",
+   "t": "Roteirizador: visão geral",
+   "intro": "Ajuda a distribuir as OS em aberto que ainda estão **sem técnico**. Abra por **Menu › Roteirizador** (ou pelo menu lateral, no computador).",
+   "imgs": [
+    {
+     "f": "ct-rot.webp",
+     "leg": "Roteirizador",
+     "alt": "Roteirizador (controlador)"
+    }
+   ],
+   "passos": [
+    "Três abas: **A agendar**, **Técnicos e regiões** e **Agendadas**, com a contagem de cada uma.",
+    "**Resumo**: sem técnico, em atraso, com sugestão, sem região e prioridades. Toque em um número para filtrar a lista.",
+    "**Carga da equipe**: para cada técnico, as OS que já tem (azul), as agendadas aqui (verde-água) e as sugeridas agora (âmbar), contra o limite. Toque em um técnico para ver só as OS sugeridas para ele.",
+    "**Limite por técnico** e o que conta na carga (todas as OS ou só as que vencem até hoje)."
+   ],
+   "dica": "A sugestão segue esta ordem: técnico escalado hoje › atende o bairro › atende a cidade › tem menos OS › ainda não chegou no limite. As sugestões são distribuídas em conjunto, então ficam equilibradas entre a equipe."
+  },
+  "ct-rotlista": {
+   "grupo": "Roteirizador",
+   "t": "Agendar as OS",
+   "imgs": [
+    {
+     "f": "ct-rotlista.webp",
+     "leg": "OS para agendar",
+     "alt": "OS para agendar (controlador)"
+    }
+   ],
+   "passos": [
+    "**Grupo** (cidade, bairro, empresa, categoria ou técnico sugerido): toque para recolher. Ao lado, quem atende a região e **Agendar grupo**.",
+    "**Protocolo**: um toque copia o número, para usar no sistema de agendamento.",
+    "**Técnico sugerido** para a OS, com o motivo (bairro ou cidade) e a carga dele.",
+    "**Trocar técnico**: a lista vem ordenada (na região, outros, fora da escala).",
+    "**Agendar**: registra o agendamento e já **copia o protocolo**. Depois aparece um aviso com **Enviar ao técnico** e **Desfazer**."
+   ],
+   "dica": "O agendamento de verdade continua no sistema de origem: o Roteirizador organiza, sugere, registra quem ficou com cada OS e evita que duas pessoas agendem a mesma OS."
+  },
+  "ct-rotfiltros": {
+   "grupo": "Roteirizador",
+   "t": "Filtros do Roteirizador",
+   "imgs": [
+    {
+     "f": "ct-rotfiltros.webp",
+     "leg": "Filtros",
+     "alt": "Filtros (controlador)"
+    }
+   ],
+   "passos": [
+    "**Empresas**, cada uma com a sua cor.",
+    "**Pesquisar** por protocolo, cliente, bairro ou tipo.",
+    "**Categoria**, **Cidade** (e depois **Bairro**), **Agrupar por** e **Ordenar**.",
+    "**Agendar sugestões**: agenda de uma vez todas as OS da lista que têm técnico sugerido (pede confirmação)."
+   ]
+  },
+  "ct-rotreg": {
+   "grupo": "Roteirizador",
+   "t": "Técnicos e regiões",
+   "intro": "Cada técnico pode atender a cidade inteira ou bairros escolhidos. Sem regiões, o sistema não consegue sugerir.",
+   "imgs": [
+    {
+     "f": "ct-rottec.webp",
+     "leg": "Técnicos e regiões",
+     "alt": "Técnicos e regiões (controlador)"
+    },
+    {
+     "f": "ct-rotdlg.webp",
+     "leg": "Editar regiões",
+     "alt": "Editar regiões (controlador)"
+    }
+   ],
+   "passos": [
+    "**Bairros sem técnico na região**: toque em um bairro para escolher quem vai atendê-lo.",
+    "Cada cartão mostra o **técnico**, a equipe e se está **escalado hoje**.",
+    "Números do técnico: na carteira, em atraso, vencem hoje, agendadas aqui e concluídas hoje.",
+    "**Regiões** atuais do técnico.",
+    "**Editar regiões** e **Ver sugeridas** (as OS sugeridas para ele na aba A agendar).",
+    "Escolha a **cidade**. Entre parênteses, quantas OS estão sem técnico nela.",
+    "Marque **Cidade inteira** ou os **bairros** (cada bairro mostra quantas OS estão sem técnico).",
+    "**Regiões marcadas**: toque em uma para tirar.",
+    "**Salvar regiões**."
+   ]
+  },
+  "ct-rotage": {
+   "grupo": "Roteirizador",
+   "t": "Agendadas",
+   "intro": "O que foi agendado hoje e ontem pelo Roteirizador, por técnico.",
+   "imgs": [
+    {
+     "f": "ct-rotage.webp",
+     "leg": "Agendadas",
+     "alt": "Agendadas (controlador)"
+    }
+   ],
+   "passos": [
+    "**Copiar protocolos pendentes** (um por linha) e **Encaminhar aos técnicos** (cada um recebe só as OS dele).",
+    "Cada linha mostra o **protocolo** (toque para copiar), a empresa e a situação: **Aguardando o sistema** (a OS ainda está sem técnico na base) ou **No sistema**.",
+    "**Encaminhar** pelo WhatsApp ou **Desfazer** o agendamento."
+   ]
+  },
   "te-entrar": {
    "grupo": "Primeiros passos",
    "t": "Entrar no sistema",
@@ -1758,7 +2123,7 @@ const MANUAL = {
   "te-menu": {
    "grupo": "Primeiros passos",
    "t": "Menu: tudo o que o sistema oferece",
-   "intro": "O menu fica no canto superior direito de cada tela.",
+   "intro": "O menu (☰) fica no canto superior esquerdo de cada tela. No computador, as telas principais também ficam no menu lateral, abaixo da marca CURUJITO.",
    "imgs": [
     {
      "f": "te-menu.webp",
@@ -1767,13 +2132,10 @@ const MANUAL = {
     }
    ],
    "passos": [
-    "**Exportar CSV**: baixa a tabela da tela para abrir no Excel.",
-    "**Imprimir ou salvar PDF**: abre a impressão; escolha \"Salvar como PDF\" para gerar um arquivo.",
-    "**Histórico e ranking**: produção dos últimos dias, gráfico, ranking e taxa de reabertura.",
     "**Aparência**: tamanho do texto, lista compacta e o passeio inicial.",
-    "**Modo TV**: tela cheia com rodízio automático, para deixar em um monitor.",
     "**Tema**: Automático, Claro ou Escuro.",
-    "**Backlog**: OS abertas, atrasadas e prioridades.",
+    "**Notificações**: liga ou desliga os avisos de OS perto do vencimento e de abaixo da meta neste aparelho.",
+    "**Backlog** (para o técnico, **Minhas OS**): OS abertas, atrasadas e prioridades.",
     "**Atualizar versão**: carrega a versão mais nova do aplicativo.",
     "**Manual**: abre este manual.",
     "**Sobre**: mostra a versão do painel.",
@@ -1784,6 +2146,9 @@ const MANUAL = {
    "grupo": "Primeiros passos",
    "t": "Atualizar, instalar e tema",
    "passos": [
+    "**Atualizado em:** no alto da tela, o ponto verde e a hora mostram quando os dados chegaram (ponto âmbar = dados guardados no aparelho).",
+    "**Sino:** mostra quantas OS vencem nas próximas 4 horas; toque para ver essas OS no Backlog.",
+    "**Lua / sol:** alterna entre o tema escuro e o claro com um toque.",
     "**Atualizar os dados:** toque no botão de atualizar, no alto da tela. No celular, também dá para **puxar a tela para baixo** quando ela está no topo.",
     "**Atualização automática:** o painel se atualiza sozinho no intervalo definido pela empresa e para quando a aba está oculta.",
     "**Sem internet:** o sistema mostra os últimos dados guardados no aparelho, com o horário.",
@@ -1828,9 +2193,11 @@ const MANUAL = {
    ],
    "passos": [
     "**Atualizar** os dados agora.",
-    "**Menu**: exportar, histórico, aparência, Modo TV, Backlog e mais.",
+    "**Menu** (☰): todas as opções do sistema.",
+    "**Sino**: OS que vencem nas próximas 4 horas.",
     "**Concluídos** do período contra a meta, com a barra de avanço e quanto falta.",
     "**Gap**: quanto falta (vermelho) ou sobra (verde) em relação à meta.",
+    "**Ativos**, **Pendências**, **Instalações** e **Play**: os demais números do período.",
     "Faixa **Produção de hoje**: se os dados são ao vivo e a hora da última atualização."
    ],
    "dica": "O verde significa meta batida, o amarelo atenção e o vermelho abaixo da meta. A cor nunca vem sozinha: sempre há um texto junto."
@@ -1919,62 +2286,10 @@ const MANUAL = {
     "**Mais detalhes**: resultado da equipe, técnicos por meta e situação do dia."
    ]
   },
-  "te-exportar": {
-   "grupo": "Produção",
-   "t": "Exportar e imprimir",
-   "passos": [
-    "No **menu**, toque em **Exportar CSV** para baixar a tabela que está na tela. O arquivo abre direto no Excel, em português.",
-    "Toque em **Imprimir ou salvar PDF** para imprimir ou gerar um PDF do painel.",
-    "No Backlog, o botão **Exportar CSV** da lista baixa as OS filtradas. Em **Histórico e ranking** há outro CSV, com a série diária e o ranking."
-   ]
-  },
-  "te-hist": {
-   "grupo": "Produção",
-   "t": "Histórico e ranking",
-   "intro": "Veja como a produção evoluiu nos últimos dias e quem está na frente.",
-   "imgs": [
-    {
-     "f": "te-hist.webp",
-     "leg": "Histórico",
-     "alt": "Histórico (tecnico)"
-    },
-    {
-     "f": "te-rank.webp",
-     "leg": "Ranking",
-     "alt": "Ranking (tecnico)"
-    }
-   ],
-   "passos": [
-    "Abas: **Histórico** e **Ranking**; supervisor e coordenador também têm **Sessões**, e o coordenador, **Auditoria**.",
-    "**Período**: 14, 30, 60 ou 90 dias.",
-    "**Exportar CSV**: série diária e ranking, para abrir no Excel.",
-    "**Resumo**: total concluído, média por dia útil (fim de semana e feriados ficam de fora), taxa de reabertura e a tendência da segunda metade do período contra a primeira.",
-    "**Gráfico diário**: cada barra é um dia; as cinzas são fim de semana ou feriado. A tabela logo abaixo traz os mesmos números.",
-    "**Técnicos**: ranking do período, com média por dia trabalhado e reaberturas."
-   ],
-   "dica": "O técnico vê só o próprio histórico; supervisor e controlador, a equipe; o coordenador, todas as equipes."
-  },
-  "te-tv": {
-   "grupo": "Produção",
-   "t": "Modo TV",
-   "intro": "Para deixar o painel em um monitor, sem mexer.",
-   "imgs": [
-    {
-     "f": "comum-tv.webp",
-     "leg": "Modo TV",
-     "alt": "Modo TV (tecnico)"
-    }
-   ],
-   "passos": [
-    "Abra **Menu › Modo TV**. A tela fica cheia e passa sozinha de um painel para o outro.",
-    "Para sair: tecla **Esc**, toque longo no canto superior direito ou o botão de sair.",
-    "Para pausar ou retomar: **Espaço**, **Enter** ou toque na tela."
-   ]
-  },
   "te-btop": {
    "grupo": "Backlog",
    "t": "Backlog: visão geral",
-   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior.",
+   "intro": "O Backlog mostra as OS abertas, atrasadas e prioritárias. Abra por **Backlog** no menu ou na barra inferior (para o técnico, a tela se chama **Minhas OS** e mostra só as OS dele).",
    "imgs": [
     {
      "f": "te-btop.webp",
@@ -1984,7 +2299,8 @@ const MANUAL = {
    ],
    "passos": [
     "**Atualizar** o backlog.",
-    "**Quando os dados foram atualizados** e a visão atual."
+    "**Quando os dados foram atualizados** e a visão atual.",
+    "**Empresas**: cada uma tem cor e ícone próprios, o total de OS, quantas estão em atraso e o percentual. Toque em uma para ver só as OS dela; Geral mostra todas."
    ]
   },
   "te-bkpis": {
