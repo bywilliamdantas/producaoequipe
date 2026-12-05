@@ -5,7 +5,7 @@ function temaEscolhido() { try { const v = localStorage.getItem(TEMA_K); return 
 function aplicarTema() {
   const e = temaEscolhido(), claro = e === 'claro' || (e === 'auto' && mqClaro.matches);
   document.documentElement.setAttribute('data-theme', claro ? 'light' : 'dark');
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', claro ? '#f4f6fb' : '#0a1020');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', claro ? '#f4f6fb' : '#050b1d');
   document.querySelectorAll('.tema-btn').forEach(b => {
     b.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-' + (claro ? 'sun' : 'moon') + '"/></svg><span>Tema</span>';
     b.setAttribute('aria-label', 'Tema: ' + (e === 'auto' ? 'automático' : e) + '. Escolher');

@@ -3904,3 +3904,232 @@ button.rt-reg:hover { border-color: var(--bad) }
 .rt-tx .i { width: 18px; height: 18px }
 @media (min-width: 900px) { .rt-toast { bottom: 24px } }
 body.tv #rot { display: none!important }
+
+/* =====================================================================
+   5.0: VISUAL MIDNIGHT BLUE
+   Fundo midnight blue, azul elétrico para navegação e ações, cards com profundidade e gráficos sutis,
+   cor própria de cada empresa, menu lateral no computador e login novo. Vem por último de propósito (cascata).
+   ===================================================================== */
+:root {
+  --bg: #050b1d; --surface: #0b1531; --surface2: #0f1c3d;
+  --ink: #eaf0ff; --muted: #9aaad0; --dim: #7f90b8;
+  --line: #182a55; --line-strong: #233a70; --nv-border: #3a5394;
+  --accent: #2f7bff; --nv-on-accent: #ffffff; --nv-link: #5c9dff;
+  --mb-eletrico: #2f7bff; --mb-eletrico2: #1d5cf0; --mb-glow: rgba(47,123,255,.45);
+  --mb-card: linear-gradient(180deg, rgba(20,38,84,.55), rgba(9,18,42,.9));
+  --nv-raise: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 28px rgba(0,0,0,.45);
+  --nv-hero: linear-gradient(140deg,#1c4fd6 0%,#123a9e 55%,#0d2a72 100%);
+}
+:root[data-theme="light"] {
+  --accent: #1d5cf0; --nv-link: #1d5cf0; --mb-eletrico: #1d5cf0; --mb-eletrico2: #1546c4; --mb-glow: rgba(29,92,240,.25);
+  --mb-card: linear-gradient(180deg, #ffffff, #f6f8fe);
+  --nv-hero: linear-gradient(140deg,#2563eb 0%,#1d4ed8 60%,#1e40af 100%);
+}
+:root:root:root body { background: radial-gradient(1200px 500px at 70% -10%, rgba(47,123,255,.10), transparent 60%), var(--bg) }
+:root[data-theme="light"]:root:root body { background: var(--bg) }
+
+/* ---------- menu lateral (só computador) ---------- */
+.side { display: none }
+body.m-desk:not(.sem-login):not(.tv) .side {
+  display: flex; flex-direction: column; position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: 192px;
+  background: linear-gradient(180deg, #0a1430, #070f26); border-right: 1px solid var(--line); padding: 18px 12px 14px
+}
+:root[data-theme="light"] body.m-desk .side { background: #ffffff }
+body.m-desk:not(.sem-login):not(.tv) { padding-left: 192px }
+.sd-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 26px }
+.sd-logo { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 10px rgba(47,123,255,.45)) }
+.sd-brand div { display: flex; flex-direction: column; line-height: 1 }
+.sd-brand b { font-size: 1.22rem; font-weight: 800; letter-spacing: .01em; color: var(--ink) }
+.sd-brand small { margin-top: 3px; font-size: .64rem; font-weight: 700; letter-spacing: .22em; color: var(--mb-eletrico) }
+.sd-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow: auto }
+.sd-nav button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s }
+.sd-nav button[hidden] { display: none }
+.sd-nav button .i { width: 21px; height: 21px; flex: none; color: var(--muted) }
+.sd-nav button:hover { background: rgba(47,123,255,.12) }
+.sd-nav button.on { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); color: #fff; box-shadow: 0 6px 18px var(--mb-glow) }
+.sd-nav button.on .i { color: #fff }
+.sd-nav button:focus-visible { outline: 2px solid var(--mb-eletrico); outline-offset: 2px }
+.sd-user { display: flex; align-items: center; gap: 10px; padding: 14px 6px 0; border-top: 1px solid var(--line) }
+.sd-av { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); border: 1px solid var(--line-strong); color: var(--muted) }
+.sd-av .i { width: 24px; height: 24px }
+.sd-av i { position: absolute; right: -1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid var(--bg) }
+.sd-user div { display: flex; flex-direction: column; min-width: 0 }
+.sd-user b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sd-user small { font-size: .68rem; line-height: 1.2; color: var(--muted) }
+
+/* ---------- topo: hambúrguer à esquerda, status, sino e lua ---------- */
+:root:root:root .top { align-items: center; gap: 10px }
+:root:root:root .top .menu-btn { order: -2 }
+:root:root:root .top .brand { order: -1 }
+:root:root:root .top .hmenu { left: 0; right: auto }
+:root:root:root .top .ref-top { order: 1 } :root:root:root .top .bell-btn { order: 2 } :root:root:root .top .moon-btn { order: 3 }
+:root:root:root .top .icon-btn { border: 0; background: transparent; box-shadow: none; color: var(--ink) }
+:root:root:root .top .icon-btn:hover { background: rgba(47,123,255,.14) }
+:root:root:root .top .icon-btn .i { width: 24px; height: 24px }
+:root:root:root .top .logo { width: 44px; height: 44px; border-radius: 12px; background: transparent; box-shadow: none; border: 0 }
+:root:root:root .top .logo svg { width: 38px; height: 38px; filter: drop-shadow(0 0 8px var(--mb-glow)) }
+:root:root:root .top .logo svg path { stroke: var(--mb-eletrico) }
+:root:root:root #blk .top .logo svg path:first-child { stroke: #5aa2ff }
+:root:root:root .top .brand h1 { font-size: clamp(1.25rem,2.2vw,1.7rem); font-weight: 800; color: var(--ink) }
+:root:root:root .top .brand p { color: var(--muted); font-size: .8rem }
+.top-st { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 4px; height: 36px; border-right: 1px solid var(--line-strong); font-size: .84rem; font-weight: 600; color: var(--ink); white-space: nowrap }
+.top-st[hidden] { display: none }
+.top-st b { font-weight: 700 }
+.st-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7) }
+.top-st.velho .st-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,.7) }
+.bell-btn { position: relative }
+.bell-n { position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: .68rem; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--bg) }
+.bell-n[hidden] { display: none }
+@media (max-width: 760px) { .top-st, .moon-btn { display: none!important } }
+body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important }
+
+/* ---------- faixa "Dados do sistema" e faixa de atualização ---------- */
+:root:root:root .ofic { margin: 0 0 8px; padding: 0 }
+:root:root:root .ofic-b { width: 100%; justify-content: flex-start; padding: 6px 12px; border-radius: 10px 10px 0 0; border: 1px solid var(--line); border-bottom: 0; background: rgba(15,28,61,.6); color: var(--ink); font-size: .8rem }
+:root[data-theme="light"]:root:root .ofic-b { background: #eef3ff }
+:root:root:root .ofic-b .i { color: var(--mb-eletrico) }
+:root:root:root .modo.hoje { border-radius: 0 0 14px 14px; border: 1px solid rgba(34,197,94,.45); background: linear-gradient(90deg, rgba(16,120,70,.55), rgba(8,60,42,.55) 60%, rgba(8,40,36,.4)); box-shadow: 0 0 24px rgba(34,197,94,.12) inset }
+:root[data-theme="light"]:root:root .modo.hoje { background: linear-gradient(90deg,#dcfce7,#f0fdf4) }
+:root:root:root .modo.hoje.sync-bad, :root:root:root .modo.sync-bad { border-color: rgba(239,68,68,.5); background: linear-gradient(90deg, rgba(150,25,40,.6), rgba(80,14,26,.55)) }
+:root:root:root .modo.hoje.sync-warn { border-color: rgba(245,158,11,.5); background: linear-gradient(90deg, rgba(140,85,10,.55), rgba(70,42,8,.5)) }
+:root:root:root .modo .live { border-radius: 99px; background: #22c55e; color: #04220f; font-weight: 800; box-shadow: 0 0 14px rgba(34,197,94,.45) }
+:root:root:root .modo.sync-bad .live { background: #fb7185; color: #3b0710 }
+
+/* ---------- cards das empresas ---------- */
+:root:root:root .ecard {
+  overflow: hidden; padding: 14px 16px 16px; gap: 2px; border-radius: 14px;
+  border: 1.5px solid hsl(var(--h) 85% 60% / .75);
+  background: linear-gradient(160deg, hsl(var(--h) 70% 35% / .55), hsl(var(--h) 60% 18% / .35) 55%, rgba(6,12,30,.6)), var(--surface);
+  box-shadow: 0 0 18px hsl(var(--h) 90% 55% / .22), 0 10px 26px rgba(0,0,0,.4)
+}
+:root[data-theme="light"]:root:root .ecard { background: linear-gradient(160deg, hsl(var(--h) 85% 94%), #fff 70%); box-shadow: 0 6px 18px hsl(var(--h) 60% 40% / .14) }
+:root:root:root .ecard::before { left: 12px; right: 12px; height: 3px; background: hsl(var(--h) 95% 62%); box-shadow: 0 0 10px hsl(var(--h) 95% 60%) }
+:root:root:root .ecard .en { font-size: .86rem; letter-spacing: .04em; color: var(--ink) }
+:root:root:root .ecard .en::before { display: none }
+.ecard .eic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 7px; background: hsl(var(--h) 85% 55%); color: #fff; box-shadow: 0 0 12px hsl(var(--h) 90% 55% / .6) }
+.ecard .eic .i { width: 16px; height: 16px; color: #fff }
+:root:root:root .ecard .ev { font-size: 2.45rem; font-weight: 800; color: var(--ink); text-shadow: none; position: relative; z-index: 1 }
+:root:root:root .ecard .ea { position: relative; z-index: 1; color: #ff6b7a; font-weight: 700 }
+:root[data-theme="light"]:root:root .ecard .ea { color: #c81e3a }
+:root:root:root .ecard .ea .i { width: 13px; height: 13px; color: currentColor }
+:root:root:root .ecard .eb { position: relative; z-index: 1; width: 42%; height: 4px; margin-top: 8px; background: rgba(255,255,255,.12) }
+:root:root:root .ecard .eb u { background: hsl(var(--h) 95% 62%) }
+.ecard .spark { position: absolute; right: 0; bottom: 0; width: 58%; height: 46%; color: hsl(var(--h) 95% 62%); pointer-events: none; opacity: .95 }
+.spark svg { display: block; width: 100%; height: 100% }
+:root:root:root .ecard.on { border-color: hsl(var(--h) 95% 70%); box-shadow: 0 0 0 2px hsl(var(--h) 95% 62% / .6), 0 0 26px hsl(var(--h) 90% 55% / .45) }
+:root:root:root .ecard.on::after { display: none }
+:root:root:root .ecard.geral { flex-direction: column; flex-wrap: nowrap; align-items: stretch }
+:root:root:root .ecard.geral .ea { margin: 0 }
+:root:root:root .ecard.geral .ev { font-size: 2.45rem }
+@media (min-width: 1100px) { :root:root:root #bEmps { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) } :root:root:root #bEmps .ecard.geral, :root:root:root #bEmps .ecard:last-child:nth-child(even) { grid-column: auto } }
+
+/* ---------- KPIs (Backlog e Produção): cor por significado, fundo em degradê e gráfico sutil ---------- */
+:root:root:root .kpi { --k: 47,123,255; position: relative; overflow: hidden }
+:root:root:root .kpis .kpi:not(.hero) {
+  border: 1px solid rgba(var(--k),.55); border-radius: 14px; color: var(--ink);
+  background: linear-gradient(150deg, rgba(var(--k),.38), rgba(var(--k),.10) 60%, rgba(var(--k),.04)), var(--surface);
+  box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05)
+}
+:root[data-theme="light"]:root:root .kpis .kpi:not(.hero) { background: linear-gradient(150deg, rgba(var(--k),.16), #fff 70%); box-shadow: 0 6px 18px rgba(15,27,51,.08) }
+:root:root:root .kpi.bad, :root:root:root .kpi.gap { --k: 239,55,80 }
+:root:root:root .kpi.warn { --k: 245,158,11 }
+:root:root:root .kpi.ok, :root:root:root .kpi.plk { --k: 20,190,150 }
+:root:root:root .kpi.inst { --k: 59,130,246 }
+:root:root:root .kpi.pur { --k: 34,197,94 }
+:root:root:root .kpis.bk .kpi { min-height: 94px; padding: 14px 14px 12px; display: grid; grid-template-columns: 44px minmax(0,1fr); grid-template-rows: auto auto; column-gap: 12px; align-content: center; text-align: left }
+:root:root:root .kpis.bk .kpi > .i:first-child { grid-row: 1 / span 2; width: 40px; height: 40px; padding: 8px; margin: 0; align-self: center; border-radius: 10px; background: rgb(var(--k)); color: #fff; box-shadow: 0 0 14px rgba(var(--k),.55) }
+:root:root:root .kpis.bk .kpi b { font-size: clamp(1.4rem,2.2vw,1.9rem); font-weight: 800; color: var(--ink); text-shadow: none; position: relative; z-index: 1 }
+:root:root:root .kpis.bk .kpi span { font-size: .8rem; color: var(--ink); opacity: .9; position: relative; z-index: 1; padding: 0 }
+.kpi .kbg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; color: rgb(var(--k)); opacity: .85; pointer-events: none }
+.kpi .kbg .i { width: 100%; height: 100% }
+.kpis.bk .kpi .spark { position: absolute; right: 0; bottom: 0; width: 55%; height: 70%; color: rgb(var(--k)); opacity: .8; pointer-events: none }
+.kpis.bk .kpi[data-g="barras"] .spark { right: 10px; bottom: 10px; width: 40px; height: 44px }
+@media (max-width: 560px) { .kpi .kbg { width: 30px; height: 30px; opacity: .5 } }
+:root:root:root .kpis.bk .kpi.clk:hover { filter: brightness(1.12) }
+:root:root:root .kpis.bk .kpi[aria-pressed="true"] { outline: 2px solid rgb(var(--k)); outline-offset: -2px }
+/* produção */
+:root:root:root .kpis.k6 .kpi:not(.hero) { padding: 14px 14px 12px; min-height: 104px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0 }
+:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child { width: 28px; height: 28px; padding: 5px; margin: 0 0 6px; border-radius: 50%; background: rgba(var(--k),.25); color: rgb(var(--k)) }
+:root:root:root .kpis.k6 .kpi:not(.hero) b { font-size: clamp(1.5rem,2.3vw,2rem); font-weight: 800; color: var(--ink); text-shadow: none; position: relative; z-index: 1 }
+:root:root:root .kpis.k6 .kpi:not(.hero) span { font-size: .9rem; font-weight: 600; color: var(--ink); position: relative; z-index: 1 }
+:root:root:root .kpis.k6 .kpi:not(.hero) small { font-size: .76rem; color: var(--muted); position: relative; z-index: 1 }
+:root:root:root .kpis.k6 .kpi.gap small { color: #ff8796 }
+:root:root:root .kpi.gap.trofeu { --k: 34,197,94 }
+:root:root:root .kpis.k6 .kpi.gap.trofeu small { color: #6ee7a4 }
+:root[data-theme="light"]:root:root .kpis.k6 .kpi.gap small { color: #b4232f } :root[data-theme="light"]:root:root .kpis.k6 .kpi.gap.trofeu small { color: #0a6b38 }
+.kpis.k6 .kpi .spark { position: absolute; right: 0; bottom: 0; width: 62%; height: 74%; color: rgb(var(--k)); pointer-events: none }
+:root:root:root .kpi.gap:not(.trofeu) { background: linear-gradient(150deg, rgba(190,30,55,.75), rgba(120,18,40,.55) 60%, rgba(60,10,24,.6)), var(--surface) }
+:root[data-theme="light"]:root:root .kpi.gap:not(.trofeu) { background: linear-gradient(150deg, #fde2e6, #fff 75%) }
+:root:root:root .kpi.hero { border: 1px solid rgba(91,146,255,.55); box-shadow: 0 0 22px rgba(47,123,255,.28), 0 10px 26px rgba(0,0,0,.4); border-radius: 14px }
+:root:root:root .kpi.hero .hbar { background: rgba(255,255,255,.18) } :root:root:root .kpi.hero .hbar i { background: #6fb1ff }
+/* faixa "Produção de hoje" */
+:root:root:root .wrap .modo.hoje { border-radius: 14px }
+
+/* ---------- busca, chips, tabela ---------- */
+:root:root:root .search, :root:root:root .filter-btn, :root:root:root .fbtn.beq, :root:root:root .bsel { background: var(--surface); border-color: var(--line-strong); border-radius: 10px }
+:root:root:root .chp { border-radius: 10px; background: var(--surface); border-color: var(--line-strong) }
+:root:root:root .chp.on { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); border-color: var(--mb-eletrico); color: #fff; box-shadow: 0 4px 14px var(--mb-glow) }
+:root:root:root .chp.on .i { color: #fff }
+:root:root:root .chp.on b { background: rgba(255,255,255,.22); color: #fff }
+:root:root:root .seg button[aria-pressed="true"] { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); color: #fff }
+:root:root:root .table { border-radius: 14px; border: 1px solid var(--line-strong); background: var(--mb-card); box-shadow: var(--nv-raise) }
+:root:root:root .table .thead { background: rgba(15,28,61,.75) }
+:root[data-theme="light"]:root:root .table .thead { background: #eef3ff }
+:root:root:root .bsec { border-radius: 14px; border-color: var(--line-strong); background: var(--mb-card) }
+:root:root:root .btn.pri, :root:root:root .fapl { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); border-color: var(--mb-eletrico); color: #fff }
+
+/* ---------- login ---------- */
+:root:root:root #login {
+  background:
+    radial-gradient(1.4px 1.4px at 50% 50%, rgba(96,150,255,.55) 98%, transparent) 0 0 / 14px 14px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%231d5cf0' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%233b8bff'/%3E%3Cstop offset='1' stop-color='%231d5cf0' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 290 C 260 240 420 150 560 0 L0 0Z' fill='%230b1a44' opacity='.8'/%3E%3Cpath d='M0 300 C 260 250 430 160 570 0' stroke='url(%23a)' stroke-width='3' fill='none'/%3E%3Cpath d='M1600 470 C 1350 560 1250 700 1050 900 L1600 900Z' fill='%230b1a44' opacity='.8'/%3E%3Cpath d='M1600 460 C 1340 550 1240 690 1040 900' stroke='url(%23a)' stroke-width='3' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    radial-gradient(900px 500px at 50% 40%, rgba(29,92,240,.18), transparent 70%),
+    #040a1c
+}
+:root:root:root #login { -webkit-mask: none }
+:root:root:root #login .ln-card {
+  position: relative; border-radius: 22px; border: 1.5px solid rgba(59,139,255,.85);
+  background: linear-gradient(180deg, rgba(14,30,72,.92), rgba(7,16,42,.95));
+  box-shadow: 0 0 0 1px rgba(59,139,255,.25), 0 0 40px rgba(29,92,240,.45), 0 30px 60px rgba(0,0,0,.55); color: #eaf0ff
+}
+:root:root:root #login .ln-logo { display: none }
+:root:root:root #login .ln-h { display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-size: clamp(1.6rem,5vw,2rem); font-weight: 800 }
+.ln-tic { width: 30px; height: 30px; flex: none; color: #2f7bff }
+:root:root:root #login .ln-sub { color: #b3c3ea }
+:root:root:root #login .ln-grp label { display: flex; align-items: center; gap: 8px; color: #fff; font-size: .95rem }
+:root:root:root #login .ln-grp label .i { width: 18px; height: 18px; color: #c9d6f5 }
+:root:root:root #login .ln-field { border-radius: 12px; border: 1px solid #2a3f78; background: rgba(4,10,30,.6); min-height: 56px }
+:root:root:root #login .ln-field:focus-within { border-color: #3b8bff; box-shadow: 0 0 0 3px rgba(59,139,255,.25) }
+:root:root:root #login .ln-field input { color: #fff }
+:root:root:root #login .ln-field input::placeholder { color: #7d8db6; opacity: 1 }
+:root:root:root #login .ln-ic { color: #c9d6f5 }
+:root:root:root #login .ln-eye { color: #c9d6f5 }
+:root:root:root #login .ln-keep { color: #eaf0ff }
+:root:root:root #login .ln-forgot { color: #3b8bff; font-weight: 700 }
+:root:root:root #login .ln-btn { min-height: 56px; border-radius: 12px; border: 0; background: linear-gradient(90deg, #1f6bff, #1846d6); color: #fff; font-size: 1.12rem; font-weight: 700; box-shadow: 0 8px 24px rgba(29,92,240,.5) }
+:root:root:root #login .ln-btn:hover { filter: brightness(1.1) }
+:root:root:root #login .ln-foot { display: flex; align-items: center; justify-content: center; gap: 8px; border-top-color: #22386c; color: #c9d6f5 }
+:root:root:root #login .ln-foot .i { width: 18px; height: 18px }
+:root:root:root #login .ln-msg { color: #ff8a97 }
+:root:root:root #login .ln-ferr { color: #ff8a97 }
+
+/* ---------- técnico: menu sem a seção Dados, sem WhatsApp do Encaminhar e sem Modo TV ---------- */
+body.p-tec .msec-dados, body.p-tec .mi-dados, body.p-tec .hmenu .wabtn, body.p-tec .hmenu .tvbtn { display: none!important }
+body.p-tec .hmenu .msec-exib { margin-top: 0; border-top: 0 }
+
+/* ===== 5.1: mascote CURUJITO (marca em todas as telas, no login e no ícone do app) ===== */
+:root:root:root .sd-logo { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(47,123,255,.35)) }
+:root:root:root .sd-brand b { font-size: 1.12rem; font-weight: 800; letter-spacing: .03em }
+:root:root:root .sd-brand { gap: 8px; padding-left: 2px; padding-right: 0 }
+:root:root:root .sd-brand small { margin-top: 4px; font-size: .66rem; font-weight: 600; letter-spacing: .01em; white-space: nowrap; text-transform: none; color: var(--mb-eletrico) }
+:root:root:root .top .logo img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(47,123,255,.35)) }
+.ln-brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 14px }
+.ln-brand img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(47,123,255,.45)) }
+.ln-brand div { display: flex; flex-direction: column; align-items: flex-start; line-height: 1 }
+.ln-brand b { font-size: 2rem; font-weight: 800; letter-spacing: .04em; color: #fff }
+.ln-brand small { margin-top: 6px; font-size: .95rem; font-weight: 600; letter-spacing: .06em; color: #3b8bff }
+.ln-div { display: block; height: 1px; margin: 0 0 18px; background: linear-gradient(90deg, transparent, #22386c 20%, #22386c 80%, transparent); position: relative }
+.ln-div::after { content: ""; position: absolute; left: 50%; top: -1px; width: 86px; height: 3px; margin-left: -43px; border-radius: 3px; background: #2f7bff; box-shadow: 0 0 10px #2f7bff }
+:root:root:root #login .ln-h { font-size: clamp(1.35rem,4.4vw,1.7rem) }
+@media (max-width: 420px) { .ln-brand img { width: 62px; height: 62px } .ln-brand b { font-size: 1.6rem } }
+@media (max-height: 560px) and (max-width: 900px) { .ln-brand, .ln-div { display: none } }

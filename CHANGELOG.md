@@ -2,6 +2,20 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.1 (05/12/2026): mascote CURUJITO
+**Marca**: a coruja **CURUJITO** (recortada da imagem original, com fundo transparente) entrou no lugar do G. INFO DIGITAL no menu lateral (coruja + **CURUJITO** e, abaixo, **Gestão Inteligente**), no topo de todas as telas (Produção, Backlog/Minhas OS e Roteirizador) e no login (acima de "Produção Parcial").
+**Ícone do aplicativo**: a coruja sem fundo (`icons/icon-192.png`, `icons/icon-512.png`, também usada na aba do navegador); versões com fundo midnight para o ícone adaptável do Android (`icon-maskable-512.png`) e para o iPhone (`apple-touch-icon.png`), que exigem fundo. Arquivos da mascote: `icons/curujito.png` (512) e `icons/curujito-128.png`.
+**Arquivos**: `index.html`, `styles.css`, `icons/*`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
+## 5.0 (05/12/2026): visual Midnight Blue e menu do técnico mais enxuto
+**Visual**: fundo midnight blue, azul elétrico na navegação e nas ações, cards com profundidade e gráficos discretos. Cada empresa tem cor e ícone próprios no card (GERAL roxo, INFOLINK azul, DNET laranja, GIGANET verde-água, JEBNET rosa). Os indicadores do Backlog e da Produção ganharam fundo na cor do significado (atraso vermelho, taxa âmbar, play verde-água, concluídos verde). Tabela, chips e botões no mesmo padrão. O tema claro continua funcionando.
+**Menu lateral** (computador): Início, Backlog (Minhas OS para o técnico), Produção, Roteirizador, Equipe (Quem está logado), Relatórios (Histórico e ranking) e Configurações (Aparência), com o usuário logado no rodapé. No celular continua a barra inferior.
+**Topo**: menu ☰ à esquerda, "Atualizado em HH:MM" com ponto verde (âmbar quando são dados guardados), Atualizar, sino com o número de OS que vencem em 4 h (toque abre o Backlog já filtrado) e lua para alternar claro/escuro.
+**Login** novo: fundo com ondas e pontos, cartão com brilho azul, ícones e textos de ajuda nos campos, sem a marca G. INFO.
+**Ícone do aplicativo**: novo, hexágono azul.
+**Técnico**: no menu ☰ saiu a seção **Dados** inteira (Exportar CSV, Imprimir, Histórico e ranking); em Exibição saíram **WhatsApp do Encaminhar** e **Modo TV**; **Backlog** passou a se chamar **Minhas OS**.
+**Arquivos**: `index.html`, `styles.css`, `js/visual.js` (novo), `js/util.js`, `js/backlog.js`, `js/tema.js`, `manifest.webmanifest`, `icons/*`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 4.9 (05/12/2026): Roteirizador e Encaminhar lembrando o WhatsApp
 **Encaminhar**: na primeira vez o sistema pergunta se o WhatsApp abre pelo **Aplicativo** (WhatsApp Desktop / app do celular) ou pelo **WhatsApp Web**. A escolha fica salva no aparelho e, nas próximas, o Encaminhar abre **direto na conversa do técnico**, sem a página intermediária do wa.me (o WhatsApp Web reaproveita sempre a mesma aba). Para trocar: menu ☰ › **WhatsApp do Encaminhar**. Vale para todos os botões Encaminhar (cartão, detalhe da OS, listas, prioridades, Play).
 **Roteirizador** (menu ☰; só **coordenador, supervisor e controlador**; o técnico não vê o item e o servidor recusa o acesso):

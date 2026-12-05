@@ -1,6 +1,7 @@
 /* ============ BACKLOG (aba Base_Abertos) ============ */
 const BL_K = 'dp_blk_v1';
 const EMP_H = { GERAL: 265, INFOLINK: 215, DNET: 28, GIGANET: 160, JEBNET: 330, EMX: 190 };
+const EMP_IC = { GERAL: 'grid', INFOLINK: 'signal', DNET: 'wifi', GIGANET: 'route', JEBNET: 'stack', EMX: 'power' };   // 5.0: ícone de cada empresa no card
 const EMP_BASE = ['GERAL', 'INFOLINK', 'DNET', 'GIGANET', 'JEBNET'];
 const CATS = [
   { k: 'pend',   n: 'Pendências',        s: 'Pend.',   i: 'clock',  h: 35 },
@@ -260,9 +261,10 @@ function blEmps() {
     b.style.setProperty('--h', empH(e));
     b.setAttribute('aria-pressed', String(bl.emp === e));
     b.setAttribute('aria-label', empNome(e) + ': ' + tot + ' OS, ' + at + ' em atraso');
-    b.appendChild(el('span', 'en', empNome(e)));
+    const en = el('span', 'en'); const ei = el('i', 'eic'); ei.innerHTML = ic(EMP_IC[e] || 'stack'); en.appendChild(ei); en.appendChild(document.createTextNode(empNome(e))); b.appendChild(en);
     b.appendChild(el('b', 'ev', String(tot)));
-    const ea = el('span', 'ea'); ea.innerHTML = ic('alert'); ea.appendChild(document.createTextNode(at + ' em atraso · ' + pct1(pc))); b.appendChild(ea);
+    const ea = el('span', 'ea'); ea.innerHTML = ic('up'); ea.appendChild(document.createTextNode(at + ' em atraso • ' + pct1(pc))); b.appendChild(ea);
+    const sp = el('i', 'spark'); sp.innerHTML = sparkSvg('emp' + e, 'linha'); b.appendChild(sp);
     const eb = el('i', 'eb'), u = el('u'); u.style.width = pc.toFixed(1) + '%'; eb.appendChild(u); b.appendChild(eb);
     b.onclick = () => { bl.emp = (bl.emp === e && e !== 'GERAL') ? 'GERAL' : e; blSalvar(); bl.limite = 30; blRender(); };
     box.appendChild(b);
@@ -316,6 +318,9 @@ function blKpis() {
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
+    const kb = el('i', 'kbg'); kb.innerHTML = ic(i === 'stack' ? 'doc' : i === 'queue' ? 'person' : i === 'playo' ? 'playo' : i === 'tick' ? 'tick' : i); k.appendChild(kb);   // 5.0: ilustração discreta à direita
+    k.dataset.g = i === 'alert' ? 'linha' : i === 'percent' ? 'barras' : 'icone';
+    if (k.dataset.g !== 'icone') { kb.className = 'spark'; kb.innerHTML = sparkSvg('k' + lb, k.dataset.g); }
     const sitK = emOutro ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
     const acao = bl.modo !== 'prio' && c === 'pur' && temLista ? () => blModoConcl(true) : emOutro && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : !emOutro && lb === 'OS abertas' ? blKpiAbertas : null;
     if (acao) {

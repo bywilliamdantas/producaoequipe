@@ -304,3 +304,20 @@ function encaminharSelecao(grupos, titulo) {
   });
   abrirDlg($('dlgEnc'));
 }
+
+/* ----- 5.0: gráfico decorativo (linha com área ou barras) para os cards; a cor vem de currentColor ----- */
+function sparkSvg(seed, tipo) {
+  let h = 0; for (const ch of String(seed || 'x')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
+  if (tipo === 'barras') {
+    let r = ''; for (let i = 0; i < 5; i++) { const v = 10 + i * 6 + rnd() * 6; r += '<rect x="' + (6 + i * 22) + '" y="' + (44 - v) + '" width="14" height="' + v + '" rx="2" fill="currentColor" opacity="' + (.45 + i * .12).toFixed(2) + '"/>'; }
+    return '<svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">' + r + '</svg>';
+  }
+  const n = 11, pts = [];
+  for (let i = 0; i < n; i++) { const tend = i / (n - 1); pts.push([i * 120 / (n - 1), 38 - (tend * 22 + rnd() * 12 - (i === n - 1 ? -6 : 0))]); }
+  let d = 'M' + pts[0][0] + ' ' + pts[0][1].toFixed(1);
+  for (let i = 1; i < n; i++) { const p0 = pts[i - 1], p1 = pts[i], mx = (p0[0] + p1[0]) / 2; d += ' C' + mx + ' ' + p0[1].toFixed(1) + ' ' + mx + ' ' + p1[1].toFixed(1) + ' ' + p1[0] + ' ' + p1[1].toFixed(1); }
+  const id = 'sg' + Math.floor(rnd() * 1e9);
+  return '<svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + d + ' V44 H0Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';
+}
