@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.5.2 (05/12/2026): título do Backlog limpo
+**Backlog / Minhas OS**: saiu a linha abaixo do título ("Todas as empresas · N OS abertas" e, no técnico, "Agendadas para você"); os números continuam nos cards.
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 5.5.1 (05/12/2026): nome do app instalado
 **App instalado**: o nome no ícone (Android, iPhone e computador) passou a ser **Curujito** (`manifest.webmanifest` e metas `application-name` / `apple-mobile-web-app-title`). A aba do navegador continua mostrando a tela (Produção, Backlog, Roteirizador).
 **Arquivos**: `index.html`, `manifest.webmanifest`, `sw.js`, `CHANGELOG.md`.
