@@ -8,7 +8,9 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>/* aplica o tema antes de pintar a página (sem piscar) */(function(){try{var e=localStorage.getItem("dp_tema")||"auto",c=e==="claro"||(e==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",c?"light":"dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",c?"#f4f6fb":"#050b1d")}catch(_){document.documentElement.setAttribute("data-theme","dark")}})()</script>
-<title>Produção Parcial</title>
+<title>Produção</title>
+<meta name="application-name" content="Curujito">
+<meta name="apple-mobile-web-app-title" content="Curujito">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -164,7 +166,6 @@
     <form class="ln-card" id="lgForm" novalidate>
       <div class="ln-brand" aria-hidden="true"><img src="icons/curujito.png" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
       <i class="ln-div" aria-hidden="true"></i>
-      <h1 class="ln-h" id="lgTitulo"><svg class="ln-tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>Produção Parcial</h1>
       <p class="ln-sub">As informações registradas no sistema não representam valores oficialmente validados para fins de premiação.</p>
 
       <div class="ln-grp">
@@ -204,7 +205,7 @@
   <header class="top">
     <div class="brand">
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
-      <div><h1 id="titulo">Produção Parcial</h1><p id="subtitulo"></p></div>
+      <div><h1 id="titulo">Produção</h1><p id="subtitulo"></p></div>
     </div>
     <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="icon-btn ref-top" id="refBtn" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
@@ -646,7 +647,7 @@
 
 <!-- Sobre -->
 <dialog id="dlgSobre"><div class="dlg">
-  <h2>Produção Parcial</h2><p class="sub">Painel de produção de técnicos de campo.</p>
+  <h2>Produção</h2><p class="sub">Painel de produção de técnicos de campo.</p>
   <p class="sobre-of">As informações registradas no sistema não representam valores oficialmente validados para fins de premiação.</p>
   <p class="sobre-c">© 2026 <b>William Dantas</b></p>
   <div class="actions"><button type="button" class="btn pri" id="sobreFechar">Fechar</button></div>

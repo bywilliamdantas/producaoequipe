@@ -4304,3 +4304,24 @@ body.p-tec .thead [data-k="concl"] .th .l { display: inline !important }
   /* começa na mesma linha do título (coruja 40 px + espaço 8 px) */
   :root:root:root .top .top-st { padding-left: 48px }
 }
+
+/* ===== 5.5: cards do Backlog / Roteirizador no celular sem cortar o texto ===== */
+@media (max-width: 600px) {
+  :root:root:root body .kpis.bk .kpi { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto auto; grid-template-areas: "ic num" "lb lb"; align-items: center; justify-items: start; column-gap: 8px; row-gap: 6px; padding: 10px 10px 12px; min-height: 0; height: auto; text-align: left }
+  :root:root:root body .kpis.bk .kpi > svg.i { grid-area: ic; width: 34px; height: 34px; margin: 0 }
+  :root:root:root body .kpis.bk .kpi > b { grid-area: num; font-size: 1.35rem; line-height: 1; margin: 0; min-width: 0; white-space: nowrap }
+  :root:root:root body .kpis.bk .kpi > span { grid-area: lb; margin: 0; max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; font-size: .74rem; line-height: 1.2; overflow-wrap: anywhere; position: relative; z-index: 1 }
+  :root:root:root body .kpis.bk .kpi > small { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip }
+  :root:root:root body .kpis.bk .kpi::after { display: none }
+}
+@media (max-width: 600px) {
+  :root:root:root body .kpis.bk .kpi > .i:first-child { grid-row: auto; grid-area: ic; width: 30px; height: 30px; padding: 6px; border-radius: 9px; align-self: center }
+  :root:root:root body .kpis.bk .kpi b { font-size: clamp(1.05rem, 5vw, 1.35rem); grid-area: num }
+  :root:root:root body .kpis.bk .kpi span { font-size: .74rem }
+  :root:root:root body .kpis.bk .kpi .spark { width: 42%; height: 38%; opacity: .45; z-index: 0; right: 0; bottom: 0; top: auto }
+  :root:root:root body .kpis.bk .kpi[data-g="barras"] .spark { width: 24px; height: 26px; right: 6px; bottom: 6px }
+  :root:root:root body .kpis.bk .kpi[data-g="icone"] .spark, :root:root:root body .kpis.bk .kpi .spark.ico { width: 22px; height: 22px; top: 8px; right: 8px; bottom: auto; opacity: .35 }
+}
+/* "Concluídos" por extenso em todos os perfis (5.5) */
+:root:root body .thead [data-k="concl"] .th .s { display: none !important }
+:root:root body .thead [data-k="concl"] .th .l { display: inline !important }

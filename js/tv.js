@@ -5,7 +5,7 @@ const tv = { on: false, seg: 0, tick: null, raf: 0, y: 0, pausaAte: 0, fimCiclo:
 const relogio = () => { const p = {}; new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => p[x.type] = x.value); return p.hour + ':' + p.minute + ':' + p.second; };
 function tvPintar() {
   const bk = emBacklog(), d = bk ? bl.dados : state.dados, em = bk ? bl.dadosEm : state.dadosEm;
-  $('tvTela').textContent = bk ? 'Backlog' : 'Produção Parcial';
+  $('tvTela').textContent = bk ? 'Backlog' : 'Produção';
   const quando = d && (d.atualizado || (em ? hhmm(em) : ''));
   $('tvAtual').textContent = quando ? 'Atualizado em ' + (em ? hhmm(em) : quando) : 'Carregando...';
   $('tvRelogio').textContent = relogio();

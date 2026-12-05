@@ -2,6 +2,16 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.5.1 (05/12/2026): nome do app instalado
+**App instalado**: o nome no ícone (Android, iPhone e computador) passou a ser **Curujito** (`manifest.webmanifest` e metas `application-name` / `apple-mobile-web-app-title`). A aba do navegador continua mostrando a tela (Produção, Backlog, Roteirizador).
+**Arquivos**: `index.html`, `manifest.webmanifest`, `sw.js`, `CHANGELOG.md`.
+
+## 5.5 (05/12/2026): cards do celular, nome "Produção" e "Concluídos" por extenso
+**Celular**: os cards do Backlog e do Roteirizador (Em atraso, Taxa de atraso, OS abertas, Em play, Sem técnico, Concluídos hoje, Pendentes, Técnicos, Cidades…) não cortam mais o texto: ícone e número em cima, nome inteiro embaixo. No computador nada mudou.
+**Nome**: "Produção Parcial" virou **Produção** no topo, na aba do navegador, no Modo TV, no Sobre e no nome do app instalado. Na tela de login o título saiu (fica a marca CURUJITO).
+**Lista**: cabeçalho **Concluídos** por extenso também para supervisor, coordenador e controlador (como no técnico).
+**Arquivos**: `index.html`, `styles.css`, `js/api.js`, `js/tv.js`, `manifest.webmanifest`, `sw.js`, `CHANGELOG.md`.
+
 ## 5.4.1 (05/12/2026): barra inferior do técnico
 **Técnico (celular)**: na barra inferior, o botão ao lado de Filtros passou de "Backlog" para **Minhas OS** (igual ao menu). Demais perfis continuam com "Backlog".
 **Arquivos**: `index.html`, `sw.js`, `CHANGELOG.md`.
