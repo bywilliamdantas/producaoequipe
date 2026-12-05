@@ -98,6 +98,7 @@ const NOTIF_ON_K = 'dp_notif_on';                 // '1' ligadas · '0' desligad
 const notifSuporta = () => 'Notification' in window;
 function notifLigadas() {
   if (!notifSuporta() || Notification.permission !== 'granted') return false;
+  try { if (localStorage.getItem('dp_ntf_on') === '0') return false; } catch (_) {}   // desativadas no painel do sino
   let v = null; try { v = localStorage.getItem(NOTIF_ON_K); } catch (_) {}
   return v !== '0';
 }
@@ -117,9 +118,9 @@ function notifAlternar() {
   if (!notifSuporta()) return;
   const p = Notification.permission;
   if (p === 'denied') { notifMenuDesenhar(); try { alert('As notificações estão bloqueadas no navegador. Libere nas configurações do site (cadeado ao lado do endereço) e toque de novo em Notificações.'); } catch (_) {} return; }
-  if (p === 'granted') { notifGravar(!notifLigadas()); notifMenuDesenhar(); botaoNotif(); if (notifLigadas()) notificarVencimentos(); return; }
+  if (p === 'granted') { const lg = !notifLigadas(); if (lg) { try { localStorage.setItem('dp_ntf_on', '1'); } catch (_) {} } notifGravar(lg); notifMenuDesenhar(); botaoNotif(); if (notifLigadas()) notificarVencimentos(); return; }
   try {                                           // ainda não perguntou: pede a permissão e liga se o usuário aceitar
-    const fim = () => { if (Notification.permission === 'granted') notifGravar(true); notifMenuDesenhar(); botaoNotif(); notificarVencimentos(); if (typeof alertaMetaDesenhar === 'function') alertaMetaDesenhar(); };
+    const fim = () => { if (Notification.permission === 'granted') { notifGravar(true); try { localStorage.setItem('dp_ntf_on', '1'); } catch (_) {} } notifMenuDesenhar(); botaoNotif(); notificarVencimentos(); if (typeof alertaMetaDesenhar === 'function') alertaMetaDesenhar(); };
     const r = Notification.requestPermission(fim); if (r && r.then) r.then(fim, fim);
   } catch (_) { notifMenuDesenhar(); }
 }

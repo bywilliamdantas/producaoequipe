@@ -4133,3 +4133,120 @@ body.p-tec .hmenu .msec-exib { margin-top: 0; border-top: 0 }
 :root:root:root #login .ln-h { font-size: clamp(1.35rem,4.4vw,1.7rem) }
 @media (max-width: 420px) { .ln-brand img { width: 62px; height: 62px } .ln-brand b { font-size: 1.6rem } }
 @media (max-height: 560px) and (max-width: 900px) { .ln-brand, .ln-div { display: none } }
+
+/* ===== 5.2: menu à direita, topo mais limpo, notificações, Em Caixa ===== */
+/* menu ☰ do lado direito (todas as telas): o ícone e o nome ganham espaço */
+:root:root:root .top .menu-btn { order: 9 }
+:root:root:root .top .hmenu { left: auto; right: 0 }
+/* menu lateral (computador) do lado direito */
+body.m-desk:not(.sem-login):not(.tv) .side { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--line) }
+body.m-desk:not(.sem-login):not(.tv) { padding-left: 0; padding-right: 192px }
+/* marca: coruja + "Produção Parcial" com o texto saindo da linha dos pés da coruja; sem "quem está logado" (fica no menu) */
+:root:root:root .wrap .top .brand, :root:root:root .bwrap .top .brand { align-items: flex-end; gap: 6px }
+:root:root:root .top .brand > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0 }
+:root:root:root .top .brand h1 { line-height: 1; margin-bottom: -.14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+:root:root:root .top .logo { align-self: flex-end }
+:root:root:root .top .logo img { display: block }
+#subtitulo { display: none }
+@media (max-width: 520px) { :root:root:root .top .brand h1 { font-size: clamp(1.15rem, 5.6vw, 1.5rem) } :root:root:root .top { gap: 2px } :root:root:root .top .logo { width: 40px; height: 40px } :root:root:root .top .logo img { width: 40px; height: 40px } }
+/* "Dados do sistema, sem validade oficial para premiação": só no acesso do técnico */
+body:not(.p-tec) .ofic { display: none !important }
+/* "Atualizado em" discreto (substitui o card "Produção de hoje"): ponto com a cor da idade da sincronização */
+.top-st .st-ha { font-size: inherit; font-weight: 500; color: var(--muted) }
+.top-st.sync-warn .st-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,.7) }
+.top-st.sync-bad .st-dot { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.7) }
+@media (max-width: 760px) {
+  :root:root:root .top { flex-wrap: wrap }
+  :root:root:root .top .top-st { display: flex !important; order: 20; flex-basis: 100%; height: auto; padding: 2px 0 0 2px; border: 0; font-size: .72rem; font-weight: 500; color: var(--muted) }
+  :root:root:root .top .top-st b { font-weight: 600; color: var(--ink) }
+  :root:root:root .top .top-st .st-dot { width: 7px; height: 7px }
+}
+body.tv .top-st { display: none !important }
+/* quem está logado: no topo do menu ☰ */
+.hmenu .mu { display: flex; align-items: center; gap: 10px; padding: 8px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line) }
+.hmenu .mu[hidden] { display: none }
+.hmenu .mu > div { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.hmenu .mu b { font-size: .92rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hmenu .mu small { font-size: .72rem; color: var(--muted) }
+.hmenu .mu em { font-style: normal; font-size: .72rem; color: var(--accent) }
+.hmenu .mu em[hidden] { display: none }
+body.m-desk .hmenu .mu { display: none }             /* no computador o usuário já aparece no rodapé do menu lateral */
+/* Escala do dia (antes era o card "Mostrar todos" da tela principal) */
+.escbar { display: none !important }
+.hmenu .mi.escmi .nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
+.hmenu .mi.escmi .nt-tx small { font-size: .74rem; font-weight: 500; color: var(--muted) }
+.esc-tg.on .nt-sw { background: var(--accent) }
+.esc-tg.on .nt-sw::after { transform: translateX(16px) }
+.sd-esc { margin: 10px 0 12px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2) }
+.sd-esc[hidden] { display: none }
+.sd-esc-h { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--ink) }
+.sd-esc-h .i { width: 18px; height: 18px; color: var(--accent) }
+.sd-esc-tx { margin: 6px 0 8px; font-size: .72rem; line-height: 1.35; color: var(--muted) }
+.sd-esc-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; border-radius: 8px }
+.sd-esc-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+/* faixa "Produção de hoje" e card amarelo do alerta de meta: saíram da tela principal */
+:root:root:root .wrap #alertaMeta { display: none !important }
+
+/* cabeçalho da tabela sem abreviações: "Reabertura" em cima, "Instalação"/"Pendência" embaixo, centralizado */
+.th2 { display: inline-flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2 }
+.thead .th .th2 > span { display: block; white-space: nowrap }
+:root:root body .thead > [data-k="reabInst"] .th, :root:root body .thead > [data-k="reabPend"] .th, :root:root body .thead > [data-k="agenda"] .th { justify-content: center; text-align: center }
+body.m-desk .thead .th .l { display: inline } body.m-desk .thead .th .s { display: none }
+
+/* coluna Em Caixa (antes de Concluídos) */
+:root:root body .grid.row, :root:root body .grid.thead {
+  grid-template-columns: minmax(220px,2.3fr) minmax(140px,1.4fr) repeat(4,minmax(76px,.7fr)) minmax(76px,.8fr) minmax(76px,.8fr) 56px 28px;
+  grid-template-areas: "nome prog ri rp inst pend caixa concl play chev";
+}
+:root:root body .row > [data-c="caixa"] { grid-area: caixa; display: grid; justify-self: center; width: 60px }
+:root:root body .thead > [data-k="agenda"] { grid-area: caixa }
+:root:root body.m-mob .grid.row, :root:root body.m-mob .grid.thead { grid-template-columns: minmax(0,1fr) 48px 62px 28px; grid-template-areas: "nome play concl chev" "mg play concl chev" "rs rs rs rs" }
+:root:root body.m-mob .grid.thead { grid-template-areas: "nome play concl chev" }
+:root:root body.m-mob .row > [data-c="caixa"], :root:root body.m-mob .thead > [data-k="agenda"] { display: none }
+@media (max-width: 1280px) { body.m-desk .thead .th2 > span, body.m-desk .thead [data-k="agenda"] .th span { font-size: .66rem; letter-spacing: .02em } }
+
+/* sino: lista de notificações */
+.bell-btn.off { opacity: .55 }
+.nt-panel { position: fixed; z-index: 95; width: 380px; max-width: calc(100vw - 16px); max-height: min(560px, calc(100vh - 90px)); display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 44px rgba(0,0,0,.42) }
+.nt-panel[hidden] { display: none }
+.nt-head { display: flex; align-items: center; gap: 8px; padding: 12px 8px 6px 16px }
+.nt-head b { font-size: 1rem }
+.nt-cnt { padding: 2px 8px; border-radius: 99px; background: #ef4444; color: #fff; font-size: .7rem; font-weight: 700 }
+.nt-cnt[hidden] { display: none }
+.nt-x { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer }
+.nt-x .i { width: 18px; height: 18px }
+.nt-acts { display: flex; gap: 6px; padding: 0 12px 10px; border-bottom: 1px solid var(--line) }
+.nt-a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface2); color: var(--ink); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer }
+.nt-a .i { width: 14px; height: 14px; color: var(--accent) }
+.nt-a.nt-del .i { color: #ef4444 }
+.nt-a:disabled { opacity: .45; cursor: default }
+.nt-lista { flex: 1; overflow: auto; padding: 6px }
+.nt-vazio { margin: 0; padding: 22px 12px; text-align: center; font-size: .86rem; color: var(--muted) }
+.nt-it { display: flex; align-items: stretch; gap: 2px; border-radius: 12px }
+.nt-it + .nt-it { margin-top: 2px }
+.nt-it:hover { background: rgba(47,123,255,.08) }
+.nt-ab { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px 10px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px }
+.nt-ab:focus-visible, .nt-rm:focus-visible, .nt-a:focus-visible, .nt-x:focus-visible, .nt-onoff:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.nt-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(245,158,11,.18); color: #f59e0b }
+.nt-it.meta .nt-ic { background: rgba(239,68,68,.16); color: #ef4444 }
+.nt-ic .i { width: 17px; height: 17px }
+.nt-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.3 }
+.nt-t b { font-size: .86rem; font-weight: 700 }
+.nt-t span { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere }
+.nt-t small { font-size: .72rem; color: var(--accent); font-weight: 600 }
+.nt-dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--accent) }
+.nt-it.lida .nt-t b { font-weight: 500; color: var(--muted) }
+.nt-it.lida .nt-ic { opacity: .6 }
+.nt-rm { flex: none; display: grid; place-items: center; width: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer }
+.nt-rm .i { width: 15px; height: 15px }
+.nt-rm:hover { color: #ef4444; background: rgba(239,68,68,.1) }
+.nt-onoff { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.nt-onoff > .i { width: 20px; height: 20px; color: var(--accent) }
+.nt-onoff .nt-tx { flex: 1; display: flex; flex-direction: column; line-height: 1.2; font-weight: 600; font-size: .9rem }
+.nt-onoff .nt-tx small { font-size: .74rem; font-weight: 500; color: var(--muted) }
+.nt-onoff.on .nt-sw { background: var(--accent) }
+.nt-onoff.on .nt-sw::after { transform: translateX(16px) }
+body.tv .nt-panel { display: none !important }
+@media print { .nt-panel { display: none !important } }
+:root:root:root .top .logo, :root:root:root body.m-desk .top .logo { padding: 0; width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; line-height: 0 }
+.sd-esc-b > span { flex: 1; text-align: left; white-space: nowrap }

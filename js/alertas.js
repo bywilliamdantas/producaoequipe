@@ -21,20 +21,9 @@ function alertasMeta() {
 function alertaMetaDesenhar() {
   const box = $('alertaMeta'); if (!box) return;
   const a = alertasMeta();
-  box.innerHTML = ''; box.hidden = !a; if (!a) return;
-  const ic1 = el('span', 'am-ic'); ic1.innerHTML = ic('alert'); box.appendChild(ic1);
-  const tx = el('div', 'am-tx');
-  const nomes = a.abaixo.slice(0, 3).map(x => tc(x.t.nome)).join(', ') + (a.abaixo.length > 3 ? ' e mais ' + (a.abaixo.length - 3) : '');
-  tx.appendChild(el('b', '', a.abaixo.length ? a.abaixo.length + (a.abaixo.length === 1 ? ' técnico abaixo' : ' técnicos abaixo') + ' da projeção da Meta I (' + a.pct + '%)' : 'Equipe abaixo da projeção da Meta I (' + a.pct + '%)'));
-  tx.appendChild(el('span', '', a.abaixo.length ? nomes : a.equipes.map(e => tc(e.nome)).join(', ')));
-  if (a.abaixo.length && a.equipes.length) tx.appendChild(el('span', '', 'Equipe(s) abaixo: ' + a.equipes.map(e => tc(e.nome)).join(', ')));
-  box.appendChild(tx);
-  if ('Notification' in window && Notification.permission === 'default') {
-    const b = el('button', 'btn am-bt', 'Receber aviso'); b.type = 'button';
-    b.onclick = () => Notification.requestPermission().then(() => { if (Notification.permission === 'granted') notifGravar(true); notifMenuDesenhar(); alertaMetaDesenhar(); });
-    box.appendChild(b);
-  }
-  alertaNotificar(a);
+  box.innerHTML = ''; box.hidden = true;                       // 5.2: o card saiu da tela principal; o aviso vai para a lista do sino
+  if (typeof ntBadge === 'function') ntBadge();
+  if (a) alertaNotificar(a);
 }
 function alertaNotificar(a) {                                   // no máximo 1 notificação por técnico por dia
   if (!notifLigadas()) return;                               // desligadas no menu (ou sem permissão do navegador)

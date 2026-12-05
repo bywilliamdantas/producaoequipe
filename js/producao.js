@@ -1,5 +1,5 @@
 /* ----- ordenação: menu "Ordenar por" e cabeçalho da tabela (sincronizados) ----- */
-const COL_ORD = ['reabInst', 'reabPend', 'inst', 'pend', 'concl', 'play', 'nome'];
+const COL_ORD = ['reabInst', 'reabPend', 'inst', 'pend', 'agenda', 'concl', 'play', 'nome'];
 const ORD_VALIDAS = COL_ORD.concat(['sup', 'atencao', 'reab']);
 const dirPadrao = k => (k === 'nome' || k === 'play') ? 'asc' : 'desc';
 const dirAtual = () => state.dir || dirPadrao(state.ordem);
@@ -84,22 +84,27 @@ const ESC_SIT_EXT = { folga: 'Folga', dayoff: 'Day off', ferias: 'Férias', afas
 const escDiaAtivo = () => !!(state.dados && state.dados.escalaDia && !ehTec());
 const escOculto = t => escDiaAtivo() && !state.escTodos && !!t.escFora;
 function escBarDesenhar() {
-  const bar = $('escBar'); if (!bar) return;
+  // 5.2: o card "Escala / Mostrar todos" saiu da tela principal; o controle fica no menu lateral (computador) e no menu ☰
+  const bar = $('escBar'); if (bar) { bar.hidden = true; bar.innerHTML = ''; }
   const d = state.dados, l = escDiaAtivo() ? d.tecnicos.filter(t => t.escFora) : [];
-  bar.hidden = !l.length; bar.innerHTML = ''; if (!l.length) return;
-  const cont = {}; l.forEach(t => { cont[t.escSit] = (cont[t.escSit] || 0) + 1; });
-  const det = Object.keys(ESC_SIT_EXT).filter(k => cont[k]).map(k => cont[k] + ' ' + ESC_SIT_EXT[k].toLowerCase()).join(' · ');
-  const ico = el('span', 'eb-ic'); ico.innerHTML = ic('calcheck'); bar.appendChild(ico);
-  const tx = el('div', 'eb-tx');
-  tx.appendChild(el('b', '', state.escTodos ? 'Mostrando todos os técnicos' : 'Só os escalados em ' + rotEsc(d.escalaDia.data)));
-  tx.appendChild(el('span', '', (state.escTodos ? 'Inclui ' : '') + l.length + (l.length === 1 ? ' fora da escala' : ' fora da escala') + (det ? ' (' + det + ')' : '') + (state.escTodos ? '' : ' fora da lista, dos cards e do Gap')));
-  bar.appendChild(tx);
-  const b = el('button', 'btn eb-btn', state.escTodos ? 'Só escalados' : 'Mostrar todos'); b.type = 'button';
-  b.setAttribute('aria-pressed', String(state.escTodos));
-  b.title = state.escTodos ? 'Voltar a mostrar só os técnicos escalados no dia' : 'Mostrar todos os técnicos, independente da escala';
-  b.onclick = () => { state.escTodos = !state.escTodos; render(); };
-  bar.appendChild(b);
+  let det = '';
+  if (l.length) { const cont = {}; l.forEach(t => { cont[t.escSit] = (cont[t.escSit] || 0) + 1; }); det = Object.keys(ESC_SIT_EXT).filter(k => cont[k]).map(k => cont[k] + ' ' + ESC_SIT_EXT[k].toLowerCase()).join(' · '); }
+  const resumo = l.length ? (state.escTodos ? 'Mostrando todos os técnicos. ' : 'Só os escalados em ' + rotEsc(d.escalaDia.data) + '. ') + l.length + ' fora da escala' + (det ? ' (' + det + ')' : '') + (state.escTodos ? '' : ', fora da lista, dos cards e do Gap') + '.' : '';
+  const mi = $('escMi');
+  if (mi) {
+    mi.hidden = !l.length;
+    mi.setAttribute('aria-checked', String(state.escTodos)); mi.classList.toggle('on', state.escTodos);
+    mi.querySelector('small').textContent = l.length ? (state.escTodos ? 'Todos os técnicos' : 'Só escalados · ' + l.length + ' fora da escala') : '';
+    mi.title = resumo;
+  }
+  const sd = $('sdEsc');
+  if (sd) {
+    sd.hidden = !l.length || (typeof telaAtual === 'function' && telaAtual() !== 'prod');
+    sd.querySelector('.sd-esc-tx').textContent = resumo;
+    const b = sd.querySelector('.esc-tg'); b.setAttribute('aria-checked', String(state.escTodos)); b.classList.toggle('on', state.escTodos);
+  }
 }
+document.querySelectorAll('.esc-tg').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); state.escTodos = !state.escTodos; render(); }));
 function listaVisivel() {
   const d = state.dados; if (!d) return [];
   const b = semAcento(state.busca).trim();
@@ -119,7 +124,7 @@ function listaVisivel() {
   const ordPlay = { play: 0, parado: 1, fim: 2, vazio: 3, na: 4 };
   const sg = dirAtual() === dirPadrao(o) ? 1 : -1;   // 1 = sentido padrão da coluna, -1 = invertido
   const num = k => (a, c) => (sg === 1 ? (Number(c[k]) || 0) - (Number(a[k]) || 0) : (Number(a[k]) || 0) - (Number(c[k]) || 0)) || nm(a, c);
-  l = l.slice().sort(COL_ORD.indexOf(o) >= 0 && ['reabInst', 'reabPend', 'inst', 'pend'].indexOf(o) >= 0 ? num(o) : (a, c) =>
+  l = l.slice().sort(COL_ORD.indexOf(o) >= 0 && ['reabInst', 'reabPend', 'inst', 'pend', 'agenda'].indexOf(o) >= 0 ? num(o) : (a, c) =>
     o === 'play' ? sg * ((ordPlay[a.play] ?? 9) - (ordPlay[c.play] ?? 9)) || nm(a, c) :
     o === 'sup' ? sp(a, c) || (c.concl - a.concl) || nm(a, c) :
     o === 'nome' ? (sg === 1 ? nm(a, c) : nm(c, a)) :
@@ -146,14 +151,6 @@ function linhaEquipe(gk, membros, temMeta, diario) {
   b.innerHTML = ic('chev'); b.appendChild(el('b', '', nome));
   b.onclick = () => { if (state.grpFechado.has(gk)) state.grpFechado.delete(gk); else state.grpFechado.add(gk); render(); };
   r.appendChild(b);
-  const st = el('div', 'grp-i');
-  const it = (k, v, cls) => { const s = el('span', cls || ''); s.appendChild(document.createTextNode(k + ' ')); s.appendChild(el('b', '', String(v))); st.appendChild(s); };
-  it('Ativos', ativos); it('Concl.', concl);
-  if ((diario || temMeta) && meta) {
-    const g = Math.round((concl - meta) * 100) / 100;
-    it('Meta', fmtN2(meta)); it('Gap', (g > 0 ? '+' : '') + fmtN2(g), g > 0 ? 'pos' : g < 0 ? 'neg' : '');
-  } else { it('Meta', '--'); it('Gap', '--'); }
-  r.appendChild(st);
   return r;
 }
 
@@ -166,6 +163,22 @@ function celulaMG(t) {
     c.appendChild(el('small', g >= 0 ? 'pos' : 'neg', (g >= 0 ? '▲ ' : '▼ ') + (g > 0 ? '+' : '') + fmtN2(g)));
     c.setAttribute('aria-label', 'Meta ' + fmtN2(m) + ', gap ' + (g > 0 ? '+' : '') + fmtN2(g));
   } else c.textContent = '–';
+  return c;
+}
+/* Em Caixa: OS em aberto na agenda do técnico (em play + agendadas). Mesmas cores dos concluídos:
+   0 a 2 vermelho · 3 laranja · 4 e 5 verde · acima de 5 azul. Tocar no valor mostra as OS. */
+const nivelCaixa = n => n <= 2 ? 'atencao' : n === 3 ? 'obs' : n <= 5 ? 'normal' : 'acima';
+function celulaCaixa(t) {
+  if (t.play === 'na' || t.play == null) { const c = celula('–'); c.dataset.c = 'caixa'; c.title = PLAY_TXT.na; return c; }
+  const n = Number(t.agenda) || 0, nv = nivelCaixa(n);
+  const c = celula('', nv + ' clk'); c.dataset.c = 'caixa';
+  const b = el('button', 'c-btn'); b.type = 'button';
+  b.appendChild(document.createTextNode(String(n)));
+  const sy = el('span', 'nv', NIVEL_SIM[nv] || ''); sy.setAttribute('aria-hidden', 'true'); b.appendChild(sy);
+  b.title = 'Ver as OS em caixa (agenda)';
+  b.setAttribute('aria-label', tc(t.nome) + ': ' + n + (n === 1 ? ' OS em caixa' : ' OS em caixa') + '. Ver as OS da agenda');
+  b.addEventListener('click', e => { e.stopPropagation(); abrirCaixa(t, b); });
+  c.appendChild(b);
   return c;
 }
 function celula(valor, extra) {
@@ -298,6 +311,36 @@ function abrirConcluidos(t, opener) {
   $('pSub').textContent = sup + 'Carregando...';
   comCarregando(box, async ativo => { const l = await detalheLista(t, 'concl'); if (ativo()) desenhar(l); });
 }
+function abrirCaixa(t, opener) {
+  barraEnc($('dlgPlay'), null);
+  const sup = t.supervisor ? 'Supervisor: ' + tc(t.supervisor) + ' · ' : '';
+  const box = $('pLista'); box.innerHTML = '';
+  $('pNome').textContent = tc(t.nome);
+  const n = Number(t.agenda) || 0;
+  const desenhar = (pl, ag) => {
+    box.innerHTML = '';
+    const todas = pl.concat(ag);
+    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto' }) : null);
+    const nPr = todas.filter(x => x.prio).length;
+    $('pSub').textContent = sup + 'Em caixa: ' + todas.length + (pl.length ? ' · Em execução: ' + pl.length : '') + ' · Agendadas: ' + ag.length + (nPr ? ' · Prioridades: ' + nPr : '');
+    if (!todas.length) {
+      const v = el('div', 'pvazio'); v.innerHTML = ic('cal');
+      v.appendChild(el('b', '', 'Nenhuma OS em caixa'));
+      v.appendChild(el('p', '', 'Este técnico não tem OS agendada no momento.'));
+      box.appendChild(v);
+    } else { pl.forEach(p => box.appendChild(cartaoOS(p, 'Em execução'))); ag.forEach(p => box.appendChild(cartaoOS(p, 'Agendado', 'ag'))); }
+  };
+  abrirDlg($('dlgPlay'), opener);
+  if (!n) { desenhar([], []); return; }
+  const prontas = (t.play !== 'play' || Array.isArray(t.playItens)) && Array.isArray(t.agendaItens);
+  if (prontas) { desenhar(t.play === 'play' ? t.playItens : [], t.agendaItens); return; }
+  $('pSub').textContent = sup + 'Carregando...';
+  comCarregando(box, async ativo => {
+    const pl = t.play === 'play' ? await detalheLista(t, 'play') : [];
+    const ag = await detalheLista(t, 'agenda');
+    if (ativo()) desenhar(pl, ag);
+  });
+}
 $('pFechar').onclick = () => $('dlgPlay').close();
 
 /* ----- filtro de escala / extra (aba Escala) ----- */
@@ -325,6 +368,7 @@ function chipDefasado(ult) {
 }
 function mostrarModo() {
   const m = $('modo'), p = state.periodo, hoje = p === 'hoje';
+  if (hoje && !(state.escala && state.dados && state.dados.escala)) { m.innerHTML = ''; m.className = 'modo'; return; }
   // cor do alerta conforme a idade da última sincronização (Sincronismo!B2): até 30 min verde, 31–60 laranja, >60 vermelho
   const ms = state.dados && state.dados.hojeAtualizadoMs, idade = ms ? (Date.now() - Number(ms)) / 60000 : null;
   const nivel = idade == null || isNaN(idade) ? '' : idade <= 30 ? '' : idade <= 60 ? ' sync-warn' : ' sync-bad';
@@ -444,6 +488,7 @@ function render() {
     const cP = celula(t.reabPend, t.reabPend > 0 ? 'red' : ''); cP.dataset.c = 'rp'; r.appendChild(cP);
     const cN = celula(t.inst); cN.dataset.c = 'inst'; r.appendChild(cN);
     const cD = celula(t.pend); cD.dataset.c = 'pend'; r.appendChild(cD);
+    r.appendChild(celulaCaixa(t));
     const cc = celula('', t.nivel + ' clk');
     const cb = el('button', 'c-btn'); cb.type = 'button';
     cb.appendChild(document.createTextNode(String(t.concl)));
@@ -460,7 +505,7 @@ function render() {
     const cv = el('div', 'chev'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = ic('chev'); r.appendChild(cv);
     // resumo recolhível (celular): Reabertura, Instalação e Pendência, que saíram da linha
     const rs = el('div', 'rs'); rs.hidden = true; rs.id = 'rs-' + hash36(t.nome);
-    [['Reab. Inst.', t.reabInst], ['Reab. Pend.', t.reabPend], ['Instalação', t.inst], ['Pendência', t.pend]].forEach(([k, v]) => { const x = el('span', v > 0 && k.indexOf('Reab') === 0 ? 'red' : ''); x.appendChild(document.createTextNode(k + ' ')); x.appendChild(el('b', '', String(v))); rs.appendChild(x); });
+    [['Reab. Inst.', t.reabInst], ['Reab. Pend.', t.reabPend], ['Instalação', t.inst], ['Pendência', t.pend]].concat(t.play === 'na' ? [] : [['Em caixa', t.agenda || 0]]).forEach(([k, v]) => { const x = el('span', v > 0 && k.indexOf('Reab') === 0 ? 'red' : ''); x.appendChild(document.createTextNode(k + ' ')); x.appendChild(el('b', '', String(v))); rs.appendChild(x); });
     const tg = el('button', 'rs-tg'); tg.type = 'button'; tg.setAttribute('aria-expanded', 'false'); tg.setAttribute('aria-controls', rs.id);
     tg.setAttribute('aria-label', 'Mostrar resumo de ' + tc(t.nome)); tg.innerHTML = ic('down');
     tg.addEventListener('click', e => { e.stopPropagation(); rs.hidden = !rs.hidden; tg.setAttribute('aria-expanded', String(!rs.hidden)); tg.classList.toggle('on', !rs.hidden); });

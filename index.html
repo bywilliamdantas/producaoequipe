@@ -96,6 +96,11 @@
     <button type="button" data-sd="rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span></button>
     <button type="button" data-sd="cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span></button>
   </nav>
+  <div class="sd-esc" id="sdEsc" hidden>
+    <div class="sd-esc-h"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><b>Escala do dia</b></div>
+    <p class="sd-esc-tx"></p>
+    <button type="button" class="sd-esc-b esc-tg" role="switch" aria-checked="false"><span>Mostrar todos</span><i class="nt-sw" aria-hidden="true"></i></button>
+  </div>
   <div class="sd-user"><span class="sd-av" aria-hidden="true"><svg class="i"><use href="#i-person"/></svg><i></i></span><div><b id="sdNome"></b><small id="sdPapel"></small></div></div>
 </aside>
 <nav id="bnav" class="bnav" aria-label="Navegação principal">
@@ -108,6 +113,18 @@
   <button type="button" role="menuitemradio" data-t="auto"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Automático</button>
   <button type="button" role="menuitemradio" data-t="claro"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Claro</button>
   <button type="button" role="menuitemradio" data-t="escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Escuro</button>
+</div>
+<div id="ntPanel" class="nt-panel" role="dialog" aria-modal="false" aria-labelledby="ntTit" hidden>
+  <div class="nt-head">
+    <b id="ntTit">Notificações</b><span class="nt-cnt" id="ntCnt" hidden></span>
+    <button type="button" class="nt-x" id="ntFechar" aria-label="Fechar notificações"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="nt-acts">
+    <button type="button" class="nt-a" id="ntLerTodas"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg>Ler todas</button>
+    <button type="button" class="nt-a nt-del" id="ntExcluirTodas"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Excluir todas</button>
+  </div>
+  <div class="nt-lista" id="ntLista" role="list"></div>
+  <button type="button" class="nt-onoff" id="ntOnOff" role="switch" aria-checked="true"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-tx">Notificações<small>Ativadas</small></span><i class="nt-sw" aria-hidden="true"></i></button>
 </div>
 <div id="ptr" class="ptr" aria-hidden="true"></div>
 <div id="login" role="dialog" aria-labelledby="lgTitulo">
@@ -157,7 +174,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1 id="titulo">Produção Parcial</h1><p id="subtitulo"></p></div>
     </div>
-    <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="OS que vencem em 4 horas" title="OS que vencem em 4 horas"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="icon-btn ref-top" id="refBtn" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="menuTopo" hidden>
@@ -167,6 +184,7 @@
       <button class="mi mi-dados" id="mPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
             <button class="mi mi-dados" id="gestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
 <div class="msec msec-exib" role="presentation">Exibição</div>
+      <button class="mi esc-tg escmi mi-keep" id="escMi" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="nt-tx">Mostrar todos<small>Só os escalados</small></span><i class="nt-sw" aria-hidden="true"></i></button>
       <button class="mi" id="exibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
@@ -227,10 +245,11 @@
     <div class="grid thead" role="row">
       <div class="tec" role="columnheader" data-k="nome"><button type="button" class="th" data-k="nome" aria-label="Ordenar por Técnico"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg><span>Técnico</span></button></div>
       <div class="t-prog" role="columnheader"><span>Progresso da meta</span></div>
-      <div class="rb" role="columnheader" data-k="reabInst"><button type="button" class="th" data-k="reabInst" aria-label="Ordenar por Reabertura de Instalação"><svg class="i" style="color:var(--ic-reab-i)" aria-hidden="true"><use href="#i-warn"/></svg><span>Reab.<br>Inst.</span></button></div>
-      <div class="rb" role="columnheader" data-k="reabPend"><button type="button" class="th" data-k="reabPend" aria-label="Ordenar por Reabertura de Pendência"><svg class="i" style="color:var(--ic-reab-p)" aria-hidden="true"><use href="#i-warn"/></svg><span>Reab.<br>Pend.</span></button></div>
+      <div class="rb" role="columnheader" data-k="reabInst"><button type="button" class="th" data-k="reabInst" aria-label="Ordenar por Reabertura de Instalação"><svg class="i" style="color:var(--ic-reab-i)" aria-hidden="true"><use href="#i-warn"/></svg><span class="th2"><span>Reabertura</span><span>Instalação</span></span></button></div>
+      <div class="rb" role="columnheader" data-k="reabPend"><button type="button" class="th" data-k="reabPend" aria-label="Ordenar por Reabertura de Pendência"><svg class="i" style="color:var(--ic-reab-p)" aria-hidden="true"><use href="#i-warn"/></svg><span class="th2"><span>Reabertura</span><span>Pendência</span></span></button></div>
       <div role="columnheader" data-k="inst"><button type="button" class="th" data-k="inst" aria-label="Ordenar por Instalação"><svg class="i" style="color:var(--ic-inst)" aria-hidden="true"><use href="#i-bars"/></svg><span><span class="l">Instalação</span><span class="s">Inst.</span></span></button></div>
       <div role="columnheader" data-k="pend"><button type="button" class="th" data-k="pend" aria-label="Ordenar por Pendência"><svg class="i" style="color:var(--ic-pend)" aria-hidden="true"><use href="#i-check"/></svg><span><span class="l">Pendência</span><span class="s">Pend.</span></span></button></div>
+      <div class="cx-h" role="columnheader" data-k="agenda"><button type="button" class="th" data-k="agenda" aria-label="Ordenar por Em Caixa"><svg class="i" style="color:var(--ic-inst)" aria-hidden="true"><use href="#i-cal"/></svg><span>Em Caixa</span></button></div>
       <div role="columnheader" data-k="concl"><button type="button" class="th" data-k="concl" aria-label="Ordenar por Concluídos"><svg class="i" style="color:var(--ic-concl)" aria-hidden="true"><use href="#i-check"/></svg><span><span class="l">Concluídos</span><span class="s">Concl.</span></span></button></div>
       <div class="mg-h" role="columnheader"><span>Meta / Gap</span></div>
       <div class="pl-h" role="columnheader" data-k="play"><button type="button" class="th" data-k="play" aria-label="Ordenar por Play"><svg class="i" style="color:var(--ic-play)" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button></div>
@@ -253,7 +272,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1 id="bTitulo">Backlog</h1><p id="bSub">OS abertas</p></div>
     </div>
-    <div class="top-st" id="bTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="OS que vencem em 4 horas" title="OS que vencem em 4 horas"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="bTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="icon-btn ref-top" id="bRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="bMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="bMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="bMenuTopo" hidden>
@@ -338,7 +357,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1>Roteirizador</h1><p id="rSub">OS sem técnico</p></div>
     </div>
-    <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="OS que vencem em 4 horas" title="OS que vencem em 4 horas"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="icon-btn ref-top" id="rRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="rMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="rMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="rMenuTopo" hidden>
@@ -627,6 +646,7 @@
 <script src="js/manual.js" defer></script>
 <script src="js/pwa.js" defer></script>
 <script src="js/visual.js" defer></script>
+<script src="js/notificacoes.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>
 </html>

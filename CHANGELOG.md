@@ -2,6 +2,17 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.2 (05/12/2026): sino com lista de notificações, menu à direita e tela principal mais limpa
+**Notificações**: o sino abre a lista de notificações (OS que vencem em 4 h e técnicos/equipes abaixo da projeção da Meta I), com **Ler todas**, **Excluir** (uma ou todas) e **Ativar/Desativar notificações**. Tocar numa notificação abre a OS ou o técnico. O número do sino mostra as não lidas. Lidas e excluídas ficam guardadas no aparelho, por usuário (3 dias).
+**Tema no celular**: o seletor Automático/Claro/Escuro abria fora da tela; agora abre sempre dentro da área visível.
+**Menu**: o ☰ foi para o lado direito em todas as telas e o menu lateral do computador foi para a direita. Quem está logado aparece só no menu (topo do ☰ no celular e rodapé do menu lateral no computador), não mais embaixo do título.
+**Topo**: coruja e "Produção Parcial" alinhados pela linha dos pés da coruja. O card "Produção de hoje" saiu; a hora da última atualização fica discreta no "Atualizado em" (com "há X min" e o ponto verde/âmbar/vermelho conforme a idade da sincronização). Filtros de outro período continuam mostrando a faixa com "Voltar para hoje".
+**Aviso** "Dados do sistema, sem validade oficial para premiação": só no acesso do técnico.
+**Escala do dia**: o card "Mostrar todos" saiu da tela principal e virou um liga/desliga no menu lateral (computador) e no menu ☰ (Exibição).
+**Alerta de meta**: o card amarelo saiu da tela principal; o aviso está na lista do sino.
+**Tabela** (computador): cabeçalhos sem abreviação ("Reabertura / Instalação", "Reabertura / Pendência"); nova coluna **Em Caixa** antes de Concluídos (OS em aberto na agenda do técnico, cores: 0 a 2 vermelho, 3 laranja, 4 e 5 verde, acima de 5 azul; tocar no valor lista as OS; ordenável pelo cabeçalho). No celular o valor aparece no resumo recolhível da linha. Saíram os chips Ativos / Concl. / Meta / Gap da linha da equipe (os números continuam nos cards).
+**Arquivos**: `index.html`, `styles.css`, `js/notificacoes.js` (novo), `js/producao.js`, `js/visual.js`, `js/alertas.js`, `js/api.js`, `js/tema.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 5.1 (05/12/2026): mascote CURUJITO
 **Marca**: a coruja **CURUJITO** (recortada da imagem original, com fundo transparente) entrou no lugar do G. INFO DIGITAL no menu lateral (coruja + **CURUJITO** e, abaixo, **Gestão Inteligente**), no topo de todas as telas (Produção, Backlog/Minhas OS e Roteirizador) e no login (acima de "Produção Parcial").
 **Ícone do aplicativo**: a coruja sem fundo (`icons/icon-192.png`, `icons/icon-512.png`, também usada na aba do navegador); versões com fundo midnight para o ícone adaptável do Android (`icon-maskable-512.png`) e para o iPhone (`apple-touch-icon.png`), que exigem fundo. Arquivos da mascote: `icons/curujito.png` (512) e `icons/curujito-128.png`.

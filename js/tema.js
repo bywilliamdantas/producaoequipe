@@ -54,7 +54,10 @@ if (mqClaro.addEventListener) mqClaro.addEventListener('change', aplicarTema); e
     if (aberto === b) { fechar(); return; }
     fechar(); aberto = b; b.setAttribute('aria-expanded', 'true'); menu.hidden = false;
     const r = anc(b).getBoundingClientRect();
-    menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    // sempre dentro da tela (no celular o seletor ficava fora da área visível e não dava para trocar o tema)
+    const mw = menu.offsetWidth || 190, vw = document.documentElement.clientWidth || window.innerWidth;
+    let x = Math.round(r.right - mw); x = Math.min(Math.max(8, x), vw - mw - 8);
+    menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.left = Math.max(8, x) + 'px'; menu.style.right = 'auto';
     const on = menu.querySelector('button.on') || menu.querySelector('button'); on.focus();
   }));
   menu.querySelectorAll('button').forEach(x => x.addEventListener('click', () => {
