@@ -92,16 +92,47 @@
     <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
-    <button type="button" data-sd="equipe"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Equipe</span></button>
-    <button type="button" data-sd="rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span></button>
-    <button type="button" data-sd="cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span></button>
+    <i class="sd-div" aria-hidden="true"></i>
+    <div class="sd-grp" data-g="rel">
+      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="sd-sub" id="sdg-rel" hidden>
+        <button type="button" class="sd-it" data-px="acess"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Quem está logado<small></small></span></button>
+        <button type="button" class="sd-it" data-px="gest"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span class="sd-tx">Histórico e ranking<small></small></span></button>
+        <button type="button" class="sd-it" data-px="csv"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span class="sd-tx">Exportar CSV<small></small></span></button>
+        <button type="button" class="sd-it" data-px="print"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="sd-tx">Imprimir ou salvar PDF<small></small></span></button>
+      </div>
+    </div>
+    <div class="sd-grp" data-g="exib">
+      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-exib"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Exibição</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="sd-sub" id="sdg-exib" hidden>
+        <button type="button" class="sd-it sd-sw" data-px="escala" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="sd-tx">Mostrar todos<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
+        <button type="button" class="sd-it" data-px="equipes"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Equipes do backlog<small></small></span></button>
+        <button type="button" class="sd-it" data-px="exib"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="sd-tx">Aparência<small></small></span></button>
+        <div class="sd-tema" data-px="tema" role="radiogroup" aria-label="Tema">
+          <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Tema</span>
+          <div class="sd-tops"><button type="button" role="radio" data-t="auto">Auto</button><button type="button" role="radio" data-t="claro">Claro</button><button type="button" role="radio" data-t="escuro">Escuro</button></div>
+        </div>
+        <button type="button" class="sd-it" data-px="tv"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span class="sd-tx">Modo TV<small></small></span></button>
+      </div>
+    </div>
+    <div class="sd-grp" data-g="cfg">
+      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="sd-sub" id="sdg-cfg" hidden>
+        <button type="button" class="sd-it sd-sw" data-px="notif" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="sd-tx">Notificações<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
+        <button type="button" class="sd-it" data-px="wa"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="sd-tx">WhatsApp do Encaminhar<small></small></span></button>
+        <button type="button" class="sd-it" data-px="inst"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span class="sd-tx">Instalar aplicativo<small></small></span></button>
+        <button type="button" class="sd-it" data-px="atualv"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="sd-tx">Atualizar versão<small></small></span></button>
+      </div>
+    </div>
+    <div class="sd-grp" data-g="ajuda">
+      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-ajuda"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Ajuda</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="sd-sub" id="sdg-ajuda" hidden>
+        <button type="button" class="sd-it" data-px="manual"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span class="sd-tx">Manual<small></small></span></button>
+        <button type="button" class="sd-it" data-px="sobre"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span class="sd-tx">Sobre<small></small></span></button>
+      </div>
+    </div>
   </nav>
-  <div class="sd-esc" id="sdEsc" hidden>
-    <div class="sd-esc-h"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><b>Escala do dia</b></div>
-    <p class="sd-esc-tx"></p>
-    <button type="button" class="sd-esc-b esc-tg" role="switch" aria-checked="false"><span>Mostrar todos</span><i class="nt-sw" aria-hidden="true"></i></button>
-  </div>
-  <div class="sd-user"><span class="sd-av" aria-hidden="true"><svg class="i"><use href="#i-person"/></svg><i></i></span><div><b id="sdNome"></b><small id="sdPapel"></small></div></div>
+  <div class="sd-user"><span class="sd-av" aria-hidden="true"><svg class="i"><use href="#i-person"/></svg><i></i></span><div><b id="sdNome"></b><small id="sdPapel"></small></div><button type="button" class="sd-sair" data-px="sair" aria-label="Sair" title="Sair"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg></button></div>
 </aside>
 <nav id="bnav" class="bnav" aria-label="Navegação principal">
   <button type="button" data-a="prod" class="on" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>

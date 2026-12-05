@@ -14,8 +14,6 @@ function sideAtualizar() {
   const tec = pp === 'tecnico';
   document.querySelectorAll('.lbl-blk').forEach(s => { s.textContent = tec ? 'Minhas OS' : 'Backlog'; });
   $('side').querySelector('[data-sd="rot"]').hidden = !pp || tec;
-  $('side').querySelector('[data-sd="equipe"]').hidden = !(pp === 'supervisor' || pp === 'coordenador');
-  $('side').querySelector('[data-sd="rel"]').hidden = tec;
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';
   // 5.2: quem está logado aparece só no menu (lateral e ☰), não mais embaixo do título
@@ -29,6 +27,7 @@ function sideAtualizar() {
     h.querySelector('em').textContent = m.id === 'menuTopo' ? sc : ''; h.querySelector('em').hidden = !h.querySelector('em').textContent;
   });
   if (state.dados && typeof escBarDesenhar === 'function') escBarDesenhar();
+  sdSync();
 }
 document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.sd;
@@ -41,6 +40,53 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   sideAtualizar();
 }));
 
+/* ----- 5.3: itens do menu ☰ dentro do menu lateral (computador), em grupos que abrem e fecham -----
+   Cada item do menu lateral aciona o mesmo botão do menu ☰ da tela atual (mesma regra de quem vê o quê). */
+const SD_MENU = { prod: 'menuTopo', blk: 'bMenuTopo', rot: 'rMenuTopo' };
+const SD_ALVO = {
+  acess: '.acessbtn', gest: { prod: '#gestBtn', blk: '#bGestBtn' }, csv: { prod: '#mCsv', blk: '#bmCsv' }, print: { prod: '#mPrint', blk: '#bmPrint' },
+  escala: { prod: '#escMi' }, equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
+  notif: '.notifbtn', wa: '.wabtn', inst: '.instbtn', atualv: '.atualvbtn', manual: '.manualbtn', sobre: '.sobrebtn', sair: '.sairbtn'
+};
+function sdAlvo(k) {
+  const t = telaAtual(), d = SD_ALVO[k], m = $(SD_MENU[t]);
+  if (!d) return null;
+  if (typeof d === 'string') return (m && m.querySelector(d)) || $('menuTopo').querySelector(d);
+  return d[t] ? document.querySelector(d[t]) : null;
+}
+const sdVisivel = x => !!x && !x.hidden && getComputedStyle(x).display !== 'none';
+function sdSync() {
+  document.querySelectorAll('#side [data-px]').forEach(b => {
+    const k = b.dataset.px;
+    if (k === 'tema') {
+      const e = temaEscolhido();
+      b.querySelectorAll('[data-t]').forEach(x => { const on = x.dataset.t === e; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+      return;
+    }
+    const x = sdAlvo(k); b.hidden = !sdVisivel(x); if (!x) return;
+    const sm = b.querySelector('small'), xs = x.querySelector('small');
+    if (sm) sm.textContent = xs ? xs.textContent : '';
+    if (b.getAttribute('role') === 'switch') { const on = x.getAttribute('aria-checked') === 'true'; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); }
+    if (x.title) b.title = x.title; else b.removeAttribute('title');
+  });
+  document.querySelectorAll('#side .sd-grp').forEach(g => { g.hidden = !Array.from(g.querySelectorAll('[data-px]')).some(b => !b.hidden); });
+}
+document.querySelectorAll('#side [data-px]').forEach(b => {
+  if (b.dataset.px === 'tema') {
+    b.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { try { localStorage.setItem(TEMA_K, x.dataset.t); } catch (_) {} aplicarTema(); topoAtualizar(); sdSync(); }));
+    return;
+  }
+  b.addEventListener('click', e => { e.stopPropagation(); const x = sdAlvo(b.dataset.px); if (x) x.click(); setTimeout(sdSync, 50); setTimeout(sdSync, 600); });
+});
+document.querySelectorAll('#side .sd-gb').forEach(gb => gb.addEventListener('click', () => {
+  const abrir = gb.getAttribute('aria-expanded') !== 'true';
+  document.querySelectorAll('#side .sd-gb').forEach(o => { o.setAttribute('aria-expanded', 'false'); $(o.getAttribute('aria-controls')).hidden = true; o.parentElement.classList.remove('aberto'); });
+  if (abrir) { gb.setAttribute('aria-expanded', 'true'); $(gb.getAttribute('aria-controls')).hidden = false; gb.parentElement.classList.add('aberto'); }
+  try { localStorage.setItem('dp_sd_grp', abrir ? gb.parentElement.dataset.g : ''); } catch (_) {}
+  sdSync();
+}));
+(function () { let g = ''; try { g = localStorage.getItem('dp_sd_grp') || ''; } catch (_) {} const b = g && document.querySelector('#side .sd-grp[data-g="' + g + '"] .sd-gb'); if (b) b.click(); })();
+
 /* ----- topo: "Atualizado em", sino e lua ----- */
 function topoAtualizar() {
   const t = telaAtual();
@@ -49,7 +95,7 @@ function topoAtualizar() {
   const st = $({ prod: 'pTopSt', blk: 'bTopSt', rot: 'rTopSt' }[t]);
   if (st) {
     let hora = em ? hhmm(em) : '--:--', idade = null;
-    const ms = t === 'prod' && state.periodo === 'hoje' && state.dados ? Number(state.dados.hojeAtualizadoMs) : 0;
+    const ms = t === 'prod' && state.periodo === 'hoje' && state.dados ? Number(state.dados.hojeAtualizadoMs) : t === 'blk' && bl.dados ? Number(bl.dados.abertosAtualizadoMs) || 0 : 0;
     if (ms) { hora = hhmm(ms); idade = (Date.now() - ms) / 60000; }
     st.hidden = !em && !ms; st.classList.toggle('velho', !!velho);
     // cor do ponto pela idade da sincronização (Sincronismo!B2): até 30 min verde, 31–60 âmbar, mais de 60 vermelho
@@ -57,7 +103,7 @@ function topoAtualizar() {
     st.querySelector('b').textContent = hora;
     let h = st.querySelector('.st-ha'); if (!h) { h = el('small', 'st-ha'); st.querySelector('span').appendChild(h); }
     h.textContent = idade != null && !isNaN(idade) && idade >= 0 ? ' · há ' + fmtIdade(idade) : '';
-    st.title = ms ? 'Última atualização da base de hoje: ' + (fmtStamp(ms) || hora) : 'Dados carregados às ' + hora;
+    st.title = ms ? (t === 'blk' ? 'Última atualização da base de abertos: ' : 'Última atualização da base de hoje: ') + (fmtStamp(ms) || hora) : 'Dados carregados às ' + hora;
   }
   const claro = document.documentElement.getAttribute('data-theme') === 'light';
   document.querySelectorAll('.moon-btn use').forEach(u => u.setAttribute('href', claro ? '#i-sun' : '#i-moon'));

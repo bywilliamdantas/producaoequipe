@@ -4250,3 +4250,45 @@ body.tv .nt-panel { display: none !important }
 @media print { .nt-panel { display: none !important } }
 :root:root:root .top .logo, :root:root:root body.m-desk .top .logo { padding: 0; width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; line-height: 0 }
 .sd-esc-b > span { flex: 1; text-align: left; white-space: nowrap }
+
+/* ===== 5.3: menu ☰ dentro do menu lateral (computador), grupos com submenus; marca centralizada ===== */
+body.m-desk:not(.tv) .top .menu-btn, body.m-desk .top .hmenu { display: none !important }
+.sd-esc { display: none !important }
+/* ícone e texto ao lado, centralizados na vertical (todas as telas) */
+:root:root:root .wrap .top .brand, :root:root:root .bwrap .top .brand, :root:root:root .top .brand { align-items: center; gap: 8px }
+:root:root:root .top .brand > div { justify-content: center }
+:root:root:root .top .brand h1 { margin-bottom: 0; line-height: 1.1 }
+:root:root:root .top .logo { align-self: center }
+/* menu lateral: grupos */
+.sd-nav { gap: 4px; padding-right: 2px }
+.sd-div { display: block; height: 1px; margin: 6px 6px; background: var(--line) }
+.sd-grp[hidden], .sd-it[hidden], .sd-sub[hidden] { display: none !important }
+:root:root:root .sd-nav .sd-gb .sd-cv { width: 16px; height: 16px; margin-left: auto; transition: transform .18s }
+.sd-grp.aberto > .sd-gb .sd-cv { transform: rotate(180deg) }
+.sd-grp.aberto > .sd-gb { background: rgba(47,123,255,.10) }
+.sd-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 8px; border-left: 1px solid var(--line) }
+:root:root:root .sd-nav .sd-it { min-height: 36px; gap: 10px; padding: 4px 8px; font-size: .84rem }
+:root:root:root .sd-nav .sd-it .i { width: 17px; height: 17px }
+.sd-it .sd-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
+.sd-it .sd-tx small { font-size: .68rem; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sd-it .sd-tx small:empty { display: none }
+.sd-it .nt-sw { transform: scale(.85) }
+.sd-sw.on .nt-sw { background: var(--accent) }
+.sd-sw.on .nt-sw::after { transform: translateX(16px) }
+.sd-tema { padding: 4px 8px 6px }
+.sd-tl { display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--ink) }
+.sd-tl .i { width: 17px; height: 17px; color: var(--muted) }
+.sd-tops { display: flex; gap: 2px; margin-top: 6px; padding: 2px; border-radius: 9px; background: var(--surface2); border: 1px solid var(--line) }
+:root:root:root .sd-tops button { flex: 1; min-height: 26px; padding: 0 4px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; box-shadow: none }
+:root:root:root .sd-tops button.on { background: var(--accent); color: #fff }
+.sd-tops button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.sd-user { position: relative }
+.sd-sair { margin-left: auto; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer }
+.sd-sair .i { width: 18px; height: 18px }
+.sd-sair:hover { color: #ef4444; background: rgba(239,68,68,.12) }
+.sd-sair:focus-visible { outline: 2px solid var(--accent) }
+body.m-desk:not(.sem-login):not(.tv) .side { width: 236px }
+body.m-desk:not(.sem-login):not(.tv) { padding-right: 236px }
+.sd-sub { margin-left: 14px; padding-left: 6px }
+.sd-it .sd-tx { white-space: normal }
+.sd-user small { white-space: normal }

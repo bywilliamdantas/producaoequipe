@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.3 (05/12/2026): menu ☰ dentro do menu lateral, Backlog sem o card de atualização e marca centralizada
+**Menu lateral** (computador): o menu ☰ saiu do topo e todas as opções foram para o menu lateral, organizadas em grupos que abrem e fecham (um aberto por vez, lembrado no aparelho): Início, Backlog/Minhas OS, Produção, Roteirizador · **Relatórios** (Quem está logado, Histórico e ranking, Exportar CSV, Imprimir ou salvar PDF) · **Exibição** (Mostrar todos da escala, Equipes do backlog, Aparência, Tema Auto/Claro/Escuro direto no menu, Modo TV) · **Configurações** (Notificações, WhatsApp do Encaminhar, Instalar aplicativo, Atualizar versão) · **Ajuda** (Manual, Sobre). **Sair** fica ao lado do usuário, no rodapé. Cada perfil continua vendo só o que já via. No celular o ☰ continua igual.
+**Backlog**: o card "OS em aberto / Atualizado em" saiu; a hora da última atualização da base de abertos fica discreta no "Atualizado em" do topo, com "há X min" e o ponto verde/âmbar/vermelho (igual à Produção). As telas de Concluídas hoje e Prioridades continuam com a faixa.
+**Topo**: coruja e título (Produção Parcial, Backlog, Minhas OS, Roteirizador) centralizados na vertical, lado a lado.
+**Arquivos**: `index.html`, `styles.css`, `js/visual.js`, `js/backlog.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 5.2 (05/12/2026): sino com lista de notificações, menu à direita e tela principal mais limpa
 **Notificações**: o sino abre a lista de notificações (OS que vencem em 4 h e técnicos/equipes abaixo da projeção da Meta I), com **Ler todas**, **Excluir** (uma ou todas) e **Ativar/Desativar notificações**. Tocar numa notificação abre a OS ou o técnico. O número do sino mostra as não lidas. Lidas e excluídas ficam guardadas no aparelho, por usuário (3 dias).
 **Tema no celular**: o seletor Automático/Claro/Escuro abria fora da tela; agora abre sempre dentro da área visível.
