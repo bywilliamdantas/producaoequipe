@@ -45,6 +45,10 @@ function rotear(p) {
     case 'comentario': return acaoComentario(p, a);
     case 'sessoes': return acaoSessoes(p, a);
     case 'auditoria': return acaoAuditoria(p, a);
+    case 'roteirizador': return acaoRoteirizador(p, a);
+    case 'rotRegioes': return acaoRotRegioes(p, a);
+    case 'rotAgendar': return acaoRotAgendar(p, a);
+    case 'rotDesfazer': return acaoRotDesfazer(p, a);
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }

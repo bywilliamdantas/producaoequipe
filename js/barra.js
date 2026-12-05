@@ -11,7 +11,7 @@ const blEquipesAtivas = () => Array.isArray(bl.f.sup) ? bl.f.sup.length : (bl.f.
 function bnavAtualizar() {
   const b = emBacklog();
   document.querySelectorAll('#bnav button').forEach(x => {
-    const on = (x.dataset.a === 'blk') === b && x.dataset.a !== 'filtro' && x.dataset.a !== 'busca';
+    const on = !emRot() && (x.dataset.a === 'blk') === b && x.dataset.a !== 'filtro' && x.dataset.a !== 'busca';
     x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
   });
   // "Filtros" (período, ordem, escala) na Produção e "Equipes" (supervisores) no Backlog, cada um com o contador de filtros ativos
@@ -43,8 +43,8 @@ $('busca').addEventListener('blur', () => setTimeout(buscaBarraAtualizar, 80)); 
 $('bEqBtn').onclick = () => $('bFiltBtn').click();
 document.querySelectorAll('#bnav button').forEach(x => x.addEventListener('click', () => {
   const k = x.dataset.a;
-  if (k === 'prod') { if (emBacklog()) fecharBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  else if (k === 'blk') { if (!emBacklog()) abrirBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (k === 'prod') { if (emBacklog() || emRot()) fecharBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (k === 'blk') { if (!emBacklog() || emRot()) abrirBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (k === 'busca') buscaBarraAlternar();
   else (emBacklog() ? $('bFiltBtn') : $('filtroBtn')).click();          // o filtro da tela atual
 }));

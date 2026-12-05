@@ -74,6 +74,7 @@
 <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.4"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7"/></symbol>
 </defs></svg>
 <div id="tvbar" class="tvbar" aria-hidden="true"><b id="tvTela"></b><span id="tvAtual"></span><span id="tvPausa" class="tv-pausa" hidden>⏸ Pausado</span><span id="tvProx" class="tv-prox"></span><span id="tvRelogio"></span></div>
 <div id="tvDica" class="tv-dica" role="status" hidden>Sair: <b>Esc</b>, voltar do controle ou toque longo no canto superior direito · Pausar/retomar: <b>Espaço</b>, <b>OK/Enter</b> ou toque</div>
@@ -149,7 +150,9 @@
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi notifbtn mi-keep" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-tx">Notificações<small>Desligadas</small></span><i class="nt-sw" aria-hidden="true"></i></button>
+      <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
+      <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <button class="mi instbtn" id="instBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
@@ -242,9 +245,11 @@
       <button class="mi tvbtn" id="bTvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi notifbtn mi-keep" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-tx">Notificações<small>Desligadas</small></span><i class="nt-sw" aria-hidden="true"></i></button>
+      <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi instbtn" id="bInstBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <button class="mi bfiltbtn" id="bFiltBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtrar por supervisor</span></button>
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
+      <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
       <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
@@ -303,6 +308,34 @@
     </section>
   </div>
 </div>
+
+<!-- ===== ROTEIRIZADOR (4.9) ===== -->
+<div class="bwrap rwrap" id="rot">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2.3" stroke="#ff8a1f" stroke-width="2.2"/><circle cx="18" cy="5.5" r="2.3" stroke="#ff8a1f" stroke-width="2.2"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7" stroke="#3b9bff" stroke-width="2.4"/></svg></div>
+      <div><h1>Roteirizador</h1><p id="rSub">OS sem técnico</p></div>
+    </div>
+    <button class="icon-btn ref-top" id="rRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    <button class="icon-btn menu-btn" id="rMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="rMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="hmenu" id="rMenuTopo" hidden>
+      <div class="msec" role="presentation">Telas</div>
+      <button class="mi" id="rProd" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
+      <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
+      <div class="msec" role="presentation">Exibição</div>
+      <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
+      <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
+      <div class="msec" role="presentation">Conta</div>
+      <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
+      <button class="mi sairbtn" id="rSairBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sair</span></button>
+    </div>
+  </header>
+  <div class="modo hoje" id="rModo" role="status"></div>
+  <div id="rAviso"></div>
+  <div class="chips rt-abas" id="rAbas" role="group" aria-label="Seção do Roteirizador"></div>
+  <div id="rCorpo" aria-live="polite"></div>
+</div>
+<div id="rToast" class="rt-toast" role="status" aria-live="polite" hidden></div>
 
 <!-- Filtros -->
 <dialog id="dlgFiltro" class="fsheet"><form method="dialog" class="dlg fdlg" id="fForm">
@@ -444,6 +477,35 @@
   <div class="actions"><button type="button" class="btn pri" id="encFechar">Fechar</button></div>
 </div></dialog>
 
+<!-- WhatsApp do Encaminhar: aplicativo ou WhatsApp Web (perguntado só na primeira vez) -->
+<dialog id="dlgWa"><div class="dlg">
+  <h2>Abrir o WhatsApp por onde?</h2><p class="sub" id="waSub"></p>
+  <div class="wa-ops">
+    <button type="button" class="wa-op" data-wa="app" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span><b>Aplicativo</b><small>WhatsApp Desktop no computador ou o app no celular</small></span></button>
+    <button type="button" class="wa-op" data-wa="web" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span><b>WhatsApp Web</b><small>No navegador (web.whatsapp.com), sempre na mesma aba</small></span></button>
+  </div>
+  <p class="mhint">Para trocar depois: menu ☰ › WhatsApp do Encaminhar.</p>
+</div></dialog>
+
+<!-- Roteirizador: regiões de um técnico -->
+<dialog id="dlgRotReg"><div class="dlg rt-dlg">
+  <h2 id="rgTit">Regiões</h2><p class="sub">Marque a cidade inteira ou os bairros que o técnico atende. O Roteirizador sugere as OS dessas regiões para ele.</p>
+  <label for="rgCid" class="rt-lbl">Cidade</label><select id="rgCid" class="ctl"></select>
+  <input id="rgBusca" class="ctl rt-bbusca" type="search" placeholder="Filtrar bairros" aria-label="Filtrar bairros" hidden>
+  <div id="rgBairros" class="rt-bairros"></div>
+  <h3 class="gs-h">Regiões marcadas</h3>
+  <div id="rgResumo" class="rt-regs"></div>
+  <p class="mhint" id="rgMsg" role="status"></p>
+  <div class="actions"><button type="button" class="btn" id="rgCancelar">Cancelar</button><button type="button" class="btn pri" id="rgSalvar">Salvar regiões</button></div>
+</div></dialog>
+
+<!-- Roteirizador: atribuir um bairro sem técnico -->
+<dialog id="dlgRotAtr"><div class="dlg rt-dlg">
+  <h2>Quem atende este bairro?</h2><p class="sub" id="raTit"></p>
+  <div id="raLista" class="rt-bairros"></div>
+  <div class="actions"><button type="button" class="btn pri" id="raFechar">Fechar</button></div>
+</div></dialog>
+
 <!-- Acessos: quem está logado (supervisor e coordenador) -->
 <dialog id="dlgAcess"><div class="dlg" id="acBox">
   <h2>Quem está logado</h2><p class="sub" id="acSub"></p>
@@ -532,6 +594,7 @@
 <script src="js/acessos.js" defer></script>
 <script src="js/gestao.js" defer></script>
 <script src="js/backlog.js" defer></script>
+<script src="js/roteirizador.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

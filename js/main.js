@@ -4,6 +4,7 @@ bnavAtualizar();
 loginPreencher();
 function iniciarTela() {
   if (store.get(K.view, '') === 'blk') { document.body.classList.add('v-blk'); carregarBacklog(); }
+  else if (store.get(K.view, '') === 'rot' && state.cred && state.cred.papel && state.cred.papel !== 'tecnico') { document.body.classList.add('v-rot'); rtCarregar(); }
   else carregar();
 }
 if (state.cred) {

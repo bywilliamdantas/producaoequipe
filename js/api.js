@@ -90,7 +90,7 @@ const blFrescor = () => { if (emBacklog()) semVivo(bl.doCache || bl.offline); };
 /* ----- alertas dentro do painel (Etapa 16) ----- */
 function tituloAba() {
   const n = bl.dados ? (bl.itensAbertos || bl.itens).filter(vence4).length : 0;
-  document.title = (n ? '(' + n + ') ' : '') + (emBacklog() ? 'Backlog' : 'Produção Parcial');
+  document.title = (n ? '(' + n + ') ' : '') + (emRot() ? 'Roteirizador' : emBacklog() ? 'Backlog' : 'Produção Parcial');
 }
 const NOTIF_K = 'dp_notif';
 /* ----- liga/desliga das notificações (menu): vale para "OS perto do vencimento" e "Abaixo da meta" neste aparelho ----- */
@@ -224,5 +224,5 @@ function pedirCodigo(msg) {
 $('cForm').addEventListener('submit', () => {
   state.codigo = $('cInput').value.trim();
   store.set(K.codigo, state.codigo);
-  setTimeout(() => (emBacklog() ? carregarBacklog() : carregar()), 0);
+  setTimeout(() => (emRot() ? rtCarregar() : emBacklog() ? carregarBacklog() : carregar()), 0);
 });

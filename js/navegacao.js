@@ -1,13 +1,13 @@
 /* ----- navegação entre as telas ----- */
 function abrirBacklog() {
-  document.body.classList.add('v-blk'); store.set(K.view, 'blk');
+  document.body.classList.remove('v-rot'); document.body.classList.add('v-blk'); store.set(K.view, 'blk');
   window.scrollTo(0, 0);
   if (bl.dados) blRender();
   if (!bl.dados || Date.now() - bl.ultima > 60000) carregarBacklog();
   bnavAtualizar();
 }
 function fecharBacklog() {
-  document.body.classList.remove('v-blk'); store.set(K.view, '');
+  document.body.classList.remove('v-blk', 'v-rot'); store.set(K.view, '');
   window.scrollTo(0, 0);
   if (state.dados) render();
   else carregar();
@@ -29,12 +29,14 @@ function intervaloMin() {
 setInterval(() => {
   if (document.hidden || document.body.classList.contains('sem-login')) return;
   const ms = intervaloMin() * 60000;
-  if (emBacklog()) { if (Date.now() - bl.ultima > ms) carregarBacklog(); }
+  if (emRot()) { if (Date.now() - rt.ultima > ms) rtCarregar(); }
+  else if (emBacklog()) { if (Date.now() - bl.ultima > ms) carregarBacklog(); }
   else if (Date.now() - state.ultimaCarga > ms) carregar();
 }, 15000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || document.body.classList.contains('sem-login')) return;
-  if (emBacklog()) { if (bl.ultima && Date.now() - bl.ultima > 20000) carregarBacklog(); }          // volta à aba: atualização imediata
+  if (emRot()) { if (rt.ultima && Date.now() - rt.ultima > 20000) rtCarregar(); }
+  else if (emBacklog()) { if (bl.ultima && Date.now() - bl.ultima > 20000) carregarBacklog(); }          // volta à aba: atualização imediata
   else if (state.ultimaCarga && Date.now() - state.ultimaCarga > 20000) carregar();
 });
 
@@ -61,6 +63,6 @@ document.addEventListener('visibilitychange', () => {
   window.addEventListener('touchend', () => {
     const vai = y0 != null && dy > 70;
     y0 = null; dy = 0; esconder();
-    if (vai) { if (emBacklog()) carregarBacklog(); else carregar(); }
+    if (vai) { if (emRot()) rtCarregar(); else if (emBacklog()) carregarBacklog(); else carregar(); }
   }, { passive: true });
 })();

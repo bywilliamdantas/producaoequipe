@@ -13,12 +13,16 @@ class Sheet {
     return {
       getValue() { return (self.v[a - 1] || [])[b - 1] || ''; },
       getValues() { const o = []; for (let i = 0; i < c; i++) { const r = []; for (let j = 0; j < d; j++) r.push((self.v[a - 1 + i] || [])[b - 1 + j] || ''); o.push(r); } return o; },
-      setValue(x) { while (self.v.length < a) self.v.push([]); while (self.v[a - 1].length < b) self.v[a - 1].push(''); self.v[a - 1][b - 1] = x; }
+      setValue(x) { while (self.v.length < a) self.v.push([]); while (self.v[a - 1].length < b) self.v[a - 1].push(''); self.v[a - 1][b - 1] = x; return this; },
+      setValues(m) { m.forEach((r, i) => r.forEach((x, j) => { const row = a - 1 + i; while (self.v.length <= row) self.v.push([]); while (self.v[row].length < b + j) self.v[row].push(''); self.v[row][b - 1 + j] = x; })); return this; },
+      clearContent() { for (let i = 0; i < c; i++) for (let j = 0; j < d; j++) { const r = self.v[a - 1 + i]; if (r && r.length > b - 1 + j) r[b - 1 + j] = ''; } while (self.v.length > 1 && self.v[self.v.length - 1].every(x => x === '' || x == null)) self.v.pop(); return this; },
+      setFontWeight() { return this; }
     };
   }
   appendRow(r) { this.v.push(r); }
   deleteRow(n) { this.v.splice(n - 1, 1); }
   deleteRows(n, k) { this.v.splice(n - 1, k); }
+  setFrozenRows() {}
 }
 function mkCache() { const m = new Map(); return { get: k => m.has(k) ? m.get(k) : null, put: (k, v) => m.set(k, v), putAll: o => Object.keys(o).forEach(k => m.set(k, o[k])), getAll: ks => { const r = {}; ks.forEach(k => { if (m.has(k)) r[k] = m.get(k); }); return r; }, remove: k => m.delete(k) }; }
 function mkProps() { const m = new Map(); return { getProperty: k => m.has(k) ? m.get(k) : null, setProperty: (k, v) => m.set(k, String(v)), deleteProperty: k => m.delete(k), getProperties: () => Object.fromEntries(m) }; }
@@ -47,12 +51,12 @@ function ambiente() {
       getUuid: () => crypto.randomUUID(), formatDate: (dt, tz, f) => { const p = n => String(n).padStart(2, '0'); return f === 'yyyyMMdd' ? dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) : f === 'dd/MM/yyyy' ? p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + '/' + dt.getFullYear() : p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes()); }
     },
     CacheService: { getScriptCache: () => cache }, PropertiesService: { getScriptProperties: () => props },
-    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ss }, Session: { getScriptTimeZone: () => 'America/Fortaleza' },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return s; } }) }
   };
   vm.createContext(ctx);
-  const src = ['Config.gs', 'Cache.gs', 'Auth.gs', 'Producao.gs', 'Backlog.gs', 'Acessos.gs', 'Escala.gs', 'Prioridades.gs', 'Visoes.gs', 'Gestao.gs', 'Code.gs', 'Testes.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const src = ['Config.gs', 'Cache.gs', 'Auth.gs', 'Producao.gs', 'Backlog.gs', 'Acessos.gs', 'Escala.gs', 'Prioridades.gs', 'Visoes.gs', 'Gestao.gs', 'Roteirizador.gs', 'Code.gs', 'Testes.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   vm.runInContext(src, ctx, { filename: 'gs' });
   const post = obj => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
   return { ctx, ss, sheets, post, cache, props };

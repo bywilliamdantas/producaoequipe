@@ -176,8 +176,49 @@ function listaTexto(arr, titulo) {
   return '*' + titulo + '* (' + arr.length + (arr.length === 1 ? ' OS' : ' OS') + ')' + SEP_OS + arr.map(osTexto).join(SEP_OS);
 }
 function telWa(v) { const d = String(v || '').replace(/\D/g, ''); return d.length < 10 ? '' : d.length <= 11 ? '55' + d : d; }
-const waUrl = (tel, t) => 'https://wa.me/' + tel + '?text=' + encodeURIComponent(t);
+/* ----- 4.9: como abrir o WhatsApp (pergunta só na primeira vez; depois abre direto na conversa do técnico) -----
+   'app' = WhatsApp Desktop / aplicativo do celular (whatsapp://) · 'web' = WhatsApp Web no navegador (sempre na mesma aba) */
+const WA_K = 'dp_wa_modo';
+const waModo = () => { const v = store.get(WA_K, ''); return v === 'app' || v === 'web' ? v : ''; };
+const waUrl = (tel, t) => {
+  const q = 'phone=' + tel + '&text=' + encodeURIComponent(t);
+  const m = waModo();
+  return m === 'app' ? 'whatsapp://send?' + q : m === 'web' ? 'https://web.whatsapp.com/send?' + q : 'https://wa.me/' + tel + '?text=' + encodeURIComponent(t);
+};
 function abrirLink(url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function abrirWa(tel, t) {
+  const m = waModo();
+  if (!m) { escolherWa(() => abrirWa(tel, t)); return; }
+  const url = waUrl(tel, t);
+  if (m === 'app') { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }   // abre o aplicativo já na conversa
+  else { const w = window.open(url, 'pp-whatsapp'); if (!w) abrirLink(url); }                                              // WhatsApp Web: reaproveita a mesma aba
+}
+// liga um link <a> ao WhatsApp: o href fica para acessibilidade, o clique respeita a escolha (e pergunta na primeira vez)
+function linkWa(a, tel, t) {
+  a.href = waUrl(tel, t); a.rel = 'noopener';
+  a.addEventListener('click', e => { e.preventDefault(); abrirWa(tel, t); });
+  return a;
+}
+let waDepois = null;
+function escolherWa(depois) {
+  waDepois = typeof depois === 'function' ? depois : null;
+  const m = waModo();
+  document.querySelectorAll('#dlgWa [data-wa]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wa === m)));
+  $('waSub').textContent = waDepois ? 'Escolha uma vez. Nas próximas, o Encaminhar abre direto na conversa do técnico.' : 'Como o Encaminhar deve abrir o WhatsApp neste aparelho.';
+  abrirDlg($('dlgWa'));
+}
+document.querySelectorAll('#dlgWa [data-wa]').forEach(b => b.addEventListener('click', () => {
+  store.set(WA_K, b.dataset.wa); waMenuAtualizar();
+  const f = waDepois; waDepois = null; $('dlgWa').close();
+  if (f) f();                                    // ainda é o toque do usuário: o navegador deixa abrir o WhatsApp
+}));
+$('dlgWa').addEventListener('close', () => { waDepois = null; });
+function waMenuAtualizar() {
+  const m = waModo();
+  document.querySelectorAll('.wabtn small').forEach(s => { s.textContent = m === 'app' ? 'Aplicativo (Desktop / celular)' : m === 'web' ? 'WhatsApp Web (navegador)' : 'Perguntar no próximo envio'; });
+}
+document.querySelectorAll('.wabtn').forEach(b => b.addEventListener('click', () => escolherWa(null)));
+waMenuAtualizar();
 const WA_MAX = 3000;           // caracteres por mensagem (o link do WhatsApp tem limite de tamanho)
 function dividirOS(arr, titulo) {
   const partes = []; let cur = [], tam = 0;
@@ -190,7 +231,7 @@ function encaminhar(grupos, titulo) {
   grupos = grupos.filter(g => g.itens.length);
   if (!grupos.length) return;
   const pronto = grupos.map(g => ({ g: g, tel: telWa(g.tel), textos: dividirOS(g.itens, titulo) }));
-  if (pronto.length === 1 && pronto[0].tel && pronto[0].textos.length === 1) { abrirLink(waUrl(pronto[0].tel, pronto[0].textos[0])); return; }
+  if (pronto.length === 1 && pronto[0].tel && pronto[0].textos.length === 1) { abrirWa(pronto[0].tel, pronto[0].textos[0]); return; }
   const box = $('encLista'); box.innerHTML = '';
   $('encSub').textContent = pronto.length === 1 ? 'Escolha como enviar.' : 'As OS são de mais de um técnico: cada um recebe só as dele.';
   pronto.forEach(p => {
@@ -200,7 +241,7 @@ function encaminhar(grupos, titulo) {
     if (!p.tel) acts.appendChild(el('span', 'enc-sem', p.g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável'));
     else p.textos.forEach((t, i) => {
       const a = el('a', 'oact wa'); a.innerHTML = ic('chat'); a.appendChild(document.createTextNode(p.textos.length > 1 ? 'Parte ' + (i + 1) + ' de ' + p.textos.length : 'WhatsApp'));
-      a.href = waUrl(p.tel, t); a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a);
+      linkWa(a, p.tel, t); acts.appendChild(a);
     });
     row.appendChild(acts); box.appendChild(row);
   });
@@ -256,7 +297,7 @@ function encaminharSelecao(grupos, titulo) {
       if (!esc.length) { acts.appendChild(el('span', 'enc-sem', 'Marque ao menos uma OS')); return; }
       dividirOS(esc, titulo).forEach((t, i, a) => {
         const l = el('a', 'oact wa'); l.innerHTML = ic('chat'); l.appendChild(document.createTextNode((a.length > 1 ? 'Parte ' + (i + 1) + ' de ' + a.length : 'Enviar') + (a.length === 1 ? ' (' + esc.length + ')' : '')));
-        l.href = waUrl(tel, t); l.target = '_blank'; l.rel = 'noopener'; acts.appendChild(l);
+        linkWa(l, tel, t); acts.appendChild(l);
       });
     }
     atualiza(); box.appendChild(row);

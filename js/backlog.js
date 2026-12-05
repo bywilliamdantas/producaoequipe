@@ -647,7 +647,7 @@ function blEncLista() {
 }
 function blEncUma(x) {
   const tec = x.fila ? '' : x.resp, tel = telWa(tec ? blContato(tec) : '');
-  if (tel) abrirLink(waUrl(tel, resumoOS(x)));
+  if (tel) abrirWa(tel, resumoOS(x));
   else encaminhar([{ nome: tec, tel: '', itens: [osObj(x)] }], 'OS em aberto');       // mostra o motivo (sem técnico ou sem contato)
 }
 // só as prioridades pendentes (do filtro atual), por técnico: marcar todas ou só algumas
@@ -701,7 +701,7 @@ function abrirOS(x) {
     be.title = 'Encaminhar pelo WhatsApp do técnico responsável';
     be.onclick = () => {
       const tel = x.fila ? '' : telWa(blContato(x.resp));
-      if (tel) { abrirLink(waUrl(tel, resumoOS(x))); return; }
+      if (tel) { abrirWa(tel, resumoOS(x)); return; }
       tx2.nodeValue = x.fila || !x.resp ? 'Sem técnico' : 'Sem contato'; be.classList.add('erro');
       setTimeout(() => { tx2.nodeValue = 'Encaminhar'; be.classList.remove('erro'); }, 2200);
     };

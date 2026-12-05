@@ -75,7 +75,8 @@ function sair(msg) {
   state.cred = null; state.user = null; state.dados = null; state.sups = []; state.trocar = false; state.visoes = []; state.visoesOk = false;
   state.busca = ''; $('busca').value = ''; $('rows').innerHTML = ''; aviso('');
   bl.dados = null; bl.itens = []; bl.itensAbertos = []; bl.modo = 'abertas'; bl.f = {}; bl.busca = '';
-  ['v-blk', 'p-tec', 'p-sup', 'p-coord'].forEach(c => document.body.classList.remove(c));
+  ['v-blk', 'v-rot', 'p-tec', 'p-sup', 'p-coord'].forEach(c => document.body.classList.remove(c));
+  rt.dados = null; rt.escolha = {}; rt.age = new Map();
   store.set(K.view, '');
   document.body.classList.add('sem-login');
   loginPreencher();
@@ -104,7 +105,7 @@ $('tsForm').addEventListener('submit', async e => {
     if (!j || !j.ok) { msg((j && j.error) || 'Não foi possível trocar a senha.'); return; }
     state.trocar = false; ['tsAtual', 'tsNova', 'tsConf'].forEach(id => { $(id).value = ''; });
     $('dlgTrocar').close();
-    if (emBacklog()) carregarBacklog(); else carregar();
+    if (emRot()) rtCarregar(); else if (emBacklog()) carregarBacklog(); else carregar();
   } catch (err) { msg(msgErro(err)); }
   finally { $('tsBtn').disabled = false; }
 });
