@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.4 (05/12/2026): ajustes no acesso do técnico
+**Técnico**: saiu o card **Ativos** da Produção; na lista, o cabeçalho ao lado de Play mostra **Concluídos** por extenso (no celular era "Concl."). No celular, o "Atualizado em" começa alinhado ao título (Produção Parcial, Minhas OS…), em todos os perfis.
+**Avisar OS perto de vencer**: o botão saiu da tela do Backlog/Minhas OS e virou opção do menu: no menu lateral fica em **Configurações** (junto de Notificações) para todos os perfis, e no menu ☰ do celular fica junto de Notificações. Aparece enquanto o navegador ainda não tiver recebido a permissão de aviso (mesma regra do botão antigo).
+**Arquivos**: `index.html`, `styles.css`, `js/api.js`, `js/visual.js`, `js/notificacoes.js`, `sw.js`, `CHANGELOG.md`. Nenhum `.gs` mudou.
+
 ## 5.3 (05/12/2026): menu ☰ dentro do menu lateral, Backlog sem o card de atualização e marca centralizada
 **Menu lateral** (computador): o menu ☰ saiu do topo e todas as opções foram para o menu lateral, organizadas em grupos que abrem e fecham (um aberto por vez, lembrado no aparelho): Início, Backlog/Minhas OS, Produção, Roteirizador · **Relatórios** (Quem está logado, Histórico e ranking, Exportar CSV, Imprimir ou salvar PDF) · **Exibição** (Mostrar todos da escala, Equipes do backlog, Aparência, Tema Auto/Claro/Escuro direto no menu, Modo TV) · **Configurações** (Notificações, WhatsApp do Encaminhar, Instalar aplicativo, Atualizar versão) · **Ajuda** (Manual, Sobre). **Sair** fica ao lado do usuário, no rodapé. Cada perfil continua vendo só o que já via. No celular o ☰ continua igual.
 **Backlog**: o card "OS em aberto / Atualizado em" saiu; a hora da última atualização da base de abertos fica discreta no "Atualizado em" do topo, com "há X min" e o ponto verde/âmbar/vermelho (igual à Produção). As telas de Concluídas hoje e Prioridades continuam com a faixa.

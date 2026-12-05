@@ -135,3 +135,4 @@ window.addEventListener('resize', () => { if (!ntP.hidden) ntPosicionar(); });
 window.addEventListener('scroll', () => { if (!ntP.hidden) ntPosicionar(); }, { passive: true });
 setInterval(() => { if (document.hidden) return; if (ntP.hidden) ntBadge(); else ntDesenhar(); }, 5000);
 ntBadge();
+if (typeof botaoNotif === 'function') botaoNotif();

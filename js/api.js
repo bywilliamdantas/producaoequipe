@@ -137,9 +137,12 @@ function notificarVencimentos() {
 }
 function botaoNotif() {
   const b = $('bNotif'); if (!b) return;
-  b.hidden = !('Notification' in window) || Notification.permission !== 'default';
+  b.hidden = true;                                 // 5.4: o botão saiu da tela; a opção fica no menu (☰ e menu lateral)
+  const mostra = ('Notification' in window) && Notification.permission === 'default';
+  document.querySelectorAll('.avisobtn').forEach(x => { x.hidden = !mostra; });
   notifMenuDesenhar();
 }
+document.querySelectorAll('.avisobtn').forEach(x => x.addEventListener('click', () => $('bNotif').click()));
 $('bNotif').onclick = () => {
   try { const r = Notification.requestPermission(); const fim = () => { if (Notification.permission === 'granted') notifGravar(true); botaoNotif(); notificarVencimentos(); }; if (r && r.then) r.then(fim, fim); else fim(); } catch (_) { botaoNotif(); }
 };

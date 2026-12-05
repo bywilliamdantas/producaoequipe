@@ -118,6 +118,7 @@
     <div class="sd-grp" data-g="cfg">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-cfg" hidden>
+        <button type="button" class="sd-it" data-px="aviso"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="sd-tx">Avisar OS perto de vencer<small></small></span></button>
         <button type="button" class="sd-it sd-sw" data-px="notif" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="sd-tx">Notificações<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
         <button type="button" class="sd-it" data-px="wa"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="sd-tx">WhatsApp do Encaminhar<small></small></span></button>
         <button type="button" class="sd-it" data-px="inst"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span class="sd-tx">Instalar aplicativo<small></small></span></button>
@@ -220,6 +221,7 @@
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi notifbtn mi-keep" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-tx">Notificações<small>Desligadas</small></span><i class="nt-sw" aria-hidden="true"></i></button>
+      <button class="mi avisobtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="nt-tx">Avisar OS perto de vencer<small>Aviso do navegador 4 h antes do prazo</small></span></button>
       <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
@@ -260,7 +262,7 @@
   <section class="kpis k6" aria-label="Resumo">
     <div class="kpi ok dest hero"><div class="hk"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><span>Concluídos</span></div><div class="hbig"><b id="kConcl">0</b><em id="kMetaTxt">sem meta</em></div><div class="hbar" aria-hidden="true"><i></i></div><div class="hsub"><span id="kPct">--</span><span id="kFalta"></span></div></div>
     <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span><small id="kGapTxt"></small><i class="spark" data-seed="gap"></i></div>
-    <div class="kpi"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span><small>técnicos</small><i class="spark" data-seed="ativos"></i></div>
+    <div class="kpi katv"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span><small>técnicos</small><i class="spark" data-seed="ativos"></i></div>
     <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span><small>em aberto</small><i class="spark" data-seed="pend"></i></div>
     <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span><small>no período</small><i class="spark" data-seed="inst"></i></div>
     <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span><small>em execução</small><i class="spark" data-seed="play"></i></div>
@@ -317,6 +319,7 @@
       <button class="mi tvbtn" id="bTvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi notifbtn mi-keep" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-tx">Notificações<small>Desligadas</small></span><i class="nt-sw" aria-hidden="true"></i></button>
+      <button class="mi avisobtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="nt-tx">Avisar OS perto de vencer<small>Aviso do navegador 4 h antes do prazo</small></span></button>
       <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi instbtn" id="bInstBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <button class="mi bfiltbtn" id="bFiltBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtrar por supervisor</span></button>
@@ -331,7 +334,7 @@
   </header>
 
   <div class="ofic" role="note"><button type="button" class="ofic-b" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Dados do sistema, sem validade oficial para premiação</span></button><p hidden>As informações registradas no sistema não representam valores oficialmente validados para fins de premiação.</p></div>
-  <button type="button" class="fbtn bnotif" id="bNotif" hidden>Avisar quando OS estiver para vencer</button>
+  <button type="button" class="fbtn bnotif" id="bNotif" hidden aria-hidden="true" tabindex="-1">Avisar quando OS estiver para vencer</button>
 
   <div class="modo hoje" id="bModo" role="status"></div>
   <div id="bAviso"></div>
@@ -397,6 +400,7 @@
       <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
       <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
+      <button class="mi avisobtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="nt-tx">Avisar OS perto de vencer<small>Aviso do navegador 4 h antes do prazo</small></span></button>
       <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>

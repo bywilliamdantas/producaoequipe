@@ -4292,3 +4292,15 @@ body.m-desk:not(.sem-login):not(.tv) { padding-right: 236px }
 .sd-sub { margin-left: 14px; padding-left: 6px }
 .sd-it .sd-tx { white-space: normal }
 .sd-user small { white-space: normal }
+
+/* ===== 5.4: técnico sem o card Ativos; "Concluídos" por extenso; "Atualizado em" alinhado ao título ===== */
+body.p-tec .kpis .kpi.katv { display: none !important }
+body.p-tec .thead [data-k="concl"] .th .s { display: none !important }
+body.p-tec .thead [data-k="concl"] .th .l { display: inline !important }
+.bnotif, #bNotif { display: none !important }
+.hmenu .mi.avisobtn .nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
+.hmenu .mi.avisobtn .nt-tx small { font-size: .74rem; font-weight: 500; color: var(--muted) }
+@media (max-width: 760px) {
+  /* começa na mesma linha do título (coruja 40 px + espaço 8 px) */
+  :root:root:root .top .top-st { padding-left: 48px }
+}

@@ -46,7 +46,7 @@ const SD_MENU = { prod: 'menuTopo', blk: 'bMenuTopo', rot: 'rMenuTopo' };
 const SD_ALVO = {
   acess: '.acessbtn', gest: { prod: '#gestBtn', blk: '#bGestBtn' }, csv: { prod: '#mCsv', blk: '#bmCsv' }, print: { prod: '#mPrint', blk: '#bmPrint' },
   escala: { prod: '#escMi' }, equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
-  notif: '.notifbtn', wa: '.wabtn', inst: '.instbtn', atualv: '.atualvbtn', manual: '.manualbtn', sobre: '.sobrebtn', sair: '.sairbtn'
+  notif: '.notifbtn', aviso: '.avisobtn', wa: '.wabtn', inst: '.instbtn', atualv: '.atualvbtn', manual: '.manualbtn', sobre: '.sobrebtn', sair: '.sairbtn'
 };
 function sdAlvo(k) {
   const t = telaAtual(), d = SD_ALVO[k], m = $(SD_MENU[t]);
