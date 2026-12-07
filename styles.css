@@ -4327,3 +4327,15 @@ body.p-tec .thead [data-k="concl"] .th .l { display: inline !important }
 :root:root body .thead [data-k="concl"] .th .l { display: inline !important }
 /* 5.5.2: Backlog / Minhas OS sem a linha abaixo do título ("Todas as empresas · N OS abertas", "Agendadas para você") */
 #bSub { display: none !important }
+
+/* ===== 5.6: técnico no celular: Concluídos e Gap lado a lado, do mesmo tamanho ===== */
+:root:root:root body.p-tec.m-mob .kpis.k6 { grid-template-columns: repeat(6,minmax(0,1fr)) }
+:root:root:root body.p-tec.m-mob .kpis.k6 .kpi.hero, :root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { grid-column: span 3; align-self: stretch; min-width: 0; padding: 14px }
+:root:root:root body.p-tec.m-mob .kpis.k6 .kpi:nth-child(n+4) { grid-column: span 2 }
+:root:root:root body.p-tec.m-mob .kpi.hero .hbig { flex-wrap: wrap; column-gap: 6px; row-gap: 2px }
+:root:root:root body.p-tec.m-mob .kpi.hero .hbig em { font-size: .8rem }
+:root:root:root body.p-tec.m-mob .kpi.hero .hsub { flex-wrap: wrap; row-gap: 2px; font-size: .72rem }
+:root:root:root body.p-tec.m-mob .kpi.hero .hk span { font-size: .68rem; letter-spacing: .06em }
+:root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start }
+:root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap .i { width: 34px; height: 34px; padding: 7px; margin: 0 0 6px }
+:root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap small { font-size: .78rem }
