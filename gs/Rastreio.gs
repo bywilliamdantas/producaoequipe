@@ -53,6 +53,12 @@ function rastreioPode(a, escopo, tecs, nomeAt) {
 function acaoRastrear(p, a) {
   const ss = a.ss, modo = String(p.modo || 'prot');
   const tecs = rastreioTecs(ss), escopo = escopoProducao(a.usr, p, ss);
+  // 6.1: lista de técnicos do alcance (campo "Técnico" da aba Técnico e dia)
+  if (modo === 'tecs') {
+    const l = Object.keys(tecs).map(k => tecs[k]).filter(t => t.ativo && rastreioPode(a, escopo, tecs, t.nome)).map(t => ({ nome: t.nome, sup: t.sup }));
+    l.sort((x, y) => x.nome.localeCompare(y.nome));
+    return { ok: true, modo: 'tecs', tecnicos: l };
+  }
   const base = lerAbaC(ss, ABA_BASE), hj = lerAbaC(ss, ABA_HOJE);
   const codsHoje = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));          // mesma regra de montar(): código igual nas duas abas
   const todas = base.rows.map(x => ({ x: x, aba: ABA_BASE })).concat(hj.rows.map(x => ({ x: x, aba: ABA_HOJE })));

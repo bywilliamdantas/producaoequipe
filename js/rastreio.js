@@ -2,7 +2,7 @@
    Buscar protocolo: cole um ou vários protocolos, ou escolha técnico + dia, e veja onde cada OS está, quem encerrou,
    quando, e se contou como concluído (com o motivo quando não contou). Servidor: acao=rastrear.
    Tipos de OS (Configurações, só gestores): todos os tipos da base e como cada um é contado. Servidor: acao=tiposOS. */
-const ra = { modo: 'prot', prots: '', tec: '', data: '', res: null, carregando: false };
+const ra = { modo: 'prot', prots: '', tec: '', data: '', res: null, carregando: false, tecs: null, tecsSig: '' };
 const REGRA_COR = { inst: 'ok', pend: 'ok', outros: 'warn', nao: 'bad' };
 
 function abrirRastreio(opener) {
@@ -11,17 +11,31 @@ function abrirRastreio(opener) {
   if (ehTec()) ra.tec = (state.user && state.user.nome) || '';
   abrirDlg($('dlgRastreio'), opener);
   raDesenhar();
+  raCarregarTecs();
 }
+// técnicos do campo "Técnico": vem do servidor (aba Técnicos, no alcance do perfil); enquanto não chega, usa os da Produção
 function raTecs() {
-  const l = ((state.dados && state.dados.tecnicos) || []).map(t => t.nome);
-  return Array.from(new Set(l)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const l = (ra.tecs || []).map(t => t.nome).concat(((state.dados && state.dados.tecnicos) || []).map(t => t.nome));
+  return Array.from(new Set(l.map(n => String(n).toUpperCase()))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+async function raCarregarTecs() {
+  const sig = (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0) + '|' + (state.sups || []).join(',');
+  if (ehTec() || (ra.tecs && ra.tecsSig === sig)) return;
+  try {
+    await resolverUrl();
+    const q = qAuth(new URLSearchParams({ acao: 'rastrear', modo: 'tecs' }));
+    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
+    if (veOutras() && state.sups.length) q.set('sups', state.sups.join('|'));
+    const j = await postar(q, 30000);
+    if (j && j.ok && Array.isArray(j.tecnicos)) { ra.tecs = j.tecnicos; ra.tecsSig = sig; if ($('dlgRastreio').open && ra.modo === 'dia' && !ra.carregando) raDesenhar(); }
+  } catch (_) {}
 }
 function raDesenhar() {
   const box = $('raCorpo'); box.innerHTML = '';
   const tabs = el('div', 'tp-tabs ra-tabs'); tabs.setAttribute('role', 'tablist');
   [['prot', 'Por protocolo', 'search'], ['dia', 'Técnico e dia', 'calcheck']].forEach(([k, n, i]) => {
     const b = el('button', ra.modo === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(ra.modo === k));
-    b.innerHTML = ic(i); b.appendChild(el('span', '', n)); b.onclick = () => { ra.modo = k; ra.res = null; raDesenhar(); };
+    b.innerHTML = ic(i); b.appendChild(el('span', '', n)); b.onclick = () => { ra.modo = k; ra.res = null; raDesenhar(); if (k === 'dia') raCarregarTecs(); };
     tabs.appendChild(b);
   });
   box.appendChild(tabs);
@@ -39,8 +53,9 @@ function raDesenhar() {
     if (ehTec()) { const i = el('input', 'ctl'); i.value = tc(ra.tec); i.disabled = true; w1.appendChild(i); }
     else {
       const s = el('select', 'bsel'); s.id = 'raTec';
-      const o0 = el('option', '', 'Escolha o técnico'); o0.value = ''; s.appendChild(o0);
-      raTecs().forEach(n => { const o = el('option', '', tc(n)); o.value = n; s.appendChild(o); });
+      const lista = raTecs();
+      const o0 = el('option', '', lista.length ? 'Escolha o técnico' : 'Carregando os técnicos...'); o0.value = ''; s.appendChild(o0);
+      lista.forEach(n => { const o = el('option', '', tc(n)); o.value = n; s.appendChild(o); });
       s.value = ra.tec; s.onchange = () => { ra.tec = s.value; };
       w1.appendChild(s);
     }
@@ -149,7 +164,7 @@ function raResultado(out) {
   });
   pn.appendChild(corpo); out.appendChild(pn);
 }
-$('raFechar').onclick = () => $('dlgRastreio').close();
+$('rsFechar').onclick = () => $('dlgRastreio').close();
 document.querySelectorAll('.rastreiobtn').forEach(b => b.addEventListener('click', () => abrirRastreio(b)));
 
 /* ----- Tipos de OS ----- */

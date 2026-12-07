@@ -40,3 +40,12 @@ ok('mapa dos tipos: instalação conta', inst && inst.regra === 'inst' && inst.e
 ok('técnico não abre o mapa', !post({ acao: 'tiposOS', token: ta }).ok);
 console.log(falhas ? 'HÁ FALHAS' : 'V6.1 OK');
 process.exitCode = falhas ? 1 : 0;
+// lista de técnicos do campo "Técnico"
+{
+  const { post: post2 } = require(require('path').join(__dirname, 'run.js')).ambiente();
+  const t1 = post2({ acao: 'login', login: 'supa', senha: 'SupA1234' }).token, t2 = post2({ acao: 'login', login: 'coord', senha: 'Coord1234' }).token;
+  const r1 = post2({ acao: 'rastrear', token: t1, modo: 'tecs' }), r2 = post2({ acao: 'rastrear', token: t2, modo: 'tecs' });
+  const ok2 = (n, c) => { console.log((c ? 'OK     ' : 'FALHOU ') + n); if (!c) process.exitCode = 1; };
+  ok2('lista de técnicos do supervisor = só a equipe', r1.ok && r1.tecnicos.length > 0 && r1.tecnicos.every(t => t.sup === 'SUP A'));
+  ok2('lista de técnicos do coordenador = todas as equipes', r2.ok && r2.tecnicos.some(t => t.sup === 'SUP B'));
+}
