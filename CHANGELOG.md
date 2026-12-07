@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.0 (07/12/2026): topo fixo, sem barra de rolagem, cards num só padrão
+**Backlog**: saiu a faixa "Prioridades / Atualizado em / há X min" (a hora continua no "Atualizado em" do topo).
+**Barra de rolagem**: escondida em todas as telas (a página continua rolando com o dedo, a roda do mouse ou o trackpad). A grade da Escala mantém a rolagem lateral.
+**Topo fixo**: título, "Atualizado em" e os botões (tela cheia, atualizar, sino, tema e menu) ficam presos no alto ao rolar, como o menu lateral, no computador e no celular.
+**Cards**: todos os cards (Produção, técnico, Backlog, Roteirizador e Escala) seguem o padrão dos cards de empresa do Backlog (Geral, Infolink...): fundo escuro tingido pela cor do card, borda colorida, filete luminoso em cima, ícone em quadrado colorido, nome em maiúsculas, número grande e gráfico na cor do card.
+**Servidor**: só a versão em `gs/Config.gs` (opcional colar).
+**Arquivos**: `styles.css`, `sw.js`, `js/backlog.js`, `gs/Config.gs`, `CHANGELOG.md`.
+
 ## 5.9 (07/12/2026): tela Escala, status Em Play / Ocioso
 **Status do técnico (painel Técnicos)**: **Em Play** quando ele iniciou alguma OS; **Ocioso** quando não. Folga, Day off, Férias e Afastado continuam vindo da escala do dia. Saiu a linha da hora embaixo do status.
 **Técnicos Ativos**: o total é sempre a equipe inteira, inclusive quem está de folga, day off, férias ou afastado (ex.: 15 / 19, e não 15 / 15).

@@ -183,7 +183,8 @@ function blModo() {
   const m = $('bModo'), d = bl.dados; if (!d) return;
   // 5.3: "OS em aberto" não mostra mais o card; a hora fica discreta no "Atualizado em" do topo (igual à Produção)
   // 5.6: a tela das OS concluídas também não mostra mais o card (a faixa "OS concluídas hoje" e o "Atualizado em" do topo já indicam)
-  if (bl.modo !== 'prio') { m.innerHTML = ''; m.className = 'modo'; return; }
+  // 6.0: a faixa "Prioridades" também saiu; a hora fica no "Atualizado em" do topo
+  m.innerHTML = ''; m.className = 'modo'; return;
   // mesma régua da produção: até 30 min verde, 31 a 60 laranja, acima de 60 vermelho (se Sincronismo!B1 existir)
   const ms = d.abertosAtualizadoMs, idade = ms ? (Date.now() - Number(ms)) / 60000 : null;
   const nivel = idade == null || isNaN(idade) ? '' : idade <= 30 ? '' : idade <= 60 ? ' sync-warn' : ' sync-bad';

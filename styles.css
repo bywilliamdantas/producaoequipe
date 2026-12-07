@@ -4789,3 +4789,84 @@ thead .esc-tot { font-size: .78rem; font-weight: 600 }
   :root:root:root:root .kpis.kv5.esc-kv .kv:nth-child(4), :root:root:root:root .kpis.kv5.esc-kv .kv:nth-child(5) { grid-column: span 3 }
   .esc-kv .kv-ic { display: none } .esc-kv .kv-h { font-size: .76rem } .esc-kv .kv-n b { font-size: 1.5rem } .esc-kv .kv-t { display: none }
 }
+
+/* ===================================================================
+   6.0 — topo fixo, sem barra de rolagem e todos os cards no padrão dos cards de empresa do Backlog
+   (Geral, Infolink...): fundo escuro tingido pela cor do card, borda colorida, filete luminoso em cima,
+   ícone em quadrado colorido, nome em maiúsculas, número grande e gráfico na cor do card.
+   =================================================================== */
+
+/* ---------- sem barra de rolagem (a página continua rolando normalmente) ---------- */
+html, body, dialog, .hmenu, .esc-corpo, .tp-rows, .chips, .sd-nav { scrollbar-width: none !important; -ms-overflow-style: none }
+html::-webkit-scrollbar, body::-webkit-scrollbar, dialog::-webkit-scrollbar, .hmenu::-webkit-scrollbar, .esc-corpo::-webkit-scrollbar, .tp-rows::-webkit-scrollbar, .chips::-webkit-scrollbar, .sd-nav::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important }
+
+/* ---------- topo fixo (título, "Atualizado em" e botões), como o menu lateral ---------- */
+body:not(.tv):not(.sem-login) .wrap > .top, body:not(.tv):not(.sem-login) .bwrap > .top {
+  position: sticky; top: 0; z-index: 30;
+  margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 16px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 10px;
+  background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px -100vmax);
+  border-bottom: 1px solid var(--line)
+}
+:root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .wrap > .top, :root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .bwrap > .top { background: #050b1f; box-shadow: 0 0 0 100vmax #050b1f }
+body:not(.tv):not(.sem-login) .wrap > .top .hmenu, body:not(.tv):not(.sem-login) .bwrap > .top .hmenu { clip-path: none }
+
+/* ---------- pele única dos cards ---------- */
+.kv-azul { --k: 59,130,246 } .kv-verde { --k: 34,197,94 } .kv-laranja { --k: 249,115,22 } .kv-roxo { --k: 168,85,247 } .kv-ciano { --k: 34,211,238 }
+:root:root:root:root:root .kpis.k6 .kpi.hero { --k: 59,130,246 }
+:root:root:root:root:root .kv, :root:root:root:root:root .kpis.bk .kpi, :root:root:root:root:root .kpis.k6 .kpi {
+  position: relative; overflow: hidden; border-radius: 14px; color: var(--ink);
+  border: 1.5px solid rgba(var(--k),.75);
+  background: linear-gradient(160deg, rgba(var(--k),.40), rgba(var(--k),.13) 55%, rgba(6,12,30,.6)), var(--surface);
+  background-image: linear-gradient(160deg, rgba(var(--k),.40), rgba(var(--k),.13) 55%, rgba(6,12,30,.6));
+  box-shadow: 0 0 18px rgba(var(--k),.22), 0 10px 26px rgba(0,0,0,.4)
+}
+:root[data-theme="light"]:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root .kpis.bk .kpi, :root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi {
+  background: linear-gradient(160deg, rgba(var(--k),.16), #fff 70%); background-image: linear-gradient(160deg, rgba(var(--k),.16), #fff 70%); box-shadow: 0 6px 18px rgba(var(--k),.16)
+}
+:root:root:root:root:root .kv::before, :root:root:root:root:root .kpis.bk .kpi::before, :root:root:root:root:root .kpis.k6 .kpi::before {
+  content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: rgb(var(--k)); box-shadow: 0 0 10px rgb(var(--k)); z-index: 2; display: block
+}
+:root:root:root:root:root .kpis.k6 .kpi.hero::after { display: none }
+/* ícone em quadrado colorido */
+:root:root:root:root:root .kv-ic, :root:root:root:root:root .kpis.bk .kpi > .i:first-child, :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child, :root:root:root:root:root .kpis.k6 .kpi.hero .hk .i {
+  background: rgb(var(--k)); color: #fff; border-radius: 8px; box-shadow: 0 0 12px rgba(var(--k),.6)
+}
+:root:root:root:root:root .kv-ic .i { color: #fff }
+/* nome em maiúsculas, número grande */
+:root:root:root:root:root .kv-h, :root:root:root:root:root .kpis.bk .kpi > span, :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span, :root:root:root:root:root .kpis.k6 .kpi.hero .hk span {
+  color: var(--ink); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: 1
+}
+:root:root:root:root:root .kv-h { font-size: .86rem }
+:root:root:root:root:root .kv-n b, :root:root:root:root:root .kv-n small, :root:root:root:root:root .kpis.bk .kpi > b, :root:root:root:root:root .kpis.k6 .kpi b, :root:root:root:root:root .kpis.k6 .kpi.hero .hbig b { color: var(--ink); text-shadow: none }
+:root:root:root:root:root .kv-n small { color: var(--muted) }
+/* linha de baixo: vermelho/verde como no card de empresa */
+:root:root:root:root:root .kv-t { color: var(--muted) }
+:root:root:root:root:root .kv-t .up { color: #22c55e } :root:root:root:root:root .kv-t .down { color: #ff6b7a } :root:root:root:root:root .kv-t .neu { color: var(--muted) }
+:root[data-theme="light"]:root:root:root:root .kv-t .up { color: #0a7a3c } :root[data-theme="light"]:root:root:root:root .kv-t .down { color: #c81e3a }
+:root:root:root:root:root .kpis.k6 .kpi small { color: var(--muted) }
+:root:root:root:root:root .kpis.k6 .kpi.gap small { color: #ff6b7a } :root:root:root:root:root .kpis.k6 .kpi.gap.trofeu small { color: #22c55e }
+/* gráfico na cor do card */
+:root:root:root:root:root .kv .spark, :root:root:root:root:root .kpis.bk .kpi .spark, :root:root:root:root:root .kpis.k6 .kpi .spark { color: rgb(var(--k)); opacity: .95; filter: none }
+/* card do técnico "Concluídos": barra e textos na mesma pele */
+:root:root:root:root:root .kpis.k6 .kpi.hero .hbig em, :root:root:root:root:root .kpis.k6 .kpi.hero .hsub { color: var(--muted) }
+:root:root:root:root:root .kpis.k6 .kpi.hero .hbar { background: rgba(var(--k),.2) }
+:root:root:root:root:root .kpis.k6 .kpi.hero .hbar i { background: rgb(var(--k)); box-shadow: 0 0 8px rgba(var(--k),.7) }
+/* selecionado: borda acesa como o card de empresa marcado */
+:root:root:root:root:root .kv.on, :root:root:root:root:root .kpis.bk .kpi[aria-pressed="true"], :root:root:root:root:root .kpis.bk .kpi.on, :root:root:root:root:root .kpis.k6 .kpi[aria-pressed="true"] {
+  outline: 0; border-color: rgb(var(--k)); box-shadow: 0 0 0 2px rgba(var(--k),.6), 0 0 26px rgba(var(--k),.45)
+}
+:root:root:root:root:root .kv:hover, :root:root:root:root:root .kpis.bk .kpi.clk:hover, :root:root:root:root:root .kpis.k6 .kpi.clk:hover { filter: brightness(1.12) }
+/* cores dos cards do Backlog / Roteirizador e do técnico pela situação */
+:root:root:root:root:root .kpis .kpi.bad, :root:root:root:root:root .kpis .kpi.gap { --k: 239,68,68 }
+:root:root:root:root:root .kpis .kpi.gap.trofeu { --k: 34,197,94 }
+:root:root:root:root:root .kpis .kpi.warn { --k: 245,158,11 }
+:root:root:root:root:root .kpis .kpi.ok, :root:root:root:root:root .kpis .kpi.plk, :root:root:root:root:root .kpis .kpi.pur { --k: 34,197,94 }
+:root:root:root:root:root .kpis .kpi.inst { --k: 59,130,246 }
+:root:root:root:root:root .kpis .kpi.rt-defreg { --k: 245,158,11 }
+/* nomes em maiúsculas cabem em até 2 linhas, sem quebrar palavra no meio */
+:root:root:root:root:root .kv-h { font-size: .8rem; letter-spacing: .03em; white-space: normal; align-items: center }
+:root:root:root:root:root .kv-tt { white-space: normal; overflow: visible; line-height: 1.15 }
+:root:root:root:root:root body .kpis.bk .kpi > span { font-size: .8rem; letter-spacing: .03em; overflow-wrap: normal; word-break: normal; line-height: 1.15 }
+:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span { letter-spacing: .03em }
+@media (max-width: 700px) { :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span { font-size: .72rem; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } }
