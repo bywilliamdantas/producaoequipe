@@ -4385,10 +4385,10 @@ body.m-desk.sd-off .sd-tog .i { transform: rotate(180deg) }
 .ti-it > .i { width: 24px; height: 24px; flex: none }
 .ti-it .ti-l { font-size: .84rem; font-weight: 500; color: var(--muted); line-height: 1.2; overflow-wrap: anywhere }
 .ti-it .ti-v { display: block; min-width: 0; width: 100%; max-width: 120px; padding: 6px 4px; border-radius: 10px; background: var(--surface2); font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums }
-.ti-bot .ti-it { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "ic lb" "v v"; align-items: center; column-gap: 6px; row-gap: 4px; justify-items: center }
-.ti-bot .ti-it > .i { grid-area: ic; width: 20px; height: 20px; justify-self: end }
-.ti-bot .ti-it .ti-l { grid-area: lb; justify-self: start; text-align: left }
-.ti-bot .ti-it .ti-v { grid-area: v; background: transparent; padding: 0; font-size: 1.45rem }
+.ti-bot .ti-it { padding-left: 4px; padding-right: 4px }   /* 6.3: ícone centralizado em cima e nome numa linha só */
+.ti-bot .ti-it .ti-l { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal }
+.ti-bot .ti-it .ti-v { background: transparent; padding: 0; font-size: 1.45rem }
+@media (max-width: 360px) { .ti-bot .ti-it .ti-l { font-size: .7rem } }
 .ti-it:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 8%, transparent) }
 .ti-it:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
 .ti-it:disabled { cursor: default; opacity: .6 }
@@ -4565,6 +4565,8 @@ html, body { overflow-x: clip }
 .tp-tm { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; color: var(--ink); white-space: nowrap }
 .tp-tm .i { width: 20px; height: 20px; color: var(--muted) }
 .tp-c-acoes { flex-direction: row; gap: 8px }
+/* 6.3 (computador): coluna Remarcações no lugar de Tempo Médio; Ações só com o botão Desempenho */
+.tp-row .tp-c-tm, .tp-row .tp-go { display: none }
 .tp-ac, .tp-go { display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer }
 .tp-ac { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface2) 70%, transparent) }
 .tp-ac .i { width: 18px; height: 18px; color: var(--ink) }
@@ -4603,6 +4605,7 @@ html, body { overflow-x: clip }
   .tp-c-tm { grid-area: tm; flex-direction: row; justify-content: flex-start; gap: 6px } .tp-c-acoes { grid-area: ac; justify-content: flex-end }
   .tp-ml { display: block }
   .tp-c-tm .tp-ml { display: none }
+  .tp-row .tp-c-tm { display: flex } .tp-row .tp-go { display: grid } .tp-row .tp-c-remarc { display: none }   /* 6.3: celular segue como era */
   .tp-st { min-width: 0; padding: 5px 10px 5px 8px; gap: 7px } .tp-st .dot { width: 12px; height: 12px } .tp-st b { font-size: .8rem }
   .tp-av { width: 40px; height: 40px; font-size: .85rem }
   .tp-nm { font-size: .98rem; white-space: normal }

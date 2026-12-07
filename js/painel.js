@@ -35,9 +35,10 @@ function tpAvatar(t) {
   return a;
 }
 const TP_COLS = [
-  ['nome', 'Técnico'], ['play', 'Status'], ['oshoje', 'OS Hoje'], ['concl', 'Concluídas'], ['agenda', 'Em Aberto'], ['prod', 'Produtividade'], ['tm', 'Tempo Médio'], ['', 'Ações']
+  ['nome', 'Técnico'], ['play', 'Status'], ['oshoje', 'OS Hoje'], ['concl', 'Concluídas'], ['agenda', 'Em Aberto'], ['prod', 'Produtividade'], ['remarc', 'Remarcações'], ['', 'Ações']   // 6.3: Remarcações no lugar de Tempo Médio (computador)
 ];
-const TP_VAL = { nome: t => t.nome, play: t => ({ play: 0, parado: 1, fim: 2, vazio: 3, na: 4 }[t.play] ?? 5), oshoje: tpOsHoje, concl: t => Number(t.concl) || 0, agenda: t => tpAberto(t) ?? -1, prod: t => tpProd(t) ?? -1, tm: t => t.tmMed ?? 1e9 };
+const TP_VAL = { nome: t => t.nome, play: t => ({ play: 0, parado: 1, fim: 2, vazio: 3, na: 4 }[t.play] ?? 5), oshoje: tpOsHoje, concl: t => Number(t.concl) || 0, agenda: t => tpAberto(t) ?? -1, prod: t => tpProd(t) ?? -1, tm: t => t.tmMed ?? 1e9, remarc: t => t.remarc ?? -1 };
+if (tp.ord === 'tm') tp.ord = '';   // 6.3: a coluna Tempo Médio saiu do computador
 function tpCabecalho() {
   const h = $('tpHead'); h.innerHTML = '';
   TP_COLS.forEach(([k, n]) => {
@@ -112,6 +113,11 @@ function tpLinha(t) {
   const tm = el('span', 'tp-tm'); tm.innerHTML = ic('clock'); tm.appendChild(document.createTextNode(tpTempo(t.tmMed)));
   tm.title = t.tmMed == null ? 'Tempo médio: precisa de 2 encerramentos com horário no mesmo dia' : 'Tempo médio entre um encerramento e o próximo';
   c7.appendChild(tm); c7.appendChild(el('span', 'tp-ml', 'Tempo médio')); r.appendChild(c7);
+  // 6.3: remarcações (coluna do computador; no celular segue o tempo médio)
+  const c7r = el('div', 'tp-c tp-c-remarc'); c7r.setAttribute('role', 'cell');
+  if (t.remarc === undefined || t.play === 'na') c7r.appendChild(el('b', 'tp-num', '–'));
+  else { const rb = el('button', 'tp-num tp-lk', String(t.remarc)); rb.type = 'button'; rb.title = 'Ver as OS com status Remarcação'; rb.onclick = e => { e.stopPropagation(); abrirListaTec(t, 'remarc', rb); }; c7r.appendChild(rb); }
+  c7r.appendChild(el('span', 'tp-ml', 'Remarcações')); r.appendChild(c7r);
   // ações
   const c8 = el('div', 'tp-c tp-c-acoes'); c8.setAttribute('role', 'cell');
   const a1 = el('button', 'tp-ac'); a1.type = 'button'; a1.innerHTML = ic('bars'); a1.title = 'Desempenho de ' + tc(t.nome); a1.setAttribute('aria-label', a1.title);

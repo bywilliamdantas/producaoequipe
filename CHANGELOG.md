@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.3 (07/12/2026): coluna Remarcações no painel Técnicos (computador)
+**Painel Técnicos — visualização no computador (supervisor, controlador e coordenador)**: a coluna **Tempo Médio** foi trocada pela coluna **Remarcações** (OS agendadas com o técnico com status Remarcação; clique no número para ver a lista; dá para ordenar pelo cabeçalho). Na coluna **Ações** ficou só o botão **Desempenho** (saiu a setinha). No celular nada mudou.
+**Técnico · Demais informações**: em **Reabertura Instalações** e **Reabertura Pendências** o ícone fica centralizado em cima do nome, e o nome numa linha só.
+**Servidor**: só a versão em `gs/Config.gs` (opcional colar).
+**Arquivos**: `js/painel.js`, `styles.css`, `sw.js`, `gs/Config.gs`, `CHANGELOG.md`.
+
 ## 6.2 (07/12/2026): reabertura no mesmo dia conta como concluída; protocolo correto
 **Regra da reabertura**: a OS reaberta e encerrada de novo **no mesmo dia** do primeiro encerramento continua contando em **Concluídos** (e na meta) e também em **Reab. Inst. / Reab. Pend.**. Reaberta em outro dia: segue só em reaberturas, como antes. Vale na Produção, nos Concluídos de hoje do Backlog, no Roteirizador, no histórico/ranking, no resumo por e-mail e na Buscar protocolo.
 **Como o sistema sabe o primeiro encerramento** (as duas formas): (1) **registro do sistema** — nova aba `Encerramentos_Registro` (criada sozinha) guarda o primeiro encerramento de cada OS que aparece em Encerramentos_Hoje com Reabertura = 0; atualiza pela tela (no máximo a cada 5 min) e pelo gatilho `gatilhoRegistro` (a cada 10 min; rode `instalarGatilhos()` uma vez); guarda 60 dias. (2) **planilha** — se a coluna "Data última reabertura" vier preenchida, a reabertura no mesmo dia da conclusão conta. O registro só vale daqui para frente (encerramentos anteriores a 6.2 não têm o horário da manhã guardado).
