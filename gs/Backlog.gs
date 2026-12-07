@@ -176,8 +176,8 @@ function lerBacklogRaw(ss) {
 // Com "somenteNome" conta só as OS desse técnico (visão do técnico).
 function concluidosHoje(ss, somenteNome, nomes) {
   try {
-    const a = lerAbaC(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
-    return a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && !ehReabertura(x)).length;
+    const a = lerAbaR(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
+    return a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd)).length;
   } catch (e) { return null; }
 }
 
@@ -187,15 +187,15 @@ function concluidosHoje(ss, somenteNome, nomes) {
 const LIMITE_CONCL_HOJE_ITENS = 600;
 function concluidosHojeDetalhe(ss, somenteNome, nomes) {
   try {
-    const a = lerAbaC(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
-    const l = a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && !ehReabertura(x));
+    const a = lerAbaR(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
+    const l = a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd));
     let pm = null; try { pm = lerPrioridades(ss); } catch (e2) {}
     return {
       total: l.length,
       itens: l.slice(0, LIMITE_CONCL_HOJE_ITENS).map(x => comPrio({
-        tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+        tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
         tecnico: x.at, emp: empresaDe(x.tp, '', ''), cat: categoriaDe(x.tp), status: 'Concluído'
-      }, x.cod, pm))
+      }, idPrio(x, pm), pm))
     };
   } catch (e) { return null; }
 }

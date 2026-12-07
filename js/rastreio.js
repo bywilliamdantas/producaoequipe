@@ -43,7 +43,7 @@ function raDesenhar() {
   if (ra.modo === 'prot') {
     const l = el('label', 'ra-lbl', 'Protocolos'); l.htmlFor = 'raProts'; f.appendChild(l);
     const ta = el('textarea', 'ra-ta'); ta.id = 'raProts'; ta.rows = 3; ta.value = ra.prots;
-    ta.placeholder = 'Cole um ou vários protocolos (separados por espaço, vírgula ou um por linha). Ex.: 20263984497 20263984291';
+    ta.placeholder = 'Cole um ou vários protocolos ou códigos de OS (separados por espaço, vírgula ou um por linha). Ex.: 20263984497 4407948';
     ta.oninput = () => { ra.prots = ta.value; };
     f.appendChild(ta);
     f.appendChild(el('p', 'ra-dica', 'Dica: para conferir os concluídos de um dia, cole aqui os protocolos que o técnico diz ter encerrado.'));
@@ -101,7 +101,7 @@ function raCartaoEnc(x) {
   h.appendChild(el('span', 'ra-aba', x.origem === 'Encerramentos_Hoje' ? 'Encerramentos de hoje' : 'Encerramentos'));
   c.appendChild(h);
   const g = el('div', 'ra-campos');
-  [['Técnico', x.tecCad ? tc(x.tecCad) : (x.tec || '—') + ' (fora da aba Técnicos)'], ['Encerrada em', x.dtTxt], ['Tipo', x.tipo || '—'], ['Status', x.st || '—'], ['Reabertura', x.reab === '1' ? 'Sim (1)' : x.reab || '0'], ['Cliente', x.cli || '—'], ['Cidade / bairro', [x.cid, x.bai].filter(Boolean).join(' · ') || '—']].concat(x.sup ? [['Equipe', tc(x.sup)]] : []).forEach(([k, v]) => {
+  [['Protocolo', x.prot || '—'], ['Código', x.cod || '—'], ['Técnico', x.tecCad ? tc(x.tecCad) : (x.tec || '—') + ' (fora da aba Técnicos)'], ['Encerrada em', x.dtTxt], ['Tipo', x.tipo || '—'], ['Status', x.st || '—'], ['Reabertura', x.reab === '1' ? 'Sim (1)' : x.reab || '0'], ['Cliente', x.cli || '—'], ['Cidade / bairro', [x.cid, x.bai].filter(Boolean).join(' · ') || '—']].concat(x.sup ? [['Equipe', tc(x.sup)]] : []).forEach(([k, v]) => {
     const f = el('div', 'ra-f'); f.appendChild(el('span', '', k)); f.appendChild(el('b', '', v)); g.appendChild(f);
   });
   c.appendChild(g);
@@ -123,13 +123,13 @@ function raResultado(out) {
     const tt = el('div', 'tp-tt'); tt.appendChild(el('h2', '', tc(r.tec))); tt.appendChild(el('p', '', 'Encerramentos de ' + r.data.split('-').reverse().join('/'))); hd.appendChild(tt); pn.appendChild(hd);
     const corpo = el('div', 'ra-cards');
     if (!r.itens.length) corpo.appendChild(el('div', 'tp-vazio', 'Nenhum encerramento desse técnico nesse dia. Se ele encerrou, a OS pode estar com outra data ou com o nome escrito diferente — use a busca por protocolo.'));
-    r.itens.forEach(x => { const w = el('div', 'ra-item'); const p = el('div', 'ra-ph'); p.appendChild(protoCopiavel(el('b', 'ra-prot', x.cod || 'sem código'), x.cod)); w.appendChild(p); w.appendChild(raCartaoEnc(x)); corpo.appendChild(w); });
+    r.itens.forEach(x => { const w = el('div', 'ra-item'); const p = el('div', 'ra-ph'); const n = x.prot || x.cod; p.appendChild(protoCopiavel(el('b', 'ra-prot', n || 'sem protocolo'), n)); w.appendChild(p); w.appendChild(raCartaoEnc(x)); corpo.appendChild(w); });
     pn.appendChild(corpo); out.appendChild(pn);
     if (r.parecidos && r.parecidos.length) {
       const av = el('section', 'tpanel ra-lista ra-alerta');
       const h2 = el('div', 'tp-h'); h2.innerHTML = '<span class="tp-ic warn" aria-hidden="true">' + ic('warn') + '</span>';
       const t2 = el('div', 'tp-tt'); t2.appendChild(el('h2', '', 'Encerramentos com nome parecido')); t2.appendChild(el('p', '', 'Mesmo primeiro e último nome, escrito diferente na base: não entram na produção dele.')); h2.appendChild(t2); av.appendChild(h2);
-      const c2 = el('div', 'ra-cards'); r.parecidos.forEach(x => { const w = el('div', 'ra-item'); const p = el('div', 'ra-ph'); p.appendChild(el('b', 'ra-prot', x.cod || 'sem código')); w.appendChild(p); w.appendChild(raCartaoEnc(x)); c2.appendChild(w); });
+      const c2 = el('div', 'ra-cards'); r.parecidos.forEach(x => { const w = el('div', 'ra-item'); const p = el('div', 'ra-ph'); p.appendChild(el('b', 'ra-prot', x.prot || x.cod || 'sem protocolo')); w.appendChild(p); w.appendChild(raCartaoEnc(x)); c2.appendChild(w); });
       av.appendChild(c2); out.appendChild(av);
     }
     return;

@@ -59,7 +59,7 @@ function acaoTendencia(p, a) {
     if (usr.papel !== 'tecnico' && esc.set && !esc.set[nomeKey(u.ref)]) return;
     tec[nomeKey(u.nome)] = { nome: up(u.nome), equipe: u.ref };
   });
-  const base = lerAbaC(ss, ABA_BASE), hj = lerAbaC(ss, ABA_HOJE);
+  const base = lerAbaR(ss, ABA_BASE), hj = lerAbaR(ss, ABA_HOJE);
   hj.rows.forEach(x => { if (!x.dt) x.dt = hoje; });
   const cods = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));
   const linhas = base.rows.filter(x => !(x.cod && cods.has(x.cod))).concat(hj.rows);
@@ -74,7 +74,7 @@ function acaoTendencia(p, a) {
     const c = classificarOS(x);
     const pt = porTec[t.nome] = porTec[t.nome] || { nome: t.nome, equipe: t.equipe, c: 0, r: 0, dias: {} };
     const pe = porEq[nomeKey(t.equipe)] = porEq[nomeKey(t.equipe)] || { equipe: t.equipe, c: 0, r: 0, tecs: {}, dias: {} };
-    if (c.reab) { b.r++; pt.r++; pe.r++; return; }
+    if (c.reab) { b.r++; pt.r++; pe.r++; if (!c.concl) return; }     // 6.2: reaberta no mesmo dia também conta
     if (!c.concl) return;
     b.c++; b.t[t.nome] = 1; pt.c++; pe.c++; pt.dias[k] = 1; pe.tecs[t.nome] = 1; pe.dias[k] = (pe.dias[k] || 0) + 1;
   });
@@ -156,7 +156,7 @@ function acaoAuditoria(p, a) {
 /** Resumo do dia por e-mail para cada supervisor/coordenador que tiver a coluna "Email" na própria aba. */
 function resumoDiarioEmail() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const hj = lerAbaC(ss, ABA_HOJE), tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo);
+  const hj = lerAbaR(ss, ABA_HOJE), tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo);
   const por = {}; hj.rows.forEach(x => { if (x.st !== 'ENCERRAMENTO') return; const c = classificarOS(x); if (c.concl) por[nomeKey(x.at)] = (por[nomeKey(x.at)] || 0) + 1; });
   let enviados = 0;
   [[ABA_SUP, 'supervisor'], [ABA_COORD, 'coordenador']].forEach(([aba, papel]) => {
@@ -199,7 +199,8 @@ function arquivarAntigos(dias) {
   return velhas.length;
 }
 function instalarGatilhos() {
-  ScriptApp.getProjectTriggers().forEach(t => { if (['resumoDiarioEmail', 'backupPlanilha', 'arquivarMensal'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(t => { if (['resumoDiarioEmail', 'backupPlanilha', 'arquivarMensal', 'gatilhoRegistro'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('gatilhoRegistro').timeBased().everyMinutes(10).create();      // 6.2: registro do primeiro encerramento de cada OS
   ScriptApp.newTrigger('resumoDiarioEmail').timeBased().everyDays(1).atHour(7).nearMinute(30).create();
   ScriptApp.newTrigger('backupPlanilha').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
   ScriptApp.newTrigger('arquivarMensal').timeBased().onMonthDay(1).atHour(4).create();

@@ -34,12 +34,19 @@ function diagnosticoEnc(x, aba, dupHoje, tecs) {
   else if (!t.ativo) { conta = false; motivos.push('O técnico está inativo na aba Técnicos.'); }
   if (!x.dt && aba !== ABA_HOJE) { conta = false; motivos.push('Sem data de conclusão: fica fora dos filtros por data (Ontem, Mês, Calendário...).'); }
   if (x.st === 'ENCERRAMENTO') {
-    if (cls.reab) { conta = false; motivos.push('Reabertura (coluna Reabertura = 1): conta em ' + (cls.cat === 'reabInst' ? 'Reab. Inst.' : cls.cat === 'reabPend' ? 'Reab. Pend.' : 'Reab. prest. contas') + ', não em Concluídos.'); }
+    const nomeReab = cls.cat === 'reabInst' ? 'Reab. Inst.' : cls.cat === 'reabPend' ? 'Reab. Pend.' : 'Reab. prest. contas';
+    const orig = x.rdOrig ? Utilities.formatDate(new Date(x.rdOrig), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') : '';
+    if (cls.reab && cls.concl) motivos.push('Reaberta no mesmo dia do primeiro encerramento' + (orig ? ' (' + orig + ', ' + (x.rdFonte === 'registro' ? 'registro do sistema' : 'planilha') + ')' : '') + ': conta em Concluídos e também em ' + nomeReab);
+    else if (cls.reab) {
+      conta = false;
+      motivos.push('Reabertura (coluna Reabertura = 1): conta em ' + nomeReab + ', não em Concluídos' + (x.rdFonte ? ', porque o primeiro encerramento foi em outro dia' + (orig ? ' (' + orig + ')' : '') : '') + '.');
+      if (!x.rdFonte) motivos.push('O sistema não tem o horário do primeiro encerramento desta OS (o registro começou na versão 6.2 e a planilha não traz a "Data última reabertura"), então não dá para saber se foi no mesmo dia.');
+    }
     else if (cls.cat === 'outros') { conta = false; motivos.push(ehTipoNaoContado(x.tp) ? 'Tipo na lista TIPOS_NAO_CONTAM: não é contabilizado em lugar nenhum.' : 'Prestação de contas / combustível: fica fora de Concluídos (aparece em "Prest. de contas").'); }
   }
-  if (conta) motivos.push('Conta como concluído (' + (cls.cat === 'inst' ? 'Instalação' : 'Pendência') + ')' + (x.dt ? ' no dia ' + Utilities.formatDate(x.dt, Session.getScriptTimeZone(), 'dd/MM') : ' hoje') + (t ? ' para ' + t.nome : '') + '.');
+  if (conta && !cls.reab) motivos.push('Conta como concluído (' + (cls.cat === 'inst' ? 'Instalação' : 'Pendência') + ')' + (x.dt ? ' no dia ' + Utilities.formatDate(x.dt, Session.getScriptTimeZone(), 'dd/MM') : ' hoje') + (t ? ' para ' + t.nome : '') + '.');
   return {
-    origem: aba, cod: x.cod, tec: x.at, tecCad: t ? t.nome : '', sup: t ? t.sup : '', st: x.st, tipo: x.tp, reab: x.re,
+    origem: aba, cod: x.cod, prot: x.prot || '', tec: x.at, tecCad: t ? t.nome : '', sup: t ? t.sup : '', st: x.st, tipo: x.tp, reab: x.re,
     dt: x.dt ? x.dt.getTime() : null, dtTxt: fmtDH(x.dt) || (aba === ABA_HOJE ? 'hoje (sem data)' : 'sem data'),
     cli: x.cli, cid: x.cid, bai: x.bai, cat: cls.cat, conta: conta, motivos: motivos
   };
@@ -59,7 +66,7 @@ function acaoRastrear(p, a) {
     l.sort((x, y) => x.nome.localeCompare(y.nome));
     return { ok: true, modo: 'tecs', tecnicos: l };
   }
-  const base = lerAbaC(ss, ABA_BASE), hj = lerAbaC(ss, ABA_HOJE);
+  const base = lerAbaR(ss, ABA_BASE), hj = lerAbaR(ss, ABA_HOJE);
   const codsHoje = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));          // mesma regra de montar(): código igual nas duas abas
   const todas = base.rows.map(x => ({ x: x, aba: ABA_BASE })).concat(hj.rows.map(x => ({ x: x, aba: ABA_HOJE })));
   const chaveOS = v => digitosOS(v) || String(v || '').trim();
@@ -81,7 +88,10 @@ function acaoRastrear(p, a) {
   const pedidos = Array.from(new Set(String(p.prots || '').split(/[\s,;|]+/).map(s => s.trim()).filter(Boolean))).slice(0, RASTREIO_MAX);
   if (!pedidos.length) return { ok: false, error: 'Informe ao menos um protocolo.' };
   const porCod = {};
-  todas.forEach(o => { const k = chaveOS(o.x.cod); if (k) (porCod[k] = porCod[k] || []).push(o); });
+  todas.forEach(o => {                                  // 6.2: acha pelo Protocolo (o número do cliente) ou pelo Código
+    const ks = [chaveOS(o.x.cod), chaveOS(o.x.prot)].filter(Boolean);
+    Array.from(new Set(ks)).forEach(k => (porCod[k] = porCod[k] || []).push(o));
+  });
   let abertos = {};
   try { const b = lerBacklog(ss); if (b.ok) b.itens.forEach(i => { const k = chaveOS(i.id); if (k) abertos[k] = i; }); } catch (e) { abertos = {}; }
   const res = pedidos.map(pr => {
@@ -99,8 +109,8 @@ function acaoRastrear(p, a) {
 function regraTipo(tp) {
   if (ehTipoNaoContado(tp)) return { k: 'nao', n: 'Não contabilizado', d: 'Está em TIPOS_NAO_CONTAM: não entra em Concluídos, em Reaberturas, no Play/agenda nem no Backlog.' };
   if (ehPrestacaoContas(tp)) return { k: 'outros', n: 'Fora de Concluídos', d: 'Prestação de contas / combustível: não soma em Concluídos nem na meta; aparece em "Prest. de contas" (e "Reab. prest. contas" quando reaberta).' };
-  if (ehInstalacaoFibra(tp)) return { k: 'inst', n: 'Concluído · Instalação', d: 'Conta em Concluídos, na meta e na coluna Instalação. Com Reabertura = 1 vai para Reab. Inst.' + (ehTipoSempreConta(tp) ? ' (este tipo conta mesmo reaberto).' : '') };
-  return { k: 'pend', n: 'Concluído · Pendência', d: 'Conta em Concluídos, na meta e na coluna Pendência. Com Reabertura = 1 vai para Reab. Pend.' + (ehTipoSempreConta(tp) ? ' Este tipo está em TIPOS_SEMPRE_CONTAM: conta mesmo com Reabertura = 1.' : '') };
+  if (ehInstalacaoFibra(tp)) return { k: 'inst', n: 'Concluído · Instalação', d: 'Conta em Concluídos, na meta e na coluna Instalação. Com Reabertura = 1 vai para Reab. Inst. (se reaberta e encerrada no mesmo dia do primeiro encerramento, conta nos dois)' + (ehTipoSempreConta(tp) ? ' (este tipo conta mesmo reaberto).' : '') };
+  return { k: 'pend', n: 'Concluído · Pendência', d: 'Conta em Concluídos, na meta e na coluna Pendência. Com Reabertura = 1 vai para Reab. Pend. (se reaberta e encerrada no mesmo dia do primeiro encerramento, conta nos dois)' + (ehTipoSempreConta(tp) ? ' Este tipo está em TIPOS_SEMPRE_CONTAM: conta mesmo com Reabertura = 1.' : '') };
 }
 function acaoTiposOS(p, a) {
   if (a.usr.papel === 'tecnico') return { ok: false, error: 'O mapa dos tipos de OS é só para os gestores.' };
@@ -109,12 +119,12 @@ function acaoTiposOS(p, a) {
     const k = tipoLimpo(tp); if (!k) return;
     const m = mapa[k] || (mapa[k] = { tipo: String(tp).trim(), enc: 0, encOk: 0, reab: 0, canc: 0, abertos: 0, ult: null });
     if (campo === 'enc') {
-      if (x.st === 'ENCERRAMENTO') { m.enc++; if (ehReabertura(x)) m.reab++; else if (!ehPrestacaoContas(x.tp)) m.encOk++; }
+      if (x.st === 'ENCERRAMENTO') { m.enc++; if (ehReabertura(x)) { m.reab++; if (x.rd && !ehPrestacaoContas(x.tp)) m.encOk++; } else if (!ehPrestacaoContas(x.tp)) m.encOk++; }
       else if (x.st === 'CANCELADO') m.canc++;
       if (x.dt && (!m.ult || x.dt > m.ult)) m.ult = x.dt;
     } else m.abertos++;
   };
-  [lerAbaC(ss, ABA_BASE), lerAbaC(ss, ABA_HOJE)].forEach(t => t.rows.forEach(x => add(x.tp, 'enc', x)));
+  [lerAbaR(ss, ABA_BASE), lerAbaR(ss, ABA_HOJE)].forEach(t => t.rows.forEach(x => add(x.tp, 'enc', x)));
   // base de abertos: tipo cru (antes do filtro do backlog), para mostrar também o que fica fora do Backlog
   try {
     const sh = ss.getSheetByName(ABA_ABERTOS);
@@ -130,4 +140,68 @@ function acaoTiposOS(p, a) {
              enc: m.enc, encOk: m.encOk, reab: m.reab, canc: m.canc, abertos: m.abertos, ult: m.ult ? m.ult.getTime() : null };
   }).sort((x, y) => (y.enc + y.abertos) - (x.enc + x.abertos) || x.tipo.localeCompare(y.tipo));
   return { ok: true, tipos: tipos, listas: { naoContam: TIPOS_NAO_CONTAM, sempreContam: TIPOS_SEMPRE_CONTAM, foraBacklog: TIPOS_FORA_BACKLOG } };
+}
+
+/* ---------- 6.2: REGISTRO DO PRIMEIRO ENCERRAMENTO ----------
+   A exportação de encerrados guarda só o ÚLTIMO encerramento da OS: se ela é reaberta, a linha passa a ter Reabertura = 1
+   e a data do novo encerramento, e o encerramento da manhã some. Para saber se a reabertura foi no mesmo dia, o sistema
+   guarda aqui o primeiro encerramento de cada OS que aparece em Encerramentos_Hoje (Reabertura = 0).
+   Atualiza sozinho: pela tela (no máximo a cada 5 min) e pelo gatilho gatilhoRegistro (a cada 10 min, ver instalarGatilhos). */
+let REG_MEMO = null;
+function regVer() { try { return PropertiesService.getScriptProperties().getProperty('reg:ver') || '0'; } catch (e) { return '0'; } }
+// o carimbo inclui o tamanho da aba: linha acrescentada à mão no registro também vale na hora
+function lerRegistro(ss) {
+  const sh = ss.getSheetByName(ABA_REG), car = regVer() + ':' + (sh ? sh.getLastRow() : 0);
+  if (REG_MEMO && REG_MEMO.car === car) return REG_MEMO.m;
+  REG_MEMO = { car: car, m: viaCache('reg', CACHE_TTL_DADOS, car, () => lerRegistroRaw(ss)) };
+  return REG_MEMO.m;
+}
+function lerRegistroRaw(ss) {
+  const sh = ss.getSheetByName(ABA_REG), m = {};
+  if (!sh || sh.getLastRow() < 2) return m;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(r => {
+    const cod = String(r[0] == null ? '' : r[0]).trim(); if (!cod) return;
+    const d = lerData(r[2]); if (!d) return;
+    const o = { dt: d.getTime(), at: String(r[3] || '') };
+    if (!m[cod]) m[cod] = o;
+    const p = String(r[1] == null ? '' : r[1]).trim(); if (p && !m['p:' + p]) m['p:' + p] = o;
+  });
+  return m;
+}
+function registrarEncerramentosAuto(ss) {
+  const c = CacheService.getScriptCache();
+  if (c.get('reg:run')) return;
+  c.put('reg:run', '1', REG_INTERVALO_S);
+  registrarEncerramentos(ss);
+}
+function gatilhoRegistro() { registrarEncerramentos(SpreadsheetApp.getActiveSpreadsheet()); }
+/** Guarda o primeiro encerramento de cada OS nova de Encerramentos_Hoje. Devolve quantas linhas gravou. */
+function registrarEncerramentos(ss) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return 0;
+  try {
+    let sh = ss.getSheetByName(ABA_REG);
+    if (!sh) { sh = ss.insertSheet(ABA_REG); sh.getRange(1, 1, 1, 5).setValues([['Código', 'Protocolo', 'Primeiro encerramento', 'Atendente', 'Registrado em']]); try { sh.setFrozenRows(1); } catch (e) {} }
+    const reg = lerRegistroRaw(ss), agora = new Date(), novas = [];
+    lerAba(ss, ABA_HOJE).rows.forEach(x => {
+      if (x.st !== 'ENCERRAMENTO' || !x.cod || reg[x.cod] || ehReabertura(x)) return;
+      reg[x.cod] = 1;
+      novas.push([x.cod, x.prot || '', x.dt || agora, x.at, agora]);
+    });
+    if (novas.length) sh.getRange(sh.getLastRow() + 1, 1, novas.length, 5).setValues(novas);
+    // limpeza diária: guarda só os últimos REG_DIAS dias
+    const props = PropertiesService.getScriptProperties(), hj = isoDia(dia(agora));
+    if (props.getProperty('reg:limpo') !== hj && sh.getLastRow() > 1) {
+      const lim = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - REG_DIAS);
+      const v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+      const fica = v.filter(r => { const d = lerData(r[2]); return d && d >= lim; });
+      if (fica.length < v.length) {
+        sh.getRange(2, 1, v.length, 5).clearContent();
+        if (fica.length) sh.getRange(2, 1, fica.length, 5).setValues(fica);
+      }
+      props.setProperty('reg:limpo', hj);
+    }
+    if (novas.length) { props.setProperty('reg:ver', String(Date.now())); REG_MEMO = null; }
+    return novas.length;
+  } finally { lock.releaseLock(); }
 }

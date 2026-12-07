@@ -123,13 +123,16 @@ const ABA_ABERTOS = 'Base_Abertos';
 const ABA_SUP = 'Supervisor';
 const ABA_COORD = 'Coordenador';
 const ABA_CONTR = 'Controlador';    // Controlador | Supervisor | Login | Senha | Ativo
+const ABA_REG = 'Encerramentos_Registro';   // 6.2: criada sozinha. Primeiro encerramento de cada OS (Código | Protocolo | Primeiro encerramento | Atendente | Registrado em)
+const REG_DIAS = 60;                 // 6.2: dias guardados no registro (o resto é apagado sozinho)
+const REG_INTERVALO_S = 300;         // 6.2: o registro é atualizado no máximo a cada 5 min (pela tela e pelo gatilho)
 const ABA_ESC = 'Escala';            // escala de todos os dias, fins de semana, feriados e extras (ver o bloco ESCALA no topo)
 const ABA_PRIO = 'Prioridades';     // pedidos de prioridade (ver o bloco PRIORIDADES no topo)
 const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/feriado) na escala conta como feriado
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '6.1 (rastrear OS por protocolo; mapa dos tipos de OS)';
+const VERSAO = '6.2 (reabertura no mesmo dia conta como concluída; protocolo correto)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].

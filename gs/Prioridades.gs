@@ -87,7 +87,7 @@ function situacaoPrioridades(ss, pm, bk, somenteNome, supsFiltro) {
   const hoje = dia(new Date());
   const enc = {}, canc = {};
   const visita = (rows, ehHoje) => rows.forEach(x => {
-    const k = digitosOS(x.cod), m = k && pm.mapa[k];
+    const k = digitosOS(idPrio(x, pm)), m = k && pm.mapa[k];
     if (!m) return;
     const dt = x.dt || (ehHoje ? hoje : null);
     if (x.st === 'ENCERRAMENTO' && prioValeEnc(m, dt)) {

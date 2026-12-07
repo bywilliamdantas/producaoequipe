@@ -75,7 +75,7 @@ function acaoRoteirizador(p, a) {
   try { const e = lerEscala(ss); if (e && e.ok) escHoje = e.mapaDia(isoDia(hj)); } catch (e2) {}
   let concl = {};
   try {
-    lerAbaC(ss, ABA_HOJE).rows.forEach(x => { if (x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && !ehReabertura(x)) { const k = nomeKey(x.at); if (tecs[k]) concl[k] = (concl[k] || 0) + 1; } });
+    lerAbaR(ss, ABA_HOJE).rows.forEach(x => { if (x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd)) { const k = nomeKey(x.at); if (tecs[k]) concl[k] = (concl[k] || 0) + 1; } });
   } catch (e3) { concl = {}; }
   const tecnicos = Object.keys(tecs).map(k => {
     const u = tecs[k], e = escHoje ? escHoje[k] : null;

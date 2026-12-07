@@ -58,7 +58,8 @@ function ehReabertura(x) {
 //   cat: 'reabInst' | 'reabPend' | 'reabOutros' (reabertura) · 'outros' (prestação de contas / combustível) · 'inst' | 'pend' (contam como concluído)
 function classificarOS(x) {
   const pc = ehPrestacaoContas(x.tp), inst = ehInstalacaoFibra(x.tp);
-  if (ehReabertura(x)) return { reab: true, concl: false, cat: pc ? 'reabOutros' : inst ? 'reabInst' : 'reabPend' };
+  // 6.2: reaberta e encerrada no MESMO DIA do primeiro encerramento (x.rd, ver marcarReabMesmoDia) conta também como concluída
+  if (ehReabertura(x)) return { reab: true, concl: !!x.rd && !pc, cat: pc ? 'reabOutros' : inst ? 'reabInst' : 'reabPend', catC: inst ? 'inst' : 'pend' };
   if (pc) return { reab: false, concl: false, cat: 'outros' };
   return { reab: false, concl: true, cat: inst ? 'inst' : 'pend' };
 }
@@ -172,8 +173,29 @@ function br(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd
 function lerAbaC(ss, nome) {
   const s = sincMemo(ss);
   return viaCache('aba:' + nome, CACHE_TTL_DADOS, nome === ABA_HOJE ? s.hoje : s.base, () => lerAba(ss, nome),
-    v => { (v.rows || []).forEach(x => { x.dt = x.dt ? new Date(x.dt) : null; }); return v; });
+    v => { (v.rows || []).forEach(x => { x.dt = x.dt ? new Date(x.dt) : null; x.dtr = x.dtr ? new Date(x.dtr) : null; }); return v; });
 }
+// 6.2: lerAbaC + marca das reaberturas feitas no mesmo dia do primeiro encerramento (x.rd). Use sempre esta.
+function lerAbaR(ss, nome) {
+  const v = lerAbaC(ss, nome);
+  try { marcarReabMesmoDia(ss, v.rows, nome === ABA_HOJE); } catch (e) {}
+  return v;
+}
+// Reaberta no mesmo dia? 1) registro do sistema (aba Encerramentos_Registro: primeiro encerramento visto);
+// 2) planilha: coluna "Data última reabertura" no mesmo dia da conclusão. Sem nenhum dos dois, segue a regra antiga.
+function marcarReabMesmoDia(ss, rows, ehHoje) {
+  if (!rows.some(x => ehReabertura(x))) return;
+  const reg = lerRegistro(ss), hoje = isoDia(dia(new Date()));
+  rows.forEach(x => {
+    if (!ehReabertura(x)) return;
+    const dFim = x.dt ? isoDia(dia(x.dt)) : (ehHoje ? hoje : '');
+    const r = reg[x.cod] || (x.prot ? reg['p:' + x.prot] : null);
+    if (r && r.dt) { x.rdOrig = r.dt; x.rd = isoDia(dia(new Date(r.dt))) === dFim; x.rdFonte = 'registro'; return; }
+    if (x.dtr) { x.rd = isoDia(dia(x.dtr)) === dFim; x.rdFonte = 'planilha'; return; }
+  });
+}
+// id para achar a OS na aba Prioridades: o Protocolo (quando a aba de encerramentos tem a coluna) ou o Código
+function idPrio(x, pm) { return x.prot && pm && pm.mapa && pm.mapa[digitosOS(x.prot)] ? x.prot : x.cod; }
 function lerAba(ss, nome) {
   const sh = ss.getSheetByName(nome);
   const dados = sh && sh.getLastRow() > 1 ? sh.getDataRange().getValues() : [];
@@ -183,6 +205,7 @@ function lerAba(ss, nome) {
   const col = n => cab.indexOf(chave(n));
   const iAt = col('Atendente'), iSt = col('Status'), iTp = col('Tipo Solicitação'),
         iRe = col('Reabertura'), iDt = col('DT conclusão'), iAtr = col('Em atraso'), iCod = col('Código');
+  const iProt = col('Protocolo'), iDtr = col('Data última reabertura');      // 6.2: protocolo do cliente e data da reabertura
   // cliente / cidade / bairro: tenta os nomes mais comuns e, se não achar, qualquer cabeçalho que contenha a palavra
   const acha = (nomes, contem) => {
     for (let i = 0; i < nomes.length; i++) { const k = col(nomes[i]); if (k >= 0) return k; }
@@ -206,6 +229,8 @@ function lerAba(ss, nome) {
       dt: iDt >= 0 ? lerData(r[iDt]) : null,
       atr: iAtr >= 0 ? up(r[iAtr]) : '',
       cod: iCod >= 0 ? String(r[iCod]).trim() : '',
+      prot: iProt >= 0 ? String(r[iProt]).trim() : '',
+      dtr: iDtr >= 0 ? lerData(r[iDtr]) : null,
       cli: iCli >= 0 ? corrigeTexto(r[iCli]).trim() : '',
       cid: iCid >= 0 ? corrigeTexto(r[iCid]).trim() : '',
       bai: iBai >= 0 ? corrigeTexto(r[iBai]).trim() : ''
@@ -318,8 +343,9 @@ function montar(p, a) {
   const usaBase = per !== 'hoje';
   const usaHoje = per !== 'ontem' && per !== 'ultimo';
 
-  const base = usaBase ? lerAbaC(ss, ABA_BASE) : { total: 0, rows: [] };
-  const hojeAba = usaHoje ? lerAbaC(ss, ABA_HOJE) : { total: 0, rows: [] };
+  try { registrarEncerramentosAuto(ss); } catch (e) {}      // 6.2: guarda o primeiro encerramento de cada OS (no máx. a cada 5 min)
+  const base = usaBase ? lerAbaR(ss, ABA_BASE) : { total: 0, rows: [] };
+  const hojeAba = usaHoje ? lerAbaR(ss, ABA_HOJE) : { total: 0, rows: [] };
 
   // linhas de Encerramentos_Hoje sem data de conclusão valem como "hoje"
   hojeAba.rows.forEach(x => { if (!x.dt) x.dt = hoje; });
@@ -363,7 +389,7 @@ function montar(p, a) {
     const diaBase = per === 'hoje' ? hoje : addDias(hoje, -1);
     const nomes = {}; tecs.forEach(t => { nomes[nomeKey(t.nome)] = 1; });
     try {
-      const rb = lerAbaC(ss, ABA_BASE).rows;
+      const rb = lerAbaR(ss, ABA_BASE).rows;
       cmpAnt = concluidosPorTecnicoDia(rb, addDias(diaBase, -1), nomes);
       cmpSem = concluidosPorTecnicoDia(rb, addDias(diaBase, -7), nomes);
     } catch (e) { cmpAnt = cmpSem = null; }
@@ -385,7 +411,7 @@ function montar(p, a) {
     // 5.8: horários dos encerramentos (Tempo Médio e hora do último encerramento); só quando a data traz a hora
     if (kd && temHora(x.dt)) (m.hs[kd] || (m.hs[kd] = [])).push(x.dt.getTime());
     // prioridade atendida: o protocolo está na aba Prioridades e o encerramento é do dia do pedido ou depois
-    const pmx = pm.ok ? pm.mapa[digitosOS(x.cod)] : null;
+    const pmx = pm.ok ? pm.mapa[digitosOS(idPrio(x, pm))] : null;
     if (pmx && prioValeEnc(pmx, x.dt)) { m.prioAtend++; dd.prio++; }
     const cls = classificarOS(x);
     // Reabertura: conta só nas colunas de reabertura e sai de todo o resto
@@ -396,23 +422,24 @@ function montar(p, a) {
       else m.reabPend++;
       // 5.7: lista das reaberturas (aberta ao tocar em Reab. Inst. / Reab. Pend. na tela do técnico)
       if (m.reabItens.length < LIMITE_CONCL_ITENS) m.reabItens.push(comPrio({
-        tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
-        status: 'Reaberta', emp: empresaDe(x.tp, '', ''), cat: cls.cat
-      }, x.cod, pm));
-      return;
+        tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+        status: x.rd ? 'Reaberta no mesmo dia' : 'Reaberta', emp: empresaDe(x.tp, '', ''), cat: cls.cat
+      }, idPrio(x, pm), pm));
+      if (!cls.concl) return;            // 6.2: reaberta no mesmo dia do primeiro encerramento segue e conta também em Concluídos
     }
     // Prestação de contas / combustível: só em "Outros tipos", fora de Instalação, Pendência e Concluídos
-    if (cls.cat === 'outros') m.outros++;
+    const catC = cls.reab ? cls.catC : cls.cat;
+    if (catC === 'outros') m.outros++;
     else {
-      if (cls.cat === 'inst') m.inst++; else m.pend++;
+      if (catC === 'inst') m.inst++; else m.pend++;
       m.concl++;
       dd.concl++;
       // detalhe da OS concluída (aberto ao clicar no valor de Concluídos); limite de segurança por técnico
       if (m.conclItens.length < LIMITE_CONCL_ITENS) {
         m.conclItens.push(comPrio({
-          tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
-          status: 'Concluído', emp: empresaDe(x.tp, '', ''), cat: cls.cat     // cat: inst | pend (5.7: Pendências / Instalações clicáveis)
-        }, x.cod, pm));
+          tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+          status: x.rd ? 'Concluído (reaberta no mesmo dia)' : 'Concluído', emp: empresaDe(x.tp, '', ''), cat: catC     // cat: inst | pend (5.7: Pendências / Instalações clicáveis)
+        }, idPrio(x, pm), pm));
       }
     }
     if (x.atr.indexOf('SIM') === 0) m.atraso++;
