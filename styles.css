@@ -4339,3 +4339,29 @@ body.p-tec .thead [data-k="concl"] .th .l { display: inline !important }
 :root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start }
 :root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap .i { width: 34px; height: 34px; padding: 7px; margin: 0 0 6px }
 :root:root:root body.p-tec.m-mob .kpis.k6 .kpi.gap small { font-size: .78rem }
+
+/* ===== 5.6: Roteirizador sem a legenda abaixo do título; "Definir regiões" como card ===== */
+#rSub { display: none !important }
+.rt-kpis.rt-k6 { grid-template-columns: repeat(6,minmax(0,1fr)) }
+@media (max-width: 560px) { .rt-kpis.rt-k6 { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+:root:root:root .kpi.rt-defreg { --k: 245,158,11; outline: 1px dashed rgba(var(--k),.9); outline-offset: -5px }
+:root:root:root .kpi.rt-defreg > span { font-weight: 700 }
+
+/* ===== 5.6: menu lateral (computador) com seta para ocultar / mostrar ===== */
+.sd-tog { display: none }
+body.m-desk:not(.sem-login):not(.tv) .sd-tog {
+  display: flex; align-items: center; justify-content: center; position: fixed; z-index: 41; top: 50%; right: 236px; transform: translateY(-50%);
+  width: 22px; height: 56px; padding: 0; border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px;
+  background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: -4px 0 12px rgba(0,0,0,.25); transition: right .25s ease, color .15s
+}
+body.m-desk:not(.sem-login):not(.tv) .sd-tog:hover { color: var(--ink) }
+body.m-desk:not(.sem-login):not(.tv) .sd-tog:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.sd-tog .i { width: 16px; height: 16px; transition: transform .25s ease }
+body.m-desk:not(.sem-login):not(.tv) .side { transition: transform .25s ease }
+body.m-desk:not(.sem-login):not(.tv) { transition: padding-right .25s ease }
+body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s }
+body.m-desk.sd-off:not(.sem-login):not(.tv) { padding-right: 0 }
+body.m-desk.sd-off:not(.sem-login):not(.tv) .sd-tog { right: 0 }
+body.m-desk.sd-off .sd-tog .i { transform: rotate(180deg) }
+@media (prefers-reduced-motion: reduce) { body.m-desk .side, body.m-desk, .sd-tog, .sd-tog .i { transition: none !important } }
+:root:root:root body .rt-kpis.rt-k6 .kpi > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2 }

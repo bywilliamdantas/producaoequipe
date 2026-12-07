@@ -16,15 +16,15 @@ O filtro de equipe é aplicado **no servidor**: o parâmetro `sups` é validado 
 ```
 index.html, styles.css, manifest.webmanifest, sw.js, icons/   front-end (suba tudo junto)
 js/  config · estado · tema · util · api · producao · filtros · login · acessos · backlog · roteirizador · barra · tv · navegacao · visoes · alertas · pwa · main
-Code.gs        entrada do Web App (doGet só diagnóstico; doPost com todas as ações)
-Config.gs      constantes, leitura da aba Config, aba Sincronismo e regras documentadas
-Auth.gs        login, sessão por token, hash de senha, limite de tentativas, troca/redefinição de senha, escopo de equipe
-Cache.gs       cache do servidor (CacheService)
-Producao.gs    leitura dos encerramentos, classificação, metas, níveis, montar() e ações detalhe/os/concluidosHoje
-Backlog.gs     Base_Abertos, backlog e concluídos de hoje
-Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Gestao.gs · Roteirizador.gs · Testes.gs
+gs/Code.gs        entrada do Web App (doGet só diagnóstico; doPost com todas as ações)
+gs/Config.gs      constantes, leitura da aba Config, aba Sincronismo e regras documentadas
+gs/Auth.gs        login, sessão por token, hash de senha, limite de tentativas, troca/redefinição de senha, escopo de equipe
+gs/Cache.gs       cache do servidor (CacheService)
+gs/Producao.gs    leitura dos encerramentos, classificação, metas, níveis, montar() e ações detalhe/os/concluidosHoje
+gs/Backlog.gs     Base_Abertos, backlog e concluídos de hoje
+gs/Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Gestao.gs · Roteirizador.gs · Testes.gs
 ```
-Os `.gs` são arquivos do mesmo projeto do Apps Script (a ordem não importa). Os `js/*.js` são scripts clássicos com `defer`, na ordem do `index.html`, sem build. Eles compartilham o mesmo escopo global (não são módulos ES): a divisão é por responsabilidade, não isolamento.
+Os `.gs` ficam na pasta `gs/` e são arquivos do mesmo projeto do Apps Script (a ordem não importa). A pasta serve só para organizar o repositório: no Apps Script os arquivos continuam soltos, com os mesmos nomes, e o site não carrega nenhum deles. Os `js/*.js` são scripts clássicos com `defer`, na ordem do `index.html`, sem build. Eles compartilham o mesmo escopo global (não são módulos ES): a divisão é por responsabilidade, não isolamento.
 
 ## Configuração
 - `js/config.js`: `URL_PADRAO` (URL do Web App), `URL_CSV` (mesma URL), `AUTO_MIN` (intervalo padrão de atualização, usado só se a aba Config não definir) e `TV_CFG` (rotação, rolagem e pausas do Modo TV).
@@ -70,7 +70,7 @@ Linha ausente ou vazia = valor padrão. O cache de configuração dura até 5 mi
 
 ## Como publicar (nessa ordem)
 1. **Backup**: copie a pasta atual para `backup-original/` (crie você mesmo; ela não vai no zip). 
-2. **Code.gs**: no Apps Script, crie/atualize os arquivos `.gs` (Code, Config, Auth, Cache, Producao, Backlog, Prioridades, Escala, Acessos, Visoes, Gestao, Testes). Implantar > Gerenciar implantações > Editar > **Nova versão** (mantém a mesma URL).
+2. **Servidor (pasta `gs/`)**: no Apps Script, crie/atualize os arquivos `.gs` da pasta `gs/` (Code, Config, Auth, Cache, Producao, Backlog, Prioridades, Escala, Acessos, Visoes, Gestao, Testes). Implantar > Gerenciar implantações > Editar > **Nova versão** (mantém a mesma URL).
 3. **Front** logo em seguida (o front antigo não conversa com o novo servidor, e vice-versa): suba `index.html`, `styles.css`, `manifest.webmanifest`, `sw.js`, `icons/` e `js/` **juntos**; troque `VERSAO` em `sw.js`. Faça 1 e 3 num horário de pouco uso: nos poucos minutos entre eles o painel mostra erro de login.
 4. No editor do Apps Script rode: `testarClassificacao`, `testarNiveis`, `testarSeguranca`, `testarEscopo`.
 5. **Migrar senhas**: rode `migrarSenhas()` uma vez (idempotente; confere o hash antes de limpar a senha em texto; registra no Logger quantas migrou). Enquanto a conta não for migrada o texto puro ainda vale (transição). Para senha nova de um login: `definirSenha('login', 'NovaSenha123', true)`.

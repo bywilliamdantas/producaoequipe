@@ -118,3 +118,20 @@ new MutationObserver(() => { sideAtualizar(); topoAtualizar(); }).observe(docume
 setInterval(() => { if (!document.hidden) { sideAtualizar(); topoAtualizar(); } }, 2000);
 document.querySelectorAll('.spark[data-seed]').forEach(x => { x.innerHTML = sparkSvg(x.dataset.seed, 'linha'); });
 sideAtualizar(); topoAtualizar();
+
+/* 5.6: menu lateral (computador) com seta para ocultar / mostrar; a escolha fica guardada no aparelho */
+(function () {
+  const b = $('sdTog'); if (!b) return;
+  const pintar = off => {
+    document.body.classList.toggle('sd-off', off);
+    b.setAttribute('aria-expanded', String(!off));
+    const t = off ? 'Mostrar menu lateral' : 'Ocultar menu lateral';
+    b.setAttribute('aria-label', t); b.title = t;
+  };
+  let off = false; try { off = localStorage.getItem('dp_sd_off') === '1'; } catch (_) {}
+  pintar(off);
+  b.addEventListener('click', () => {
+    off = !document.body.classList.contains('sd-off'); pintar(off);
+    try { localStorage.setItem('dp_sd_off', off ? '1' : '0'); } catch (_) {}
+  });
+})();

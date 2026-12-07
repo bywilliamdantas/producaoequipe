@@ -195,12 +195,6 @@ function rtModo() {
 function rtAgendarTela(box) {
   const livres = rt.fila.filter(x => !rtAgendada(x));
   if (!rt.tecs.length) box.appendChild(el('div', 'banner', 'Nenhum técnico ativo na sua equipe.'));
-  if (rt.tecs.length && !rt.reg.size) {
-    const b = el('div', 'rt-dica');
-    b.innerHTML = ic('pin'); const tx = el('span', ''); tx.appendChild(el('b', '', 'Defina as regiões dos técnicos. ')); tx.appendChild(document.createTextNode('Sem regiões o sistema não consegue sugerir quem atende cada OS.')); b.appendChild(tx);
-    const bt = el('button', 'btn', 'Definir regiões'); bt.type = 'button'; bt.onclick = () => { rt.aba = 'tecs'; rtSalvar(); rtRender(); }; b.appendChild(bt);
-    box.appendChild(b);
-  }
   // KPIs
   const k = el('section', 'kpis bk rt-kpis'); k.setAttribute('aria-label', 'Resumo');
   const kp = (cls, i, v, n, s) => {
@@ -215,6 +209,16 @@ function rtAgendarTela(box) {
   kp('warn', 'pin', livres.filter(x => !rt.plano.has(x.pk)).length, 'Sem região', 'semreg');
   if (rt.dados.fila.some(x => x.prio)) kp('pur', 'star', livres.filter(x => x.prio).length, 'Prioridades', 'prio');
   else kp('', 'clock', livres.filter(vence4).length, 'Vencem em 4h', 'venc4');
+  // 5.6: "Definir regiões" virou card (antes era uma faixa acima dos cards); abre a aba Técnicos e regiões
+  if (rt.tecs.length && !rt.reg.size) {
+    const semReg = rt.tecs.filter(t => !(rt.reg.get(t.k) || []).length).length;
+    const d = el('button', 'kpi clk rt-defreg'); d.type = 'button';
+    d.title = 'Sem regiões o sistema não consegue sugerir quem atende cada OS. Toque para definir.';
+    d.setAttribute('aria-label', 'Definir regiões: ' + semReg + ' técnicos sem região. Abre Técnicos e regiões.');
+    d.innerHTML = ic('pin'); d.appendChild(el('b', '', String(semReg))); d.appendChild(el('span', '', 'Definir regiões'));
+    d.onclick = () => { rt.aba = 'tecs'; rtSalvar(); rtRender(); };
+    k.appendChild(d); k.classList.add('rt-k6');
+  }
   box.appendChild(k);
 
   const lay = el('div', 'rt-lay'); box.appendChild(lay);

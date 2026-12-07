@@ -1,6 +1,6 @@
-// Harness: simula os serviços do Apps Script em memória e roda o servidor de verdade (todos os .gs).
+// Harness: simula os serviços do Apps Script em memória e roda o servidor de verdade (todos os .gs da pasta gs/).
 const fs = require('fs'), vm = require('vm'), crypto = require('crypto'), path = require('path');
-const dir = path.join(__dirname, '..');
+const dir = path.join(__dirname, '..', 'gs');   // os .gs ficam na pasta gs/
 const logs = [];
 class Sheet {
   constructor(name, rows) { this.name = name; this.v = rows.map(r => r.slice()); }

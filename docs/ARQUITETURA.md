@@ -5,7 +5,7 @@
 - **Dados**: abas da própria planilha (Encerramentos, Encerramentos_Hoje, Base_Abertos, Técnicos, Supervisor, Coordenador, Controlador, Metas, Config...).
 - **Abas criadas sozinhas**: Auditoria, Erros, Comentarios, Encerramentos_Arquivo. Opcional: Feriados (coluna Data).
 
-## Arquivos do servidor
+## Arquivos do servidor (pasta `gs/`)
 Code.gs (rota) · Auth.gs (login, sessão, escopo) · Producao.gs (painel) · Backlog.gs · Acessos.gs · Escala.gs · Prioridades.gs · Visoes.gs · **Gestao.gs** (histórico, comentários, sessões, auditoria, erros, arquivamento, backup, e-mail) · Config.gs · Cache.gs · Testes.gs
 
 ## Testes

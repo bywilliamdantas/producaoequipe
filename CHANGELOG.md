@@ -2,6 +2,16 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.6 (07/12/2026): telas mais limpas e pasta gs/
+**Backlog**: ao tocar em Concluídos não aparece mais a faixa "OS concluídas hoje / Atualizado em / há X min" (a barra "Voltar às abertas" continua).
+**Produção**: saíram as abas Todos / Abaixo da meta / Em play / Pendências; os cards continuam filtrando.
+**Roteirizador**: saiu a faixa "OS em aberto sem técnico / Base atualizada em".
+**Técnico no celular**: Concluídos e Gap lado a lado, do mesmo tamanho.
+**Roteirizador**: saiu a legenda abaixo do título ("N OS sem técnico · N técnicos"); "Definir regiões" virou um card ao lado dos outros (celular, tablet e computador), com o número de técnicos sem região.
+**Menu lateral (computador)**: seta na borda para ocultar ou mostrar; a escolha fica guardada no aparelho.
+**Organização**: os arquivos `.gs` foram para a pasta `gs/` (só no repositório; no Apps Script nada muda). `testes-locais/run.js` passou a lê-los de lá.
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/backlog.js`, `js/roteirizador.js`, `js/visual.js`, `js/manual-dados.js`, `manual/js/manual-dados.js`, `gs/*.gs` (só movidos), `testes-locais/run.js`, `README.md`, `docs/`, `CHANGELOG.md`.
+
 ## 5.5.2 (05/12/2026): título do Backlog limpo
 **Backlog / Minhas OS**: saiu a linha abaixo do título ("Todas as empresas · N OS abertas" e, no técnico, "Agendadas para você"); os números continuam nos cards.
 **Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
