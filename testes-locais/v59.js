@@ -1,0 +1,27 @@
+// Testes da 5.9: tela Escala (acao=escalaCal): node testes-locais/v59.js
+const path = require('path');
+const { ambiente } = require(path.join(__dirname, 'run.js'));
+const { post, sheets, ss } = ambiente();
+let falhas = 0; const ok = (n, c) => { console.log((c ? 'OK     ' : 'FALHOU ') + n); if (!c) falhas++; };
+const h = new Date(), p = n => String(n).padStart(2, '0');
+const dt = n => { const d = new Date(h.getFullYear(), h.getMonth(), n); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
+const ult = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
+const cab = ['COLABORADOR']; for (let d = 1; d <= ult; d++) cab.push(dt(d));
+const linha = (n, f) => [n].concat(Array.from({ length: ult }, (_, i) => f(i + 1)));
+ss.insertSheet('Escala');
+sheets['Escala'].v = [cab, linha('TEC A1', d => d % 7 === 0 ? 'F' : 'T'), linha('TEC A2', d => d === 3 ? 'D.O.' : d === 10 ? 'EXTRA' : 'T'), linha('TEC B1', () => 'FÉRIAS')];
+const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
+const sa = login('supa', 'SupA1234'), co = login('coord', 'Coord1234'), ta = login('ta1', 'Tec1A1234');
+let r = post({ acao: 'escalaCal', token: ta });
+ok('técnico não acessa a escala completa', !r.ok);
+r = post({ acao: 'escalaCal', token: sa });
+ok('supervisor recebe o mês atual', r.ok && r.mes === r.hoje.slice(0, 7) && r.dias.length === ult);
+ok('supervisor só vê a própria equipe', r.pessoas.every(x => x.sup === 'SUP A') && r.pessoas.some(x => x.nome === 'TEC A1'));
+const a2 = r.pessoas.find(x => x.nome === 'TEC A2');
+ok('códigos e tipos do dia', a2 && a2.c[2] === 'D.O.' && a2.t[2] === 'dayoff' && a2.t[9] === 'extra' && a2.t[0] === 'trab');
+r = post({ acao: 'escalaCal', token: sa, outras: '1' });
+ok('supervisor com "Ver outras equipes" vê todas', r.ok && r.pessoas.some(x => x.nome === 'TEC B1'));
+r = post({ acao: 'escalaCal', token: co, sups: 'SUP B' });
+ok('coordenador filtra por equipe', r.ok && r.pessoas.length > 0 && r.pessoas.every(x => x.sup === 'SUP B') && r.pessoas[0].t[0] === 'ferias');
+console.log(falhas ? 'HÁ FALHAS' : 'V5.9 OK');
+process.exitCode = falhas ? 1 : 0;

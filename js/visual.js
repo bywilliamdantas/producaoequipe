@@ -14,6 +14,8 @@ function sideAtualizar() {
   const tec = pp === 'tecnico';
   document.querySelectorAll('.lbl-blk').forEach(s => { s.textContent = tec ? 'Minhas OS' : 'Backlog'; });
   $('side').querySelector('[data-sd="rot"]').hidden = !pp || tec;
+  $('side').querySelector('[data-sd="esc"]').hidden = !pp || tec;                                   // 5.9: Escala só para gestores
+  document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp || tec; });
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';
   // 5.2: quem está logado aparece só no menu (lateral e ☰), não mais embaixo do título
@@ -34,6 +36,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   if (k === 'inicio' || k === 'prod') { if (telaAtual() !== 'prod') fecharBacklog(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (k === 'blk') { if (telaAtual() !== 'blk') abrirBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (k === 'rot') abrirRot();
+  else if (k === 'esc') { abrirEscala(b); return; }
   else if (k === 'equipe') $('acessBtn').click();
   else if (k === 'rel') $('gestBtn').click();
   else if (k === 'cfg') $('exibBtn').click();

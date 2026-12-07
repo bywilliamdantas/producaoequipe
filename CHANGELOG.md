@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.9 (07/12/2026): tela Escala, status Em Play / Ocioso
+**Status do técnico (painel Técnicos)**: **Em Play** quando ele iniciou alguma OS; **Ocioso** quando não. Folga, Day off, Férias e Afastado continuam vindo da escala do dia. Saiu a linha da hora embaixo do status.
+**Técnicos Ativos**: o total é sempre a equipe inteira, inclusive quem está de folga, day off, férias ou afastado (ex.: 15 / 19, e não 15 / 15).
+**Abas do painel**: tocar de novo em **Detalhes** ou **Ranking** desmarca e volta para a **Visão Geral**.
+**Escala (nova tela)**: no menu lateral (computador) e no menu ☰ (celular), só para supervisor, controlador e coordenador (o técnico não vê). Mostra o mês inteiro da aba Escala: cards do dia escolhido (Trabalhando, Extras, Folga, Day off, Férias/afastados — tocar filtra), busca por técnico, escolha de equipe (coordenador ou "Ver outras equipes"), visão **Grade** (técnicos × dias, com o código de cada dia, fins de semana/feriados destacados, totais de trabalho e folga no mês) e **Calendário** (mês com os totais de cada dia), navegação de mês e dia, botão Hoje e o painel do dia com quem está em cada situação.
+**Servidor**: nova ação `escalaCal` (`gs/Escala.gs` + rota em `gs/Code.gs`); `gs/Config.gs` com a versão. **Cole os três e publique nova versão da implantação.**
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/escala.js` (novo), `js/painel.js`, `js/visual.js`, `gs/Escala.gs`, `gs/Code.gs`, `gs/Config.gs`, `testes-locais/v59.js`, `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 5.8 (07/12/2026): visual novo (painel de operações)
 **Visual geral (Produção, Backlog e Roteirizador; computador e celular; tema escuro e claro)**: fundo azul-marinho, cartões em degradê com ícone, título, número grande, tendência e gráfico; seções no mesmo painel com ícone em destaque; abas e chips em pílula; menu lateral flutuante com o item atual em azul; botão de tela cheia no topo (computador). O ícone (coruja) e os nomes continuam os mesmos.
 **Produção (supervisor, controlador e coordenador)**: cards do topo trocados por **Técnicos Ativos** (x / total e % do time), **OS Concluídas** (vs ontem), **Em Andamento** (em play e agendadas), **Prioridades** (pendentes na agenda) e **Produtividade** (% da meta e Gap). Tocar num card mostra só aqueles técnicos.

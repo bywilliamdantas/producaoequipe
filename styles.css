@@ -4675,3 +4675,117 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 }
 :root:root:root:root .kpis.bk .kpi .kbg { display: none }
 @media (min-width: 601px) { :root:root:root:root body .kpis.bk .kpi > span { white-space: normal; overflow: visible; line-height: 1.2; overflow-wrap: anywhere } }
+
+/* ===== 5.9: tela Escala (calendário completo) ===== */
+:root:root:root:root dialog.dlg-esc { width: auto; max-width: none; max-height: none; height: auto; inset: 12px; margin: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55) }
+:root:not([data-theme="light"]) dialog.dlg-esc { background: radial-gradient(900px 500px at 100% 100%, rgba(37,99,235,.16), transparent 60%), #040a1c }
+:root:root:root:root body.m-desk:not(.sd-off):not(.tv) dialog.dlg-esc { right: 260px }
+@media (max-width: 700px) { :root:root:root:root dialog.dlg-esc { inset: 0; border-radius: 0; border: 0 } }
+.esc-tela { display: flex; flex-direction: column; height: 100%; max-height: 100%; }
+.esc-top { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--v8-panel); flex: none }
+.esc-top .tp-tt h2 { font-size: 1.6rem }
+.esc-mes { display: flex; align-items: center; gap: 8px; margin-left: auto }
+.esc-mes > b { min-width: 170px; text-align: center; font-size: 1.05rem; font-weight: 800 }
+.esc-nav, .esc-hoje { display: grid; place-items: center; height: 40px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer }
+.esc-nav { width: 40px } .esc-nav .i { width: 18px; height: 18px }
+.esc-mes .esc-nav:first-of-type .i, .esc-dnav .esc-nav:first-child .i { transform: rotate(180deg) }
+.esc-hoje { padding: 0 16px; background: linear-gradient(140deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff }
+.esc-nav:disabled, .esc-hoje:disabled { opacity: .45; cursor: default }
+.esc-nav:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.esc-x { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink) }
+.esc-corpo { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 28px; overscroll-behavior: contain }
+.esc-corpo.esc-busy { opacity: .6; pointer-events: none }
+.esc-load, .esc-erro { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 20px; color: var(--muted); text-align: center }
+.esc-load .spin { width: 28px; height: 28px; border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent) }
+.esc-erro .i { width: 40px; height: 40px; color: var(--nv-bad-fg) } .esc-erro b { color: var(--ink); font-size: 1.1rem } .esc-erro p { margin: 0; max-width: 460px }
+.esc-kv .kv { min-height: 120px }
+.esc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px }
+.esc-bar .esc-busca { flex: 1 1 260px; height: 48px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 80%, transparent) }
+.esc-bar .esc-busca input { background: transparent; border: 0; color: var(--ink); font: inherit; flex: 1; min-width: 0; outline: 0 }
+.esc-bar .esc-eq { height: 48px; border-radius: 12px; min-width: 200px }
+.esc-tabs { flex: none }
+.esc-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 2px 14px; font-size: .82rem; color: var(--muted) }
+.esc-lg { display: inline-flex; align-items: center; gap: 6px }
+.esc-cor { display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: rgba(var(--ec),.85) }
+.esc-cor.fim { background: color-mix(in srgb, var(--accent) 22%, transparent); border: 1px solid var(--line-strong) }
+/* cores por tipo */
+.t-trab { --ec: 34,197,94 } .t-extra { --ec: 34,211,238 } .t-folga { --ec: 96,165,250 } .t-dayoff { --ec: 249,115,22 }
+.t-ferias { --ec: 168,85,247 } .t-afast { --ec: 239,68,68 } .t-outro { --ec: 234,179,8 } .t-vazio { --ec: 148,163,184 }
+.esc-b { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 8px; background: rgba(var(--ec),.18); border: 1px solid rgba(var(--ec),.5); color: rgb(var(--ec)); font-size: .74rem; font-weight: 800; white-space: nowrap }
+:root[data-theme="light"] .esc-b { filter: brightness(.72) saturate(1.2) }
+/* grade */
+.esc-gp { padding: 0 }
+.esc-scroll { overflow: auto; max-height: min(62vh, 640px); overscroll-behavior: contain }
+.esc-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.esc-grade { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: .85rem }
+.esc-grade th, .esc-grade td { padding: 0; border-bottom: 1px solid var(--line); text-align: center }
+.esc-grade thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+:root:not([data-theme="light"]) .esc-grade thead th { background: #0d1a3d }
+.esc-grade .esc-nm { position: sticky; left: 0; z-index: 1; min-width: 230px; max-width: 260px; padding: 8px 12px; text-align: left; background: var(--surface); border-right: 1px solid var(--line) }
+:root:not([data-theme="light"]) .esc-grade .esc-nm { background: #0a1431 }
+.esc-grade thead .esc-nm { z-index: 3; color: var(--muted); font-weight: 600 }
+.esc-grade tbody .esc-nm { display: flex; align-items: center; gap: 10px }
+.esc-grade .tp-av { width: 34px; height: 34px; font-size: .74rem }
+.esc-nb { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.esc-nb b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .esc-nb small { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.esc-dh button { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 46px; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer }
+.esc-dh button small { font-size: .68rem; text-transform: uppercase } .esc-dh button b { font-size: .98rem; color: var(--ink) }
+.esc-dh.fim button, .esc-c.fim { background: color-mix(in srgb, var(--accent) 9%, transparent) }
+.esc-dh.hoje button b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, #2563eb, #1d4ed8); color: #fff }
+.esc-dh.sel button { box-shadow: inset 0 -3px 0 var(--accent) } .esc-c.sel { background: color-mix(in srgb, var(--accent) 14%, transparent) }
+.esc-c { height: 48px; padding: 0 3px !important }
+.esc-tot { min-width: 64px; padding: 0 10px !important; font-weight: 800; color: var(--muted) } .esc-tot.ok { color: #22c55e }
+thead .esc-tot { font-size: .78rem; font-weight: 600 }
+.esc-grp th { position: sticky; left: 0; padding: 8px 12px !important; text-align: left; font-size: .82rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)) }
+.esc-grade tbody tr:hover td, .esc-grade tbody tr:hover .esc-nm { background-color: color-mix(in srgb, var(--accent) 7%, var(--surface)) }
+/* calendário */
+.esc-cal { padding: 14px }
+.esc-cg { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px }
+.esc-cw { padding: 2px 0 6px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase }
+.esc-cw.fim { color: var(--accent) }
+.esc-cd { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 108px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface2) 40%, transparent); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.esc-cd.vazio { border: 0; background: none; cursor: default }
+.esc-cd.fim { background: color-mix(in srgb, var(--accent) 10%, transparent) }
+.esc-cd:hover:not(.vazio) { border-color: var(--line-strong) }
+.esc-cd.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent) }
+.esc-cn { display: flex; align-items: center; justify-content: space-between; gap: 4px }
+.esc-cn b { font-size: 1.05rem } .esc-cn em { font-style: normal; font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent) }
+.esc-cd.hoje .esc-cn b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, #2563eb, #1d4ed8); color: #fff }
+.esc-cc { display: flex; flex-wrap: wrap; gap: 4px }
+.esc-cc .esc-b { height: 22px; min-width: 0; font-size: .7rem } .esc-cc .esc-b i { font-style: normal; opacity: .75 }
+.esc-cbar { margin-top: auto; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); overflow: hidden }
+.esc-cbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #4ade80) }
+/* painel do dia */
+.esc-dia { margin-top: 18px }
+.esc-dnav { display: flex; gap: 8px; flex: none }
+.esc-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 4px 16px 18px }
+.esc-col { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--surface2) 35%, transparent) }
+.esc-colh { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px }
+.esc-colh b { font-size: .95rem } .esc-colh span { margin-left: auto; min-width: 26px; padding: 1px 8px; border-radius: 99px; text-align: center; font-size: .8rem; font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.esc-pi { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 10px }
+.esc-pi .tp-av { width: 32px; height: 32px; font-size: .7rem }
+.esc-pi:hover { background: var(--v8-row) }
+/* celular */
+@media (max-width: 700px) {
+  .esc-top { flex-wrap: wrap; padding: 12px 14px; gap: 10px }
+  .esc-top .tp-ic { width: 40px; height: 40px } .esc-top .tp-ic .i { width: 22px; height: 22px }
+  .esc-top .tp-tt h2 { font-size: 1.3rem }
+  .esc-mes { order: 3; width: 100%; margin: 0 } .esc-mes > b { flex: 1; min-width: 0 }
+  .esc-x { margin-left: auto }
+  .esc-corpo { padding: 12px 12px 24px }
+  .esc-bar .esc-busca { flex-basis: 100% } .esc-bar .esc-eq { flex: 1 } .esc-tabs { width: 100% }
+  .esc-cg { gap: 4px } .esc-cw { font-size: .66rem }
+  .esc-cd { min-height: 74px; padding: 5px; gap: 3px; border-radius: 9px }
+  .esc-cn b { font-size: .86rem } .esc-cn em { display: none } .esc-cd.hoje .esc-cn b { width: 22px; height: 22px }
+  .esc-cc { gap: 2px } .esc-cc .esc-b { height: 17px; padding: 0 3px; font-size: .6rem; border-radius: 5px } .esc-cc .esc-b i { display: none }
+  .esc-cal { padding: 8px }
+  .esc-grade .esc-nm { min-width: 150px; max-width: 160px; padding: 6px 8px } .esc-grade .tp-av { display: none }
+  .esc-scroll { max-height: 60vh }
+  .esc-cols { grid-template-columns: 1fr; padding: 4px 10px 14px }
+}
+@media (max-width: 700px) {
+  :root:root:root:root .kpis.kv5.esc-kv { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px }
+  :root:root:root:root .kpis.kv5.esc-kv .kv { grid-column: span 2; min-height: 0; padding: 10px; gap: 2px }
+  :root:root:root:root .kpis.kv5.esc-kv .kv:nth-child(4), :root:root:root:root .kpis.kv5.esc-kv .kv:nth-child(5) { grid-column: span 3 }
+  .esc-kv .kv-ic { display: none } .esc-kv .kv-h { font-size: .76rem } .esc-kv .kv-n b { font-size: 1.5rem } .esc-kv .kv-t { display: none }
+}

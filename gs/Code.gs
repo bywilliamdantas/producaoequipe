@@ -49,6 +49,7 @@ function rotear(p) {
     case 'rotRegioes': return acaoRotRegioes(p, a);
     case 'rotAgendar': return acaoRotAgendar(p, a);
     case 'rotDesfazer': return acaoRotDesfazer(p, a);
+    case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }

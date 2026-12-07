@@ -93,3 +93,41 @@ function lerEscalaRaw(ss) {
   datas.sort((a, b) => a.iso < b.iso ? 1 : -1);
   return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas };
 }
+
+/* ---------- 5.9: tela Escala (calendário completo) — só gestores (supervisor, controlador e coordenador) ----------
+   acao=escalaCal&mes=aaaa-mm (+ sups / outras como na Produção). Devolve o mês pedido (ou o atual) com todos os
+   técnicos ativos do alcance do perfil: código de cada dia (como está na aba) e o tipo (trab, folga, dayoff, ferias,
+   afast, extra, outro, vazio). meses = meses disponíveis na janela da escala. */
+function acaoEscalaCal(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'A escala completa é só para supervisor, controlador e coordenador.' };
+  const e = lerEscala(a.ss);
+  if (!e || !e.ok) return { ok: false, error: (e && e.motivo) || 'A escala não está disponível.' };
+  const escopo = escopoProducao(a.usr, p, a.ss);
+  const pos = {}; e.nomes.forEach((k, i) => { pos[k] = i; });
+  const tecs = [];
+  lerUsuarios(a.ss, ABA_TEC).forEach(u => {
+    if (!u.ativo) return;
+    if (escopo.set && !escopo.set[nomeKey(u.ref)]) return;
+    const k = nomeKey(u.nome);
+    tecs.push({ k: k, nome: up(u.nome), sup: u.ref, tipo: u.tipo || '', i: pos[k] });
+  });
+  const meses = []; e.dias.forEach(iso => { const m = iso.slice(0, 7); if (meses.indexOf(m) < 0) meses.push(m); });
+  meses.sort();
+  const hoje = isoDia(dia(new Date())), mHoje = hoje.slice(0, 7);
+  const mes = /^\d{4}-\d{2}$/.test(String(p.mes || '')) && meses.indexOf(String(p.mes)) >= 0 ? String(p.mes) : meses.indexOf(mHoje) >= 0 ? mHoje : (meses[meses.length - 1] || mHoje);
+  const idx = []; e.dias.forEach((iso, i) => { if (iso.slice(0, 7) === mes) idx.push(i); });
+  idx.sort((x, y) => e.dias[x] < e.dias[y] ? -1 : 1);
+  const colsDia = idx.map(i => String(e.cods[i] || '').split('\u0001'));
+  const dias = idx.map((i, j) => {
+    const iso = e.dias[i], d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+    let nF = 0; colsDia[j].forEach(c => { if (tipoEscala(c) === 'folga' && /^F\b/i.test(sa(c))) nF++; });
+    const fim = d.getDay() === 0 || d.getDay() === 6;
+    return { iso: iso, sem: d.getDay(), fim: fim, feriado: !fim && e.nomes.length > 0 && nF / e.nomes.length >= ESC_FERIADO_PCT };
+  });
+  const pessoas = tecs.map(t => {
+    const c = colsDia.map(l => t.i == null ? '' : (l[t.i] || ''));
+    return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala) };
+  }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
+  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas,
+           supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
+}

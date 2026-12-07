@@ -6,18 +6,12 @@ const TP_K = 'dp_tp';
 const tp = Object.assign({ tab: 'geral', ord: '', dir: -1 }, (() => { try { return JSON.parse(localStorage.getItem(TP_K) || '{}'); } catch (_) { return {}; } })());
 const tpSalvar = () => { try { localStorage.setItem(TP_K, JSON.stringify({ tab: tp.tab, ord: tp.ord, dir: tp.dir })); } catch (_) {} };
 
-// status pelo Play + escala do dia; a hora é a do último encerramento
-const TP_ST = {
-  play: ['Em campo', 'ok', 'Executando uma OS agora'],
-  parado: ['Agendado', 'warn', 'Tem OS na agenda, sem play'],
-  fim: ['Agenda concluída', 'info', 'Encerrou OS e não tem mais nada agendado'],
-  vazio: ['Sem agenda', 'roxo', 'Sem nada agendado e sem conclusão'],
-  na: ['Sem base', 'cinza', 'Sem a base de abertos']
-};
+// 5.9: status = Em Play (iniciou alguma OS) ou Ocioso; folga, day off, férias e afastado vêm da escala do dia
 function tpStatus(t) {
   if (t.escFora || ESC_SIT[t.escSit]) return [ESC_SIT_EXT[t.escSit] || 'Fora da escala', 'roxo', 'Fora da escala do dia'];
   if (t.semBase) return ['Sem base', 'cinza', 'O nome não aparece na base'];
-  return TP_ST[t.play] || TP_ST.na;
+  if (t.play === 'na') return ['Sem base', 'cinza', 'Sem a base de abertos'];
+  return t.play === 'play' ? ['Em Play', 'ok', 'Iniciou uma OS (em play agora)'] : ['Ocioso', 'warn', 'Nenhuma OS iniciada agora'];
 }
 const tpAberto = t => t.play === 'na' ? null : (Number(t.agenda) || 0);
 const tpProd = t => (Number(t.metaPer) > 0 ? Math.round((Number(t.concl) || 0) / Number(t.metaPer) * 100) : null);
@@ -87,8 +81,8 @@ function tpLinha(t) {
   const [stN, stC, stT] = tpStatus(t);
   const c2 = el('div', 'tp-c tp-c-play'); c2.setAttribute('role', 'cell');
   const sb = el('button', 'tp-st ' + stC); sb.type = 'button'; sb.title = stT + ' · ver as OS';
-  sb.appendChild(el('i', 'dot')); const sx = el('span', ''); sx.appendChild(el('b', '', stN)); sx.appendChild(el('small', '', t.ultEnc ? hhmm(t.ultEnc) : '--:--')); sb.appendChild(sx);
-  sb.setAttribute('aria-label', 'Status: ' + stN + (t.ultEnc ? ', último encerramento às ' + hhmm(t.ultEnc) : '') + '. Ver as OS');
+  sb.appendChild(el('i', 'dot')); const sx = el('span', ''); sx.appendChild(el('b', '', stN)); sb.appendChild(sx);
+  sb.setAttribute('aria-label', 'Status: ' + stN + '. Ver as OS');
   sb.onclick = e => { e.stopPropagation(); abrirPlay(t); };
   c2.appendChild(sb); r.appendChild(c2);
   // OS hoje
@@ -157,8 +151,9 @@ function tpRanking(box, l) {
   });
 }
 // cards do topo: contam a equipe visível (busca e escala), sem o filtro do próprio card, para não zerar os outros
-function kvDesenhar(base, meta, temMeta, diario) {
-  const total = base.length, atv = base.filter(t => t.ativo !== false).length;
+function kvDesenhar(base, meta, temMeta, diario, equipe) {
+  // total = equipe inteira (inclui quem está de folga, day off, férias ou afastado): ex. 15 / 19
+  const total = (equipe || base).length, atv = base.filter(t => t.ativo !== false).length;
   const conc = base.reduce((a, t) => a + (Number(t.concl) || 0), 0);
   const and = base.reduce((a, t) => a + nPlay(t), 0), agd = base.reduce((a, t) => a + (Number(t.agenda) || 0), 0);
   const prio = base.reduce((a, t) => a + (Number(t.prioPend) || 0), 0);
@@ -203,10 +198,10 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   const d = state.dados; if (!d) return;
   const b = semAcento(state.busca).trim();
   const base = d.tecnicos.filter(t => (!b || semAcento(t.nome).includes(b)) && !escOculto(t));
-  kvDesenhar(base, meta, temMeta, diario);
+  kvDesenhar(base, meta, temMeta, diario, d.tecnicos.filter(t => !b || semAcento(t.nome).includes(b)));
   // abas
   pn.querySelectorAll('.tp-tabs [data-tab]').forEach(x => { const on = x.dataset.tab === tp.tab; x.setAttribute('aria-selected', String(on)); x.classList.toggle('on', on); x.tabIndex = on ? 0 : -1; });
-  pn.dataset.tab = tp.tab;
+  pn.dataset.aba = tp.tab;
   const nAtv = lista.filter(t => t.ativo !== false).length;
   $('tpSub').textContent = tp.tab === 'rank' ? 'Quem mais concluiu ' + (state.periodo === 'hoje' ? 'hoje' : 'no período') : tp.tab === 'det' ? 'Números da equipe ' + (state.periodo === 'hoje' ? 'de hoje' : 'do período') : 'Acompanhamento individual da equipe · ' + nAtv + (nAtv === 1 ? ' ativo' : ' ativos');
   const rows = $('tpRows'); rows.innerHTML = '';
@@ -230,7 +225,8 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   });
 }
 document.querySelectorAll('#tecPanel .tp-tabs [data-tab]').forEach(x => {
-  x.addEventListener('click', () => { tp.tab = x.dataset.tab; tpSalvar(); render(); });
+  // 5.9: tocar de novo em Detalhes ou Ranking volta para a Visão Geral
+  x.addEventListener('click', () => { tp.tab = tp.tab === x.dataset.tab && x.dataset.tab !== 'geral' ? 'geral' : x.dataset.tab; tpSalvar(); render(); });
   x.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const bs = Array.from(document.querySelectorAll('#tecPanel .tp-tabs [data-tab]')), i = bs.indexOf(x);

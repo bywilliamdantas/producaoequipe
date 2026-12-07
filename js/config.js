@@ -1,8 +1,8 @@
 /* ============ CONFIGURAÇÃO ============ */
 // URL do app da web (termina em /exec), gerada ao implantar o Apps Script
-const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbwmfn1WhLCGZ2Zs3aAZ3ndrUHrvBbSoG3dzM2NGcH1qzAa8-u5RoMbmoApusCwVUh2t/exec';
+const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbwQHGNpT8F0xVM-vpUz7mLuvSKhduKad1JpeDjJeyWTk4y4DVm-NzyMdw1q2cvGRKc/exec';
 // Opcional: link CSV da aba "URL" publicada na web (assim você troca a URL só na planilha)
-const URL_CSV = 'https://script.google.com/macros/s/AKfycbwmfn1WhLCGZ2Zs3aAZ3ndrUHrvBbSoG3dzM2NGcH1qzAa8-u5RoMbmoApusCwVUh2t/exec';
+const URL_CSV = 'https://script.google.com/macros/s/AKfycbwQHGNpT8F0xVM-vpUz7mLuvSKhduKad1JpeDjJeyWTk4y4DVm-NzyMdw1q2cvGRKc/exec';
 // Atualização automática (minutos)
 const AUTO_MIN = 5;
 // Modo TV: tempo por tela (segundos), rotação automática entre Produção e Backlog e rolagem da lista

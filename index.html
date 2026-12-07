@@ -97,6 +97,7 @@
     <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+    <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-grp" data-g="rel">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -232,6 +233,7 @@
       <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+      <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi instbtn" id="instBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
@@ -360,6 +362,7 @@
       <button class="mi bfiltbtn" id="bFiltBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtrar por supervisor</span></button>
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+      <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
       <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
@@ -433,6 +436,7 @@
       <div class="msec" role="presentation">Telas</div>
       <button class="mi" id="rProd" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
+      <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi avisobtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="nt-tx">Avisar OS perto de vencer<small>Aviso do navegador 4 h antes do prazo</small></span></button>
@@ -687,6 +691,23 @@
   <div class="actions"><button type="button" class="btn pri" id="sobreFechar">Fechar</button></div>
 </div></dialog>
 
+
+<!-- 5.9: Escala (calendário completo) — supervisor, controlador e coordenador -->
+<dialog id="dlgEscala" class="dlg-esc" aria-labelledby="eTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-calcheck"/></svg></span>
+    <div class="tp-tt"><h2 id="eTit">Escala</h2><p id="eSub">Calendário completo da equipe</p></div>
+    <div class="esc-mes" role="group" aria-label="Mês">
+      <button type="button" class="esc-nav" id="ePrev" aria-label="Mês anterior"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <b id="eMes">--</b>
+      <button type="button" class="esc-nav" id="eNext" aria-label="Próximo mês"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button type="button" class="esc-hoje" id="eHoje">Hoje</button>
+    </div>
+    <button type="button" class="icon-btn esc-x" id="eFechar" aria-label="Fechar a escala" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="eCorpo" aria-live="polite"></div>
+</div></dialog>
+
 <!-- Código de acesso -->
 <dialog id="dlgCodigo"><form method="dialog" class="dlg" id="cForm">
   <h2>Código de acesso</h2><p class="sub" id="cMsg">Digite o código para ver o painel.</p>
@@ -702,6 +723,7 @@
 <script src="js/api.js" defer></script>
 <script src="js/producao.js" defer></script>
 <script src="js/painel.js" defer></script>
+<script src="js/escala.js" defer></script>
 <script src="js/filtros.js" defer></script>
 <script src="js/login.js" defer></script>
 <script src="js/acessos.js" defer></script>
