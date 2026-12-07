@@ -261,6 +261,18 @@ function lerAbertosRaw(ss) {
   return { ok: true, mapa: mapa };
 }
 
+// 5.8: a data tem hora? (sem hora, a planilha guarda 00:00:00 e não serve para o Tempo Médio)
+function temHora(d) { return d instanceof Date && !isNaN(d) && (d.getHours() || d.getMinutes() || d.getSeconds()); }
+// 5.8: Tempo Médio = média dos intervalos entre encerramentos seguidos do mesmo dia; ult = último encerramento
+function tempoEntreEnc(hs) {
+  let soma = 0, n = 0, ult = null;
+  Object.keys(hs || {}).forEach(k => {
+    const l = hs[k].slice().sort((a, b) => a - b);
+    for (let i = 1; i < l.length; i++) { const dm = (l[i] - l[i - 1]) / 60000; if (dm > 0 && dm < 600) { soma += dm; n++; } }
+    if (l.length && (ult == null || l[l.length - 1] > ult)) ult = l[l.length - 1];
+  });
+  return { med: n ? Math.round(soma / n) : null, ult: ult };
+}
 // 5.7: status "Remarcação" (com ou sem acento, em qualquer caixa)
 function ehRemarcacao(x) { return nomeKey(x && x.status).indexOf('REMARC') >= 0; }
 // 5.7: supervisor pode ver a produção das outras equipes (opção do menu; o front manda outras=1).
@@ -359,7 +371,7 @@ function montar(p, a) {
 
   // contagem por técnico
   const mapa = {};
-  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0 }; });
+  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {} }; });
   linhas.forEach(x => {
     const m = mapa[nomeKey(x.at)];
     if (!m) return;
@@ -370,6 +382,8 @@ function montar(p, a) {
     const kd = x.dt ? isoDia(dia(x.dt)) : '';
     const dd = kd ? (m.dias[kd] || (m.dias[kd] = { concl: 0, prod: 0, prio: 0 })) : { concl: 0, prod: 0, prio: 0 };
     dd.prod++;
+    // 5.8: horários dos encerramentos (Tempo Médio e hora do último encerramento); só quando a data traz a hora
+    if (kd && temHora(x.dt)) (m.hs[kd] || (m.hs[kd] = [])).push(x.dt.getTime());
     // prioridade atendida: o protocolo está na aba Prioridades e o encerramento é do dia do pedido ou depois
     const pmx = pm.ok ? pm.mapa[digitosOS(x.cod)] : null;
     if (pmx && prioValeEnc(pmx, x.dt)) { m.prioAtend++; dd.prio++; }
@@ -465,6 +479,9 @@ function montar(p, a) {
       remarc: playIt.concat(agIt).filter(ehRemarcacao).length,     // 5.7: OS agendadas com ele com status Remarcação
       prioAtend: m.prioAtend                                       // prioridades atendidas por ele no período
     };
+    const tmp = tempoEntreEnc(m.hs);
+    regTec.tmMed = tmp.med;           // 5.8: minutos médios entre um encerramento e o próximo, no mesmo dia (null = sem hora suficiente)
+    regTec.ultEnc = tmp.ult;          // 5.8: hora (ms) do último encerramento do período
     if (cmpAnt) { regTec.cmpOntem = cmpAnt[tk] || 0; regTec.cmpSemana = cmpSem[tk] || 0; }   // comparativo por técnico (o front soma os visíveis)
     return leve ? aliviarTecnico(regTec) : regTec;
   });

@@ -83,6 +83,8 @@
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8v5h5M9 12h7M9 15.5h7M9 19h4.5"/></symbol>
 <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7"/></symbol>
 </defs></svg>
 <div id="tvbar" class="tvbar" aria-hidden="true"><b id="tvTela"></b><span id="tvAtual"></span><span id="tvPausa" class="tv-pausa" hidden>⏸ Pausado</span><span id="tvProx" class="tv-prox"></span><span id="tvRelogio"></span></div>
@@ -210,7 +212,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1 id="titulo">Produção</h1><p id="subtitulo"></p></div>
     </div>
-    <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
     <button class="icon-btn ref-top" id="refBtn" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="menuTopo" hidden>
@@ -273,6 +275,16 @@
     <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span><small>em execução</small><i class="spark" data-seed="play"></i></div>
   </section>
 
+
+  <!-- 5.8: cards do topo (supervisor, controlador e coordenador) no visual novo -->
+  <section class="kpis kv5" id="kpisV" aria-label="Resumo da equipe">
+    <button type="button" class="kv kv-azul" data-q="ativos"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg></span><span class="kv-tt">Técnicos Ativos</span></span><span class="kv-n"><b id="vAtv">0</b><small id="vAtvTot">/ 0</small></span><span class="kv-t" id="vAtvT"></span><i class="spark" data-seed="ativos"></i></button>
+    <button type="button" class="kv kv-verde" data-q="concl"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg></span><span class="kv-tt">OS Concluídas</span></span><span class="kv-n"><b id="vConc">0</b></span><span class="kv-t" id="vConcT"></span><i class="spark" data-seed="concl"></i></button>
+    <button type="button" class="kv kv-laranja" data-q="play"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="kv-tt">Em Andamento</span></span><span class="kv-n"><b id="vAnd">0</b></span><span class="kv-t" id="vAndT"></span><i class="spark" data-seed="play"></i></button>
+    <button type="button" class="kv kv-roxo" data-q="prio"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg></span><span class="kv-tt">Prioridades</span></span><span class="kv-n"><b id="vPrio">0</b></span><span class="kv-t" id="vPrioT"></span><i class="spark" data-seed="pend"></i></button>
+    <button type="button" class="kv kv-ciano" data-q="abaixo"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="kv-tt">Produtividade</span></span><span class="kv-n"><b id="vProd">--</b></span><span class="kv-t" id="vProdT"></span><i class="spark" data-seed="inst"></i></button>
+  </section>
+
   <div class="modo" id="modo" role="status"></div>
 
   <div id="alertaMeta" class="alerta-meta" role="status" hidden></div>
@@ -280,6 +292,22 @@
   <div id="aviso"></div>
 
   <section class="tinfo" id="tecInfo" aria-label="Demais informações" hidden></section>
+
+  <!-- 5.8: painel de técnicos no visual novo (Visão Geral · Detalhes · Ranking); a tabela antiga fica só para impressão -->
+  <section class="tpanel" id="tecPanel" aria-label="Técnicos">
+    <div class="tp-h">
+      <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
+      <div class="tp-tt"><h2>Técnicos</h2><p id="tpSub">Acompanhamento individual da equipe</p></div>
+      <div class="tp-tabs" role="tablist" aria-label="Modo de exibição">
+        <button type="button" role="tab" data-tab="geral" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Visão Geral</span></button>
+        <button type="button" role="tab" data-tab="det" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Detalhes</span></button>
+        <button type="button" role="tab" data-tab="rank" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></button>
+      </div>
+    </div>
+    <div class="tp-grid tp-head" id="tpHead" role="row"></div>
+    <div class="tp-rows" id="tpRows" role="rowgroup" aria-live="polite"></div>
+    <div class="tp-det" id="tpDet" hidden></div>
+  </section>
 
   <section class="table" role="table" aria-label="Desempenho por técnico">
     <div class="grid thead" role="row">
@@ -312,7 +340,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1 id="bTitulo">Backlog</h1><p id="bSub">OS abertas</p></div>
     </div>
-    <div class="top-st" id="bTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="bTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
     <button class="icon-btn ref-top" id="bRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="bMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="bMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="bMenuTopo" hidden>
@@ -398,7 +426,7 @@
       <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
       <div><h1>Roteirizador</h1><p id="rSub">OS sem técnico</p></div>
     </div>
-    <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
     <button class="icon-btn ref-top" id="rRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="rMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="rMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="rMenuTopo" hidden>
@@ -673,6 +701,7 @@
 <script src="js/util.js" defer></script>
 <script src="js/api.js" defer></script>
 <script src="js/producao.js" defer></script>
+<script src="js/painel.js" defer></script>
 <script src="js/filtros.js" defer></script>
 <script src="js/login.js" defer></script>
 <script src="js/acessos.js" defer></script>

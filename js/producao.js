@@ -27,7 +27,7 @@ document.querySelectorAll('.thead .th').forEach(b => { b.addEventListener('click
 state.q = 'todos';
 const abaixoMeta = t => t.metaPer !== undefined ? (Number(t.gap) || 0) < 0 : t.nivel === 'atencao';
 const QF = { todos: () => true, abaixo: abaixoMeta, play: t => nPlay(t) > 0, pend: t => t.pend > 0,
-  concl: t => t.concl > 0, ativos: t => t.ativo !== false, inst: t => t.inst > 0 };   // concl, ativos e inst: usados pelos cards clicáveis
+  concl: t => t.concl > 0, ativos: t => t.ativo !== false, inst: t => t.inst > 0, prio: t => (t.prioPend || 0) > 0 };   // concl, ativos e inst: usados pelos cards clicáveis
 function segDesenhar() {
   const q = QF[state.q] ? state.q : 'todos';
   document.querySelectorAll('#seg button').forEach(b => {
@@ -671,6 +671,7 @@ function render() {
   { const g = comMeta ? Math.round((s.concl - meta) * 100) / 100 : null; $('kGapTxt').textContent = g == null ? '' : g > 0 ? 'acima da meta' : g < 0 ? 'abaixo da meta' : 'na meta'; }
   segDesenhar();
   tecInfoDesenhar(); outrasDesenhar();
+  if (typeof painelDesenhar === 'function') painelDesenhar(lista, meta, temMeta, diario);   // 5.8: visual novo
 
   desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario);
 

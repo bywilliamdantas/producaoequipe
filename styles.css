@@ -4414,3 +4414,264 @@ html, body { overflow-x: clip }
 .rt-sug span { overflow-wrap: anywhere }
 .rt-agrow { min-width: 0 }
 .rt-os { max-width: 100%; overflow: hidden }
+
+/* ===================================================================
+   5.8 — VISUAL NOVO (painel de operações): azul-marinho profundo, cartões em degradê com gráfico,
+   painel "Técnicos" com status, produtividade e tempo médio. Vale para Produção, Backlog e Roteirizador,
+   no computador e no celular. Esta seção vem por último de propósito.
+   =================================================================== */
+:root:not([data-theme="light"]) {
+  --bg: #040a1c; --surface: #0a1431; --surface2: #0f1d44;
+  --line: rgba(74,118,214,.26); --line-strong: rgba(90,140,240,.42);
+  --muted: #9fb0d6; --accent: #3b82f6; --nv-link: #7fb0ff;
+  --v8-panel: linear-gradient(180deg, rgba(14,28,66,.92), rgba(9,19,48,.92));
+  --v8-head: rgba(20,38,86,.55);
+  --v8-row: rgba(255,255,255,.035);
+  --v8-glow: 0 14px 40px rgba(0,0,0,.45);
+}
+:root[data-theme="light"] {
+  --v8-panel: linear-gradient(180deg, #ffffff, #f7f9fe);
+  --v8-head: #eef3fc;
+  --v8-row: rgba(29,78,216,.04);
+  --v8-glow: 0 10px 28px rgba(15,27,51,.08);
+}
+:root:not([data-theme="light"]) body {
+  background: radial-gradient(1200px 600px at 100% 100%, rgba(37,99,235,.18), transparent 60%), radial-gradient(900px 500px at 0% 0%, rgba(29,78,216,.10), transparent 55%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---------- topo ---------- */
+:root:root:root:root .top h1 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -.02em }
+:root:root:root:root .top .icon-btn { width: 42px; height: 42px; border-radius: 12px; background: transparent; border: 0; color: var(--ink) }
+:root:root:root:root .top .icon-btn:hover { background: color-mix(in srgb, var(--accent) 14%, transparent) }
+.fs-btn { display: none !important }
+@media (min-width: 900px) and (pointer: fine) { body.m-desk:not(.tv) .fs-btn { display: grid !important } }
+:root:root:root:root .top .top-st { font-size: .86rem; color: var(--ink) }
+:root:root:root:root .top .top-st .st-ha { color: var(--muted) }
+
+/* ---------- busca + filtros ---------- */
+:root:root:root:root .tools { gap: 12px; margin-bottom: 18px }
+:root:root:root:root .tools .search, :root:root:root:root .tools .filter-btn {
+  height: 52px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: none
+}
+:root:root:root:root .tools .search input { font-size: 1rem }
+:root:root:root:root .tools .search input::placeholder { color: var(--muted) }
+:root:root:root:root .tools .filter-btn { padding: 0 18px; font-weight: 600; color: var(--ink) }
+:root:root:root:root .tools .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent) }
+
+/* ---------- cards do topo (Produção) ---------- */
+:root:root:root:root body:not(.p-tec) .kpis.k6 { display: none !important }
+.kv5[hidden] { display: none !important }
+:root:root:root:root .kpis.kv5 { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 16px; margin: 0 0 20px; border: 0; background: none; padding: 0; box-shadow: none }
+.kv {
+  --c1: 37,99,235; --c2: 14,42,122; --cl: 96,165,250;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 142px; padding: 16px 18px;
+  border-radius: 14px; border: 1px solid rgba(var(--cl),.55); color: #fff; font: inherit; text-align: left; cursor: pointer;
+  background: linear-gradient(140deg, rgba(var(--c1),.95), rgba(var(--c2),.92)); box-shadow: 0 12px 30px rgba(var(--c2),.45), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: transform .15s, box-shadow .15s
+}
+.kv:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(var(--c2),.55), inset 0 1px 0 rgba(255,255,255,.16) }
+.kv:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+.kv.on { box-shadow: 0 0 0 2px #fff, 0 16px 36px rgba(var(--c2),.55) }
+.kv-azul { --c1: 29,78,216; --c2: 15,32,95; --cl: 96,165,250 }
+.kv-verde { --c1: 5,120,85; --c2: 6,52,48; --cl: 52,211,153 }
+.kv-laranja { --c1: 214,96,14; --c2: 110,42,8; --cl: 251,146,60 }
+.kv-roxo { --c1: 109,40,217; --c2: 52,18,110; --cl: 167,139,250 }
+.kv-ciano { --c1: 8,112,160; --c2: 8,50,84; --cl: 56,189,248 }
+.kv-h { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; font-size: .98rem; font-weight: 600; color: rgba(255,255,255,.95) }
+.kv-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.18) }
+.kv-ic .i { width: 18px; height: 18px; color: #fff }
+.kv-n { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; margin-top: 4px }
+.kv-n b { font-size: clamp(2rem, 2.8vw, 2.6rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #fff }
+.kv-n small { font-size: 1.15rem; font-weight: 700; color: rgba(255,255,255,.85) }
+.kv-t { position: relative; z-index: 1; margin-top: auto; font-size: .86rem; font-weight: 600; color: rgba(255,255,255,.85) }
+.kv-t .up { color: #4ade80 } .kv-t .down { color: #fda4af } .kv-t .neu { color: rgba(255,255,255,.9) }
+.kv .spark { position: absolute; right: 0; bottom: 0; width: 58%; height: 70%; color: rgb(var(--cl)); opacity: .95; pointer-events: none; filter: drop-shadow(0 0 6px rgba(var(--cl),.7)) }
+.kv .spark svg { width: 100%; height: 100% }
+@media (max-width: 1180px) { :root:root:root:root .kpis.kv5 { grid-template-columns: repeat(3, minmax(0,1fr)) } }
+@media (max-width: 700px) {
+  :root:root:root:root .kpis.kv5 { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 14px }
+  :root:root:root:root .kpis.kv5 .kv:last-child { grid-column: 1 / -1 }
+  .kv { min-height: 118px; padding: 12px 14px; gap: 4px }
+  .kv-h { font-size: .84rem; gap: 8px }
+  .kv-ic { width: 26px; height: 26px } .kv-ic .i { width: 15px; height: 15px }
+  .kv-n b { font-size: 1.9rem }
+  .kv-t { font-size: .76rem }
+}
+
+/* ---------- painel Técnicos ---------- */
+.tpanel[hidden] { display: none !important }
+:root:root:root:root body:not(.p-tec) #maisBtn { display: none !important }
+@media screen { :root:root:root:root body:not(.p-tec) section.table[aria-label="Desempenho por técnico"] { display: none !important } }
+@media print { .tpanel, .kpis.kv5 { display: none !important } }
+.tpanel { margin: 0 0 18px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--v8-panel); box-shadow: var(--v8-glow); overflow: hidden }
+.tp-h { display: flex; align-items: center; gap: 14px; padding: 16px 20px }
+.tp-ic { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(140deg, #3b82f6, #1d4ed8); box-shadow: 0 8px 20px rgba(37,99,235,.45) }
+.tp-ic .i { width: 28px; height: 28px; color: #fff }
+.tp-tt { flex: 1; min-width: 0 }
+.tp-tt h2 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink) }
+.tp-tt p { margin: 2px 0 0; font-size: .9rem; color: var(--muted) }
+.tp-tabs { display: flex; gap: 8px; flex: none }
+.tp-tabs button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer }
+.tp-tabs button .i { width: 18px; height: 18px; color: var(--accent) }
+.tp-tabs button.on { background: linear-gradient(140deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(37,99,235,.4) }
+.tp-tabs button.on .i { color: #fff }
+.tp-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.tp-grid { display: grid; grid-template-columns: minmax(220px,2.6fr) minmax(130px,1.3fr) minmax(80px,.9fr) minmax(90px,.9fr) minmax(90px,.9fr) minmax(110px,1.1fr) minmax(110px,1.1fr) minmax(90px,.8fr); align-items: center; column-gap: 10px; padding: 0 20px }
+.tp-head { min-height: 50px; background: var(--v8-head); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+.tp-head[hidden], .tp-rows[hidden], .tp-det[hidden] { display: none !important }
+.tp-head .tp-c { display: flex; justify-content: center; font-size: .9rem; font-weight: 600; color: var(--muted) }
+.tp-head .tp-c-nome { justify-content: flex-start; padding-left: 12px }
+.tp-th { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap }
+.tp-th:hover { color: var(--ink) }
+.tp-th.on { color: #fff; background: color-mix(in srgb, var(--accent) 35%, transparent) }
+:root[data-theme="light"] .tp-th.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.tp-dir { font-style: normal; font-size: .8rem }
+.tp-row { min-height: 72px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s }
+.tp-row:hover { background: var(--v8-row) }
+.tp-row:last-child { border-bottom: 0 }
+.tp-c { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px }
+.tp-c-nome { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 10px 0 10px 12px }
+.tp-av { --h: 215; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: .95rem; font-weight: 800; color: #fff; background: linear-gradient(140deg, hsl(var(--h) 55% 45%), hsl(calc(var(--h) + 30) 60% 30%)); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px hsl(var(--h) 60% 50% / .55) }
+.tp-nb { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px }
+.tp-nm { max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tp-nm:hover { text-decoration: underline }
+.tp-tipo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .84rem; color: var(--muted) }
+.tp-selo { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 99px; font-size: .72rem; font-weight: 700 }
+.tp-selo .i { width: 12px; height: 12px }
+.tp-selo.bad { background: var(--nv-bad-bg); color: var(--nv-bad-fg) }
+.tp-selo.pr { background: color-mix(in srgb, var(--sem-prioridade, #c77dff) 22%, transparent); color: var(--sem-prioridade, #c77dff) }
+.tp-selo.esc { background: var(--nv-info-bg); color: var(--nv-info-fg) }
+.tp-st { --sc: 34,197,94; display: inline-flex; align-items: center; gap: 10px; min-width: 128px; padding: 6px 14px 6px 10px; border-radius: 12px; border: 0; background: rgba(var(--sc),.14); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.tp-st .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: rgb(var(--sc)); box-shadow: 0 0 10px rgba(var(--sc),.7) }
+.tp-st span { display: flex; flex-direction: column; line-height: 1.15; min-width: 0 }
+.tp-st b { font-size: .9rem; font-weight: 700; color: rgb(var(--sc)); white-space: nowrap }
+.tp-st small { font-size: .76rem; color: var(--ink); opacity: .85 }
+.tp-st.ok { --sc: 34,197,94 } .tp-st.warn { --sc: 249,115,22 } .tp-st.bad { --sc: 239,68,68 } .tp-st.info { --sc: 59,130,246 } .tp-st.roxo { --sc: 168,85,247 } .tp-st.cinza { --sc: 148,163,184 }
+:root[data-theme="light"] .tp-st b { filter: brightness(.75) }
+.tp-st:hover { background: rgba(var(--sc),.22) }
+.tp-num { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.35rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums }
+.tp-lk { cursor: pointer; border-radius: 8px; padding: 2px 8px }
+.tp-lk:hover { background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.tp-tend { font-size: .76rem; font-weight: 700; color: var(--muted) }
+.tp-tend.up { color: #22c55e } .tp-tend.down { color: #f87171 }
+.tp-ml { display: none; font-size: .72rem; color: var(--muted) }
+.tp-anel { --rc: 34,197,94; position: relative; display: grid; place-items: center; width: 56px; height: 56px; flex: none }
+.tp-anel svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.tp-anel .tr { fill: none; stroke: rgba(var(--rc),.18); stroke-width: 5 }
+.tp-anel .vl { fill: none; stroke: rgb(var(--rc)); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(var(--rc),.6)) }
+.tp-anel b { position: relative; font-size: .8rem; font-weight: 800; color: var(--ink) }
+.tp-anel.ok { --rc: 34,197,94 } .tp-anel.info { --rc: 59,130,246 } .tp-anel.warn { --rc: 249,115,22 } .tp-anel.bad { --rc: 239,68,68 } .tp-anel.cinza { --rc: 148,163,184 }
+.tp-tm { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; color: var(--ink); white-space: nowrap }
+.tp-tm .i { width: 20px; height: 20px; color: var(--muted) }
+.tp-c-acoes { flex-direction: row; gap: 8px }
+.tp-ac, .tp-go { display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer }
+.tp-ac { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface2) 70%, transparent) }
+.tp-ac .i { width: 18px; height: 18px; color: var(--ink) }
+.tp-go { width: 28px; height: 40px; border-radius: 8px } .tp-go .i { width: 18px; height: 18px }
+.tp-ac:hover, .tp-go:hover { background: color-mix(in srgb, var(--accent) 18%, transparent) }
+.tp-ac:focus-visible, .tp-go:focus-visible, .tp-lk:focus-visible, .tp-st:focus-visible, .tp-nm:focus-visible, .tp-th:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.tp-eq { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 20px; border: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.tp-eq .i { width: 18px; height: 18px; color: var(--accent); transition: transform .15s }
+.tp-eq.fechado .i { transform: rotate(-90deg) }
+.tp-eq b { font-size: .98rem } .tp-eq span { margin-left: auto; font-size: .84rem; color: var(--muted) }
+.tp-vazio { padding: 28px 20px; text-align: center; color: var(--muted) }
+.tp-det { padding: 4px 16px 16px; border-top: 1px solid var(--line) }
+.tp-det .details { display: block !important; margin: 0; border: 0; background: none; box-shadow: none; padding: 0 }
+/* ranking */
+.tp-rk { display: grid; grid-template-columns: 64px 46px minmax(0,1fr) auto 56px; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid var(--line); cursor: pointer }
+.tp-rk:hover { background: var(--v8-row) }
+.tp-rk:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.tp-pos { display: flex; align-items: center; gap: 4px; font-size: 1.05rem; color: var(--muted) }
+.tp-pos .i { width: 20px; height: 20px }
+.tp-rk.top1 .tp-pos { color: #facc15 } .tp-rk.top2 .tp-pos { color: #cbd5e1 } .tp-rk.top3 .tp-pos { color: #f59e0b }
+.tp-bar { display: block; width: 100%; max-width: 360px; height: 6px; margin-top: 4px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 16%, transparent); overflow: hidden }
+.tp-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #22d3ee) }
+.tp-rkv { display: flex; flex-direction: column; align-items: flex-end }
+.tp-rkv b { font-size: 1.35rem; font-weight: 800 } .tp-rkv small { font-size: .74rem; color: var(--muted) }
+
+/* painel no celular e em telas estreitas: cada técnico vira um cartão */
+@media (max-width: 1080px) {
+  .tp-h { flex-wrap: wrap; padding: 14px }
+  .tp-tabs { width: 100%; }
+  .tp-tabs button { flex: 1; justify-content: center; padding: 0 8px }
+  .tp-head { display: none !important }
+  .tp-grid.tp-row { grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-areas: "nome nome nome st" "os co ab pr" "tm tm ac ac"; row-gap: 10px; padding: 14px; margin: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface2) 45%, transparent) }
+  .tp-row:last-child { border-bottom: 1px solid var(--line) }
+  .tp-c-nome { grid-area: nome; padding: 0 } .tp-c-play { grid-area: st; align-items: flex-end }
+  .tp-c-oshoje { grid-area: os } .tp-c-concl { grid-area: co } .tp-c-agenda { grid-area: ab } .tp-c-prod { grid-area: pr }
+  .tp-c-tm { grid-area: tm; flex-direction: row; justify-content: flex-start; gap: 6px } .tp-c-acoes { grid-area: ac; justify-content: flex-end }
+  .tp-ml { display: block }
+  .tp-c-tm .tp-ml { display: none }
+  .tp-st { min-width: 0; padding: 5px 10px 5px 8px; gap: 7px } .tp-st .dot { width: 12px; height: 12px } .tp-st b { font-size: .8rem }
+  .tp-av { width: 40px; height: 40px; font-size: .85rem }
+  .tp-nm { font-size: .98rem; white-space: normal }
+  .tp-anel { width: 50px; height: 50px }
+  .tp-eq { padding: 12px 14px } .tp-eq span { font-size: .76rem }
+  .tp-rk { grid-template-columns: 44px 40px minmax(0,1fr) auto 50px; gap: 10px; padding: 12px 14px }
+  .tp-rk .tp-av { width: 40px; height: 40px }
+}
+@media (max-width: 420px) {
+  .tp-tt h2 { font-size: 1.25rem } .tp-ic { width: 42px; height: 42px } .tp-ic .i { width: 22px; height: 22px }
+  .tp-tabs button span { font-size: .82rem } .tp-tabs button { gap: 5px; height: 38px }
+  .tp-grid.tp-row { margin: 8px; padding: 12px; column-gap: 6px }
+  .tp-num { font-size: 1.2rem }
+}
+
+/* ---------- menu lateral (computador) ---------- */
+body.m-desk:not(.sem-login):not(.tv) .side {
+  top: 12px; bottom: 12px; right: 12px; width: 236px; border-radius: 18px; border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(10,22,56,.96), rgba(6,14,38,.98)); box-shadow: -10px 0 40px rgba(0,0,0,.35)
+}
+:root[data-theme="light"] body.m-desk:not(.sem-login):not(.tv) .side { background: #ffffff; box-shadow: -6px 0 24px rgba(15,27,51,.08) }
+body.m-desk:not(.sem-login):not(.tv):not(.sd-off) { padding-right: 260px }
+body.m-desk:not(.sem-login):not(.tv) .sd-tog { right: 248px }
+body.m-desk.sd-off:not(.sem-login):not(.tv) .sd-tog { right: 0 }
+body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(100% + 16px)) }
+:root:root:root:root .sd-brand { padding-bottom: 22px; margin-bottom: 10px; border-bottom: 1px solid var(--line) }
+:root:root:root:root .sd-nav button { min-height: 46px; border-radius: 12px; font-size: 1rem; font-weight: 500 }
+:root:root:root:root .sd-nav button[data-sd][aria-current="page"] {
+  background: linear-gradient(140deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,.4)
+}
+:root:root:root:root .sd-nav button[data-sd][aria-current="page"] .i { color: #fff }
+
+/* ---------- Backlog e Roteirizador: mesmos cartões em degradê ---------- */
+:root:root:root:root .kpis.bk { gap: 14px }
+:root:root:root:root .kpis.bk .kpi {
+  border: 1px solid rgba(var(--k),.6); border-radius: 14px; color: #fff;
+  background: linear-gradient(140deg, rgba(var(--k),.85), rgba(var(--k),.28) 70%, rgba(4,10,28,.6)), #0a1431;
+  box-shadow: 0 12px 28px rgba(var(--k),.22), inset 0 1px 0 rgba(255,255,255,.1)
+}
+:root:root:root:root .kpis.bk .kpi b, :root:root:root:root .kpis.bk .kpi span { color: #fff; opacity: 1 }
+:root:root:root:root .kpis.bk .kpi > .i:first-child { background: rgba(255,255,255,.2); box-shadow: none; color: #fff }
+:root:root:root:root .kpis.bk .kpi .spark { color: #fff; opacity: .55 }
+:root:root:root:root .kpis.bk .kpi[aria-pressed="true"], :root:root:root:root .kpis.bk .kpi.on { outline: 0; box-shadow: 0 0 0 2px #fff, 0 12px 28px rgba(var(--k),.3) }
+:root[data-theme="light"]:root:root:root .kpis.bk .kpi { background: linear-gradient(140deg, rgba(var(--k),.95), rgba(var(--k),.7)); }
+/* seções (Backlog e Roteirizador) com o mesmo painel */
+:root:root:root:root .bsec, :root:root:root:root .rt-grp { border: 1px solid var(--line-strong); border-radius: 16px; background: var(--v8-panel); box-shadow: var(--v8-glow) }
+:root:root:root:root .bsec h2 { gap: 12px; font-size: 1.12rem; font-weight: 800; color: var(--ink) }
+:root:root:root:root .bsec h2 > .i:first-child { width: 36px; height: 36px; padding: 8px; border-radius: 10px; color: #fff; background: linear-gradient(140deg, #3b82f6, #1d4ed8); box-shadow: 0 6px 14px rgba(37,99,235,.35) }
+/* abas e chips (empresas, seções do Roteirizador) no estilo das abas do painel */
+:root:root:root:root .chp { border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); font-weight: 600 }
+:root:root:root:root .chp.on { background: linear-gradient(140deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(37,99,235,.35) }
+/* cartões de empresa do Backlog */
+:root:root:root:root .ecard { border-radius: 16px; border: 1px solid var(--line-strong); box-shadow: var(--v8-glow) }
+/* painel "Demais informações" e cards do técnico no mesmo acabamento */
+:root:root:root:root .tinfo { background: var(--v8-panel); border-color: var(--line-strong); box-shadow: var(--v8-glow) }
+
+/* ajustes 5.8: nomes em até 2 linhas; título dos cards numa linha só */
+.tp-nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2 }
+.kv-h { white-space: nowrap; min-width: 0; max-width: 100% } .kv-tt { overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 1500px) and (min-width: 701px) { .kv-h { font-size: .9rem } .kv-n b { font-size: 2.1rem } }
+.tp-tabs button { white-space: nowrap }
+@media (max-width: 1080px) { .tp-tabs button { font-size: .84rem; gap: 6px } .tp-tabs button .i { width: 16px; height: 16px } .tp-anel b { font-size: .7rem } .tp-tt p { font-size: .84rem } }
+/* Backlog / Roteirizador: cartão igual aos da Produção (ícone + nome em cima, número grande embaixo) */
+@media (min-width: 601px) {
+  :root:root:root:root body .kpis.bk .kpi { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto 1fr; grid-template-areas: "ic lb" "num num"; align-content: start; align-items: center; column-gap: 10px; row-gap: 8px; min-height: 118px; padding: 14px 16px; text-align: left }
+  :root:root:root:root body .kpis.bk .kpi > .i:first-child { grid-area: ic; grid-row: auto; width: 32px; height: 32px; padding: 7px; border-radius: 9px }
+  :root:root:root:root body .kpis.bk .kpi > span { grid-area: lb; margin: 0; font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  :root:root:root:root body .kpis.bk .kpi > b { grid-area: num; align-self: end; font-size: clamp(1.8rem, 2.4vw, 2.4rem); line-height: 1; margin: 0 }
+  :root:root:root:root body .kpis.bk .kpi > small { grid-column: 1 / -1 }
+}
+:root:root:root:root .kpis.bk .kpi .kbg { display: none }
+@media (min-width: 601px) { :root:root:root:root body .kpis.bk .kpi > span { white-space: normal; overflow: visible; line-height: 1.2; overflow-wrap: anywhere } }
