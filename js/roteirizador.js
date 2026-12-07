@@ -187,14 +187,8 @@ function rtRender() {
 }
 function rtModo() {
   const m = $('rModo'), d = rt.dados; if (!d) return;
-  const ms = d.abertosAtualizadoMs, idade = ms ? (Date.now() - Number(ms)) / 60000 : null;
-  m.innerHTML = ''; m.className = 'modo hoje' + (idade == null || isNaN(idade) ? '' : idade <= 30 ? '' : idade <= 60 ? ' sync-warn' : ' sync-bad');
-  m.appendChild(el('span', 'dot'));
-  const mi = el('span', 'mi'); mi.innerHTML = ic('route'); m.appendChild(mi);
-  const t = el('div', 'mt'); t.appendChild(el('b', '', 'OS em aberto sem técnico'));
-  const up = el('span', 'up'); up.appendChild(document.createTextNode('Base atualizada em ')); up.appendChild(el('em', '', fmtStamp(ms) || d.atualizado || '--')); t.appendChild(up);
-  m.appendChild(t);
-  if (!d.escalaOk) { const s = el('span', 'live'); s.textContent = 'Sem escala de hoje'; s.title = 'A aba Escala não tem o dia de hoje: todos contam como disponíveis'; m.appendChild(s); }
+  // 5.6: card "OS em aberto sem técnico" removido; a hora fica no "Atualizado em" do topo
+  m.innerHTML = ''; m.className = 'modo'; return;
 }
 
 /* --- aba A agendar --- */
