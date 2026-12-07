@@ -46,7 +46,10 @@ const KPI_PROD = [
   ['inst', () => $('kInst').closest('.kpi'), 'Instalações', 'técnicos com instalações'],
   ['play', () => $('kPlay').closest('.kpi'), 'Play', 'técnicos em play']
 ];
-function kpiProdAcao(q) { state.q = state.q === q ? 'todos' : q; render(); }
+function kpiProdAcao(q) {
+  if (ehTec()) { tecKpiAbrir(q); return; }          // 5.7: técnico: cada card abre as OS daquele número
+  state.q = state.q === q ? 'todos' : q; render();
+}
 KPI_PROD.forEach(([q, get]) => {
   const k = get(); if (!k) return;
   k.classList.add('clk'); k.setAttribute('role', 'button'); k.tabIndex = 0;
@@ -56,6 +59,11 @@ KPI_PROD.forEach(([q, get]) => {
 function kpiProdDesenhar(q) {
   KPI_PROD.forEach(([k, get, lb, desc]) => {
     const c = get(); if (!c) return;
+    if (ehTec()) {                                  // 5.7: no técnico o card não filtra, abre o detalhe
+      const v = (c.querySelector('b') || {}).textContent || '', tx = TEC_KPI_TXT[k] || 'Ver detalhes';
+      c.setAttribute('aria-pressed', 'false'); c.title = tx; c.setAttribute('aria-label', lb + ': ' + v + '. ' + tx);
+      return;
+    }
     const on = q === k, v = (c.querySelector('b') || {}).textContent || '';
     c.setAttribute('aria-pressed', String(on));
     c.title = on ? 'Voltar a todos os técnicos' : 'Ver só os ' + desc;
@@ -343,6 +351,112 @@ function abrirCaixa(t, opener) {
 }
 $('pFechar').onclick = () => $('dlgPlay').close();
 
+/* ===== 5.7: tela do técnico — cards e "Demais informações" clicáveis =====
+   Cada número abre as OS dele no mesmo diálogo do Play / Concluídos. */
+const TEC_KPI_TXT = { concl: 'Ver as OS concluídas', abaixo: 'Ver metas e desempenho', pend: 'Ver as pendências concluídas', inst: 'Ver as instalações concluídas', play: 'Ver as OS em play' };
+const tecAtual = () => (state.dados && state.dados.tecnicos && state.dados.tecnicos[0]) || null;
+function tecKpiAbrir(q) {
+  const t = tecAtual(); if (!t) return;
+  const card = (KPI_PROD.find(x => x[0] === q) || [])[1];
+  const op = card ? card() : null;
+  if (q === 'concl') abrirConcluidos(t, op);
+  else if (q === 'abaixo') abrirTecnico(t, op);
+  else if (q === 'play') abrirPlay(t);
+  else if (q === 'pend' || q === 'inst') abrirListaTec(t, q, op);
+}
+const ehRemarc = x => semAcento(x && x.status).indexOf('remarc') >= 0;
+const catConcl = x => x.cat || (semAcento(x.tipo).indexOf('instala') >= 0 ? 'inst' : 'pend');   // Code.gs antigo: sem o campo cat
+const LISTA_TEC = {
+  pend: { tit: 'Pendências', fonte: 'concl', f: x => catConcl(x) === 'pend', n: t => t.pend, ic: 'check', vz: 'Nenhuma pendência concluída', vzp: 'Nenhuma OS de pendência concluída no período.' },
+  inst: { tit: 'Instalações', fonte: 'concl', f: x => catConcl(x) === 'inst', n: t => t.inst, ic: 'bars', vz: 'Nenhuma instalação concluída', vzp: 'Nenhuma OS de instalação concluída no período.' },
+  reabInst: { tit: 'Reabertura Instalações', fonte: 'reab', f: x => x.cat === 'reabInst', n: t => t.reabInst, ic: 'warn', vz: 'Nenhuma reabertura de instalação', vzp: 'Nenhuma instalação reaberta no período.' },
+  reabPend: { tit: 'Reabertura Pendências', fonte: 'reab', f: x => x.cat === 'reabPend', n: t => t.reabPend, ic: 'warn', vz: 'Nenhuma reabertura de pendência', vzp: 'Nenhuma pendência reaberta no período.' },
+  prio: { tit: 'Prioridades', fonte: 'aberta', f: x => !!x.prio, n: t => t.prioPend, ic: 'star', vz: 'Nenhuma prioridade na sua agenda', vzp: 'Nenhuma OS prioritária está no seu nome agora.' },
+  remarc: { tit: 'Remarcações', fonte: 'aberta', f: ehRemarc, n: t => t.remarc, ic: 'redo', vz: 'Nenhuma remarcação', vzp: 'Nenhuma OS agendada com você está com status Remarcação.' }
+};
+function abrirListaTec(t, tipo, opener) {
+  const cf = LISTA_TEC[tipo]; if (!cf) return;
+  barraEnc($('dlgPlay'), null);
+  const box = $('pLista'); box.innerHTML = '';
+  $('pNome').textContent = tc(t.nome);
+  const desenhar = l => {
+    box.innerHTML = '';
+    const nPr = l.filter(x => x.prio).length;
+    $('pSub').textContent = cf.tit + ': ' + l.length + (tipo !== 'prio' && nPr ? ' · Prioridades: ' + nPr : '');
+    if (cf.fonte === 'aberta') barraEnc($('dlgPlay'), l.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: l.map(p => osObjPlay(p, t)) }], titulo: cf.tit }) : null);
+    if (!l.length) {
+      const v = el('div', 'pvazio'); v.innerHTML = ic(cf.ic);
+      v.appendChild(el('b', '', cf.vz)); v.appendChild(el('p', '', cf.vzp)); box.appendChild(v); return;
+    }
+    l.forEach(p => box.appendChild(cf.fonte === 'concl' ? cartaoOS(p, 'Concluído', 'cc') : cf.fonte === 'reab' ? cartaoOS(p, 'Reaberta', 'rb') : p._play ? cartaoOS(p, 'Em execução') : cartaoOS(p, 'Agendado', 'ag')));
+  };
+  abrirDlg($('dlgPlay'), opener);
+  const n = cf.n(t);
+  if (n === 0) { desenhar([]); return; }
+  $('pSub').textContent = cf.tit + ': carregando...';
+  comCarregando(box, async ativo => {
+    let l;
+    if (cf.fonte === 'aberta') {
+      const pl = t.play === 'play' ? await detalheLista(t, 'play') : [];
+      const ag = (t.agenda || 0) > 0 || t.play === 'parado' ? await detalheLista(t, 'agenda') : [];
+      l = pl.map(p => Object.assign({ _play: 1 }, p)).concat(ag);
+    } else l = await detalheLista(t, cf.fonte);
+    if (ativo()) desenhar(l.filter(cf.f));
+  });
+}
+// painel "Demais informações" (só no técnico): Em Caixa, Prioridades, Remarcações · Reabertura Instalações, Reabertura Pendências
+const TINFO_K = 'dp_tinfo_fechado';
+function tecInfoDesenhar() {
+  const box = $('tecInfo'); if (!box) return;
+  const t = ehTec() ? tecAtual() : null;
+  box.hidden = !t; box.innerHTML = ''; if (!t) return;
+  const d = state.dados || {};
+  let fechado = false; try { fechado = localStorage.getItem(TINFO_K) === '1'; } catch (_) {}
+  box.classList.toggle('fechado', fechado);
+  const h = el('button', 'ti-h'); h.type = 'button'; h.setAttribute('aria-expanded', String(!fechado)); h.setAttribute('aria-controls', 'tecInfoCorpo');
+  h.innerHTML = ic('info'); h.appendChild(el('span', '', 'Demais informações')); h.insertAdjacentHTML('beforeend', ic('down'));
+  h.onclick = () => { try { localStorage.setItem(TINFO_K, fechado ? '0' : '1'); } catch (_) {} tecInfoDesenhar(); };
+  box.appendChild(h);
+  const corpo = el('div', 'ti-corpo'); corpo.id = 'tecInfoCorpo'; corpo.hidden = fechado; box.appendChild(corpo);
+  const semAg = t.play === 'na';
+  const item = (cls, k, icone, rot, v, acao) => {
+    const b = el('button', 'ti-it ' + cls); b.type = 'button'; b.dataset.k = k;
+    const vv = v == null ? '–' : String(v);
+    b.innerHTML = ic(icone); b.appendChild(el('span', 'ti-l', rot)); b.appendChild(el('b', 'ti-v', vv));
+    b.title = 'Ver ' + rot.toLowerCase(); b.setAttribute('aria-label', rot + ': ' + vv + '. Ver as OS');
+    if (v == null) { b.disabled = true; b.title = 'Sem dados'; } else b.onclick = () => acao(b);
+    return b;
+  };
+  const top = el('div', 'ti-top');
+  top.appendChild(item('cx', 'caixa', 'cal', 'Em Caixa', semAg ? null : (t.agenda || 0), b => abrirCaixa(t, b)));
+  top.appendChild(item('pr', 'prio', 'star', 'Prioridades', d.prioOk === false || semAg ? null : (t.prioPend || 0), b => abrirListaTec(t, 'prio', b)));
+  top.appendChild(item('rm', 'remarc', 'redo', 'Remarcações', semAg || t.remarc === undefined ? null : t.remarc, b => abrirListaTec(t, 'remarc', b)));
+  corpo.appendChild(top);
+  const bot = el('div', 'ti-bot');
+  bot.appendChild(item('ri', 'reabInst', 'warn', 'Reabertura Instalações', t.reabInst || 0, b => abrirListaTec(t, 'reabInst', b)));
+  bot.appendChild(item('rp', 'reabPend', 'warn', 'Reabertura Pendências', t.reabPend || 0, b => abrirListaTec(t, 'reabPend', b)));
+  corpo.appendChild(bot);
+}
+
+/* ===== 5.7: supervisor pode ver a produção das outras equipes (opção no menu) ===== */
+function outrasDesenhar() {
+  const mi = $('outrasMi'); if (!mi) return;
+  const sup = papel() === 'supervisor', on = sup && !!state.outras;
+  mi.hidden = !sup;
+  mi.setAttribute('aria-checked', String(on)); mi.classList.toggle('on', on);
+  const d = state.dados || {};
+  mi.querySelector('small').textContent = !on ? 'Só a minha equipe' : !state.sups.length ? 'Todas as equipes · escolha em Filtros' : supResumo(state.sups, d.supervisores) + ' · escolha em Filtros';
+  mi.title = on ? 'Mostrando outras equipes. Toque para voltar só à sua equipe.' : 'Ver a produção das outras equipes';
+}
+$('outrasMi').addEventListener('click', e => {
+  e.stopPropagation();
+  if (papel() !== 'supervisor') return;
+  state.outras = !state.outras; store.set(outrasKey(), state.outras);
+  state.sups = state.outras ? [] : supsPadrao(); store.set(supKey(), state.sups);   // liga: todas as equipes (refina em Filtros > Equipes); desliga: volta à sua
+  outrasDesenhar();
+  carregar();
+});
+
 /* ----- filtro de escala / extra (aba Escala) ----- */
 const DIA_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const rotEsc = iso => { const [y, m, d] = iso.split('-').map(Number); return DIA_SEM[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + pad2(d) + '/' + pad2(m); };
@@ -556,6 +670,7 @@ function render() {
   $('kFalta').textContent = pct == null ? '' : s.concl >= meta ? 'meta atingida' : 'faltam ' + fmtN(Math.round((meta - s.concl) * 100) / 100);
   { const g = comMeta ? Math.round((s.concl - meta) * 100) / 100 : null; $('kGapTxt').textContent = g == null ? '' : g > 0 ? 'acima da meta' : g < 0 ? 'abaixo da meta' : 'na meta'; }
   segDesenhar();
+  tecInfoDesenhar(); outrasDesenhar();
 
   desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario);
 

@@ -2,6 +2,13 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 5.7 (07/12/2026): técnico com "Demais informações", supervisor vê outras equipes, celular sem botão Atualizar
+**Celular**: saiu o botão Atualizar; puxar a tela para baixo atualiza a tela aberta (e deixa as outras marcadas para atualizar ao abrir; o Backlog atualiza junto por causa do sino). Ao puxar, o zoom volta ao tamanho normal. Corrigido o zoom que ficava "torto" (tela menor que o celular): nada mais passa da largura da tela (o cartão de OS do Roteirizador empurrava a página) e, ao soltar o zoom perto de 100%, a tela encaixa de volta.
+**Supervisor**: nova opção **Ver outras equipes** no menu ☰ da Produção (e no menu lateral, em Exibição). Ligada, mostra todas as equipes e libera Filtros > Equipes para escolher; desligada, volta só à equipe dele. Vale só para a Produção. O servidor só aceita outras equipes com a opção ligada (`outras=1`).
+**Técnico (Produção)**: a tabela deu lugar ao painel **Demais informações** (recolhível): Em Caixa, Prioridades e Remarcações; embaixo Reabertura Instalações e Reabertura Pendências. Tudo clicável: Concluídos, Gap (metas e desempenho), Pendências, Instalações e Play nos cards; e cada número do painel abre as OS daquele número.
+**Servidor**: `remarc` (OS agendadas com o técnico com status Remarcação), lista de reaberturas (`detalhe` com `lista=reab`), categoria `cat` nas OS concluídas, `escopoProducao` (supervisor com `outras=1`). **É preciso colar o `gs/Producao.gs` novo (e o `gs/Config.gs`) e publicar nova versão da implantação.**
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/api.js`, `js/util.js`, `js/filtros.js`, `js/barra.js`, `js/producao.js`, `js/navegacao.js`, `js/visual.js`, `gs/Producao.gs`, `gs/Config.gs`, `testes-locais/v57.js`, `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 5.6 (07/12/2026): telas mais limpas e pasta gs/
 **Backlog**: ao tocar em Concluídos não aparece mais a faixa "OS concluídas hoje / Atualizado em / há X min" (a barra "Voltar às abertas" continua).
 **Produção**: saíram as abas Todos / Abaixo da meta / Em play / Pendências; os cards continuam filtrando.

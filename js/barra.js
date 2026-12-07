@@ -5,7 +5,7 @@ $('bRef').onclick = () => carregarBacklog();
 
 /* ----- barra inferior no celular (Etapa 19) ----- */
 function filtrosAtivos() {                              // quantos filtros da Produção estão fora do padrão
-  return (state.periodo !== 'hoje' ? 1 : 0) + (state.ordem !== 'sup' ? 1 : 0) + (state.escala ? 1 : 0) + (papel() === 'coordenador' && state.sups.length ? 1 : 0);
+  return (state.periodo !== 'hoje' ? 1 : 0) + (state.ordem !== 'sup' ? 1 : 0) + (state.escala ? 1 : 0) + (veOutras() && !mesmoSet(state.sups, supsPadrao()) ? 1 : 0);
 }
 const blEquipesAtivas = () => Array.isArray(bl.f.sup) ? bl.f.sup.length : (bl.f.sup ? 1 : 0);
 function bnavAtualizar() {

@@ -40,6 +40,32 @@ document.addEventListener('visibilitychange', () => {
   else if (state.ultimaCarga && Date.now() - state.ultimaCarga > 20000) carregar();
 });
 
+/* ----- 5.7: zoom de volta ao normal (celular) -----
+   Trava o zoom por um instante (maximum-scale=1) e solta de novo: o navegador volta à escala 1 e o usuário continua podendo ampliar. */
+function zoomNormal() {
+  const vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+  if (!m || (vv && Math.abs(vv.scale - 1) < 0.01 && Math.abs(vv.offsetLeft) < 1)) return;
+  const orig = 'width=device-width, initial-scale=1, viewport-fit=cover';
+  m.setAttribute('content', orig + ', maximum-scale=1');
+  setTimeout(() => { m.setAttribute('content', orig); window.scrollTo(0, window.scrollY); }, 350);
+}
+// puxar para atualizar: atualiza a tela aberta agora e marca as outras para recarregar ao abrir (o Backlog também, por causa do sino)
+function atualizarTudo() {
+  zoomNormal();
+  if (emRot()) rtCarregar(); else if (emBacklog()) carregarBacklog(); else carregar();
+  if (!emRot() && rt.dados) rt.ultima = 0;
+  if (emRot() || !emBacklog()) { if (bl.dados) carregarBacklog(); else bl.ultima = 0; }
+  if (emBacklog() || emRot()) state.ultimaCarga = 0;
+}
+// zoom com os dedos e soltou perto do normal: encaixa de volta em 100% (evita a tela "torta", menor que a largura do celular)
+if (window.visualViewport) {
+  let tz = null;
+  window.visualViewport.addEventListener('resize', () => {
+    clearTimeout(tz);
+    tz = setTimeout(() => { const s = window.visualViewport.scale; if (s < 1.08 && Math.abs(s - 1) > 0.01) zoomNormal(); }, 400);
+  });
+}
+
 /* ----- puxar para atualizar (celular, só com a página no topo) ----- */
 (function () {
   const ptr = $('ptr'), toque = window.matchMedia('(pointer: coarse)');
@@ -63,6 +89,6 @@ document.addEventListener('visibilitychange', () => {
   window.addEventListener('touchend', () => {
     const vai = y0 != null && dy > 70;
     y0 = null; dy = 0; esconder();
-    if (vai) { if (emRot()) rtCarregar(); else if (emBacklog()) carregarBacklog(); else carregar(); }
+    if (vai) atualizarTudo();
   }, { passive: true });
 })();

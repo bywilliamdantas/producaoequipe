@@ -4365,3 +4365,52 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .sd-tog { right: 0 }
 body.m-desk.sd-off .sd-tog .i { transform: rotate(180deg) }
 @media (prefers-reduced-motion: reduce) { body.m-desk .side, body.m-desk, .sd-tog, .sd-tog .i { transition: none !important } }
 :root:root:root body .rt-kpis.rt-k6 .kpi > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2 }
+
+/* ===== 5.7: tela do técnico: "Demais informações" no lugar da tabela; tudo clicável ===== */
+:root:root:root body.p-tec section.table[aria-label="Desempenho por técnico"] { display: none !important }
+.tinfo { margin: 0 0 14px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--surface); overflow: hidden }
+.tinfo[hidden] { display: none !important }
+.ti-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600; text-align: left; cursor: pointer }
+.ti-h > .i:first-child { width: 24px; height: 24px; flex: none; color: var(--accent) }
+.ti-h span { flex: 1; min-width: 0 }
+.ti-h > .i:last-child { width: 20px; height: 20px; flex: none; color: var(--muted); transform: rotate(180deg); transition: transform .2s }
+.tinfo.fechado .ti-h > .i:last-child { transform: none }
+.ti-h:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 18px }
+.ti-corpo { padding: 2px 14px 14px }
+.ti-corpo[hidden] { display: none }
+.ti-top, .ti-bot { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) }
+.ti-bot { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-strong) }
+.ti-it { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-width: 0; padding: 6px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: center; cursor: pointer; position: relative }
+.ti-top .ti-it + .ti-it::before, .ti-bot .ti-it + .ti-it::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line-strong) }
+.ti-it > .i { width: 24px; height: 24px; flex: none }
+.ti-it .ti-l { font-size: .84rem; font-weight: 500; color: var(--muted); line-height: 1.2; overflow-wrap: anywhere }
+.ti-it .ti-v { display: block; min-width: 0; width: 100%; max-width: 120px; padding: 6px 4px; border-radius: 10px; background: var(--surface2); font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums }
+.ti-bot .ti-it { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "ic lb" "v v"; align-items: center; column-gap: 6px; row-gap: 4px; justify-items: center }
+.ti-bot .ti-it > .i { grid-area: ic; width: 20px; height: 20px; justify-self: end }
+.ti-bot .ti-it .ti-l { grid-area: lb; justify-self: start; text-align: left }
+.ti-bot .ti-it .ti-v { grid-area: v; background: transparent; padding: 0; font-size: 1.45rem }
+.ti-it:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 8%, transparent) }
+.ti-it:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.ti-it:disabled { cursor: default; opacity: .6 }
+.ti-it.cx > .i { color: var(--ic-inst) }
+.ti-it.pr > .i { color: var(--sem-prioridade, #c77dff) }
+.ti-it.rm > .i { color: var(--sem-atencao, #ffb020) }
+.ti-it.ri > .i { color: var(--ic-reab-i) }
+.ti-it.rp > .i { color: var(--ic-reab-p) }
+@media (min-width: 900px) { .ti-it .ti-v { max-width: 160px } }
+/* cartão de OS reaberta (lista de reaberturas) */
+.pcard.rb { border-color: var(--bad-line, var(--line-strong)) }
+.pcard.rb .live { color: var(--ic-reab-i) }
+.pcard.rb .live i { background: var(--ic-reab-i); box-shadow: none }
+/* "Ver outras equipes" (supervisor) */
+.outras-tg.on .nt-sw { background: var(--accent) }
+.outras-tg.on .nt-sw::after { transform: translateX(16px) }
+
+/* ===== 5.7: celular: sem o botão Atualizar (puxe a tela para baixo) e sem rolagem lateral que estraga o zoom ===== */
+@media (pointer: coarse) { body.m-mob .top .ref-top { display: none !important } }
+html, body { overflow-x: clip }
+.rt-ag { grid-template-columns: minmax(0,1fr) }
+.rt-ag > * { min-width: 0 }
+.rt-sug span { overflow-wrap: anywhere }
+.rt-agrow { min-width: 0 }
+.rt-os { max-width: 100%; overflow: hidden }

@@ -200,7 +200,7 @@ function fSeg(box, attr, val) {
   box.querySelectorAll('button').forEach(b => { const on = b.dataset[attr] === val; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!val && b === box.firstElementChild) ? 0 : -1; });
 }
 function fSync() {
-  const tec = ehTec(), coord = papel() === 'coordenador', ld = escDatas();
+  const tec = ehTec(), coord = veOutras(), ld = escDatas();
   const esc = $('fEsc').value, emEsc = !!esc;
   // 1. Período
   const m = fPerModo(); fSeg($('fPerSeg'), 'p', emEsc ? '' : m);   // na escala nenhum período fica marcado
@@ -299,7 +299,7 @@ $('fLimpar').onclick = () => {
   fModo = 'hoje'; fSync();
 };
 $('fForm').addEventListener('submit', () => {
-  const sig = () => state.periodo + state.ini + state.fim + state.escala + (state.periodo === 'cal' ? JSON.stringify(state.cal) : '') + (papel() === 'coordenador' ? state.sups.join(',') : '');
+  const sig = () => state.periodo + state.ini + state.fim + state.escala + (state.periodo === 'cal' ? JSON.stringify(state.cal) : '') + (veOutras() ? state.sups.join(',') : '');
   const antes = sig(), perAntes = state.periodo, escAntes = state.escala;
   state.periodo = $('fPeriodo').value;
   state.ini = $('fIni').value; state.fim = $('fFim').value;
@@ -311,7 +311,7 @@ $('fForm').addEventListener('submit', () => {
   if (esc && !(esc === escAntes && state.periodo !== perAntes)) {
     state.escala = esc; state.periodo = esc === dataHoje() ? 'hoje' : 'cal'; state.cal = { dias: esc === dataHoje() ? [] : [esc], meses: [] }; state.ini = state.fim = '';
   } else state.escala = '';
-  if (papel() === 'coordenador') { state.sups = Array.from(fSupSel); store.set(supKey(), state.sups); }
+  if (veOutras()) { state.sups = Array.from(fSupSel); store.set(supKey(), state.sups); }
   if (state.ordem !== $('fOrd').value) state.dir = '';
   state.ordem = $('fOrd').value;
   salvarFiltros();

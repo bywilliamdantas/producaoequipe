@@ -3,7 +3,8 @@ function qPeriodo(q) {
   q.set('periodo', state.periodo);
   if (state.periodo === 'custom' && state.ini && state.fim) { q.set('ini', state.ini); q.set('fim', state.fim); }
   if (state.escala) q.set('escala', state.escala);                 // filtro de escala / extra (data aaaa-mm-dd)
-  if (papel() === 'coordenador' && state.sups.length) q.set('sups', state.sups.join('|'));   // equipes pedidas (o servidor valida contra o escopo)
+  if (veOutras() && state.sups.length) q.set('sups', state.sups.join('|'));   // equipes pedidas (o servidor valida contra o escopo)
+  if (papel() === 'supervisor' && state.outras) q.set('outras', '1');           // 5.7: supervisor vendo as outras equipes (só Produção)
   if (state.periodo === 'cal') { q.set('dias', state.cal.dias.join(',')); q.set('meses', state.cal.meses.join(',')); }
   return q;
 }
@@ -42,7 +43,7 @@ async function comCarregando(box, fn) {
   }
 }
 // lista de OS de um técnico: usa a que já veio (Code.gs antigo) ou busca no servidor (lista = concl | play | agenda)
-const CAMPO_LISTA = { concl: 'conclItens', play: 'playItens', agenda: 'agendaItens' };
+const CAMPO_LISTA = { concl: 'conclItens', play: 'playItens', agenda: 'agendaItens', reab: 'reabItens' };
 async function detalheLista(t, lista) {
   const campo = CAMPO_LISTA[lista];
   if (Array.isArray(t[campo])) return t[campo];
@@ -58,7 +59,7 @@ const nPlay = t => t.playN != null ? t.playN : (t.playItens || []).length;
 const LC = 'dp_c1:';
 const hash36 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const lcUser = () => nk(state.cred ? state.cred.login : '');
-const lcSig = () => hash36(JSON.stringify([state.periodo, state.ini, state.fim, state.cal, state.escala, papel() === 'coordenador' ? state.sups : []]));
+const lcSig = () => hash36(JSON.stringify([state.periodo, state.ini, state.fim, state.cal, state.escala, veOutras() ? state.sups : [], veOutras() && papel() === 'supervisor' ? 1 : 0]));
 const lcKeyProd = () => LC + lcUser() + ':prod:' + lcSig();
 const lcKeyBlk = () => LC + lcUser() + ':blk:' + hash36(JSON.stringify(bl.f.sup || []));
 function lcLer(k, ehProducao) {

@@ -261,10 +261,20 @@ function lerAbertosRaw(ss) {
   return { ok: true, mapa: mapa };
 }
 
+// 5.7: status "Remarcação" (com ou sem acento, em qualquer caixa)
+function ehRemarcacao(x) { return nomeKey(x && x.status).indexOf('REMARC') >= 0; }
+// 5.7: supervisor pode ver a produção das outras equipes (opção do menu; o front manda outras=1).
+// Vale só para a Produção (montar / detalhe); Backlog, Roteirizador e demais telas continuam com a equipe dele.
+function supVeOutras(usr, p) { return usr.papel === 'supervisor' && String((p && p.outras) || '') === '1'; }
+function escopoProducao(usr, p, ss) {
+  if (supVeOutras(usr, p)) return escopoEquipes({ papel: 'coordenador' }, p.sups, ss);
+  return escopoEquipes(usr, p.sups, ss);
+}
+
 /* ---------- principal ---------- */
 function montar(p, a) {
   const ss = a.ss, usr = a.usr, cfg = a.cfg;
-  const escopo = escopoEquipes(usr, p.sups, ss);          // equipes que o perfil pode ver (validado no servidor; o parâmetro nunca é confiado)
+  const escopo = escopoProducao(usr, p, ss);              // equipes que o perfil pode ver (validado no servidor; o parâmetro nunca é confiado)
 
   // técnicos ativos (aba Técnicos: Técnico | Supervisor | Login | Senha | Ativo)
   // técnico logado enxerga só a si mesmo; controlador só a equipe dele; supervisor e coordenador recebem todos (o painel filtra por equipe)
@@ -349,7 +359,7 @@ function montar(p, a) {
 
   // contagem por técnico
   const mapa = {};
-  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], prioAtend: 0 }; });
+  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0 }; });
   linhas.forEach(x => {
     const m = mapa[nomeKey(x.at)];
     if (!m) return;
@@ -370,6 +380,11 @@ function montar(p, a) {
       if (cls.cat === 'reabOutros') m.reabOutros++;
       else if (cls.cat === 'reabInst') m.reabInst++;
       else m.reabPend++;
+      // 5.7: lista das reaberturas (aberta ao tocar em Reab. Inst. / Reab. Pend. na tela do técnico)
+      if (m.reabItens.length < LIMITE_CONCL_ITENS) m.reabItens.push(comPrio({
+        tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+        status: 'Reaberta', emp: empresaDe(x.tp, '', ''), cat: cls.cat
+      }, x.cod, pm));
       return;
     }
     // Prestação de contas / combustível: só em "Outros tipos", fora de Instalação, Pendência e Concluídos
@@ -382,7 +397,7 @@ function montar(p, a) {
       if (m.conclItens.length < LIMITE_CONCL_ITENS) {
         m.conclItens.push(comPrio({
           tipo: x.tp, protocolo: x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
-          status: 'Concluído', emp: empresaDe(x.tp, '', '')
+          status: 'Concluído', emp: empresaDe(x.tp, '', ''), cat: cls.cat     // cat: inst | pend (5.7: Pendências / Instalações clicáveis)
         }, x.cod, pm));
       }
     }
@@ -440,12 +455,14 @@ function montar(p, a) {
       // ativo: agendado (só no filtro Hoje) ou com encerramento no período; sem a base de abertos, em Hoje conta todos
       ativo: ativo,
       conclItens: m.conclItens,
+      reabItens: m.reabItens,
       playItens: playIt,
       agendaItens: agIt,
       agenda: agendaN,
       // contadores para o detalhamento (a resposta leve não traz as listas): OS em atraso e prioridades
       playAtr: playIt.filter(x => x.atr).length, agendaAtr: agIt.filter(x => x.atr).length,
       prioPend: playIt.concat(agIt).filter(x => x.prio).length,   // prioridades ainda na agenda do técnico
+      remarc: playIt.concat(agIt).filter(ehRemarcacao).length,     // 5.7: OS agendadas com ele com status Remarcação
       prioAtend: m.prioAtend                                       // prioridades atendidas por ele no período
     };
     if (cmpAnt) { regTec.cmpOntem = cmpAnt[tk] || 0; regTec.cmpSemana = cmpSem[tk] || 0; }   // comparativo por técnico (o front soma os visíveis)
@@ -466,7 +483,7 @@ function montar(p, a) {
     abertosOk: ab.ok,
     baseVazia: per !== 'hoje' && !base.total && !hojeAba.total,
     periodo: { ini: br(ini), fim: br(fim), iniBR: br(ini), fimBR: br(fim), rotulo: rotulo },
-    supervisores: usr.papel === 'tecnico' ? [] : usr.papel === 'coordenador' ? listaSupervisores(ss) : supervisoresDoControlador(ss, usr),
+    supervisores: usr.papel === 'tecnico' ? [] : usr.papel === 'coordenador' || supVeOutras(usr, p) ? listaSupervisores(ss) : supervisoresDoControlador(ss, usr),
     equipeFixa: usr.papel !== 'coordenador',            // true = o perfil não escolhe equipes (o servidor já limita)
     agoraMs: Date.now(),
     alerta: cfg.alerta, intervalos: cfg.intervalos,
@@ -509,7 +526,8 @@ function supervisoresDoControlador(ss, usr) {
 function aliviarTecnico(t) {
   const c = Object.assign({}, t);
   c.conclN = (t.conclItens || []).length; c.playN = (t.playItens || []).length; c.agendaN = (t.agendaItens || []).length;
-  delete c.conclItens; delete c.playItens; delete c.agendaItens;
+  c.reabN = (t.reabItens || []).length;
+  delete c.conclItens; delete c.playItens; delete c.agendaItens; delete c.reabItens;
   return c;
 }
 // Concluídos de um dia, por técnico (mesma regra de concluídos da tela). nomes = { nomeKey: 1 } dos técnicos visíveis
@@ -525,15 +543,15 @@ function concluidosPorTecnicoDia(rows, d, nomes) {
 }
 
 /* ---------- ações sob demanda (todas exigem o token) ---------- */
-// acao=detalhe: tec, lista = concl | play | agenda (+ mesmos filtros de período e equipes). Técnico só recebe a própria lista.
+// acao=detalhe: tec, lista = concl | play | agenda | reab (+ mesmos filtros de período e equipes). Técnico só recebe a própria lista.
 function acaoDetalhe(p, a) {
   const lista = String(p.lista || '');
-  if (['concl', 'play', 'agenda'].indexOf(lista) < 0) return { ok: false, error: 'Lista inválida.' };
+  if (['concl', 'play', 'agenda', 'reab'].indexOf(lista) < 0) return { ok: false, error: 'Lista inválida.' };
   const r = montar(Object.assign({}, p, { leve: '0' }), a);
   if (!r.ok) return r;
   const k = nomeKey(p.tec);
   const t = (r.tecnicos || []).find(x => nomeKey(x.nome) === k);   // montar() já limita ao escopo do perfil
-  const itens = !t ? [] : lista === 'concl' ? t.conclItens : lista === 'play' ? t.playItens : t.agendaItens;
+  const itens = !t ? [] : lista === 'concl' ? t.conclItens : lista === 'play' ? t.playItens : lista === 'reab' ? (t.reabItens || []) : t.agendaItens;
   return { ok: true, tec: String(p.tec || ''), lista: lista, itens: itens };
 }
 // acao=os: descrição de abertura de uma OS do Backlog (técnico só vê OS dele)

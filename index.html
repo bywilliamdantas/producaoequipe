@@ -82,6 +82,7 @@
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-3M20 16V6"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.8h8.2L19 7.6V21.2H6z"/><path d="M14 2.8v5h5M9 12h7M9 15.5h7M9 19h4.5"/></symbol>
 <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></symbol>
 <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7"/></symbol>
 </defs></svg>
 <div id="tvbar" class="tvbar" aria-hidden="true"><b id="tvTela"></b><span id="tvAtual"></span><span id="tvPausa" class="tv-pausa" hidden>⏸ Pausado</span><span id="tvProx" class="tv-prox"></span><span id="tvRelogio"></span></div>
@@ -108,6 +109,7 @@
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-exib"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Exibição</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-exib" hidden>
         <button type="button" class="sd-it sd-sw" data-px="escala" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="sd-tx">Mostrar todos<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
+        <button type="button" class="sd-it sd-sw" data-px="outras" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Ver outras equipes<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
         <button type="button" class="sd-it" data-px="equipes"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Equipes do backlog<small></small></span></button>
         <button type="button" class="sd-it" data-px="exib"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="sd-tx">Aparência<small></small></span></button>
         <div class="sd-tema" data-px="tema" role="radiogroup" aria-label="Tema">
@@ -219,6 +221,7 @@
             <button class="mi mi-dados" id="gestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
 <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi esc-tg escmi mi-keep" id="escMi" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="nt-tx">Mostrar todos<small>Só os escalados</small></span><i class="nt-sw" aria-hidden="true"></i></button>
+      <button class="mi escmi outras-tg mi-keep" id="outrasMi" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="nt-tx">Ver outras equipes<small>Só a minha equipe</small></span><i class="nt-sw" aria-hidden="true"></i></button>
       <button class="mi" id="exibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
@@ -275,6 +278,8 @@
   <div id="alertaMeta" class="alerta-meta" role="status" hidden></div>
 
   <div id="aviso"></div>
+
+  <section class="tinfo" id="tecInfo" aria-label="Demais informações" hidden></section>
 
   <section class="table" role="table" aria-label="Desempenho por técnico">
     <div class="grid thead" role="row">

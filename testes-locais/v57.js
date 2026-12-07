@@ -1,0 +1,35 @@
+// Testes da 5.7: supervisor vendo outras equipes, remarcações e lista de reaberturas: node testes-locais/v57.js
+const path = require('path');
+const { ambiente } = require(path.join(__dirname, 'run.js'));
+const { post, sheets } = ambiente();
+let falhas = 0; const ok = (n, c) => { console.log((c ? 'OK     ' : 'FALHOU ') + n); if (!c) falhas++; };
+const hoje = new Date();
+// TEC A1: uma OS com status Remarcação na agenda e uma reabertura de pendência hoje
+sheets['Base_Abertos'].v.push(['2090', 'C9', 'PENDÊNCIA', 'Remarcação', 'Não', 'TEC A1', 'Não', 'Gestão de OS', 'X']);
+sheets['Encerramentos_Hoje'].v.push(['TEC A1', 'ENCERRAMENTO', 'PENDÊNCIA', '1', hoje, '', '1090']);
+const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
+const sa = login('supa', 'SupA1234'), ta = login('ta1', 'Tec1A1234');
+const sups = r => Array.from(new Set((r.tecnicos || []).map(t => t.supervisor)));
+let r = post({ acao: 'montar', token: sa, periodo: 'hoje', leve: '1' });
+ok('supervisor sem a opção: só a equipe dele', r.ok && sups(r).length === 1 && sups(r)[0] === 'SUP A' && r.supervisores.length === 1);
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', leve: '1', sups: 'SUP B' });
+ok('supervisor sem a opção não pega outra equipe pelo parâmetro', r.ok && sups(r).every(s => s === 'SUP A'));
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', leve: '1', outras: '1' });
+ok('supervisor com "Ver outras equipes": todas as equipes', r.ok && sups(r).length === 2 && r.supervisores.length === 2);
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', leve: '1', outras: '1', sups: 'SUP B' });
+ok('supervisor com a opção escolhe a equipe B', r.ok && sups(r).length === 1 && sups(r)[0] === 'SUP B');
+r = post({ acao: 'backlog', token: sa, leve: '1', outras: '1' });
+ok('a opção não muda o Backlog', r.ok);
+r = post({ acao: 'montar', token: ta, periodo: 'hoje', leve: '1', outras: '1' });
+const t = (r.tecnicos || [])[0] || {};
+ok('técnico continua vendo só a si mesmo', r.ok && r.tecnicos.length === 1 && t.nome === 'TEC A1');
+ok('remarcações contadas na agenda do técnico', t.remarc === 1);
+ok('resposta leve sem a lista de reaberturas, com o contador', t.reabItens === undefined && t.reabN === 1 && t.reabPend === 1);
+r = post({ acao: 'detalhe', token: ta, periodo: 'hoje', tec: 'TEC A1', lista: 'reab' });
+ok('detalhe lista=reab devolve a reabertura', r.ok && r.itens.length === 1 && r.itens[0].cat === 'reabPend' && r.itens[0].protocolo === '1090');
+r = post({ acao: 'detalhe', token: ta, periodo: 'hoje', tec: 'TEC A1', lista: 'concl' });
+ok('concluídos trazem a categoria (inst / pend)', r.ok && r.itens.length > 0 && r.itens.every(x => x.cat === 'inst' || x.cat === 'pend'));
+r = post({ acao: 'detalhe', token: ta, periodo: 'hoje', tec: 'TEC B1', lista: 'reab' });
+ok('técnico não vê lista de outro técnico', r.ok && r.itens.length === 0);
+console.log(falhas ? 'HÁ FALHAS' : 'V5.7 OK');
+process.exitCode = falhas ? 1 : 0;
