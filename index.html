@@ -98,6 +98,7 @@
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
     <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
+    <button type="button" data-sd="busca" class="buscabtn-sd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-grp" data-g="rel">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -129,6 +130,7 @@
         <button type="button" class="sd-it sd-sw" data-px="notif" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="sd-tx">Notificações<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
         <button type="button" class="sd-it" data-px="wa"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="sd-tx">WhatsApp do Encaminhar<small></small></span></button>
         <button type="button" class="sd-it" data-px="inst"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span class="sd-tx">Instalar aplicativo<small></small></span></button>
+        <button type="button" class="sd-it" data-px="tipos"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="sd-tx">Tipos de OS<small></small></span></button>
         <button type="button" class="sd-it" data-px="atualv"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="sd-tx">Atualizar versão<small></small></span></button>
       </div>
     </div>
@@ -234,6 +236,8 @@
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
+      <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <button class="mi instbtn" id="instBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
@@ -363,6 +367,8 @@
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
+      <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
       <button class="mi manualbtn" type="button" data-manual><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
@@ -437,6 +443,8 @@
       <button class="mi" id="rProd" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
+      <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
       <button class="mi avisobtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="nt-tx">Avisar OS perto de vencer<small>Aviso do navegador 4 h antes do prazo</small></span></button>
@@ -708,6 +716,27 @@
   <div class="esc-corpo" id="eCorpo" aria-live="polite"></div>
 </div></dialog>
 
+
+<!-- 6.1: Buscar protocolo (rastrear OS) -->
+<dialog id="dlgRastreio" class="dlg-esc" aria-labelledby="raTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span>
+    <div class="tp-tt"><h2 id="raTit">Buscar protocolo</h2><p>Onde está cada OS, quem encerrou, quando e se contou como concluído</p></div>
+    <button type="button" class="icon-btn esc-x" id="raFechar" aria-label="Fechar" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="raCorpo"></div>
+</div></dialog>
+
+<!-- 6.1: Tipos de OS (Configurações) -->
+<dialog id="dlgTipos" class="dlg-esc" aria-labelledby="tiTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-list"/></svg></span>
+    <div class="tp-tt"><h2 id="tiTit">Tipos de OS</h2><p id="tiSub">Como o sistema conta cada tipo de OS</p></div>
+    <button type="button" class="icon-btn esc-x" id="tiFechar" aria-label="Fechar" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="tiCorpo"></div>
+</div></dialog>
+
 <!-- Código de acesso -->
 <dialog id="dlgCodigo"><form method="dialog" class="dlg" id="cForm">
   <h2>Código de acesso</h2><p class="sub" id="cMsg">Digite o código para ver o painel.</p>
@@ -724,6 +753,7 @@
 <script src="js/producao.js" defer></script>
 <script src="js/painel.js" defer></script>
 <script src="js/escala.js" defer></script>
+<script src="js/rastreio.js" defer></script>
 <script src="js/filtros.js" defer></script>
 <script src="js/login.js" defer></script>
 <script src="js/acessos.js" defer></script>

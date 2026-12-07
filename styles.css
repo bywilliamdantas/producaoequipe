@@ -4801,15 +4801,20 @@ html, body, dialog, .hmenu, .esc-corpo, .tp-rows, .chips, .sd-nav { scrollbar-wi
 html::-webkit-scrollbar, body::-webkit-scrollbar, dialog::-webkit-scrollbar, .hmenu::-webkit-scrollbar, .esc-corpo::-webkit-scrollbar, .tp-rows::-webkit-scrollbar, .chips::-webkit-scrollbar, .sd-nav::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important }
 
 /* ---------- topo fixo (título, "Atualizado em" e botões), como o menu lateral ---------- */
+/* 6.1: o fundo de ponta a ponta agora é um ::before (o clip-path da 6.0 cortava o menu ☰ aberto) */
 body:not(.tv):not(.sem-login) .wrap > .top, body:not(.tv):not(.sem-login) .bwrap > .top {
-  position: sticky; top: 0; z-index: 30;
+  position: sticky; top: 0; z-index: 30; isolation: isolate;
   margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 16px));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 10px;
-  background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px -100vmax);
-  border-bottom: 1px solid var(--line)
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 10px
 }
-:root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .wrap > .top, :root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .bwrap > .top { background: #050b1f; box-shadow: 0 0 0 100vmax #050b1f }
-body:not(.tv):not(.sem-login) .wrap > .top .hmenu, body:not(.tv):not(.sem-login) .bwrap > .top .hmenu { clip-path: none }
+body:not(.tv):not(.sem-login) .wrap > .top::before, body:not(.tv):not(.sem-login) .bwrap > .top::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -100vmax; right: -100vmax; z-index: -1;
+  background: var(--bg); border-bottom: 1px solid var(--line); pointer-events: none
+}
+:root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .wrap > .top::before, :root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .bwrap > .top::before { background: #050b1f }
+/* menu ☰ preso ao topo: rola por dentro quando é maior que a tela */
+body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain }
+@media (max-width: 899px) { body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100dvh - 240px) } }
 
 /* ---------- pele única dos cards ---------- */
 .kv-azul { --k: 59,130,246 } .kv-verde { --k: 34,197,94 } .kv-laranja { --k: 249,115,22 } .kv-roxo { --k: 168,85,247 } .kv-ciano { --k: 34,211,238 }
@@ -4870,3 +4875,71 @@ body:not(.tv):not(.sem-login) .wrap > .top .hmenu, body:not(.tv):not(.sem-login)
 :root:root:root:root:root body .kpis.bk .kpi > span { font-size: .8rem; letter-spacing: .03em; overflow-wrap: normal; word-break: normal; line-height: 1.15 }
 :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span { letter-spacing: .03em }
 @media (max-width: 700px) { :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span { font-size: .72rem; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } }
+
+/* ===== 6.1: Buscar protocolo e Tipos de OS ===== */
+.ra-tabs { margin-bottom: 14px } .ra-tabs button { flex: 1; justify-content: center }
+.ra-form { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin-bottom: 16px }
+.ra-lbl { display: flex; flex-direction: column; gap: 6px; font-size: .86rem; font-weight: 700; color: var(--muted) }
+.ra-ta { width: 100%; min-height: 84px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font: inherit; font-size: 1rem; resize: vertical; box-sizing: border-box }
+.ra-ta:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent) }
+.ra-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 12px }
+.ra-grid .bsel, .ra-grid .ctl { width: 100%; max-width: none; height: 46px; box-sizing: border-box }
+.ra-dica { margin: 0; font-size: .82rem; color: var(--muted) }
+.ra-ir { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; background: linear-gradient(140deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff }
+.ra-ir .i { width: 18px; height: 18px }
+.ra-kv { margin-bottom: 16px }
+:root:root:root:root .kpis.kv5.ra-kv:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.ra-kv .kv { cursor: default; min-height: 112px }
+.ra-lista { margin-bottom: 16px }
+.ra-cards { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 16px }
+.ra-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: color-mix(in srgb, var(--surface2) 35%, transparent) }
+.ra-ph { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px }
+.ra-prot { font-size: 1.15rem; font-weight: 800; letter-spacing: .01em }
+.ra-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: .78rem; font-weight: 800; white-space: nowrap }
+.ra-badge .i { width: 14px; height: 14px }
+.ra-badge.ok { background: rgba(34,197,94,.16); color: #22c55e; border: 1px solid rgba(34,197,94,.45) }
+.ra-badge.bad { background: rgba(239,68,68,.14); color: #ff6b7a; border: 1px solid rgba(239,68,68,.45) }
+.ra-badge.warn { background: rgba(249,115,22,.14); color: #fb923c; border: 1px solid rgba(249,115,22,.45) }
+.ra-badge.info { background: rgba(59,130,246,.14); color: #7fb0ff; border: 1px solid rgba(59,130,246,.45) }
+.ra-badge.cinza { background: rgba(148,163,184,.14); color: var(--muted); border: 1px solid rgba(148,163,184,.4) }
+:root[data-theme="light"] .ra-badge { filter: brightness(.75) saturate(1.3) }
+.ra-aba { font-size: .76rem; color: var(--muted); padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line) }
+.ra-enc { border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--lc, var(--line-strong)); padding: 10px 12px; margin-top: 8px; background: var(--surface) }
+.ra-enc.ok { --lc: #22c55e } .ra-enc.bad { --lc: #ef4444 } .ra-enc.info { --lc: #3b82f6 }
+.ra-eh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px }
+.ra-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 14px }
+.ra-f { display: flex; flex-direction: column; min-width: 0 } .ra-f span { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) } .ra-f b { font-size: .92rem; overflow-wrap: anywhere }
+.ra-mot { margin: 10px 0 0; padding: 8px 12px 8px 28px; border-radius: 10px; background: color-mix(in srgb, var(--lc) 10%, transparent); font-size: .88rem; line-height: 1.4 }
+.ra-mot li + li { margin-top: 4px }
+.ra-nada { margin: 0; font-size: .88rem; color: var(--muted) }
+.tp-ic.warn { background: linear-gradient(140deg, #f59e0b, #d97706) }
+/* tipos de OS */
+.ti-kv { margin-bottom: 16px } :root:root:root:root .kpis.kv5.ti-kv { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.ti-kv .kv { min-height: 150px } .ti-kv .ti-desc { margin-top: 6px; font-size: .78rem; font-weight: 500; line-height: 1.35; position: relative; z-index: 1 }
+.ti-listas { margin-bottom: 16px }
+.ti-regras { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 4px 16px 16px }
+.ti-regra { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--surface2) 35%, transparent) }
+.ti-regra b { display: block; font-size: .92rem } .ti-regra small { display: block; margin: 2px 0 8px; font-size: .74rem; color: var(--muted) }
+.ti-chips { display: flex; flex-wrap: wrap; gap: 6px } .ti-chips span { padding: 3px 8px; border-radius: 8px; font-size: .74rem; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink) } .ti-chips .vz { background: none; color: var(--muted); font-weight: 500 }
+.ti-pn { padding: 0 }
+.ti-row { display: grid; grid-template-columns: minmax(240px, 3fr) minmax(150px, 1.2fr) repeat(5, minmax(70px, .7fr)); align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line) }
+.ti-row:last-child { border-bottom: 0 }
+.ti-head { background: var(--v8-head); font-size: .82rem; font-weight: 700; color: var(--muted); position: sticky; top: 0; z-index: 1 }
+.ti-head span:nth-child(n+3) { text-align: center }
+.ti-nome { min-width: 0 } .ti-nome b { display: block; font-size: .95rem; overflow-wrap: anywhere } .ti-nome small { display: block; font-size: .76rem; color: var(--muted) }
+.ti-espec { margin: 4px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.35 }
+.ti-row .ra-badge { justify-self: start; white-space: normal }
+.ti-n { display: flex; flex-direction: column; align-items: center } .ti-n b { font-size: 1.15rem; font-weight: 800 } .ti-n small { display: none; font-size: .7rem; color: var(--muted) }
+@media (max-width: 900px) {
+  :root:root:root:root .kpis.kv5.ti-kv { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .ti-head { display: none }
+  .ti-row { grid-template-columns: repeat(5, minmax(0,1fr)); grid-template-areas: "n n n n n" "r r r r r" "a b c d e"; padding: 12px 14px }
+  .ti-nome { grid-area: n } .ti-row .ra-badge { grid-area: r } .ti-n small { display: block }
+}
+@media (max-width: 700px) {
+  .ra-grid { grid-template-columns: 1fr } .ra-ir { align-self: stretch; justify-content: center }
+  .ra-cards { padding: 4px 10px 12px } .ra-campos { grid-template-columns: 1fr 1fr }
+  :root:root:root:root .kpis.kv5.ra-kv { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  :root:root:root:root .kpis.kv5.ti-kv .kv:last-child { grid-column: auto }
+  .ti-kv .kv { min-height: 0 } .ti-kv .ti-desc { display: none }
+}

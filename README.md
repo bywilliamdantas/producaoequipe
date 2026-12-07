@@ -22,7 +22,7 @@ gs/Auth.gs        login, sessão por token, hash de senha, limite de tentativas,
 gs/Cache.gs       cache do servidor (CacheService)
 gs/Producao.gs    leitura dos encerramentos, classificação, metas, níveis, montar() e ações detalhe/os/concluidosHoje
 gs/Backlog.gs     Base_Abertos, backlog e concluídos de hoje
-gs/Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Gestao.gs · Roteirizador.gs · Testes.gs
+gs/Prioridades.gs · Escala.gs · Acessos.gs · Visoes.gs · Gestao.gs · Roteirizador.gs · Rastreio.gs · Testes.gs
 ```
 Os `.gs` ficam na pasta `gs/` e são arquivos do mesmo projeto do Apps Script (a ordem não importa). A pasta serve só para organizar o repositório: no Apps Script os arquivos continuam soltos, com os mesmos nomes, e o site não carrega nenhum deles. Os `js/*.js` são scripts clássicos com `defer`, na ordem do `index.html`, sem build. Eles compartilham o mesmo escopo global (não são módulos ES): a divisão é por responsabilidade, não isolamento.
 

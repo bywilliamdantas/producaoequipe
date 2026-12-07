@@ -2,6 +2,13 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.1 (07/12/2026): Buscar protocolo e Tipos de OS
+**Buscar protocolo** (menu lateral e menu ☰, todos os perfis): cole um ou vários protocolos e veja, para cada um, se está encerrado (aba Encerramentos ou Encerramentos de hoje), quem encerrou, data e hora, tipo, status, reabertura, cliente, cidade/bairro e equipe, se **contou como concluído** e, quando não contou, o **motivo** (reabertura, prestação de contas/combustível, tipo não contabilizado, status diferente de ENCERRAMENTO, atendente fora da aba Técnicos ou inativo, sem data, linha repetida). Mostra também se a OS ainda está aberta na base. Aba **Técnico e dia**: todos os encerramentos do técnico num dia, quantos contaram e por que os outros não, e encerramentos com o nome escrito parecido. Técnico só vê as OS dele; supervisor/controlador a equipe; coordenador as equipes do filtro.
+**Tipos de OS** (Configurações, só gestores): todos os tipos encontrados nas abas de encerramentos e na base de abertos, com quantas foram encerradas, quantas contaram, reabertas, canceladas e abertas, a regra de cada um (Concluído · Instalação, Concluído · Pendência, Fora de Concluídos, Não contabilizado), onde entra no Backlog e as listas configuradas (TIPOS_NAO_CONTAM, TIPOS_SEMPRE_CONTAM, TIPOS_FORA_BACKLOG).
+**Correção do topo fixo (6.0)**: o menu ☰ voltou a abrir por cima da tela (o recorte do topo fixo escondia o menu) e rola por dentro quando é maior que a tela.
+**Servidor**: novo `gs/Rastreio.gs` (ações `rastrear` e `tiposOS`), rota em `gs/Code.gs`, versão em `gs/Config.gs`. **Crie o arquivo Rastreio no Apps Script, cole os três e publique nova versão da implantação.**
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/rastreio.js` (novo), `js/visual.js`, `gs/Rastreio.gs` (novo), `gs/Code.gs`, `gs/Config.gs`, `testes-locais/run.js`, `testes-locais/v61.js`, `.github/workflows/testes.yml`, `README.md`, `CHANGELOG.md`.
+
 ## 6.0 (07/12/2026): topo fixo, sem barra de rolagem, cards num só padrão
 **Backlog**: saiu a faixa "Prioridades / Atualizado em / há X min" (a hora continua no "Atualizado em" do topo).
 **Barra de rolagem**: escondida em todas as telas (a página continua rolando com o dedo, a roda do mouse ou o trackpad). A grade da Escala mantém a rolagem lateral.

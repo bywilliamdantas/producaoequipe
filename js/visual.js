@@ -16,6 +16,7 @@ function sideAtualizar() {
   $('side').querySelector('[data-sd="rot"]').hidden = !pp || tec;
   $('side').querySelector('[data-sd="esc"]').hidden = !pp || tec;                                   // 5.9: Escala só para gestores
   document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp || tec; });
+  document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';
   // 5.2: quem está logado aparece só no menu (lateral e ☰), não mais embaixo do título
@@ -37,6 +38,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'blk') { if (telaAtual() !== 'blk') abrirBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (k === 'rot') abrirRot();
   else if (k === 'esc') { abrirEscala(b); return; }
+  else if (k === 'busca') { abrirRastreio(b); return; }
   else if (k === 'equipe') $('acessBtn').click();
   else if (k === 'rel') $('gestBtn').click();
   else if (k === 'cfg') $('exibBtn').click();
@@ -48,7 +50,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
 const SD_MENU = { prod: 'menuTopo', blk: 'bMenuTopo', rot: 'rMenuTopo' };
 const SD_ALVO = {
   acess: '.acessbtn', gest: { prod: '#gestBtn', blk: '#bGestBtn' }, csv: { prod: '#mCsv', blk: '#bmCsv' }, print: { prod: '#mPrint', blk: '#bmPrint' },
-  escala: { prod: '#escMi' }, outras: { prod: '#outrasMi' }, equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
+  escala: { prod: '#escMi' }, outras: { prod: '#outrasMi' }, tipos: '.tiposbtn', equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
   notif: '.notifbtn', aviso: '.avisobtn', wa: '.wabtn', inst: '.instbtn', atualv: '.atualvbtn', manual: '.manualbtn', sobre: '.sobrebtn', sair: '.sairbtn'
 };
 function sdAlvo(k) {

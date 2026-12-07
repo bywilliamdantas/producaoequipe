@@ -50,6 +50,8 @@ function rotear(p) {
     case 'rotAgendar': return acaoRotAgendar(p, a);
     case 'rotDesfazer': return acaoRotDesfazer(p, a);
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
+    case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
+    case 'tiposOS': return acaoTiposOS(p, a);               // 6.1: mapa dos tipos de OS (gestores)
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }
