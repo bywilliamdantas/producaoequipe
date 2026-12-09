@@ -182,6 +182,12 @@ function kvDesenhar(base, meta, temMeta, diario, equipe) {
   $('vProd').textContent = pct == null ? '--' : pct + '%';
   if (pct == null) pinta('vProdT', ten('sem meta no período', '', 'neu'));
   else { const g = Math.round((conc - meta) * 100) / 100; pinta('vProdT', ten((g >= 0 ? '↑ +' : '↓ ') + fmtN2(g), g >= 0 ? 'acima da meta' : 'Gap da meta', g >= 0 ? 'up' : 'down')); }
+  // 6.4: Remarcações (OS remarcadas na agenda dos técnicos), separadas por motivo
+  const rmTot = base.reduce((a, t) => a + nRemarc(t), 0), rmInf = base.reduce((a, t) => a + (Number(t.remInfra) || 0), 0);
+  $('vRem').textContent = d.abertosOk === false ? '–' : rmTot;
+  if (d.abertosOk === false) pinta('vRemT', ten('sem a base de abertos', '', 'neu'));
+  else if (base.some(t => t.remInfra !== undefined)) pinta('vRemT', ten(String(rmInf), 'infra · ' + (rmTot - rmInf) + ' demais', 'neu'));
+  else pinta('vRemT', ten('na agenda', '', 'neu'));
   document.querySelectorAll('#kpisV .kv').forEach(b => {
     const on = state.q === b.dataset.q;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));

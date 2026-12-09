@@ -4,6 +4,10 @@
    - Cada técnico pode ter regiões (cidade inteira ou bairros). Para cada OS o sistema sugere o técnico mais viável:
      1º quem está escalado hoje · 2º quem atende o bairro (depois a cidade) · 3º quem tem menos OS (carteira + o que já foi agendado aqui)
      · 4º quem ainda não chegou no limite por técnico. A sugestão é distribuída em conjunto (balanceamento): cada OS sugerida conta na carga.
+   - 6.4: preferência de OS de cada técnico (Misto, Instalador, Condomínio), definida em Técnicos e regiões:
+     Misto = qualquer OS, menos PJ e condomínio · Instalador = 1º instalações, 2º as demais (sem PJ nem condomínio)
+     · Condomínio = 1º PJ e condomínio, 2º instalações e transferências, 3º os demais serviços.
+     Entre os técnicos da região, a sugestão vai primeiro para quem tem a OS como preferência primária.
    - "Agendar" grava na aba Roteirizador_Agenda e copia o protocolo (para fazer o agendamento no sistema de origem).
    Servidor: Roteirizador.gs (ações roteirizador, rotRegioes, rotAgendar, rotDesfazer). */
 const RT_K = 'dp_rot_v1';
@@ -109,6 +113,22 @@ function rtCob(k, x) {
   return v;
 }
 const RT_COB_N = ['fora da região', 'atende a cidade (outros bairros)', 'cidade inteira', 'bairro'];
+/* 6.4: preferência de OS do técnico. Nível da OS para o técnico: 1 primária · 2 secundária · 3 terciária · 0 fora do perfil */
+const RT_PREF = { misto: 'Misto', instalador: 'Instalador', condominio: 'Condomínio' };
+const RT_PREF_DESC = {
+  misto: 'Qualquer OS, menos PJ e condomínio',
+  instalador: '1º instalações · 2º demais OS (sem PJ nem condomínio)',
+  condominio: '1º PJ e condomínio · 2º instalações e transferências · 3º demais serviços'
+};
+const RT_NIVEL_N = ['fora do perfil', 'preferência primária', 'preferência secundária', 'preferência terciária'];
+const RT_SEG_N = { pj: 'PJ', cond: 'Condomínio' };
+function rtNivel(t, x) {
+  const seg = !!x.seg, pf = RT_PREF[t.pref] ? t.pref : 'misto';
+  if (pf === 'condominio') return seg ? 1 : (x.cat === 'inst' || x.cat === 'transf') ? 2 : 3;
+  if (seg) return 0;                                   // Misto e Instalador: nada de PJ nem condomínio
+  if (pf === 'instalador') return x.cat === 'inst' ? 1 : 2;
+  return 1;
+}
 const rtFora = t => !!(t.esc && t.esc.fora);
 const rtBase = t => rt.base === 'hoje' ? t.carga.hoje : t.carga.ab;
 // agendadas pela tela que o sistema ainda não sincronizou (a OS continua sem técnico): somam na carga
@@ -122,26 +142,30 @@ function rtPlanejar() {
   rt.tecs.forEach(t => { sim[t.k] = rtBase(t) + (pend[t.k] || 0); });
   rt.plano = new Map();
   const livres = rt.fila.filter(x => !rtAgendada(x));
-  livres.forEach(x => { const k = rt.escolha[x.pk]; if (k && sim[k] != null) { sim[k]++; rt.plano.set(x.pk, { k: k, cob: rtCob(k, x), manual: true }); } });
+  livres.forEach(x => { const k = rt.escolha[x.pk]; if (k && sim[k] != null) { sim[k]++; rt.plano.set(x.pk, { k: k, cob: rtCob(k, x), manual: true, nv: rtNivel(rt.tecMap.get(k), x) }); } });
   livres.filter(x => !rt.escolha[x.pk]).sort(RT_PRI).forEach(x => {
     let best = null;
     rt.tecs.forEach(t => {
       if (rtFora(t)) return;
       const cob = rtCob(t.k, x); if (!cob) return;
+      const nv = rtNivel(t, x); if (!nv) return;          // 6.4: OS fora do perfil do técnico não é sugerida para ele
       const lot = sim[t.k] >= rt.max ? 1 : 0;
-      const c = { k: t.k, cob: cob, lot: lot, n: sim[t.k] };
-      // abaixo do limite: região primeiro, depois a menor carga · todos no limite: a menor carga primeiro (não sobrecarrega um só)
-      const melhor = !best || c.lot < best.lot || (c.lot === best.lot && (c.lot ? (c.n < best.n || (c.n === best.n && c.cob > best.cob)) : (c.cob > best.cob || (c.cob === best.cob && c.n < best.n))));
+      const c = { k: t.k, cob: cob, lot: lot, n: sim[t.k], nv: nv };
+      // abaixo do limite: preferência (primária, secundária, terciária), região, depois a menor carga
+      // · todos no limite: preferência e a menor carga primeiro (não sobrecarrega um só)
+      const resto = () => c.lot ? (c.n < best.n || (c.n === best.n && c.cob > best.cob)) : (c.cob > best.cob || (c.cob === best.cob && c.n < best.n));
+      const melhor = !best || c.lot < best.lot || (c.lot === best.lot && (c.nv < best.nv || (c.nv === best.nv && resto())));
       if (melhor) best = c;
     });
-    if (best) { sim[best.k]++; rt.plano.set(x.pk, { k: best.k, cob: best.cob, lot: best.lot }); }
+    if (best) { sim[best.k]++; rt.plano.set(x.pk, { k: best.k, cob: best.cob, lot: best.lot, nv: best.nv }); }
   });
   rt.sim = sim;
 }
 // opções do seletor de técnico de uma OS, da mais viável para a menos viável
 function rtOpcoes(x) {
-  return rt.tecs.map(t => ({ t: t, cob: rtCob(t.k, x), fora: rtFora(t), n: rt.sim[t.k] || 0 }))
-    .sort((a, b) => (a.fora - b.fora) || (b.cob > 0) - (a.cob > 0) || ((a.n >= rt.max) - (b.n >= rt.max)) || (b.cob - a.cob) || (a.n - b.n) || a.t.nomeN.localeCompare(b.t.nomeN, 'pt-BR'));
+  const nvO = v => v || 9;                              // 6.4: fora do perfil vai para o fim
+  return rt.tecs.map(t => ({ t: t, cob: rtCob(t.k, x), fora: rtFora(t), n: rt.sim[t.k] || 0, nv: rtNivel(t, x) }))
+    .sort((a, b) => (a.fora - b.fora) || (b.cob > 0) - (a.cob > 0) || ((a.n >= rt.max) - (b.n >= rt.max)) || (nvO(a.nv) - nvO(b.nv)) || (b.cob - a.cob) || (a.n - b.n) || a.t.nomeN.localeCompare(b.t.nomeN, 'pt-BR'));
 }
 
 /* ----- filtros ----- */
@@ -354,6 +378,7 @@ function rtCard(x) {
   const tags = el('div', 'os-tags');
   const et = el('span', 'etag', x.emp); et.style.setProperty('--h', empH(x.emp)); tags.appendChild(et);
   const pl = el('span', 'opill'); pl.style.setProperty('--h', c.h); pl.innerHTML = ic(c.i); pl.appendChild(document.createTextNode(c.s)); tags.appendChild(pl);
+  if (x.seg) { const sg = el('span', 'opill rt-seg', RT_SEG_N[x.seg]); sg.style.setProperty('--h', x.seg === 'pj' ? 265 : 320); sg.title = 'OS de ' + RT_SEG_N[x.seg] + ': vai primeiro para técnicos com preferência Condomínio'; tags.appendChild(sg); }
   top.appendChild(tags);
   const ver = el('button', 'os-cp rt-ver'); ver.type = 'button'; ver.innerHTML = ic('dots'); ver.title = 'Ver detalhes da OS'; ver.setAttribute('aria-label', 'Detalhes da OS ' + x.id);
   ver.onclick = () => abrirOS(x);
@@ -377,9 +402,9 @@ function rtCard(x) {
     const t = rt.tecMap.get(p.k);
     sug.innerHTML = ic(p.manual ? 'user' : 'star');
     const tx = el('span', ''); tx.appendChild(el('small', '', p.manual ? 'Escolhido' : 'Sugerido')); tx.appendChild(el('b', '', t ? t.nomeN : ''));
-    tx.appendChild(el('em', '', RT_COB_N[p.cob] + ' · ' + (rt.sim[p.k] || 0) + ' OS com esta' + (p.lot || (rt.sim[p.k] || 0) > rt.max ? ' · acima do limite' : '')));
+    tx.appendChild(el('em', '', RT_COB_N[p.cob] + (p.nv != null ? ' · ' + RT_NIVEL_N[p.nv] : '') + ' · ' + (rt.sim[p.k] || 0) + ' OS com esta' + (p.lot || (rt.sim[p.k] || 0) > rt.max ? ' · acima do limite' : '')));
     sug.appendChild(tx);
-  } else { sug.innerHTML = ic('alert'); sug.appendChild(el('span', '', 'Nenhum técnico disponível nesta região. Escolha abaixo ou defina a região.')); }
+  } else { sug.innerHTML = ic('alert'); sug.appendChild(el('span', '', x.seg && rt.tecs.some(t => !rtFora(t) && rtCob(t.k, x)) ? 'Nenhum técnico com preferência Condomínio nesta região (OS de ' + RT_SEG_N[x.seg] + '). Escolha abaixo ou ajuste a preferência em Técnicos e regiões.' : 'Nenhum técnico disponível nesta região. Escolha abaixo ou defina a região.')); }
   ag.appendChild(sug);
   const row = el('div', 'rt-agrow');
   const s2 = el('select', 'bsel rt-tsel'); s2.setAttribute('aria-label', 'Técnico para a OS ' + x.id);
@@ -389,7 +414,7 @@ function rtCard(x) {
     const gname = op.fora ? 'Fora da escala hoje' : op.cob ? 'Na região' : 'Outros técnicos';
     if (!grpAt || grpAt.label !== gname) { grpAt = el('optgroup'); grpAt.label = gname; s2.appendChild(grpAt); }
     const n = (rt.sim[op.t.k] || 0) - (p && p.k === op.t.k ? 1 : 0);
-    const o = el('option', '', op.t.nomeN + ' · ' + n + ' OS' + (op.cob ? ' · ' + ['', 'cidade', 'cidade', 'bairro'][op.cob] : '') + (op.fora ? ' · ' + (op.t.esc.c || 'folga') : n >= rt.max ? ' · lotado' : ''));
+    const o = el('option', '', op.t.nomeN + ' · ' + n + ' OS' + (op.cob ? ' · ' + ['', 'cidade', 'cidade', 'bairro'][op.cob] : '') + ' · ' + (op.nv ? op.nv + 'ª pref.' : 'fora do perfil') + (op.fora ? ' · ' + (op.t.esc.c || 'folga') : n >= rt.max ? ' · lotado' : ''));
     o.value = op.t.k; grpAt.appendChild(o);
   });
   if (p) s2.value = p.k;
@@ -592,6 +617,7 @@ function rtTecLista(lista) {
     const nm = el('div', 'rt-tnm'); nm.appendChild(el('b', '', t.nomeN)); nm.appendChild(el('span', '', [t.supN ? 'Equipe ' + t.supN : '', t.tipo].filter(Boolean).join(' · '))); h.appendChild(nm);
     if (t.esc) { const e = el('span', 'tag ' + (t.esc.fora ? 'bad' : 'ok'), t.esc.fora ? (t.esc.c || 'Fora da escala') : 'Escalado hoje'); h.appendChild(e); }
     c.appendChild(h);
+    c.appendChild(rtPrefCampo(t));
     const st = el('div', 'rt-tst');
     [['Na carteira', t.carga.ab], ['Em atraso', t.carga.atr], ['Vencem hoje', t.carga.hoje], ['Agendadas aqui', pend[t.k] || 0], ['Concluídas hoje', t.concl]].forEach(([n, v]) => { const s = el('span', ''); s.appendChild(el('b', '', String(v))); s.appendChild(document.createTextNode(n)); st.appendChild(s); });
     c.appendChild(st);
@@ -609,6 +635,32 @@ function rtTecLista(lista) {
     c.appendChild(ac);
     lista.appendChild(c);
   });
+}
+
+/* ----- 6.4: preferência de OS do técnico (gestor / controlador) ----- */
+function rtPrefCampo(t) {
+  const w = el('label', 'rt-pref');
+  const tl = el('span', 'rt-pref-t'); tl.innerHTML = ic('star'); tl.appendChild(document.createTextNode('Preferência de OS')); w.appendChild(tl);
+  const s = el('select', 'bsel'); s.setAttribute('aria-label', 'Preferência de OS de ' + t.nomeN);
+  const o0 = el('option', '', 'Automático (' + RT_PREF[t.prefAuto || 'misto'] + ')'); o0.title = 'Pelo Tipo da aba Técnicos'; o0.value = 'auto'; s.appendChild(o0);
+  Object.keys(RT_PREF).forEach(k => { const o = el('option', '', RT_PREF[k]); o.value = k; s.appendChild(o); });
+  s.value = t.prefGravado ? t.pref : 'auto';
+  const d = el('small', 'rt-pref-d', RT_PREF_DESC[t.pref] || '');
+  s.onchange = async () => {
+    const v = s.value; s.disabled = true; d.textContent = 'Salvando…';
+    try {
+      const j = await postar(qAuth(new URLSearchParams({ acao: 'rotPerfil', tec: t.nome, perfil: v })), 30000);
+      if (tratarEspecial(j)) return;
+      if (j && !j.ok && j.error === 'Ação desconhecida.') throw new Error('O Apps Script ainda não tem a preferência de OS. Cole o Roteirizador.gs e o Code.gs novos e publique uma nova versão da implantação.');
+      if (!j || !j.ok) throw new Error((j && j.error) || 'Não foi possível salvar.');
+      Object.assign(t, { pref: j.pref, prefAuto: j.prefAuto, prefGravado: j.prefGravado });
+      const dd = rt.dados && (rt.dados.tecnicos || []).find(x => nk(x.nome) === t.k); if (dd) Object.assign(dd, { pref: j.pref, prefAuto: j.prefAuto, prefGravado: j.prefGravado });
+      rtToast('Preferência de ' + t.nomeN + ': ' + RT_PREF[j.pref] + '.', '');
+      rtRender();
+    } catch (err) { s.value = t.prefGravado ? t.pref : 'auto'; d.textContent = RT_PREF_DESC[t.pref] || ''; s.disabled = false; rtToast('', msgErro(err)); }
+  };
+  w.appendChild(s); w.appendChild(d);
+  return w;
 }
 
 /* ----- editor de regiões de um técnico ----- */

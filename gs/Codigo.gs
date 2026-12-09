@@ -1,0 +1,3098 @@
+/* ============================================================
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 6.4
+ * Como usar: no Apps Script, apague os arquivos .gs antigos (Config, Cache, Auth, Producao, Backlog, Acessos,
+ * Escala, Prioridades, Visoes, Gestao, Roteirizador, Rastreio, Code, Testes), deixe só este arquivo
+ * (ex.: Code.gs), cole tudo, salve e publique nova versão da implantação. A ordem das seções importa: não mude.
+ * ============================================================ */
+
+
+/* ################################################################
+ * ### Config.gs
+ * ################################################################ */
+/**
+ * PRODUÇÃO EQUIPE - Web App (Apps Script)
+ * Contagem equivalente às fórmulas CONT.SES da planilha:
+ *   Reab. Inst. = Atendente + Status=ENCERRAMENTO + Tipo Solicitação contém "INSTALAÇÃO FIBRA" + Reabertura=1
+ *   Reab. Pend. = Atendente + Status=ENCERRAMENTO + Tipo Solicitação NÃO contém "INSTALAÇÃO FIBRA" + Reabertura=1
+ *   Instalação  = Atendente + Status=ENCERRAMENTO + Tipo Solicitação contém "INSTALAÇÃO FIBRA"
+ *   Pendência   = Atendente + Status=ENCERRAMENTO + Tipo Solicitação NÃO contém "INSTALAÇÃO FIBRA" nem Prestação de contas / Combustível, e sem Reabertura
+ *   Concluídos  = Atendente + Status=ENCERRAMENTO + Tipo Solicitação NÃO contém "PRESTAÇÃO DE CONTAS" nem "COMBUSTÍVEL" (liberação de combustível)
+ *   Reabertura (Reabertura=1) NÃO entra em Instalação, Pendência, Prest. de contas, Concluídos nem em atraso:
+ *   o valor fica visível apenas nas colunas Reab. Inst. / Reab. Pend. (serviço que já tinha sido feito antes).
+ *
+ * O texto do tipo é normalizado antes de comparar (sem acento, maiúsculas, e espaço
+ * não separável / hífen / espaço duplo viram um espaço só). Isso evita que pequenas
+ * diferenças de formatação (comuns em Encerramentos_Hoje) joguem instalações em Pendência.
+ *
+ * As colunas são localizadas pelo NOME do cabeçalho (linha 1 de cada aba),
+ * então não dependem de letras (AC, BG...) nem da ordem.
+ *
+ * DE ONDE VÊM OS DADOS (por filtro):
+ *   Hoje                          -> somente a aba Encerramentos_Hoje (sem filtro de data)
+ *   Ontem / Último dia com dados  -> somente a aba Encerramentos
+ *   Mês, 7 dias, Personalizado,
+ *   Todo o período                -> Encerramentos + Encerramentos_Hoje
+ *
+ * Produção mensal (calendário): periodo=cal + dias=aaaa-mm-dd,... + meses=aaaa-mm,...
+ *   Usa as duas abas. Mês inteiro vale até hoje; a meta é por dia selecionado.
+ *
+ * Se a mesma OS (coluna Código) existir nas duas abas, vale a linha de Encerramentos_Hoje
+ * e a da base é descartada, para não contar duas vezes.
+ *
+ * PLAY (aba Base_Abertos):
+ *   Lista as solicitações ainda não atendidas. Colunas lidas pelo cabeçalho:
+ *   responsavel, em_play (Sim/Não), tipo_solicitacao, protocolo_novo, nome_cliente, cidade.
+ *   Por técnico (cruza com a aba Técnicos pelo nome em "responsavel"):
+ *     play   = tem ao menos uma OS com em_play = Sim            (▶ em execução)
+ *     parado = tem OS na base, mas nenhuma em play              (■ agendado, não iniciou)
+ *     fim    = nada agendado, mas já encerrou ao menos uma OS   (⏳ ampulheta: terminou a agenda)
+ *     vazio  = nada agendado E nenhuma OS encerrada             (👻 fantasma: sem atividade)
+ *     na     = a aba Base_Abertos não existe / cabeçalho não reconhecido
+ *   Cada item (OS) traz: tipo, protocolo, cliente, cidade, bairro, status (status_solicitacao), emp (empresa, mesma regra do Backlog),
+ *   atr (1 = em atraso, coluna em_atraso) e pz (data_prazo em milissegundos).
+ *   CONCLUÍDOS (conclItens): lista das OS concluídas de cada técnico no período, com cliente/cidade/bairro lidos pelo cabeçalho
+ *   da aba de encerramentos (Cliente, Cidade, Bairro; se o nome for outro, qualquer cabeçalho que contenha a palavra).
+ *   "Encerrou" (campo produziu) = qualquer ENCERRAMENTO no período (concluídos, prestação de contas ou reabertura).
+ *   TÉCNICO ATIVO (campo ativo, usado na contagem do painel e na meta/Gap):
+ *     Hoje      -> tem OS agendada (Base_Abertos) OU já encerrou alguma OS hoje
+ *     Demais    -> encerrou ao menos uma OS no período
+ *     Assim técnico ausente não precisa ser desativado na aba Técnicos para não pesar na contagem.
+ *
+ * LOGIN / PERFIS (abas Técnicos, Supervisor e Coordenador):
+ *   Técnicos    : Técnico | Supervisor  | Login | Senha | Ativo
+ *   Supervisor  : Supervisor | Coordenador | Login | Senha | Ativo
+ *   Coordenador : Coordenador | CEO | Login | Senha | Ativo
+ *   Controlador : Controlador | Supervisor   | Login | Senha | Ativo   (o "Supervisor" é a equipe do controlador)
+ *   Colunas extras criadas pela migração: SenhaHash | Sal | TrocarSenha (a coluna Senha em texto é limpa por migrarSenhas()).
+ *   Toda chamada (doPost) precisa do TOKEN de sessão (obtido em acao=login). O servidor valida e já devolve só o que o perfil pode ver:
+ *     tecnico     -> só a própria produção e só as OS abertas em que ele é o responsável (agenda dele)
+ *     controlador -> produção só da equipe do supervisor indicado na aba Controlador + backlog geral
+ *     supervisor  -> produção só da própria equipe + backlog geral
+ *     coordenador -> produção de todas as equipes (ou das equipes pedidas, validadas no servidor) + backlog geral
+ *   Ativo = NÃO bloqueia o login e tira a pessoa das listas. Vazio conta como ativo.
+ *
+ * ESCALA (aba Escala, com todos os dias): a primeira linha com "COLABORADOR" (nas 40 primeiras) = cabeçalho; a partir da coluna
+ *   seguinte, uma coluna por data (data real ou texto "1/nov."). Linhas que repetem COLABORADOR (outros blocos) são puladas.
+ *   Só a janela de 120 dias para trás até 31 dias para a frente é lida (a aba pode ter o ano inteiro).
+ *   Legenda da célula: T = trabalho · F = folga · D.O. = day off · contém EXTRA = extra · FÉRIAS · INSS / atestado / licença = afastado.
+ *   PRODUÇÃO DE UM DIA (Hoje, Ontem ou um dia só): a lista mostra só os técnicos escalados no dia (T, EXTRA ou sem registro na aba).
+ *     Quem está de F, D.O., férias ou afastado sai da lista, dos cards e do Gap, a não ser que tenha produzido ou tenha OS em play.
+ *     O botão "Mostrar todos" na tela traz de volta todos os técnicos, independente da escala.
+ *   Dia de escala = sábado, domingo ou feriado (dia útil com 30% ou mais de "F" na coluna). Nesses dias, T = técnico de ESCALA.
+ *   EXTRA conta em qualquer dia. O filtro (parâmetro escala=aaaa-mm-dd) mostra só quem está de escala ou extra na data.
+ *
+ * ACESSOS (quem está logado): cada chamada autenticada grava o horário do usuário (PropertiesService, agrupado em poucas propriedades e no máx. 1 vez por ~80 s; ver Acessos.gs).
+ *   Online = atividade há até 4 minutos. Supervisor vê a própria equipe e controladores; coordenador vê tudo (acao=acessos).
+ *
+ * PRIORIDADES (aba Prioridades: uma linha por pedido de prioridade; a mesma OS pode ter mais de um pedido):
+ *   Colunas lidas pelo cabeçalho (a linha de cabeçalho é a que tem "SOLICITANTE", em qualquer uma das 15 primeiras linhas):
+ *   protocolo (coluna sem título com números de 8+ dígitos, ou título "Protocolo"), SOLICITANTE, SETOR SOLICITANTE, JUSTIFICATIVA,
+ *   RELATO JUSTIFICATIVA PRIORIDADE e DT REQUIS. (a data pode estar numa linha acima do título).
+ *   Regra de identificação: o protocolo (só os dígitos) igual a protocolo_novo da Base_Abertos ou a Código dos encerramentos.
+ *     pendente    = a OS ainda está na Base_Abertos (backlog / agenda do técnico)
+ *     atendida    = a OS tem ENCERRAMENTO em Encerramentos / Encerramentos_Hoje no dia da solicitação ou depois (conta no dia do encerramento)
+ *     cancelada   = só tem CANCELADO nas abas de encerramento
+ *     sem registro= não está na Base_Abertos nem nas abas de encerramento (ex.: #N/A na planilha de pedidos)
+ *   Importante: pedidos que forem apagados da aba Prioridades deixam de ser contados (o histórico vem da própria aba).
+ *
+ * METAS POR TIPO DE TÉCNICO (aba Metas + coluna Tipo da aba Técnicos):
+ *   Tipo (Condominio / Instalador / Misto) define a meta diária de concluídas: Meta I a Meta IV.
+ *   Dia produzido = dia em que o técnico encerrou ao menos uma OS. O GAP usa só os dias produzidos
+ *   (no filtro Hoje, o técnico ativo conta 1 dia). Faixa de referência do GAP: Config > "Meta do gap (1 a 4)" (padrão 1 = Meta I).
+ *   Técnico sem Tipo (ou Tipo que não está na aba Metas) usa Config > "Meta padrao (por dia)" (padrão 5).
+ *
+ * SINCRONISMO:
+ *   Aba "Sincronismo" -> B2 = data/hora da última atualização de Encerramentos_Hoje
+ *                        C2 = data/hora da última atualização de Encerramentos
+ *                        A2 =  data/hora da última atualização de Base_Abertos (usada na página Backlog)
+ *   O front usa B2 para exibir "última sincronização" e para colorir o alerta de Produção de Hoje
+ *   (até 30 min verde, 31 a 60 min laranja, acima de 60 min vermelho).
+ *
+ * BACKLOG (página nova, chamada com ?pagina=backlog):
+ *   Lê TODA a aba Base_Abertos (uma linha = uma OS aberta) e devolve as OS já classificadas:
+ *     empresa   = prefixo do tipo (JEBNET - / DNET - / GIGANET - / EMX -); se não tiver, olha equipe_solicitacao
+ *                 e cat_1; sem nenhum dos dois = INFOLINK
+ *     categoria = Pendências, Instalações, Transferências, Retrabalhos, Serviço, Reativação, Troca de roteador,
+ *                 Repetidor ou Outros (tudo que não se encaixa nas anteriores)
+ *     atrasada  = coluna em_atraso = Sim
+ *     em play   = coluna em_play = Sim
+ *     na fila   = responsavel vazio ou "AGENDAMENTO ..." / "ROTEIRIZADOR ..." (ainda sem técnico definido)
+ *   Só entram as OS da equipe "Gestão de OS" (coluna equipe_solicitacao, a AD): Infraestrutura, Faturamento etc. ficam de fora.
+ *   Os totais e gráficos são montados no próprio navegador a partir dessa lista.
+ *   Colunas lidas pelo cabeçalho (as que faltarem apenas ficam vazias): protocolo_novo, nome_cliente, numero_1,
+ *   numero_2, cidade, bairro, rua, numero_casa, latitude, longitude, tipo_solicitacao, status_solicitacao,
+ *   data_abertura, data_prazo, em_atraso, responsavel, em_play, cat_1..cat_5, atendente_origem,
+ *   descricao_abertura, protocolo_os_original, equipe_solicitacao.
+ */
+
+const ABA_BASE = 'Encerramentos';
+const ABA_HOJE = 'Encerramentos_Hoje';
+const ABA_TEC = 'Técnicos';
+const ABA_CFG = 'Config';
+const ABA_SINC = 'Sincronismo';
+const ABA_ABERTOS = 'Base_Abertos';
+const ABA_SUP = 'Supervisor';
+const ABA_COORD = 'Coordenador';
+const ABA_CONTR = 'Controlador';    // Controlador | Supervisor | Login | Senha | Ativo
+const ABA_REG = 'Encerramentos_Registro';   // 6.2: criada sozinha. Primeiro encerramento de cada OS (Código | Protocolo | Primeiro encerramento | Atendente | Registrado em)
+const REG_DIAS = 60;                 // 6.2: dias guardados no registro (o resto é apagado sozinho)
+const REG_INTERVALO_S = 300;         // 6.2: o registro é atualizado no máximo a cada 5 min (pela tela e pelo gatilho)
+const ABA_ESC = 'Escala';            // escala de todos os dias, fins de semana, feriados e extras (ver o bloco ESCALA no topo)
+const ABA_PRIO = 'Prioridades';     // pedidos de prioridade (ver o bloco PRIORIDADES no topo)
+const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/feriado) na escala conta como feriado
+const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
+const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
+const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
+const VERSAO = '6.4 (retrabalho por DT Conclusão; preferência de OS no Roteirizador; cards Remarcações; Backlog ordena por técnico)';
+const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
+// Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
+// Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
+const TIPOS_SEMPRE_CONTAM = ['REPETIDOR'];   // ex.: TROCA DE ULTRA REPETIDOR
+const LIMITE_CONCL_ITENS = 400;   // máx. de OS concluídas detalhadas por técnico (evita resposta gigante em "Todo o período")
+const CACHE_TTL_DADOS = 60;       // segundos: dados brutos das abas de encerramentos e abertos (a chave também leva o carimbo da aba Sincronismo)
+const CACHE_TTL_CFG = 300;        // segundos: usuários, configuração e metas
+const CACHE_PARTE = 30000;        // caracteres por pedaço (o CacheService aceita ~100 KB por chave; 30 mil caracteres ficam abaixo disso mesmo com acentos)
+const CACHE_MAX_PARTES = 40;      // acima disso o dado não é guardado em cache (lê direto da planilha)
+
+function lerConfig(ss) { return viaCache('cfg', CACHE_TTL_CFG, null, () => lerConfigRaw(ss)); }
+// Hora do expediente em "HH:MM": aceita texto ("8:00", "08:00") ou célula de hora do Google Sheets
+function horaCfg(ss, v, padrao) {
+  try {
+    if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'HH:mm');
+    const m = String(v == null ? '' : v).trim().match(/^(\d{1,2})(?:[:h](\d{2}))?$/);
+    if (m && +m[1] <= 24 && +(m[2] || 0) < 60) return ('0' + m[1]).slice(-2) + ':' + (m[2] || '00');
+  } catch (e) {}
+  return padrao;
+}
+function limitar(n, a, b) { return Math.min(b, Math.max(a, n)); }
+function lerConfigRaw(ss) {
+  const cfg = {};
+  const sh = ss.getSheetByName(ABA_CFG);
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { cfg[chave(r[0])] = r[1]; });
+  }
+  const num = (k, fb) => { const t = String(cfg[k] == null ? '' : cfg[k]).trim().replace(',', '.'); const n = Number(t); return t !== '' && isFinite(n) ? n : fb; };   // linha ausente ou vazia = valor padrão
+  return {
+    codigo: String(cfg['codigo de acesso'] == null ? '' : cfg['codigo de acesso']).trim(),
+    metaNormal: num('meta normal (por dia)', 4),
+    metaObs: num('meta observacao (por dia)', 2),
+    metaGap: Math.min(4, Math.max(1, Math.round(num('meta do gap (1 a 4)', 1)))),
+    metaPadrao: num('meta padrao (por dia)', 5),
+    titulo: cfg['titulo'] || 'Desempenho da Equipe',
+    subtitulo: cfg['subtitulo'] || '',
+    expedIni: horaCfg(ss, cfg['inicio expediente'], '08:00'),   // Config > "Inicio expediente" (padrão 08:00)
+    expedFim: horaCfg(ss, cfg['fim expediente'], '18:00'),      // Config > "Fim expediente" (padrão 18:00)
+    // Alerta de técnico abaixo da meta (Prompt 16). Linhas da aba Config (coluna A = nome, coluna B = valor):
+    //   "Alerta meta (Sim/Nao)" · "Alerta meta limite (%)" · "Alerta meta horario minimo"
+    alerta: {
+      on: nomeKey(cfg['alerta meta (sim/nao)'] == null ? 'SIM' : cfg['alerta meta (sim/nao)']) !== 'NAO',
+      pct: Math.min(100, Math.max(10, Math.round(num('alerta meta limite (%)', 80)))),
+      horaMin: horaCfg(ss, cfg['alerta meta horario minimo'], '11:00')
+    },
+    // Intervalo de atualização automática, em minutos (Prompt 17). Linhas: "Atualizacao tecnico (min)", "... supervisor (min)",
+    // "... coordenador (min)", "... controlador (min)", "... TV (min)". Limites: 1 a 30 min (TV: 1 a 15). Padrão 5 (TV: 3).
+    intervalos: {
+      tecnico: limitar(num('atualizacao tecnico (min)', 5), 1, 30),
+      supervisor: limitar(num('atualizacao supervisor (min)', 5), 1, 30),
+      coordenador: limitar(num('atualizacao coordenador (min)', 5), 1, 30),
+      controlador: limitar(num('atualizacao controlador (min)', 5), 1, 30),
+      tv: limitar(num('atualizacao tv (min)', 3), 1, 15)
+    }
+  };
+}
+
+/**
+ * Lê a aba Sincronismo e devolve os horários em milissegundos (epoch).
+ *   hoje = B2 (Encerramentos_Hoje)
+ *   base = C2 (Encerramentos)
+ * Aceita data/hora real da planilha ou texto "dd/mm/aaaa hh:mm".
+ */
+function lerSinc(ss) {
+  const sh = ss.getSheetByName(ABA_SINC);
+  if (!sh) return { hoje: null, base: null };
+  const conv = v => {
+    const d = v instanceof Date ? v : lerData(v);
+    return d && !isNaN(d) ? d.getTime() : null;
+  };
+  return {
+    hoje: conv(sh.getRange('B2').getValue()),
+    base: conv(sh.getRange('C2').getValue()),
+    abertos: conv(sh.getRange('A2').getValue())
+  };
+}
+
+
+/* ################################################################
+ * ### Cache.gs
+ * ################################################################ */
+/* ---------- cache (CacheService) ----------
+ * Guarda só os DADOS BRUTOS lidos das abas (nunca a resposta final de um usuário), então um perfil jamais vê dado de outro.
+ * A chave leva o carimbo da aba Sincronismo: quando a planilha sincroniza, o carimbo muda e o cache antigo deixa de valer sozinho.
+ * Qualquer erro de cache é ignorado: a leitura cai direto na planilha (o cache nunca derruba a resposta).
+ */
+let CACHE_LOG = null;   // nas funções de teste vira uma lista para registrar "cache" ou "planilha"
+let _SINC = null;       // memória da leitura do Sincronismo durante uma requisição
+function sincMemo(ss) { return _SINC || (_SINC = lerSinc(ss)); }
+
+function cacheVer() {
+  try {
+    const c = CacheService.getScriptCache();
+    let v = c.get('dp:ver');
+    if (!v) { v = String(Date.now()); c.put('dp:ver', v, 21600); }
+    return v;
+  } catch (e) { return '0'; }
+}
+function cacheLer(chave) {
+  const c = CacheService.getScriptCache();
+  const v = c.get(chave);
+  if (!v) return undefined;
+  if (v.charAt(0) === 'I') return JSON.parse(v.slice(1));
+  const n = Number(v.slice(1));
+  if (!(n > 0)) return undefined;
+  const ks = []; for (let i = 0; i < n; i++) ks.push(chave + ':' + i);
+  const got = c.getAll(ks);
+  let s = '';
+  for (let i = 0; i < n; i++) { const parte = got[ks[i]]; if (parte == null) return undefined; s += parte; }
+  return JSON.parse(s);
+}
+function cacheGravar(chave, obj, ttl) {
+  const c = CacheService.getScriptCache();
+  const s = JSON.stringify(obj);
+  if (s.length <= CACHE_PARTE) { c.put(chave, 'I' + s, ttl); return; }
+  const n = Math.ceil(s.length / CACHE_PARTE);
+  if (n > CACHE_MAX_PARTES) return;                     // grande demais: não guarda
+  const tudo = {};
+  for (let i = 0; i < n; i++) tudo[chave + ':' + i] = s.slice(i * CACHE_PARTE, (i + 1) * CACHE_PARTE);
+  c.putAll(tudo, ttl);
+  c.put(chave, 'P' + n, ttl);                           // o índice é gravado por último
+}
+function viaCache(nome, ttl, carimbo, fn, revive) {
+  const chave = 'dp1:' + cacheVer() + ':' + nome + ':' + (carimbo == null ? 'x' : carimbo);
+  try {
+    const v = cacheLer(chave);
+    if (v !== undefined) { if (CACHE_LOG) CACHE_LOG.push(nome + ': cache'); return revive ? revive(v) : v; }
+  } catch (e) {}
+  const r = fn();                                       // se a planilha falhar, o erro segue normalmente (nada foi guardado)
+  try { cacheGravar(chave, r, ttl); } catch (e) {}
+  if (CACHE_LOG) CACHE_LOG.push(nome + ': planilha');
+  return r;
+}
+/** Rode manualmente para forçar a releitura das abas na próxima requisição. */
+function limparCache() {
+  try { CacheService.getScriptCache().remove('dp:ver'); Logger.log('Cache limpo: a próxima requisição lê direto da planilha.'); }
+  catch (e) { Logger.log('Não foi possível limpar o cache: ' + e); }
+}
+/** Diagnóstico: roda duas leituras seguidas e mostra de onde veio cada dado (cache ou planilha). */
+function testarCache() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  [1, 2].forEach(n => {
+    _SINC = null; CACHE_LOG = [];
+    lerAbaC(ss, ABA_BASE); lerAbaC(ss, ABA_HOJE); lerAbertos(ss); lerBacklog(ss); lerUsuarios(ss, ABA_TEC); lerMetas(ss); lerConfig(ss);
+    Logger.log('Leitura ' + n + ': ' + CACHE_LOG.join(' | '));
+  });
+  CACHE_LOG = null;
+}
+
+
+/* ################################################################
+ * ### Auth.gs
+ * ################################################################ */
+/* ============================================================
+ * AUTENTICAÇÃO, SESSÃO (token), SENHAS COM HASH, LIMITE DE TENTATIVAS E ESCOPO DE EQUIPE
+ * ------------------------------------------------------------
+ * - O login (POST acao=login) devolve um token aleatório. Só o HASH do token fica guardado (PropertiesService),
+ *   com papel, login e validade. Todas as outras ações exigem o token (SESSAO_EXPIRADA se inválido/vencido).
+ * - Senhas: SHA-256 com sal por usuário e várias iterações (colunas SenhaHash e Sal). Ver migrarSenhas().
+ * - 5 falhas por login => bloqueio de 15 min (CacheService). O Apps Script não expõe o IP, então não há limite por origem.
+ * ============================================================ */
+
+const ERRO_LOGIN = 'Login ou senha inválidos.';
+const ERRO_LOGIN_LIMITE = 'Login ou senha inválidos. Tente novamente em alguns minutos.';
+const MSG_SESSAO = 'Sua sessão expirou. Entre novamente.';
+const SESSAO_H = 12;              // validade normal do token (horas)
+const SESSAO_LONGA_H = 24 * 30;   // validade com "Manter conectado" (30 dias)
+const HASH_ITER = 1000;           // iterações do hash (rode benchmarkHash() para medir; aumente se a execução for rápida)
+const TENT_MAX = 5;               // falhas seguidas permitidas por login
+const TENT_BLOQ_S = 15 * 60;      // bloqueio (segundos)
+const SENHA_MIN = 8;              // tamanho mínimo de uma senha nova
+// função (e não constante): o Apps Script carrega os arquivos em ordem e Config.gs pode vir depois deste
+const gruposUsr = () => [['coordenador', ABA_COORD], ['supervisor', ABA_SUP], ['controlador', ABA_CONTR], ['tecnico', ABA_TEC]];
+
+function ehAtivo(v) { return nomeKey(v) !== 'NAO'; }   // vazio = ativo; NÃO / NAO = inativo
+
+/* ---------- leitura dos usuários ---------- */
+/**
+ * Lê uma aba de usuários. Colunas: 1ª = nome, 2ª = vínculo (supervisor / coordenador / CEO);
+ * Login, Senha, Ativo, SenhaHash, Sal e TrocarSenha são localizados pelo cabeçalho.
+ */
+function lerUsuarios(ss, aba) { return viaCache('usr:' + aba, CACHE_TTL_CFG, null, () => lerUsuariosRaw(ss, aba)); }
+function lerUsuariosRaw(ss, aba) {
+  const sh = ss.getSheetByName(aba);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getDataRange().getValues();
+  const cab = v[0].map(chaveH);
+  const ix = (nomes, fb) => { for (let i = 0; i < nomes.length; i++) { const k = cab.indexOf(nomes[i]); if (k >= 0) return k; } return fb; };
+  const dica = aba === ABA_TEC ? [['tecnico', 'tecnicos', 'nome'], ['supervisor']]
+             : aba === ABA_SUP ? [['supervisor', 'nome'], ['coordenador']]
+             : aba === ABA_CONTR ? [['controlador', 'nome'], ['supervisor']]
+             : [['coordenador', 'nome'], ['ceo']];
+  const iNom = ix(dica[0], 0), iRef = ix(dica[1], 1);
+  const iLog = ix(['login', 'usuario'], 2), iSen = ix(['senha'], 3), iAti = ix(['ativo', 'ativa'], 4);
+  const iTip = ix(['tipo'], -1), iHash = ix(['senhahash', 'senha hash'], -1), iSal = ix(['sal'], -1), iTr = ix(['trocarsenha', 'trocar senha'], -1);
+  const iCon = ix(['contato'], -1);     // aba Técnicos, coluna F (Contato): usada pelo botão Encaminhar (WhatsApp)
+  const out = [];
+  v.slice(1).forEach(r => {
+    const nome = corrigeTexto(r[iNom]).trim();
+    if (!nome) return;
+    out.push({
+      nome: nome,
+      ref: corrigeTexto(r[iRef]).trim(),
+      tipo: iTip >= 0 ? corrigeTexto(r[iTip]).trim() : '',
+      login: String(r[iLog] == null ? '' : r[iLog]).trim(),
+      senha: String(r[iSen] == null ? '' : r[iSen]).trim(),
+      hash: iHash >= 0 ? String(r[iHash] == null ? '' : r[iHash]).trim() : '',
+      sal: iSal >= 0 ? String(r[iSal] == null ? '' : r[iSal]).trim() : '',
+      trocar: iTr >= 0 && nomeKey(r[iTr]) === 'SIM',
+      ativo: ehAtivo(r[iAti]),
+      contato: iCon >= 0 ? digitosOS(r[iCon]) : ''
+    });
+  });
+  return out;
+}
+function temSenha(u) { return !!(u.hash || u.senha); }
+
+// Supervisores para o filtro: aba Supervisor (ativos) + supervisores citados na aba Técnicos que não estejam lá
+function listaSupervisores(ss) {
+  const vistos = {}, lista = [];
+  const add = n => { const k = nomeKey(n); if (k && !vistos[k]) { vistos[k] = 1; lista.push(String(n).trim()); } };
+  lerUsuarios(ss, ABA_SUP).forEach(u => { if (u.ativo) add(u.nome); });
+  lerUsuarios(ss, ABA_TEC).forEach(u => { if (u.ativo) add(u.ref); });
+  return lista.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/* ---------- hash de senha ---------- */
+function bytesHex(b) { return b.map(x => ('0' + (x < 0 ? x + 256 : x).toString(16)).slice(-2)).join(''); }
+function sha256Hex(s) { return bytesHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+/**
+ * LIMITAÇÃO: o Apps Script não tem bcrypt/scrypt/PBKDF2. Usamos SHA-256 iterado com sal único por usuário (hash esticado).
+ * É bem melhor que texto puro, mas não tão forte quanto um KDF dedicado: por isso o limite de tentativas e as senhas mínimas de 8 caracteres.
+ * Formato guardado em SenhaHash: "<iterações>$<hex>"; o sal fica na coluna Sal.
+ */
+function hashSenha(senha, sal, iter) {
+  let h = sha256Hex(sal + ':' + senha);
+  for (let i = 1; i < iter; i++) h = sha256Hex(h + sal + senha);
+  return iter + '$' + h;
+}
+function novoSal() { return sha256Hex(Utilities.getUuid() + Math.random() + Date.now()).slice(0, 32); }
+// comparação em tempo constante (percorre sempre o maior tamanho)
+function igualConst(a, b) {
+  a = String(a); b = String(b);
+  let d = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+function conferirSenha(u, senha) {
+  if (u.hash && u.sal) {
+    const it = Number(String(u.hash).split('$')[0]) || HASH_ITER;
+    return igualConst(hashSenha(senha, u.sal, it), u.hash);
+  }
+  if (u.senha) return igualConst(u.senha, senha);      // transição: conta ainda não migrada
+  return false;
+}
+function senhaForte(s) {
+  s = String(s == null ? '' : s);
+  if (s.length < SENHA_MIN) return 'A senha precisa ter pelo menos ' + SENHA_MIN + ' caracteres.';
+  if (!/[A-Za-z]/.test(s) || !/\d/.test(s)) return 'Use letras e números na senha.';
+  return '';
+}
+function senhaTemporaria() {
+  const al = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const h = sha256Hex(Utilities.getUuid() + Math.random() + Date.now()) + sha256Hex(Utilities.getUuid());
+  let s = '';
+  for (let i = 0; i < 10; i++) s += al.charAt(parseInt(h.substr(i * 2, 2), 16) % al.length);
+  return s + '7';       // garante ao menos um número
+}
+/** Rode no editor para medir o custo do hash (tempo de 1 login). */
+function benchmarkHash() {
+  const t = Date.now(); hashSenha('teste1234', 'sal', HASH_ITER);
+  Logger.log('Hash com ' + HASH_ITER + ' iterações levou ' + (Date.now() - t) + ' ms.');
+}
+
+/* ---------- limite de tentativas ---------- */
+const limKey = l => 'lg:f:' + sha256Hex(String(l)).slice(0, 24);
+function loginBloqueado(l) { try { return Number(CacheService.getScriptCache().get(limKey(l)) || 0) >= TENT_MAX; } catch (e) { return false; } }
+function registrarFalha(l) {
+  try { const c = CacheService.getScriptCache(), k = limKey(l); c.put(k, String(Number(c.get(k) || 0) + 1), TENT_BLOQ_S); } catch (e) {}
+}
+function zerarFalhas(l) { try { CacheService.getScriptCache().remove(limKey(l)); } catch (e) {} }
+
+/* ---------- usuário ---------- */
+function montarUsr(papel, u) {
+  return {
+    papel: papel, nome: u.nome, login: u.login, trocar: !!u.trocar,
+    supervisor: papel === 'tecnico' || papel === 'controlador' ? u.ref : papel === 'supervisor' ? u.nome : '',
+    coordenador: papel === 'supervisor' ? u.ref : papel === 'coordenador' ? u.nome : ''
+  };
+}
+function usuarioPublico(u) { return { papel: u.papel, nome: u.nome, supervisor: u.supervisor, coordenador: u.coordenador, trocar: !!u.trocar }; }
+function acharUsuario(ss, login) {          // { papel, u } ou null (só ativos com a senha preenchida)
+  const l = chave(login);
+  if (!l) return null;
+  for (let g = 0; g < gruposUsr().length; g++) {
+    const lista = lerUsuarios(ss, gruposUsr()[g][1]);
+    for (let i = 0; i < lista.length; i++) if (lista[i].ativo && lista[i].login && chave(lista[i].login) === l) return { papel: gruposUsr()[g][0], u: lista[i], aba: gruposUsr()[g][1] };
+  }
+  return null;
+}
+/** Confere login + senha. Devolve o usuário (montarUsr) ou null. */
+function autenticar(ss, login, senha) {
+  const s = String(senha == null ? '' : senha);
+  const a = acharUsuario(ss, login);
+  if (!a || !s) { hashSenha(s, 'x', 50); return null; }       // gasta tempo parecido, para não revelar se o login existe
+  return temSenha(a.u) && conferirSenha(a.u, s) ? montarUsr(a.papel, a.u) : null;
+}
+function negaLogin(msg) { return { ok: false, login: true, error: msg || ERRO_LOGIN }; }
+function negaSessao() { return { ok: false, sessao: true, codigo: 'SESSAO_EXPIRADA', error: MSG_SESSAO }; }
+
+/* ---------- sessão por token ---------- */
+const hTok = t => sha256Hex(String(t));
+function novoToken() { return sha256Hex(Utilities.getUuid() + Utilities.getUuid() + Math.random() + Date.now()) .slice(0, 32) + sha256Hex(Utilities.getUuid() + Math.random()).slice(0, 32); }
+function criarSessao(usr, longa) {
+  const token = novoToken(), h = hTok(token), horas = longa ? SESSAO_LONGA_H : SESSAO_H;
+  const rec = { l: chave(usr.login), g: usr.papel, e: Date.now() + horas * 3600e3 };
+  PropertiesService.getScriptProperties().setProperty('ses:' + h, JSON.stringify(rec));
+  try { CacheService.getScriptCache().put('ses:' + h, JSON.stringify(rec), Math.min(21600, horas * 3600)); } catch (e) {}
+  limparSessoesVencidas();
+  return { token: token, expira: rec.e };
+}
+function sessaoDe(token) {
+  if (!/^[0-9a-f]{64}$/.test(String(token || ''))) return null;
+  const h = hTok(token);
+  let s = null;
+  try { s = CacheService.getScriptCache().get('ses:' + h); } catch (e) {}
+  if (!s) { s = PropertiesService.getScriptProperties().getProperty('ses:' + h); }
+  if (!s) return null;
+  let rec = null; try { rec = JSON.parse(s); } catch (e) { return null; }
+  return rec && rec.e > Date.now() ? rec : null;
+}
+function usuarioDaSessao(ss, token) {       // revalida na planilha: pessoa inativa ou removida perde a sessão na hora
+  const rec = sessaoDe(token);
+  if (!rec) return null;
+  const a = acharUsuario(ss, rec.l);
+  return a && a.papel === rec.g ? montarUsr(a.papel, a.u) : null;
+}
+function encerrarSessao(token) {
+  if (!/^[0-9a-f]{64}$/.test(String(token || ''))) return;
+  const h = hTok(token);
+  try { PropertiesService.getScriptProperties().deleteProperty('ses:' + h); CacheService.getScriptCache().remove('ses:' + h); } catch (e) {}
+}
+function revogarSessoesDe(loginKey, manterToken) {
+  const sp = PropertiesService.getScriptProperties(), props = sp.getProperties(), mantem = manterToken ? hTok(manterToken) : '';
+  Object.keys(props).forEach(k => {
+    if (k.indexOf('ses:') !== 0 || k === 'ses:' + mantem) return;
+    try { if (JSON.parse(props[k]).l === loginKey) { sp.deleteProperty(k); CacheService.getScriptCache().remove(k); } } catch (e) {}
+  });
+}
+function limparSessoesVencidas() {
+  try {
+    const sp = PropertiesService.getScriptProperties(), props = sp.getProperties(), agora = Date.now();
+    Object.keys(props).forEach(k => { if (k.indexOf('ses:') === 0) { try { if (JSON.parse(props[k]).e <= agora) sp.deleteProperty(k); } catch (e) { sp.deleteProperty(k); } } });
+  } catch (e) {}
+}
+
+/* ---------- login / sair ---------- */
+function fazerLogin(p) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), l = chave(p.login);
+  if (!l || !p.senha) return negaLogin();
+  if (loginBloqueado(l)) return negaLogin(ERRO_LOGIN_LIMITE);
+  const usr = autenticar(ss, p.login, p.senha);
+  if (!usr) { registrarFalha(l); return negaLogin(); }
+  zerarFalhas(l);
+  const s = criarSessao(usr, !!p.manter);
+  registrarAcesso(l, true);
+  return { ok: true, usuario: usuarioPublico(usr), token: s.token, expira: s.expira, trocar: !!usr.trocar };
+}
+function acaoSair(p) {
+  const rec = sessaoDe(p.token);
+  if (rec) marcarSaida(rec.l);
+  encerrarSessao(p.token);
+  return { ok: true };
+}
+
+/* ---------- autorização de cada chamada ---------- */
+const ACOES_LIVRES_TROCA = { sair: 1, ping: 1, trocarSenha: 1 };   // permitidas enquanto a troca de senha for obrigatória
+function autorizar(p, acao) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const usr = usuarioDaSessao(ss, p.token);
+  if (!usr) return { erro: negaSessao() };
+  if (usr.trocar && !ACOES_LIVRES_TROCA[acao || '']) return { erro: { ok: false, trocar: true, codigo: 'TROCAR_SENHA', error: 'Defina uma nova senha para continuar.' } };
+  const cfg = lerConfig(ss);
+  if (cfg.codigo && String(p.codigo || '').trim() !== cfg.codigo) {
+    return { erro: { ok: false, auth: true, error: p.codigo ? 'Código incorreto.' : 'Informe o código de acesso.' } };
+  }
+  registrarAcesso(chave(usr.login), false);
+  return { ss: ss, usr: usr, cfg: cfg, token: p.token };
+}
+
+/* ---------- gravar senha na planilha ---------- */
+function colunaOuCria(sh, nome, cab) {
+  let i = cab.indexOf(chaveH(nome));
+  if (i >= 0) return i;
+  const n = sh.getLastColumn() + 1;
+  sh.getRange(1, n).setValue(nome);
+  cab.push(chaveH(nome));
+  return n - 1;
+}
+/** Grava hash+sal (e a marca TrocarSenha) na linha do login. Devolve true se gravou. limparTexto = apaga a coluna Senha. */
+function gravarSenha(ss, aba, loginKey, senhaNova, trocar, limparTexto) {
+  const sh = ss.getSheetByName(aba);
+  if (!sh) return false;
+  const v = sh.getDataRange().getValues(), cab = v[0].map(chaveH);
+  const iLog = Math.max(cab.indexOf('login'), cab.indexOf('usuario'));
+  if (iLog < 0) return false;
+  let linha = -1;
+  for (let i = 1; i < v.length; i++) if (chave(v[i][iLog]) === loginKey) { linha = i + 1; break; }
+  if (linha < 0) return false;
+  const iH = colunaOuCria(sh, 'SenhaHash', cab), iS = colunaOuCria(sh, 'Sal', cab), iT = colunaOuCria(sh, 'TrocarSenha', cab);
+  const sal = novoSal();
+  sh.getRange(linha, iH + 1).setValue(hashSenha(senhaNova, sal, HASH_ITER));
+  sh.getRange(linha, iS + 1).setValue(sal);
+  sh.getRange(linha, iT + 1).setValue(trocar ? 'Sim' : '');
+  if (limparTexto) { const iSen = cab.indexOf('senha'); if (iSen >= 0) sh.getRange(linha, iSen + 1).setValue(''); }
+  limparCache();
+  return true;
+}
+/** Administrador: define a senha de um login (rode no editor). Ex.: definirSenha('fulano', 'NovaSenha123', true) */
+function definirSenha(login, novaSenha, trocarNoPrimeiroAcesso) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), a = acharUsuario(ss, login);
+  if (!a) throw new Error('Login não encontrado (ou inativo).');
+  const erro = senhaForte(novaSenha); if (erro) throw new Error(erro);
+  if (!gravarSenha(ss, a.aba, chave(login), String(novaSenha), !!trocarNoPrimeiroAcesso, true)) throw new Error('Não consegui gravar a senha.');
+  revogarSessoesDe(chave(login)); zerarFalhas(chave(login));
+  Logger.log('Senha de ' + a.u.nome + ' definida' + (trocarNoPrimeiroAcesso ? ' (troca obrigatória no próximo acesso).' : '.'));
+}
+/**
+ * MIGRAÇÃO (rode uma vez no editor; pode rodar de novo sem problema): para cada conta com Senha em texto e sem hash,
+ * grava SenhaHash + Sal, CONFERE se o hash valida a senha e só então limpa a coluna Senha. Registra no Logger quantas migrou.
+ */
+function migrarSenhas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let migradas = 0, jaFeitas = 0, falhas = 0;
+  gruposUsr().forEach(g => {
+    limparCache();
+    lerUsuariosRaw(ss, g[1]).forEach(u => {
+      if (!u.login) return;
+      if (u.hash && u.sal) { jaFeitas++; return; }
+      if (!u.senha) return;
+      const k = chave(u.login), texto = u.senha;
+      if (!gravarSenha(ss, g[1], k, texto, false, false)) { falhas++; return; }
+      const x = lerUsuariosRaw(ss, g[1]).find(z => chave(z.login) === k);
+      if (x && x.hash && x.sal && igualConst(hashSenha(texto, x.sal, Number(x.hash.split('$')[0]) || HASH_ITER), x.hash)) {
+        gravarSenha(ss, g[1], k, texto, false, true) ;          // regrava (novo sal) já limpando a senha em texto
+        migradas++;
+      } else falhas++;
+    });
+  });
+  limparCache();
+  Logger.log('migrarSenhas: ' + migradas + ' conta(s) migrada(s), ' + jaFeitas + ' já estavam com hash, ' + falhas + ' falha(s).');
+}
+
+/* ---------- trocar senha (própria) e redefinir (supervisor / coordenador) ---------- */
+function acaoTrocarSenha(a, p) {
+  const l = chave(a.usr.login);
+  if (loginBloqueado(l)) return { ok: false, error: ERRO_LOGIN_LIMITE };
+  const atual = String(p.senhaAtual || ''), nova = String(p.senhaNova || '');
+  const u = autenticar(a.ss, a.usr.login, atual);
+  if (!u) { registrarFalha(l); return { ok: false, error: 'A senha atual não confere.' }; }
+  zerarFalhas(l);
+  const erro = senhaForte(nova); if (erro) return { ok: false, error: erro };
+  if (nova === atual) return { ok: false, error: 'A nova senha precisa ser diferente da atual.' };
+  const ac = acharUsuario(a.ss, a.usr.login);
+  if (!ac || !gravarSenha(a.ss, ac.aba, l, nova, false, true)) return { ok: false, error: 'Não foi possível gravar a nova senha.' };
+  revogarSessoesDe(l, a.token);
+  return { ok: true };
+}
+function pessoaNoEscopo(usr, papelAlvo, u) {
+  if (usr.papel === 'coordenador') return papelAlvo !== 'coordenador';
+  if (usr.papel === 'supervisor') return (papelAlvo === 'tecnico' || papelAlvo === 'controlador') && nomeKey(u.ref) === nomeKey(usr.nome);
+  return false;
+}
+function auditar(ss, quem, acao, alvo) {
+  try {
+    let sh = ss.getSheetByName(ABA_AUDIT);
+    if (!sh) { sh = ss.insertSheet(ABA_AUDIT); sh.appendRow(['Data/hora', 'Quem', 'Papel', 'Ação', 'Alvo', 'Papel do alvo']); }
+    sh.appendRow([new Date(), quem.nome, quem.papel, acao, alvo.nome, alvo.papel]);
+  } catch (e) {}
+}
+function acaoRedefinirSenha(a, p) {
+  if (a.usr.papel !== 'supervisor' && a.usr.papel !== 'coordenador') return { ok: false, error: 'Sem permissão.' };
+  const papelAlvo = String(p.alvoPapel || ''), k = nomeKey(p.alvoNome);
+  const g = gruposUsr().find(x => x[0] === papelAlvo);
+  const u = g && k ? lerUsuarios(a.ss, g[1]).find(x => nomeKey(x.nome) === k && x.ativo) : null;
+  if (!u || !u.login || !pessoaNoEscopo(a.usr, papelAlvo, u)) return { ok: false, error: 'Pessoa fora do seu alcance.' };
+  const temp = senhaTemporaria();
+  if (!gravarSenha(a.ss, g[1], chave(u.login), temp, true, true)) return { ok: false, error: 'Não foi possível redefinir.' };
+  revogarSessoesDe(chave(u.login)); zerarFalhas(chave(u.login));
+  auditar(a.ss, a.usr, 'Redefiniu senha', { nome: u.nome, papel: papelAlvo });      // nunca grava a senha
+  return { ok: true, nome: u.nome, senhaTemporaria: temp };
+}
+
+/* ---------- ESCOPO DE EQUIPE (aplicado no servidor) ---------- */
+/**
+ * Quais equipes (supervisores) o perfil pode ver na PRODUÇÃO. Nunca confia no parâmetro:
+ *   tecnico -> só ele mesmo · supervisor e controlador -> só a própria equipe · coordenador -> as pedidas (vazio = todas).
+ * Devolve { set: {nomeKey:1} | null (todas), fixo: bool }.
+ */
+function escopoEquipes(usr, pedidas, ss) {
+  if (usr.papel === 'coordenador') {
+    const validas = {}; listaSupervisores(ss).forEach(n => { validas[nomeKey(n)] = 1; });
+    const ped = String(pedidas || '').split('|').map(nomeKey).filter(Boolean).filter(k => validas[k]);
+    return ped.length ? { set: ped.reduce((o, k) => { o[k] = 1; return o; }, {}), fixo: false }
+                      : String(pedidas || '').trim() ? { set: {}, fixo: false } : { set: null, fixo: false };
+  }
+  const o = {}; if (usr.supervisor) o[nomeKey(usr.supervisor)] = 1;
+  return { set: o, fixo: true };
+}
+
+
+/* ################################################################
+ * ### Producao.gs
+ * ################################################################ */
+/* ---------- utilidades ---------- */
+// Conserta texto com acento "quebrado" (ex.: INSTALAÃ‡ÃƒO -> INSTALAÇÃO), que acontece quando a
+// exportação foi lida com a codificação errada. Texto normal passa direto, sem alteração.
+const CP1252 = {0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+function corrigeTexto(s) {
+  s = String(s == null ? '' : s);
+  if (!/[\u00C2\u00C3]/.test(s)) return s;
+  try {
+    let h = '';
+    for (const ch of s) {
+      let c = ch.codePointAt(0);
+      if (CP1252[c]) c = CP1252[c];
+      if (c > 255) return s;
+      h += '%' + (c < 16 ? '0' : '') + c.toString(16);
+    }
+    return decodeURIComponent(h);
+  } catch (e) { return s; }
+}
+function sa(s) { return corrigeTexto(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function up(s) { return corrigeTexto(s).trim().toUpperCase(); }
+function chave(s) { return sa(s).trim().toLowerCase(); }
+
+// Normaliza o tipo: sem acento, maiúsculas, e qualquer sinal/espaço estranho
+// (espaço não separável, hífen, ponto, espaço duplo) vira um único espaço.
+function tipoLimpo(s) {
+  return sa(corrigeTexto(s).toUpperCase()).replace(/[^A-Z0-9]+/g, ' ').trim();
+}
+function ehInstalacaoFibra(s) { return tipoLimpo(s).indexOf('INSTALACAO FIBRA') >= 0; }
+// Prestação de contas e Liberação de combustível (abastecimento) seguem a mesma regra: ficam fora de Concluídos
+// Tipos de OS que NÃO são contabilizados em lugar nenhum (Produção, Concluídos, Backlog): comparação por "contém", sem acento nem pontuação.
+// Para incluir outro tipo, acrescente uma linha aqui (ex.: 'JEBNET INFORMACOES SOBRE TRANSFERENCIA DE ENDERECO').
+const TIPOS_NAO_CONTAM = [
+  'DNET INFORMACOES SOBRE TRANSFERENCIA DE ENDERECO'
+];
+function ehTipoNaoContado(s) {
+  const t = tipoLimpo(s);
+  for (let i = 0; i < TIPOS_NAO_CONTAM.length; i++) if (t.indexOf(TIPOS_NAO_CONTAM[i]) >= 0) return true;
+  return false;
+}
+// Fora de Concluídos (e de Reabertura de Instalação/Pendência): prestação de contas, combustível e os tipos de TIPOS_NAO_CONTAM
+function ehPrestacaoContas(s) {
+  const t = tipoLimpo(s);
+  return t.indexOf('PRESTACAO DE CONTAS') >= 0 || t.indexOf('COMBUSTIVEL') >= 0 || ehTipoNaoContado(s);
+}
+
+// Tipos que sempre contam como concluído (ver TIPOS_SEMPRE_CONTAM no topo)
+function ehTipoSempreConta(s) {
+  const t = tipoLimpo(s);
+  for (let i = 0; i < TIPOS_SEMPRE_CONTAM.length; i++) if (t.indexOf(TIPOS_SEMPRE_CONTAM[i]) >= 0) return true;
+  return false;
+}
+// Reabertura de verdade = coluna Reabertura = 1, exceto nos tipos que sempre contam
+function ehReabertura(x) {
+  return Number(String(x.re).replace(',', '.')) === 1 && !ehTipoSempreConta(x.tp);
+}
+
+// Classificação de UMA OS encerrada (fonte única da regra; usada por montar() e pelos testes).
+//   cat: 'reabInst' | 'reabPend' | 'reabOutros' (reabertura) · 'outros' (prestação de contas / combustível) · 'inst' | 'pend' (contam como concluído)
+function classificarOS(x) {
+  const pc = ehPrestacaoContas(x.tp), inst = ehInstalacaoFibra(x.tp);
+  // 6.2: reaberta e encerrada no MESMO DIA do primeiro encerramento (x.rd, ver marcarReabMesmoDia) conta também como concluída
+  if (ehReabertura(x)) return { reab: true, concl: !!x.rd && !pc, cat: pc ? 'reabOutros' : inst ? 'reabInst' : 'reabPend', catC: inst ? 'inst' : 'pend' };
+  if (pc) return { reab: false, concl: false, cat: 'outros' };
+  return { reab: false, concl: true, cat: inst ? 'inst' : 'pend' };
+}
+
+/* ---------- metas por tipo de técnico ---------- */
+function numPT(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const t = String(v == null ? '' : v).trim().replace(',', '.');
+  if (!t) return null;
+  const n = Number(t);
+  return isFinite(n) ? n : null;
+}
+// Aba Metas: Tipo | Meta I | Meta II | Meta III | Meta IV  ->  mapa['condominio'] = [3.5, 4.4, 5.5, 6.5]
+function lerMetas(ss) { return viaCache('metas', CACHE_TTL_CFG, null, () => lerMetasRaw(ss)); }
+function lerMetasRaw(ss) {
+  const mapa = {}, sh = ss.getSheetByName(ABA_METAS);
+  if (!sh || sh.getLastRow() < 2) return { ok: false, mapa: mapa };
+  sh.getDataRange().getValues().slice(1).forEach(r => {
+    const k = chave(r[0]);
+    if (!k) return;
+    const m = [1, 2, 3, 4].map(i => numPT(r[i]));
+    if (m.some(x => x == null)) return;
+    mapa[k] = m;
+  });
+  return { ok: Object.keys(mapa).length > 0, mapa: mapa };
+}
+// quantas metas (0 a 4) o valor já alcançou
+function faixaMeta(v, metas) { let f = 0; metas.forEach(m => { if (v + 1e-9 >= m) f++; }); return f; }
+// cor: abaixo de 1 de distância da Meta I = observação (laranja); mais longe = atenção (vermelho);
+// Meta I = normal (verde); Meta II ou mais = acima (azul)
+function nivelMeta(v, metas) {
+  const f = faixaMeta(v, metas);
+  if (f >= 2) return 'acima';
+  if (f === 1) return 'normal';
+  return v + 1e-9 >= metas[0] - 1 ? 'obs' : 'atencao';
+}
+
+// Cor da produção de um dia sem meta por tipo: até 2 = atenção · 3 = observação · 4 e 5 = normal · acima de 5 = acima
+function nivelDia(c) { return c <= 2 ? 'atencao' : c === 3 ? 'obs' : c <= 5 ? 'normal' : 'acima'; }
+// Nível (cor) do técnico. Única fonte da regra: o front só exibe o que vem daqui.
+//   com metas do tipo -> nivelMeta da média por dia produzido
+//   sem metas, período de um dia só -> nivelDia
+//   sem metas, período longo -> metas Normal / Observação do período (aba Config)
+function calcularNivel(o) {
+  if (o.metas) return o.diasMeta ? nivelMeta(o.media, o.metas) : 'atencao';
+  if (o.diario) return nivelDia(o.concl);
+  return o.concl >= o.metaN ? 'normal' : o.concl >= o.metaO ? 'obs' : 'atencao';
+}
+
+function lerData(v) {
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+  const i = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+  return i ? new Date(+i[1], +i[2] - 1, +i[3]) : null;
+}
+function dia(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function isoDia(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+const NOMES_MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+/**
+ * Seleção do calendário (Produção mensal). Parâmetros:
+ *   dias  = "2026-05-03,2026-05-10"   (dias avulsos)
+ *   meses = "2026-04,2026-05"         (meses inteiros; no mês atual vale só até hoje)
+ * Devolve o conjunto de dias (chaves yyyy-mm-dd), o menor/maior dia e o rótulo.
+ */
+function lerSelecao(p, hoje) {
+  const set = {}, meses = [];
+  String(p.meses || '').split(',').forEach(s => {
+    const m = s.trim().match(/^(\d{4})-(\d{2})$/);
+    if (!m) return;
+    const y = +m[1], mo = +m[2] - 1, n = new Date(y, mo + 1, 0).getDate();
+    meses.push({ y: y, mo: mo });
+    for (let d = 1; d <= n; d++) { const dt = new Date(y, mo, d); if (dt <= hoje) set[isoDia(dt)] = 1; }
+  });
+  const chavesMeses = {};
+  meses.forEach(x => { chavesMeses[x.y + '-' + ('0' + (x.mo + 1)).slice(-2)] = 1; });
+  let avulsos = 0;
+  String(p.dias || '').split(',').forEach(s => {
+    const m = s.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return;
+    const dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (dt > hoje) return;
+    const k = isoDia(dt);
+    if (!set[k]) { set[k] = 1; avulsos++; }
+  });
+  const chaves = Object.keys(set).sort();
+  const partes = [];
+  if (meses.length === 1) partes.push(NOMES_MES[meses[0].mo] + ' de ' + meses[0].y);
+  else if (meses.length > 1) {
+    const anos = Array.from(new Set(meses.map(x => x.y)));
+    const todosDoAno = anos.length === 1 && meses.length === (anos[0] === hoje.getFullYear() ? hoje.getMonth() + 1 : 12);
+    partes.push(todosDoAno ? 'Ano ' + anos[0] : meses.length + ' meses');
+  }
+  if (avulsos) partes.push(avulsos + (avulsos === 1 ? ' dia' : ' dias'));
+  const iso2d = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+  return {
+    set: set, n: chaves.length,
+    ini: chaves.length ? iso2d(chaves[0]) : null,
+    fim: chaves.length ? iso2d(chaves[chaves.length - 1]) : null,
+    rotulo: partes.length ? partes.join(' + ') : 'Calendário (sem seleção)'
+  };
+}
+function br(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd/MM/yyyy'); }
+
+/**
+ * Lê uma aba de encerramentos e devolve as linhas já normalizadas.
+ * Cada aba tem as colunas localizadas pelo próprio cabeçalho.
+ */
+// versão com cache (Encerramentos_Hoje usa o carimbo B2 do Sincronismo; Encerramentos usa C2)
+function lerAbaC(ss, nome) {
+  const s = sincMemo(ss);
+  return viaCache('aba:' + nome, CACHE_TTL_DADOS, nome === ABA_HOJE ? s.hoje : s.base, () => lerAba(ss, nome),
+    v => { (v.rows || []).forEach(x => { x.dt = x.dt ? new Date(x.dt) : null; x.dtr = x.dtr ? new Date(x.dtr) : null; }); return v; });
+}
+// 6.2: lerAbaC + marca das reaberturas feitas no mesmo dia do primeiro encerramento (x.rd). Use sempre esta.
+function lerAbaR(ss, nome) {
+  const v = lerAbaC(ss, nome);
+  try { marcarReabMesmoDia(ss, v.rows, nome === ABA_HOJE); } catch (e) {}
+  return v;
+}
+// 6.4: retrabalho pela coluna DT Conclusão. A mesma OS (Código; sem Código, Protocolo) com MAIS DE UM encerramento
+// no MESMO DIA: o 1º encerramento do dia conta em Concluídos; cada encerramento seguinte é reabertura (retrabalho) e
+// conta só em Reab. Inst. / Reab. Pend. (mesmo que a coluna Reabertura venha 0). Assim a OS conta uma vez em Concluídos
+// e também nas reaberturas. A coluna "Data última reabertura" deixou de ser usada (não funcionava).
+// OS com um único encerramento no dia e Reabertura = 1: vale o registro do sistema (aba Encerramentos_Registro), como na 6.2.
+function marcarReabMesmoDia(ss, rows, ehHoje) {
+  const hoje = isoDia(dia(new Date())), grupos = {};
+  rows.forEach(x => {
+    x.encDia = undefined;
+    if (x.st !== 'ENCERRAMENTO') return;
+    const id = x.cod || (x.prot ? 'p:' + x.prot : ''); if (!id) return;
+    const dFim = x.dt ? isoDia(dia(x.dt)) : (ehHoje ? hoje : ''); if (!dFim) return;
+    (grupos[id + '|' + dFim] || (grupos[id + '|' + dFim] = [])).push(x);
+  });
+  let reg = null;
+  const registro = () => reg || (reg = lerRegistro(ss));
+  Object.keys(grupos).forEach(k => {
+    const g = grupos[k]; if (g.length < 2) return;
+    g.sort((a, b) => (a.dt ? a.dt.getTime() : 0) - (b.dt ? b.dt.getTime() : 0));
+    const p = g[0], dFim = k.slice(k.lastIndexOf('|') + 1);
+    // 1º do dia já marcado como reabertura (Reabertura = 1 em todas as linhas): se o sistema não viu um encerramento
+    // desta OS em OUTRO dia, ele é o encerramento original e conta em Concluídos
+    if (ehReabertura(p)) {
+      const r = registro()[p.cod] || (p.prot ? registro()['p:' + p.prot] : null);
+      if (!(r && r.dt && isoDia(dia(new Date(r.dt))) !== dFim)) p.re = '0';
+    }
+    g.forEach((x, i) => {
+      x.encDia = g.length; x.encOrdem = i + 1;
+      x.encHoras = g.map(y => y.dt ? y.dt.getTime() : null);
+      if (i === 0) return;
+      x.re = '1'; x.rd = false; x.rdFonte = 'dia'; x.rdOrig = p.dt ? p.dt.getTime() : null;
+    });
+  });
+  if (!rows.some(x => ehReabertura(x) && !x.encDia)) return;
+  rows.forEach(x => {
+    if (!ehReabertura(x) || x.encDia) return;
+    const dFim = x.dt ? isoDia(dia(x.dt)) : (ehHoje ? hoje : '');
+    const r = registro()[x.cod] || (x.prot ? registro()['p:' + x.prot] : null);
+    if (r && r.dt) { x.rdOrig = r.dt; x.rd = isoDia(dia(new Date(r.dt))) === dFim; x.rdFonte = 'registro'; }
+  });
+}
+// id para achar a OS na aba Prioridades: o Protocolo (quando a aba de encerramentos tem a coluna) ou o Código
+function idPrio(x, pm) { return x.prot && pm && pm.mapa && pm.mapa[digitosOS(x.prot)] ? x.prot : x.cod; }
+function lerAba(ss, nome) {
+  const sh = ss.getSheetByName(nome);
+  const dados = sh && sh.getLastRow() > 1 ? sh.getDataRange().getValues() : [];
+  if (!dados.length) return { total: 0, rows: [] };
+
+  const cab = dados[0].map(chave);
+  const col = n => cab.indexOf(chave(n));
+  const iAt = col('Atendente'), iSt = col('Status'), iTp = col('Tipo Solicitação'),
+        iRe = col('Reabertura'), iDt = col('DT conclusão'), iAtr = col('Em atraso'), iCod = col('Código');
+  const iProt = col('Protocolo'), iDtr = col('Data última reabertura');      // 6.2: protocolo do cliente e data da reabertura
+  // cliente / cidade / bairro: tenta os nomes mais comuns e, se não achar, qualquer cabeçalho que contenha a palavra
+  const acha = (nomes, contem) => {
+    for (let i = 0; i < nomes.length; i++) { const k = col(nomes[i]); if (k >= 0) return k; }
+    for (let j = 0; j < cab.length; j++) { if (contem.some(w => cab[j].indexOf(w) >= 0)) return j; }
+    return -1;
+  };
+  const iCli = acha(['Cliente', 'Nome Cliente', 'Nome do Cliente', 'nome_cliente', 'Nome Completo Cliente'], ['cliente']);
+  const iCid = acha(['Cidade'], ['cidade']);
+  const iBai = acha(['Bairro'], ['bairro']);
+  if (iAt < 0 || iSt < 0 || iTp < 0 || iRe < 0) {
+    throw new Error('Cabeçalho da aba ' + nome + ' não reconhecido (precisa de Atendente, Status, Tipo Solicitação, Reabertura).');
+  }
+
+  const rows = dados.slice(1)
+    .filter(r => iCod < 0 ? up(r[iAt]) : String(r[iCod]).trim() !== '')
+    .map(r => ({
+      at: up(r[iAt]),
+      st: up(r[iSt]),
+      tp: corrigeTexto(r[iTp]),
+      re: String(r[iRe]).trim(),
+      dt: iDt >= 0 ? lerData(r[iDt]) : null,
+      atr: iAtr >= 0 ? up(r[iAtr]) : '',
+      cod: iCod >= 0 ? String(r[iCod]).trim() : '',
+      prot: iProt >= 0 ? String(r[iProt]).trim() : '',
+      dtr: iDtr >= 0 ? lerData(r[iDtr]) : null,
+      cli: iCli >= 0 ? corrigeTexto(r[iCli]).trim() : '',
+      cid: iCid >= 0 ? corrigeTexto(r[iCid]).trim() : '',
+      bai: iBai >= 0 ? corrigeTexto(r[iBai]).trim() : ''
+    }));
+  return { total: dados.length, rows: rows };
+}
+
+/**
+ * Lê a aba Base_Abertos (solicitações ainda não atendidas) e agrupa por responsável.
+ * Devolve { ok, mapa } onde mapa[nome] = { total, play: [...], agenda: [...] } (itens: {tipo, protocolo, cliente, cidade, bairro, status, emp}).
+ * Cabeçalho aceita "em_play" ou "em play" (underscore e espaço são tratados igual).
+ */
+function nomeKey(s) { return sa(up(s)).replace(/\s+/g, ' '); }
+function chaveH(s) { return chave(s).replace(/[_\s]+/g, ' '); }
+
+function lerAbertos(ss) { return viaCache('abertos', CACHE_TTL_DADOS, sincMemo(ss).abertos, () => lerAbertosRaw(ss)); }
+function lerAbertosRaw(ss) {
+  const sh = ss.getSheetByName(ABA_ABERTOS);
+  if (!sh) return { ok: false, mapa: {} };
+  if (sh.getLastRow() < 2) return { ok: true, mapa: {} };
+  const dados = sh.getDataRange().getValues();
+  const cab = dados[0].map(chaveH);
+  const col = n => cab.indexOf(chaveH(n));
+  const iResp = col('responsavel'), iPlay = col('em_play'), iTipo = col('tipo_solicitacao'),
+        iProt = col('protocolo_novo'), iNome = col('nome_cliente'), iNome2 = col('nome_completo_cliente'), iCid = col('cidade'),
+        iBai = col('bairro'), iSt = col('status_solicitacao'), iEq = col('equipe_solicitacao'), iC1 = col('cat_1'),
+        iAtr = col('em_atraso'), iPz = col('data_prazo');
+  const iMot = cab.findIndex(h => h.indexOf('motivo') >= 0);      // 6.4: coluna de motivo (ex.: motivo_remarcacao), se existir
+  if (iResp < 0 || iPlay < 0) return { ok: false, mapa: {} };
+
+  const txt = (r, i) => i < 0 ? '' : corrigeTexto(r[i]).trim();
+  const mapa = {};
+  dados.slice(1).forEach(r => {
+    const k = nomeKey(r[iResp]);
+    if (!k) return;
+    if (ehTipoNaoContado(txt(r, iTipo))) return;          // tipo que não é contabilizado (Play, agenda e Ativos)
+    const m = mapa[k] || (mapa[k] = { total: 0, play: [], agenda: [] });
+    m.total++;
+    const tipoOS = txt(r, iTipo);
+    const item = {
+      tipo: tipoOS,
+      protocolo: txt(r, iProt),
+      cliente: txt(r, iNome) || txt(r, iNome2),
+      cidade: txt(r, iCid),
+      bairro: txt(r, iBai),
+      status: txt(r, iSt),                                       // status_solicitacao (Agendado, Remarcação, Tratamento Infra...)
+      mot: txt(r, iMot),                                         // 6.4: motivo (quando a Base_Abertos tem a coluna)
+      emp: empresaDe(tipoOS, txt(r, iEq), txt(r, iC1)),          // mesma regra do Backlog
+      atr: iAtr >= 0 && nomeKey(r[iAtr]) === 'SIM' ? 1 : 0,        // 1 = OS em atraso (coluna em_atraso = Sim)
+      pz: iPz < 0 ? null : msDataHora(r[iPz])                      // data_prazo em milissegundos (ou null)
+    };
+    if (nomeKey(r[iPlay]) === 'SIM') m.play.push(item);
+    else m.agenda.push(item);   // agendado, ainda não iniciou
+  });
+  return { ok: true, mapa: mapa };
+}
+
+// 5.8: a data tem hora? (sem hora, a planilha guarda 00:00:00 e não serve para o Tempo Médio)
+function temHora(d) { return d instanceof Date && !isNaN(d) && (d.getHours() || d.getMinutes() || d.getSeconds()); }
+// 5.8: Tempo Médio = média dos intervalos entre encerramentos seguidos do mesmo dia; ult = último encerramento
+function tempoEntreEnc(hs) {
+  let soma = 0, n = 0, ult = null;
+  Object.keys(hs || {}).forEach(k => {
+    const l = hs[k].slice().sort((a, b) => a - b);
+    for (let i = 1; i < l.length; i++) { const dm = (l[i] - l[i - 1]) / 60000; if (dm > 0 && dm < 600) { soma += dm; n++; } }
+    if (l.length && (ult == null || l[l.length - 1] > ult)) ult = l[l.length - 1];
+  });
+  return { med: n ? Math.round(soma / n) : null, ult: ult };
+}
+// 5.7: status "Remarcação" (com ou sem acento, em qualquer caixa)
+function ehRemarcacao(x) { return nomeKey(x && x.status).indexOf('REMARC') >= 0; }
+// 6.4: cards Remarcações (Produção e Backlog): OS remarcadas = status com um destes termos (sem acento). Motivo:
+// "Tratamento Infra" quando o status (ou a coluna de motivo da Base_Abertos, se existir) fala em INFRA; senão "Demais motivos".
+const STATUS_REMARCADA = ['REMARC', 'REAGEND', 'TRATAMENTO INFRA'];
+function ehRemarcada(st) { const k = nomeKey(st); return STATUS_REMARCADA.some(w => k.indexOf(w) >= 0); }
+function remarcInfra(st, mot) { return (nomeKey(st) + ' ' + nomeKey(mot)).indexOf('INFRA') >= 0; }
+// 5.7: supervisor pode ver a produção das outras equipes (opção do menu; o front manda outras=1).
+// Vale só para a Produção (montar / detalhe); Backlog, Roteirizador e demais telas continuam com a equipe dele.
+function supVeOutras(usr, p) { return usr.papel === 'supervisor' && String((p && p.outras) || '') === '1'; }
+function escopoProducao(usr, p, ss) {
+  if (supVeOutras(usr, p)) return escopoEquipes({ papel: 'coordenador' }, p.sups, ss);
+  return escopoEquipes(usr, p.sups, ss);
+}
+
+/* ---------- principal ---------- */
+function montar(p, a) {
+  const ss = a.ss, usr = a.usr, cfg = a.cfg;
+  const escopo = escopoProducao(usr, p, ss);              // equipes que o perfil pode ver (validado no servidor; o parâmetro nunca é confiado)
+
+  // técnicos ativos (aba Técnicos: Técnico | Supervisor | Login | Senha | Ativo)
+  // técnico logado enxerga só a si mesmo; controlador só a equipe dele; supervisor e coordenador recebem todos (o painel filtra por equipe)
+  const tecs = [];
+  const escIso = /^\d{4}-\d{2}-\d{2}$/.test(String(p.escala || '')) ? String(p.escala) : '';
+  let esc = null, nEsc = 0, nExt = 0;
+  if (usr.papel !== 'tecnico') { try { esc = lerEscala(ss); } catch (e) { esc = null; } }     // técnico não usa o filtro de escala
+  const escDia = escIso && esc && esc.ok ? (esc.mapaDia(escIso) || {}) : null;
+  lerUsuarios(ss, ABA_TEC).forEach(u => {
+    if (!u.ativo) return;
+    if (usr.papel === 'tecnico' && nomeKey(u.nome) !== nomeKey(usr.nome)) return;
+    if (usr.papel !== 'tecnico' && escopo.set && !escopo.set[nomeKey(u.ref)]) return;          // supervisor / controlador: só a equipe; coordenador: as pedidas
+    let escReg = null;
+    if (escDia) {                                    // filtro de escala: só quem está de escala (TRA em dia de escala) ou de extra na data
+      const e = escDia[nomeKey(u.nome)];
+      if (!e || e.t === 'vazio' || !(e.t === 'extra' || (e.t === 'trab' && esc.datas.some(d => d.iso === escIso && d.escala)))) return;
+      escReg = { tp: e.t === 'extra' ? 'extra' : 'escala', cod: e.c };
+      if (e.t === 'extra') nExt++; else nEsc++;
+    }
+    tecs.push({ nome: up(u.nome), supervisor: u.ref, tipo: u.tipo, esc: escReg, tel: u.contato && u.contato.length >= 10 ? u.contato : '' });
+  });
+
+  const hoje = dia(new Date());
+  const per = String(p.periodo || 'hoje');
+  let pm = { ok: false, mapa: {} };
+  try { pm = lerPrioridades(ss); } catch (e) {}      // sem a aba Prioridades (ou com erro) o painel funciona igual, sem marcas
+
+  // quais abas entram, conforme o filtro
+  const usaBase = per !== 'hoje';
+  const usaHoje = per !== 'ontem' && per !== 'ultimo';
+
+  try { registrarEncerramentosAuto(ss); } catch (e) {}      // 6.2: guarda o primeiro encerramento de cada OS (no máx. a cada 5 min)
+  const base = usaBase ? lerAbaR(ss, ABA_BASE) : { total: 0, rows: [] };
+  const hojeAba = usaHoje ? lerAbaR(ss, ABA_HOJE) : { total: 0, rows: [] };
+
+  // linhas de Encerramentos_Hoje sem data de conclusão valem como "hoje"
+  hojeAba.rows.forEach(x => { if (!x.dt) x.dt = hoje; });
+
+  // se a mesma OS está nas duas abas, vale a de Encerramentos_Hoje
+  const codsHoje = new Set(hojeAba.rows.filter(x => x.cod).map(x => x.cod));
+  let linhas = base.rows.filter(x => !(x.cod && codsHoje.has(x.cod))).concat(hojeAba.rows);
+
+  // período
+  const datas = linhas.map(x => x.dt).filter(Boolean).map(dia);
+  const minD = datas.length ? new Date(Math.min.apply(null, datas)) : hoje;
+  const maxD = datas.length ? new Date(Math.max.apply(null, datas)) : hoje;
+  let ini = minD, fim = maxD, rotulo = 'Todo o período da base', filtra = true, sel = null;
+  const addDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  if (per === 'cal') { sel = lerSelecao(p, hoje); ini = sel.ini || hoje; fim = sel.fim || hoje; rotulo = sel.rotulo; filtra = false; }
+  else if (per === 'tudo') { filtra = false; }
+  else if (per === 'ultimo') { ini = fim = maxD; rotulo = 'Último dia com dados'; }
+  else if (per === 'hoje') { ini = fim = hoje; rotulo = 'Hoje'; filtra = false; } // a aba já é só de hoje
+  else if (per === 'ontem') { ini = fim = addDias(hoje, -1); rotulo = 'Ontem'; }
+  else if (per === '7d') { ini = addDias(hoje, -6); fim = hoje; rotulo = 'Últimos 7 dias'; }
+  else if (per === 'mes') { ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1); fim = hoje; rotulo = 'Mês atual'; }
+  else if (per === 'custom' && p.ini && p.fim) { ini = lerData(p.ini); fim = lerData(p.fim); rotulo = 'Personalizado'; }
+  if (sel) {
+    linhas = linhas.filter(x => x.dt && sel.set[isoDia(dia(x.dt))]);
+  } else if (filtra) {
+    linhas = linhas.filter(x => x.dt && dia(x.dt) >= ini && dia(x.dt) <= fim);
+  }
+  // no calendário a meta considera só os dias realmente selecionados (e não o intervalo todo)
+  const nDias = sel ? Math.max(1, sel.n) : Math.max(1, Math.round((fim - ini) / 86400000) + 1);
+  // período de um dia só (Hoje, Ontem ou início = fim): sem meta por tipo, o nível segue nivelDia
+  const diario = per === 'hoje' || per === 'ontem' || !!(ini && fim && isoDia(ini) === isoDia(fim));
+  // escala do dia (aba Escala): num período de um dia só, cada técnico ganha a situação na escala (T, F, D.O. ...)
+  // e quem está de folga / day off / férias / afastado sai da lista padrão da tela (o botão "Mostrar todos" traz de volta)
+  const escDiaIso = diario && !escIso && esc && esc.ok && ini ? isoDia(dia(ini)) : '';
+  const escMapaDia = escDiaIso && esc.temDia(escDiaIso) ? esc.mapaDia(escDiaIso) : null;
+  const leve = String(p.leve || '') === '1';   // resposta leve: sem as listas de OS (vêm sob demanda por acao=detalhe)
+
+  // comparativo (Etapa 13): concluídos por técnico no dia anterior e no mesmo dia da semana passada (mesma regra de concluídos, aba Encerramentos)
+  let cmpAnt = null, cmpSem = null;
+  if (per === 'hoje' || per === 'ontem') {
+    const diaBase = per === 'hoje' ? hoje : addDias(hoje, -1);
+    const nomes = {}; tecs.forEach(t => { nomes[nomeKey(t.nome)] = 1; });
+    try {
+      const rb = lerAbaR(ss, ABA_BASE).rows;
+      cmpAnt = concluidosPorTecnicoDia(rb, addDias(diaBase, -1), nomes);
+      cmpSem = concluidosPorTecnicoDia(rb, addDias(diaBase, -7), nomes);
+    } catch (e) { cmpAnt = cmpSem = null; }
+  }
+
+  // contagem por técnico
+  const mapa = {};
+  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {} }; });
+  linhas.forEach(x => {
+    const m = mapa[nomeKey(x.at)];
+    if (!m) return;
+    m.naBase = true;
+    if (x.st === 'CANCELADO') m.cancel++;
+    if (x.st !== 'ENCERRAMENTO') return;
+    // controle por dia (dia produzido = ao menos um encerramento no dia)
+    const kd = x.dt ? isoDia(dia(x.dt)) : '';
+    const dd = kd ? (m.dias[kd] || (m.dias[kd] = { concl: 0, prod: 0, prio: 0 })) : { concl: 0, prod: 0, prio: 0 };
+    dd.prod++;
+    // 5.8: horários dos encerramentos (Tempo Médio e hora do último encerramento); só quando a data traz a hora
+    if (kd && temHora(x.dt)) (m.hs[kd] || (m.hs[kd] = [])).push(x.dt.getTime());
+    // prioridade atendida: o protocolo está na aba Prioridades e o encerramento é do dia do pedido ou depois
+    const pmx = pm.ok ? pm.mapa[digitosOS(idPrio(x, pm))] : null;
+    if (pmx && prioValeEnc(pmx, x.dt)) { m.prioAtend++; dd.prio++; }
+    const cls = classificarOS(x);
+    // Reabertura: conta só nas colunas de reabertura e sai de todo o resto
+    // (Prestação de contas / combustível reabertos vão só para "Reab. prest. contas")
+    if (cls.reab) {
+      if (cls.cat === 'reabOutros') m.reabOutros++;
+      else if (cls.cat === 'reabInst') m.reabInst++;
+      else m.reabPend++;
+      // 5.7: lista das reaberturas (aberta ao tocar em Reab. Inst. / Reab. Pend. na tela do técnico)
+      if (m.reabItens.length < LIMITE_CONCL_ITENS) m.reabItens.push(comPrio({
+        tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+        status: x.rd ? 'Reaberta no mesmo dia' : 'Reaberta', emp: empresaDe(x.tp, '', ''), cat: cls.cat
+      }, idPrio(x, pm), pm));
+      if (!cls.concl) return;            // 6.2: reaberta no mesmo dia do primeiro encerramento segue e conta também em Concluídos
+    }
+    // Prestação de contas / combustível: só em "Outros tipos", fora de Instalação, Pendência e Concluídos
+    const catC = cls.reab ? cls.catC : cls.cat;
+    if (catC === 'outros') m.outros++;
+    else {
+      if (catC === 'inst') m.inst++; else m.pend++;
+      m.concl++;
+      dd.concl++;
+      // detalhe da OS concluída (aberto ao clicar no valor de Concluídos); limite de segurança por técnico
+      if (m.conclItens.length < LIMITE_CONCL_ITENS) {
+        m.conclItens.push(comPrio({
+          tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+          status: x.rd ? 'Concluído (reaberta no mesmo dia)' : 'Concluído', emp: empresaDe(x.tp, '', ''), cat: catC     // cat: inst | pend (5.7: Pendências / Instalações clicáveis)
+        }, idPrio(x, pm), pm));
+      }
+    }
+    if (x.atr.indexOf('SIM') === 0) m.atraso++;
+  });
+
+  const ab = lerAbertos(ss);
+
+  const metaN = cfg.metaNormal * nDias, metaO = cfg.metaObs * nDias;
+  const mt = lerMetas(ss);
+  const tecnicos = tecs.map(t => {
+    const m = mapa[nomeKey(t.nome)];
+    const a = ab.mapa[nomeKey(t.nome)];
+    const agendaN = a ? a.total : 0;
+    const produziu = (m.concl + m.outros + m.reabInst + m.reabPend + m.reabOutros) > 0;
+    const ativo = produziu || (per === 'hoje' && (!ab.ok || agendaN > 0));
+
+    // metas do tipo (aba Metas) e métricas por dia produzido
+    const metas = mt.mapa[chave(t.tipo)] || null;
+    const diasArr = Object.keys(m.dias).sort().filter(k => m.dias[k].prod > 0).map(k => {
+      const c = m.dias[k].concl;
+      return { iso: k, d: k.slice(8, 10) + '/' + k.slice(5, 7), concl: c, prio: m.dias[k].prio || 0,
+               faixa: metas ? faixaMeta(c, metas) : null, nivel: metas ? nivelMeta(c, metas) : null };
+    });
+    const diasProd = diasArr.length;
+    const diasMeta = per === 'hoje' ? (ativo ? 1 : 0) : diasProd;      // dias que entram na meta / GAP
+    const metaRef = metas ? metas[cfg.metaGap - 1] : cfg.metaPadrao;
+    const metaPer = Math.round(metaRef * diasMeta * 100) / 100;
+    const media = diasMeta ? Math.round(m.concl / diasMeta * 100) / 100 : 0;
+    const nivel = calcularNivel({ metas: metas, diasMeta: diasMeta, media: media, concl: m.concl, diario: diario, metaN: metaN, metaO: metaO });
+    const tk = nomeKey(t.nome);
+    const playIt = a ? a.play.map(it => comPrio(it, it.protocolo, pm)) : [];       // OS em execução / agendadas, com a marca de prioridade
+    const agIt = a ? a.agenda.map(it => comPrio(it, it.protocolo, pm)) : [];
+    const eD = escMapaDia ? escMapaDia[tk] : null;
+    const escSit = !escMapaDia ? undefined : (eD && eD.t !== 'vazio' ? eD.t : 'sem');      // 'sem' = não está na escala (continua aparecendo)
+    const regTec = {
+      nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel,
+      reabInst: m.reabInst, reabPend: m.reabPend, inst: m.inst, pend: m.pend, concl: m.concl,
+      outros: m.outros, reabOutros: m.reabOutros, cancel: m.cancel, atraso: m.atraso,
+      nivel: nivel,
+      escTipo: t.esc ? t.esc.tp : undefined, escCod: t.esc ? t.esc.cod : undefined,    // só com o filtro de escala ligado
+      escSit: escSit, escDiaCod: eD && eD.c ? eD.c : undefined,                         // escala do dia (só em período de um dia)
+      // fora da escala do dia: folga / D.O. / férias / afastado e sem produção nem OS em play (quem trabalhou continua na lista)
+      escFora: escSit && ESC_FORA[escSit] && !produziu && !playIt.length ? true : undefined,
+      metasTipo: metas,                 // [Meta I, II, III, IV] ou null (sem Tipo / Tipo fora da aba Metas)
+      metaRef: metaRef,                 // meta diária usada no GAP
+      diasProd: diasProd, diasMeta: diasMeta,
+      metaPer: metaPer,                 // meta do período = metaRef x dias produzidos
+      gap: Math.round((m.concl - metaPer) * 100) / 100,
+      media: media,
+      dias: diasArr.slice(-62),         // detalhe diário (últimos 62 dias produzidos)
+      semBase: !m.naBase,
+      play: !ab.ok ? 'na' : agendaN ? (a.play.length ? 'play' : 'parado') : (produziu ? 'fim' : 'vazio'),
+      produziu: produziu,
+      // ativo: agendado (só no filtro Hoje) ou com encerramento no período; sem a base de abertos, em Hoje conta todos
+      ativo: ativo,
+      conclItens: m.conclItens,
+      reabItens: m.reabItens,
+      playItens: playIt,
+      agendaItens: agIt,
+      agenda: agendaN,
+      // contadores para o detalhamento (a resposta leve não traz as listas): OS em atraso e prioridades
+      playAtr: playIt.filter(x => x.atr).length, agendaAtr: agIt.filter(x => x.atr).length,
+      prioPend: playIt.concat(agIt).filter(x => x.prio).length,   // prioridades ainda na agenda do técnico
+      remarc: playIt.concat(agIt).filter(ehRemarcacao).length,     // 5.7: OS agendadas com ele com status Remarcação
+      // 6.4: card Remarcações: OS remarcadas na agenda dele, por motivo (Tratamento Infra / demais)
+      remInfra: playIt.concat(agIt).filter(x => ehRemarcada(x.status) && remarcInfra(x.status, x.mot)).length,
+      remOut: playIt.concat(agIt).filter(x => ehRemarcada(x.status) && !remarcInfra(x.status, x.mot)).length,
+      prioAtend: m.prioAtend                                       // prioridades atendidas por ele no período
+    };
+    const tmp = tempoEntreEnc(m.hs);
+    regTec.tmMed = tmp.med;           // 5.8: minutos médios entre um encerramento e o próximo, no mesmo dia (null = sem hora suficiente)
+    regTec.ultEnc = tmp.ult;          // 5.8: hora (ms) do último encerramento do período
+    if (cmpAnt) { regTec.cmpOntem = cmpAnt[tk] || 0; regTec.cmpSemana = cmpSem[tk] || 0; }   // comparativo por técnico (o front soma os visíveis)
+    return leve ? aliviarTecnico(regTec) : regTec;
+  });
+
+  const sinc = lerSinc(ss);
+
+  const resp = {
+    ok: true,
+    usuario: usuarioPublico(usr),
+    titulo: cfg.titulo, subtitulo: cfg.subtitulo,
+    atualizado: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm'),
+    // horários da aba Sincronismo (milissegundos): B2 = Encerramentos_Hoje, C2 = Encerramentos
+    hojeAtualizadoMs: sinc.hoje,
+    baseAtualizadoMs: sinc.base,
+    // em "Hoje" a aba pode estar vazia no começo do dia, isso é normal e não gera aviso
+    abertosOk: ab.ok,
+    baseVazia: per !== 'hoje' && !base.total && !hojeAba.total,
+    periodo: { ini: br(ini), fim: br(fim), iniBR: br(ini), fimBR: br(fim), rotulo: rotulo },
+    supervisores: usr.papel === 'tecnico' ? [] : usr.papel === 'coordenador' || supVeOutras(usr, p) ? listaSupervisores(ss) : supervisoresDoControlador(ss, usr),
+    equipeFixa: usr.papel !== 'coordenador',            // true = o perfil não escolhe equipes (o servidor já limita)
+    agoraMs: Date.now(),
+    alerta: cfg.alerta, intervalos: cfg.intervalos,
+    prioOk: pm.ok,
+    escalaDatas: usr.papel === 'tecnico' || !esc || !esc.ok ? null : escalaDatasEscopo(esc, escopo, ss),      // datas do filtro de escala, contadas só no escopo
+    escala: escIso ? { ok: !!(esc && esc.ok), data: escIso, nEscala: nEsc, nExtra: nExt } : null,
+    escalaDia: escMapaDia ? { data: escDiaIso } : null,     // escala do dia aplicada à lista (o front esconde quem está fora)
+    metas: { normal: metaN, obs: metaO },
+    metaGap: cfg.metaGap,
+    metasOk: mt.ok,
+    tecnicos: tecnicos
+  };
+  // Etapa 13: comparativo do total (só Hoje e Ontem) e expediente para a projeção do dia
+  if (cmpAnt) {
+    const soma = o => Object.keys(o).reduce((a, k) => a + o[k], 0);
+    resp.comparativo = { ontem: soma(cmpAnt), mesmoDiaSemanaPassada: soma(cmpSem), base: per };
+  }
+  resp.expediente = { ini: cfg.expedIni, fim: cfg.expedFim };
+  return resp;
+}
+
+// Contagem de escala / extra por data, só das pessoas do escopo (o mapa completo da escala não sai do servidor)
+function escalaDatasEscopo(esc, escopo, ss) {
+  if (!escopo.set) return esc.datas;
+  const nomes = {};
+  lerUsuarios(ss, ABA_TEC).forEach(u => { if (u.ativo && escopo.set[nomeKey(u.ref)]) nomes[nomeKey(u.nome)] = 1; });
+  return esc.datas.map(d => {
+    let nE = 0, nX = 0; const dia = esc.mapaDia(d.iso) || {};
+    Object.keys(nomes).forEach(k => { const e = dia[k]; if (!e) return; if (e.t === 'extra') nX++; else if (e.t === 'trab' && d.escala) nE++; });
+    return { iso: d.iso, escala: d.escala, nEscala: nE, nExtra: nX };
+  });
+}
+// Controlador: a lista de equipes do filtro tem só a equipe dele (nome como está na aba Supervisor / Técnicos)
+function supervisoresDoControlador(ss, usr) {
+  const k = nomeKey(usr.supervisor);
+  const l = listaSupervisores(ss).filter(n => nomeKey(n) === k);
+  return l.length ? l : (usr.supervisor ? [usr.supervisor] : []);
+}
+// Resposta leve (Etapa 8): troca as listas pesadas de OS por contadores
+function aliviarTecnico(t) {
+  const c = Object.assign({}, t);
+  c.conclN = (t.conclItens || []).length; c.playN = (t.playItens || []).length; c.agendaN = (t.agendaItens || []).length;
+  c.reabN = (t.reabItens || []).length;
+  delete c.conclItens; delete c.playItens; delete c.agendaItens; delete c.reabItens;
+  return c;
+}
+// Concluídos de um dia, por técnico (mesma regra de concluídos da tela). nomes = { nomeKey: 1 } dos técnicos visíveis
+function concluidosPorTecnicoDia(rows, d, nomes) {
+  const k = isoDia(d), r = {};
+  rows.forEach(x => {
+    if (!x.dt || x.st !== 'ENCERRAMENTO' || isoDia(dia(x.dt)) !== k) return;
+    const n = nomeKey(x.at);
+    if (!nomes[n] || !classificarOS(x).concl) return;
+    r[n] = (r[n] || 0) + 1;
+  });
+  return r;
+}
+
+/* ---------- ações sob demanda (todas exigem o token) ---------- */
+// acao=detalhe: tec, lista = concl | play | agenda | reab (+ mesmos filtros de período e equipes). Técnico só recebe a própria lista.
+function acaoDetalhe(p, a) {
+  const lista = String(p.lista || '');
+  if (['concl', 'play', 'agenda', 'reab'].indexOf(lista) < 0) return { ok: false, error: 'Lista inválida.' };
+  const r = montar(Object.assign({}, p, { leve: '0' }), a);
+  if (!r.ok) return r;
+  const k = nomeKey(p.tec);
+  const t = (r.tecnicos || []).find(x => nomeKey(x.nome) === k);   // montar() já limita ao escopo do perfil
+  const itens = !t ? [] : lista === 'concl' ? t.conclItens : lista === 'play' ? t.playItens : lista === 'reab' ? (t.reabItens || []) : t.agendaItens;
+  return { ok: true, tec: String(p.tec || ''), lista: lista, itens: itens };
+}
+// acao=os: descrição de abertura de uma OS do Backlog (técnico só vê OS dele)
+function acaoOS(p, a) {
+  const id = String(p.id || '').trim();
+  const b = lerBacklog(a.ss);
+  if (!b.ok) return { ok: false, error: b.motivo };
+  let x = b.itens.find(i => i.id === id);
+  if (x && a.usr.papel === 'tecnico' && nomeKey(x.resp) !== nomeKey(a.usr.nome)) x = null;
+  return { ok: true, id: id, desc: x ? x.desc : '' };
+}
+// acao=concluidosHoje: técnico só recebe as dele; com p.sups (validado) só os técnicos das equipes pedidas
+function acaoConcluidosHoje(p, a) {
+  const ch = concluidosHojeDetalhe(a.ss, a.usr.papel === 'tecnico' ? a.usr.nome : '', nomesDoEscopoBacklog(a, p));
+  if (!ch) return { ok: false, error: 'Não foi possível ler os concluídos de hoje.' };
+  return { ok: true, total: ch.total, itens: ch.itens };
+}
+
+
+/* ################################################################
+ * ### Backlog.gs
+ * ################################################################ */
+/* ---------- BACKLOG (aba Base_Abertos) ---------- */
+const EMPRESAS_PREFIXO = ['JEBNET', 'DNET', 'GIGANET', 'EMX'];   // o que não tiver prefixo é INFOLINK
+
+// Empresa: 1) prefixo do tipo  2) equipe_solicitacao / cat_1  3) INFOLINK
+function empresaDe(tipo, equipe, cat1) {
+  const t = tipoLimpo(tipo);
+  for (let i = 0; i < EMPRESAS_PREFIXO.length; i++) {
+    const e = EMPRESAS_PREFIXO[i];
+    if (t === e || t.indexOf(e + ' ') === 0) return e;
+  }
+  const x = ' ' + tipoLimpo(equipe) + ' | ' + tipoLimpo(cat1) + ' ';
+  for (let i = 0; i < EMPRESAS_PREFIXO.length; i++) {
+    if (x.indexOf(' ' + EMPRESAS_PREFIXO[i] + ' ') >= 0) return EMPRESAS_PREFIXO[i];
+  }
+  return 'INFOLINK';
+}
+
+// Categoria do backlog a partir do tipo (a ordem importa: Retrabalho vence Instalação/Pendência)
+function categoriaDe(tipo) {
+  const t = tipoLimpo(tipo);
+  const tem = s => t.indexOf(s) >= 0;
+  if (tem('RETRABALHO')) return 'retrab';
+  if (tem('TRANSFERENCIA')) return 'transf';
+  if (tem('REATIVACAO')) return 'reativ';
+  if (tem('REPETIDOR')) return 'repet';
+  if (tem('ROTEADOR') || tem('ROTEA')) return 'troca';
+  if (tem('INSTALACAO FIBRA')) return 'inst';
+  if (tem('PENDENCIA')) return 'pend';
+  if (tem('SERVICO')) return 'serv';
+  return 'outros';
+}
+
+// Aceita data/hora real da planilha, "aaaa-mm-dd hh:mm:ss(.ffffff)" ou "dd/mm/aaaa hh:mm"; devolve milissegundos
+function msDataHora(v) {
+  if (v instanceof Date) return isNaN(v) ? null : v.getTime();
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return null;
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,-]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  return null;
+}
+function coordenada(v, max) {
+  const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+  return isFinite(n) && Math.abs(n) <= max && n !== 0 ? n : null;
+}
+function ehFila(resp) {
+  const k = nomeKey(resp);
+  return !k || /^(AGENDAMENTO|ROTEIRIZADOR)(\s|$)/.test(k);
+}
+
+// Equipe do setor: contém "Gestão de OS" (aceita "Gestão de O.S", "DNET - Gestão de O.S", "Gestão De O.S - LB Jebnet"...)
+function ehGestaoOS(eq) {
+  return tipoLimpo(eq).replace(/ /g, '').indexOf('GESTAODEOS') >= 0;
+}
+
+// Tipos de OS que NÃO entram na soma do backlog (comparação por "contém", sem acento/pontuação)
+const TIPOS_FORA_BACKLOG = [
+  'VALIDACAO DE INVIABILIDADE TECNICA',
+  'VERIFICACAO DE CAIXA',
+  'VALIDACAO PRESTACAO DE CONTAS',
+  'LIBERACAO DE COMBUSTIVEL'
+];
+function ehForaDoBacklog(tipo) {
+  if (ehTipoNaoContado(tipo)) return true;           // tipos de TIPOS_NAO_CONTAM (Producao.gs)
+  const t = tipoLimpo(tipo);
+  for (let i = 0; i < TIPOS_FORA_BACKLOG.length; i++) {
+    if (t.indexOf(TIPOS_FORA_BACKLOG[i]) >= 0) return true;
+  }
+  return false;
+}
+
+// Supervisor de cada técnico (aba Técnicos: A = nome, B = supervisor, E = ativo). Usado no filtro de supervisor do Backlog.
+function lerSupervisoresTec(ss) {
+  const mapa = {};
+  lerUsuarios(ss, ABA_TEC).forEach(u => { if (u.ref) mapa[nomeKey(u.nome)] = u.ref; });
+  return { mapa: mapa, lista: listaSupervisores(ss) };
+}
+
+// Contato (WhatsApp) dos técnicos, aba Técnicos coluna F. Devolve { nomeKey: só dígitos } apenas dos técnicos pedidos em "chaves" (lista de nomeKey).
+// Número com menos de 10 dígitos (ou vazio) é ignorado.
+// 1º tenta o nome idêntico (sem acento, maiúsculas, espaços). Se não achar, aceita o técnico que tenha o MESMO primeiro e o MESMO último
+// nome (ignorando "de/da/do/dos/das/e"), mas só quando houver um único número possível: na dúvida não envia (evita mandar a OS para a pessoa errada).
+const NOME_PARTICULAS = { DE: 1, DA: 1, DO: 1, DAS: 1, DOS: 1, E: 1 };
+function nomeTokens(k) { return String(k || '').split(' ').filter(t => t && !NOME_PARTICULAS[t]); }
+function acharContato(com, exato, k) {
+  if (exato[k]) return { tel: exato[k].contato, como: 'nome idêntico' };
+  const t = nomeTokens(k);
+  if (t.length < 2) return null;
+  const nums = {};
+  com.forEach(u => { const tu = nomeTokens(nomeKey(u.nome)); if (tu.length >= 2 && tu[0] === t[0] && tu[tu.length - 1] === t[t.length - 1]) nums[u.contato] = u.nome; });
+  const ks = Object.keys(nums);
+  return ks.length === 1 ? { tel: ks[0], como: 'primeiro e último nome (' + nums[ks[0]] + ')' } : null;
+}
+function contatosTec(ss, chaves) {
+  const quer = {}; (chaves || []).forEach(k => { if (k) quer[k] = 1; });
+  const com = lerUsuarios(ss, ABA_TEC).filter(u => u.contato && u.contato.length >= 10);
+  const exato = {};
+  com.forEach(u => { const k = nomeKey(u.nome); if (!exato[k] || (u.ativo && !exato[k].ativo)) exato[k] = u; });
+  const o = {};
+  Object.keys(quer).forEach(k => { const r = acharContato(com, exato, k); if (r) o[k] = r.tel; });
+  return o;
+}
+/** Diagnóstico (rode no editor do Apps Script): para cada responsável das OS abertas, diz se achou o contato e por quê. */
+function diagnosticoContatos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tec = lerUsuarios(ss, ABA_TEC);
+  const com = tec.filter(u => u.contato && u.contato.length >= 10);
+  Logger.log('Aba Técnicos: ' + tec.length + ' linhas, ' + com.length + ' com contato válido (10+ dígitos).');
+  const exato = {}; com.forEach(u => { exato[nomeKey(u.nome)] = u; });
+  const vistos = {};
+  lerBacklog(ss).itens.forEach(x => {
+    if (x.fila || !x.resp) return;
+    const k = nomeKey(x.resp); if (vistos[k]) return; vistos[k] = 1;
+    const r = acharContato(com, exato, k);
+    const linha = tec.filter(u => nomeKey(u.nome) === k)[0];
+    Logger.log((r ? 'OK      ' : 'SEM CONTATO ') + x.resp + (r ? ' -> ' + r.tel + ' [' + r.como + ']' : (linha ? ' (está na aba, mas a coluna Contato está vazia ou com menos de 10 dígitos: "' + linha.contato + '")' : ' (nome não encontrado na aba Técnicos)')));
+  });
+}
+
+function lerBacklog(ss) { return viaCache('backlog', CACHE_TTL_DADOS, sincMemo(ss).abertos, () => lerBacklogRaw(ss)); }
+function lerBacklogRaw(ss) {
+  const supT = lerSupervisoresTec(ss);
+  const sh = ss.getSheetByName(ABA_ABERTOS);
+  if (!sh) return { ok: false, motivo: 'A aba ' + ABA_ABERTOS + ' não foi encontrada.', itens: [] };
+  if (sh.getLastRow() < 2) return { ok: true, itens: [] };
+  const dados = sh.getDataRange().getValues();
+  const cab = dados[0].map(chaveH);
+  const col = n => cab.indexOf(chaveH(n));
+  const I = {
+    prot: col('protocolo_novo'), cli: col('nome_cliente'), cli2: col('nome_completo_cliente'),
+    t1: col('numero_1'), t2: col('numero_2'), cid: col('cidade'), bai: col('bairro'), rua: col('rua'), num: col('numero_casa'),
+    lat: col('latitude'), lon: col('longitude'), tipo: col('tipo_solicitacao'), st: col('status_solicitacao'),
+    ab: col('data_abertura'), pz: col('data_prazo'), atr: col('em_atraso'), resp: col('responsavel'), play: col('em_play'),
+    c1: col('cat_1'), c2: col('cat_2'), c3: col('cat_3'), c4: col('cat_4'), c5: col('cat_5'),
+    at: col('atendente_origem'), desc: col('descricao_abertura'), orig: col('protocolo_os_original'), eq: col('equipe_solicitacao'),
+    mot: cab.findIndex(h => h.indexOf('motivo') >= 0)          // 6.4: motivo da remarcação (ex.: motivo_remarcacao), se a aba tiver
+  };
+  if (I.tipo < 0 || I.atr < 0) {
+    return { ok: false, motivo: 'Cabeçalho da aba ' + ABA_ABERTOS + ' não reconhecido (precisa de tipo_solicitacao e em_atraso).', itens: [] };
+  }
+  const txt = (r, i) => i < 0 ? '' : corrigeTexto(r[i]).trim();
+  const itens = [];
+  dados.slice(1).forEach(r => {
+    const tipo = txt(r, I.tipo), prot = txt(r, I.prot);
+    if (!tipo && !prot) return;                       // linha vazia
+    if (ehForaDoBacklog(tipo)) return;                // tipos que não contam no backlog
+    if (I.eq >= 0 && !ehGestaoOS(txt(r, I.eq))) return;   // só o setor Gestão de OS (coluna equipe_solicitacao = AD)
+    const emp = empresaDe(tipo, txt(r, I.eq), txt(r, I.c1));
+    const cats = [I.c1, I.c2, I.c3, I.c4, I.c5].map(i => txt(r, i)).filter(Boolean);
+    const rua = txt(r, I.rua), num = txt(r, I.num);
+    let desc = txt(r, I.desc).replace(/\s+/g, ' ');
+    if (desc.length > 1200) desc = desc.slice(0, 1200) + '…';
+    const resp = txt(r, I.resp);
+    itens.push({
+      id: prot,
+      cli: txt(r, I.cli) || txt(r, I.cli2),
+      t1: txt(r, I.t1), t2: txt(r, I.t2),
+      cid: txt(r, I.cid), bai: txt(r, I.bai), end: (rua + (num && rua ? ', ' : '') + num).trim(),
+      lat: coordenada(I.lat < 0 ? '' : r[I.lat], 90), lon: coordenada(I.lon < 0 ? '' : r[I.lon], 180),
+      tipo: tipo.replace(/^\s*(JEBNET|DNET|GIGANET|EMX)\s*-\s*/i, ''),
+      st: txt(r, I.st),
+      ab: msDataHora(I.ab < 0 ? '' : r[I.ab]), pz: msDataHora(I.pz < 0 ? '' : r[I.pz]),
+      atr: nomeKey(r[I.atr]) === 'SIM' ? 1 : 0,
+      resp: resp, fila: ehFila(resp) ? 1 : 0,
+      sup: supT.mapa[nomeKey(resp)] || '',
+      play: I.play >= 0 && nomeKey(r[I.play]) === 'SIM' ? 1 : 0,
+      emp: emp, cat: categoriaDe(tipo),
+      cats: cats, at: txt(r, I.at), desc: desc, orig: txt(r, I.orig), eq: txt(r, I.eq), mot: txt(r, I.mot)
+    });
+  });
+  return { ok: true, itens: itens };
+}
+
+// Concluídos de hoje (aba Encerramentos_Hoje), mesma regra da produção: ENCERRAMENTO, sem prestação de contas, sem reabertura.
+// Com "somenteNome" conta só as OS desse técnico (visão do técnico).
+function concluidosHoje(ss, somenteNome, nomes) {
+  try {
+    const a = lerAbaR(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
+    return a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd)).length;
+  } catch (e) { return null; }
+}
+
+// Detalhe dos concluídos de hoje: MESMA regra de concluidosHoje() (ENCERRAMENTO, sem prestação de contas, sem reabertura).
+// Devolve { total, itens }; itens limitados a LIMITE_CONCL_HOJE_ITENS (o total continua sendo o real).
+// Com "somenteNome" devolve só as OS desse técnico (visão do técnico). Em erro devolve null.
+const LIMITE_CONCL_HOJE_ITENS = 600;
+function concluidosHojeDetalhe(ss, somenteNome, nomes) {
+  try {
+    const a = lerAbaR(ss, ABA_HOJE), k = somenteNome ? nomeKey(somenteNome) : '';
+    const l = a.rows.filter(x => (!k || nomeKey(x.at) === k) && (!nomes || nomes[nomeKey(x.at)]) && x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd));
+    let pm = null; try { pm = lerPrioridades(ss); } catch (e2) {}
+    return {
+      total: l.length,
+      itens: l.slice(0, LIMITE_CONCL_HOJE_ITENS).map(x => comPrio({
+        tipo: x.tp, protocolo: x.prot || x.cod, cliente: x.cli, cidade: x.cid, bairro: x.bai,
+        tecnico: x.at, emp: empresaDe(x.tp, '', ''), cat: categoriaDe(x.tp), status: 'Concluído'
+      }, idPrio(x, pm), pm))
+    };
+  } catch (e) { return null; }
+}
+
+/**
+ * Equipes pedidas no filtro "Filtrar por supervisor" do Backlog (p.sups = nomes separados por |), validadas contra a lista real de supervisores.
+ * O backlog é geral para supervisor, controlador e coordenador; o filtro só RESTRINGE. Técnico nunca usa filtro (só vê as OS dele).
+ */
+function supsBacklog(a, p) {
+  if (a.usr.papel === 'tecnico') return [];
+  const validas = {}; listaSupervisores(a.ss).forEach(n => { validas[nomeKey(n)] = 1; });
+  return String(p.sups || '').split('|').map(nomeKey).filter(k => k && validas[k]);
+}
+// { nomeKey do técnico: 1 } dos técnicos das equipes filtradas, ou null quando não há filtro
+function nomesDoEscopoBacklog(a, p) {
+  const sups = supsBacklog(a, p);
+  if (!sups.length) return null;
+  const o = {};
+  lerUsuarios(a.ss, ABA_TEC).forEach(u => { if (u.ativo && sups.indexOf(nomeKey(u.ref)) >= 0) o[nomeKey(u.nome)] = 1; });
+  return o;
+}
+
+function montarBacklog(p, a) {
+  const ss = a.ss, usr = a.usr;
+  const b = lerBacklog(ss);
+  if (!b.ok) return { ok: false, error: b.motivo };
+  const tec = usr.papel === 'tecnico';
+  const sups = supsBacklog(a, p), nomes = nomesDoEscopoBacklog(a, p);
+  // técnico: só as OS abertas em que ele é o responsável; demais: backlog geral (restrito pelo filtro de equipes, se houver)
+  const itens = tec ? b.itens.filter(x => nomeKey(x.resp) === nomeKey(usr.nome))
+            : sups.length ? b.itens.filter(x => sups.indexOf(nomeKey(x.sup)) >= 0) : b.itens;
+  const sinc = lerSinc(ss);
+  const leve = String(p.leve || '') === '1';   // leve: OS sem a descrição (vem por acao=os) e sem a lista de concluídos (vem por acao=concluidosHoje)
+  const ch = leve ? null : concluidosHojeDetalhe(ss, tec ? usr.nome : '', nomes);
+  const lista0 = leve ? itens.map(x => { const c = Object.assign({}, x); c.temDesc = c.desc ? 1 : 0; delete c.desc; return c; }) : itens;
+  let pm = { ok: false, mapa: {} };
+  try { pm = lerPrioridades(ss); } catch (e) {}                       // sem a aba Prioridades (ou com erro) o backlog funciona igual, sem marcas
+  const lista = pm.ok ? lista0.map(x => comPrio(x, x.id, pm)) : lista0;
+  const resp = {
+    ok: true,
+    titulo: tec ? 'Minhas OS agendadas' : 'Backlog',
+    usuario: usuarioPublico(usr),
+    atualizado: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm'),
+    abertosAtualizadoMs: sinc.abertos,
+    agoraMs: Date.now(),
+    concluidosHoje: concluidosHoje(ss, tec ? usr.nome : '', nomes),
+    supervisores: tec ? [] : lerSupervisoresTec(ss).lista,
+    filtroSups: sups,
+    alerta: a.cfg.alerta, intervalos: a.cfg.intervalos,
+    itens: lista
+  };
+  resp.prioOk = !!pm.ok;                          // false = não existe a aba Prioridades (a tela esconde o bloco de prioridades)
+  if (pm.ok) { const sp = situacaoPrioridades(ss, pm, b, tec ? usr.nome : '', sups); if (sp.ok) resp.prioridades = sp; }   // pedidos de prioridade: atendidas, canceladas, sem registro
+  // contatos (WhatsApp) dos técnicos que aparecem nas OS abertas e nas prioridades atendidas: { nomeKey: dígitos }
+  const quem = {}; lista.forEach(x => { if (!x.fila && x.resp) quem[nomeKey(x.resp)] = 1; });
+  if (resp.prioridades) resp.prioridades.atend.forEach(x => { if (x.tec) quem[nomeKey(x.tec)] = 1; });
+  resp.contatos = contatosTec(ss, Object.keys(quem));
+  if (ch) resp.concluidosHojeItens = ch.itens;   // lista do diálogo "Concluídos hoje" (campo opcional)
+  if (leve) resp.concluidosHojeDet = true;       // avisa o front que a lista está disponível sob demanda
+  return resp;
+}
+
+
+/* ################################################################
+ * ### Acessos.gs
+ * ################################################################ */
+/* ============================================================
+ * ACESSOS (presença: "Quem está logado") com poucas escritas
+ * ------------------------------------------------------------
+ * Para não estourar a cota de PropertiesService:
+ *  - só grava quando o último registro do usuário é mais antigo que o intervalo (marca guardada no CacheService);
+ *  - todos os usuários ficam agrupados em ACESSO_SHARDS propriedades (accs:0..3), uma escrita por gravação (e não uma por usuário);
+ *  - um contador diário aproximado (CacheService) acompanha o uso; acima de 70% da cota o intervalo triplica, acima de 90% sextuplica.
+ * Limite esperado: ~360 gravações/dia por usuário ativo (expediente de 8 h, uma gravação a cada ~80 s). Com a cota de 50.000/dia
+ * (conta Google comum) cabem ~97 usuários simultâneos o dia todo dentro de 70% da cota (~138 em 100%); em Workspace (500.000/dia) ~970. Rode diagnosticoAcessos().
+ * ============================================================ */
+const ACESSO_ON_MS = 4 * 60000;      // online = última atividade há no máximo 4 minutos (a tela avisa a cada 90 s)
+const ACESSO_GRAVA_S = 80;           // intervalo mínimo entre gravações do mesmo usuário (segundos)
+const ACESSO_SHARDS = 4;
+const ACESSO_COTA_DIA = 50000;       // gravações de propriedades por dia (conta comum). Em Workspace use 500000.
+
+const shardDe = k => 'accs:' + (parseInt(sha256Hex(k).slice(0, 4), 16) % ACESSO_SHARDS);
+const hojeKey = () => Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd');
+
+function intervaloAcessoS() {
+  try { return ACESSO_GRAVA_S * Number(CacheService.getScriptCache().get('acc:mult') || 1); } catch (e) { return ACESSO_GRAVA_S; }
+}
+function contarEscritaAcesso() {            // contador aproximado do dia (só cache: não gasta cota)
+  try {
+    const c = CacheService.getScriptCache(), ck = 'acc:wr:' + hojeKey(), n = Number(c.get(ck) || 0) + 1;
+    c.put(ck, String(n), 90000);
+    const uso = n / ACESSO_COTA_DIA;
+    if (uso >= 0.9) c.put('acc:mult', '6', 21600); else if (uso >= 0.7) {
+      c.put('acc:mult', '3', 21600);
+      if (!c.get('acc:avisou')) { c.put('acc:avisou', '1', 3600); Logger.log('ATENÇÃO: gravações de acessos em ' + Math.round(uso * 100) + '% da cota diária. Intervalo aumentado automaticamente.'); }
+    }
+  } catch (e) {}
+}
+function gravarAcesso(k, saiu) {
+  let lock = null;
+  try {
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(1500)) return;                    // presença nunca atrasa nem derruba a resposta
+    const sp = PropertiesService.getScriptProperties(), nome = shardDe(k);
+    let obj = {}; try { obj = JSON.parse(sp.getProperty(nome) || '{}'); } catch (e) {}
+    obj[k] = [Date.now(), saiu ? 1 : 0];
+    sp.setProperty(nome, JSON.stringify(obj));
+    contarEscritaAcesso();
+  } catch (e) {} finally { try { if (lock) lock.releaseLock(); } catch (e2) {} }
+}
+function registrarAcesso(k, forcar) {
+  try {
+    const c = CacheService.getScriptCache(), ck = 'acc:l:' + k;
+    if (!forcar && c.get(ck)) return;                   // gravou há menos que o intervalo
+    c.put(ck, '1', intervaloAcessoS());
+    gravarAcesso(k, false);
+  } catch (e) {}
+}
+function marcarSaida(k) {
+  try { CacheService.getScriptCache().remove('acc:l:' + k); } catch (e) {}
+  gravarAcesso(k, true);
+}
+function lerAcessos() {
+  const m = {};
+  try {
+    const props = PropertiesService.getScriptProperties().getProperties();
+    Object.keys(props).forEach(n => { if (n.indexOf('accs:') === 0) { try { Object.assign(m, JSON.parse(props[n])); } catch (e) {} } });
+  } catch (e) {}
+  return m;
+}
+
+// Lista de técnicos e controladores com login: online agora e último acesso.
+// Supervisor: só a equipe dele; coordenador: todos (ou as equipes pedidas em p.sups, validadas).
+function acaoAcessos(p, a) {
+  if (a.usr.papel !== 'supervisor' && a.usr.papel !== 'coordenador') return { ok: false, error: 'Sem permissão.' };
+  const mapa = lerAcessos(), agora = Date.now();
+  const esc = escopoEquipes(a.usr, p.sups, a.ss);
+  const itens = [];
+  [['tecnico', ABA_TEC], ['controlador', ABA_CONTR]].forEach(g => {
+    lerUsuarios(a.ss, g[1]).forEach(u => {
+      if (!u.ativo || !u.login) return;
+      if (esc.set && !esc.set[nomeKey(u.ref)]) return;
+      const r = mapa[chave(u.login)], t = r ? Number(r[0]) : null;
+      itens.push({ nome: u.nome, papel: g[0], equipe: u.ref, ultimo: t, online: !!(t && !r[1] && agora - t <= ACESSO_ON_MS) });
+    });
+  });
+  return { ok: true, agoraMs: agora, itens: itens, podeRedefinir: true };
+}
+
+/** Diagnóstico: uso estimado da cota de escrita de hoje e do intervalo em vigor. Rode no editor. */
+function diagnosticoAcessos() {
+  const c = CacheService.getScriptCache(), n = Number(c.get('acc:wr:' + hojeKey()) || 0), mapa = lerAcessos();
+  Logger.log('Gravações de presença hoje (estimativa): ' + n + ' de ' + ACESSO_COTA_DIA + ' (' + Math.round(n / ACESSO_COTA_DIA * 100) + '%)');
+  Logger.log('Usuários com registro: ' + Object.keys(mapa).length + ' | intervalo atual: ' + intervaloAcessoS() + ' s (multiplicador ' + (c.get('acc:mult') || 1) + ')');
+  Logger.log('Estimativa de usuários simultâneos o dia todo: ~' + Math.floor(ACESSO_COTA_DIA * 0.7 / (8 * 3600 / ACESSO_GRAVA_S)) + ' (até 70% da cota).');
+  if (n / ACESSO_COTA_DIA >= 0.7) Logger.log('AVISO: passou de 70% da cota; o intervalo foi aumentado automaticamente.');
+}
+/** Opcional: apaga as propriedades antigas "acc:<login>" (uma por usuário) da versão anterior. */
+function limparAcessosAntigos() {
+  const sp = PropertiesService.getScriptProperties(), props = sp.getProperties(); let n = 0;
+  Object.keys(props).forEach(k => { if (k.indexOf('acc:') === 0) { sp.deleteProperty(k); n++; } });
+  Logger.log(n + ' propriedade(s) antiga(s) removida(s).');
+}
+
+
+/* ################################################################
+ * ### Escala.gs
+ * ################################################################ */
+/* ---------- ESCALA (aba Escala: todos os dias da semana) ---------- */
+const MES_ABREV = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
+// cabeçalho de data: data real, "dd/mm/aaaa" ou "1/nov." (sem ano: o mais próximo de hoje). Devolve "aaaa-mm-dd" ou ''
+function isoDataEscala(v) {
+  if (v instanceof Date) return isNaN(v) ? '' : isoDia(dia(v));
+  const t = String(v == null ? '' : v).trim();
+  if (!t) return '';
+  const l = lerData(t);
+  if (l && /\d{1,2}\/\d{1,2}\/\d{4}/.test(t)) return isoDia(dia(l));
+  const m = chave(t).match(/^(\d{1,2})\s*\/\s*([a-z]{3})/);
+  if (!m || MES_ABREV[m[2]] == null) return '';
+  const h = dia(new Date()); let y = h.getFullYear(); const mo = MES_ABREV[m[2]];
+  if (mo - h.getMonth() > 6) y--; else if (h.getMonth() - mo > 6) y++;
+  const d = new Date(y, mo, +m[1]);
+  return d.getMonth() === mo ? isoDia(d) : '';
+}
+// tipo do código da célula (legenda: T = trabalho · F = folga · D.O. = day off · EXTRA = extra)
+//   extra | trab | folga | dayoff | ferias | afast (INSS, atestado, licença...) | outro | vazio
+function tipoEscala(cod) {
+  const t = tipoLimpo(cod);
+  if (!t) return 'vazio';
+  if (t.indexOf('EXTRA') >= 0) return 'extra';
+  if (t === 'T' || t === 'TRA' || t === 'TRABALHO' || t === 'ESCALA' || t === 'ESC') return 'trab';
+  if (t === 'D O' || t === 'DO' || t.indexOf('DAY OFF') === 0 || t.indexOf('DAYOFF') === 0) return 'dayoff';
+  if (t.indexOf('FERIAS') >= 0) return 'ferias';
+  if (t === 'FOL' || t === 'F' || t.indexOf('F ') === 0 || t.indexOf('FOLGA') === 0) return 'folga';
+  if (/^(INSS|AT |ATEST|AFAST|LICEN|FALTA|SUSPENS|BH |DECL|CARRO)/.test(t + ' ')) return 'afast';
+  return 'outro';
+}
+// tipos que tiram o técnico da escala do dia (não está trabalhando)
+const ESC_FORA = { folga: 1, dayoff: 1, ferias: 1, afast: 1 };
+const ESC_JANELA_ANT = 120;   // dias antes de hoje guardados da escala (produção de dias passados)
+const ESC_JANELA_POS = 31;    // dias depois de hoje guardados (escala futura)
+const ESC_LISTA_POS = 14;     // datas futuras de escala/extra mostradas no filtro "Escala / extra"
+
+function lerEscala(ss) { return prepEscala(viaCache('escala2', CACHE_TTL_DADOS, null, () => lerEscalaRaw(ss))); }
+// o cache guarda a escala compacta; aqui ela ganha o acesso por dia (montado só para os dias usados)
+function prepEscala(e) {
+  if (!e || !e.ok) return e || { ok: false, datas: [] };
+  const idx = {}; (e.dias || []).forEach((iso, i) => { idx[iso] = i; });
+  const memo = {};
+  e.temDia = iso => idx[iso] != null;
+  e.mapaDia = iso => {                                  // { nomeKey: { c: código, t: tipo } } do dia (ou null fora da escala)
+    if (memo[iso]) return memo[iso];
+    const i = idx[iso]; if (i == null) return null;
+    const cods = String(e.cods[i] || '').split('\u0001'), m = {};
+    e.nomes.forEach((k, j) => { const c = cods[j] || ''; m[k] = { c: c, t: tipoEscala(c) }; });
+    return (memo[iso] = m);
+  };
+  return e;
+}
+/** { ok, nomes: [nomeKey], dias: [iso], cods: [códigos do dia separados por \u0001, na ordem de nomes],
+ *    datas: [{ iso, escala (dia de escala), nEscala, nExtra }] (só dias de escala ou com extra, para o filtro) } */
+function lerEscalaRaw(ss) {
+  const sh = ss.getSheetByName(ABA_ESC);
+  if (!sh) return { ok: false, motivo: 'A aba ' + ABA_ESC + ' não foi encontrada.', datas: [] };
+  const v = sh.getLastRow() < 2 ? [] : sh.getDataRange().getValues();
+  let h = -1, iCol = -1;
+  for (let i = 0; i < Math.min(v.length, 40) && h < 0; i++) { const k = v[i].findIndex(c => chaveH(c) === 'colaborador'); if (k >= 0) { h = i; iCol = k; } }
+  if (h < 0) return { ok: false, motivo: 'Não achei a coluna COLABORADOR na aba ' + ABA_ESC + '.', datas: [] };
+  // colunas de data do cabeçalho, só dentro da janela (a aba pode ter o ano inteiro); data repetida vale a primeira
+  const hj = dia(new Date()), addD = n => isoDia(new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() + n));
+  const de = addD(-ESC_JANELA_ANT), ate = addD(ESC_JANELA_POS), ateLista = addD(ESC_LISTA_POS);
+  const cols = [], vistos = {};
+  for (let j = iCol + 1; j < v[h].length; j++) {
+    const iso = isoDataEscala(v[h][j]);
+    if (!iso || vistos[iso] || iso < de || iso > ate) continue;
+    vistos[iso] = 1; cols.push({ j: j, iso: iso });
+  }
+  // pessoas: toda linha abaixo do cabeçalho com nome (a aba repete o cabeçalho COLABORADOR em cada bloco; essas linhas são puladas)
+  const lin = {}, nomes = [];
+  v.slice(h + 1).forEach(r => {
+    const k = nomeKey(r[iCol]);
+    if (!k || chaveH(k) === 'colaborador') return;
+    if (lin[k]) { cols.forEach(c => { if (!String(lin[k][c.j] == null ? '' : lin[k][c.j]).trim()) lin[k][c.j] = r[c.j]; }); return; }   // nome repetido: completa os vazios
+    lin[k] = r.slice(); nomes.push(k);
+  });
+  const dias = [], cods = [], datas = [];
+  cols.forEach(c => {
+    let nF = 0, nExt = 0, nTra = 0;
+    const lst = nomes.map(k => {
+      const cod = corrigeTexto(lin[k][c.j]).replace(/\s+/g, ' ').replace(/\u0001/g, '').trim(), t = tipoEscala(cod);
+      if (t === 'folga' && /^F\b/i.test(sa(cod))) nF++;
+      if (t === 'extra') nExt++; if (t === 'trab') nTra++;
+      return cod;
+    });
+    dias.push(c.iso); cods.push(lst.join('\u0001'));
+    const d = new Date(+c.iso.slice(0, 4), +c.iso.slice(5, 7) - 1, +c.iso.slice(8, 10)), fim = d.getDay() === 0 || d.getDay() === 6;
+    const escala = fim || (nomes.length > 0 && nF / nomes.length >= ESC_FERIADO_PCT);
+    if ((!escala && !nExt) || c.iso > ateLista) return;   // dia comum sem extra (ou longe demais): fora da lista do filtro
+    datas.push({ iso: c.iso, escala: escala, nEscala: escala ? nTra : 0, nExtra: nExt });
+  });
+  datas.sort((a, b) => a.iso < b.iso ? 1 : -1);
+  return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas };
+}
+
+/* ---------- 5.9: tela Escala (calendário completo) — só gestores (supervisor, controlador e coordenador) ----------
+   acao=escalaCal&mes=aaaa-mm (+ sups / outras como na Produção). Devolve o mês pedido (ou o atual) com todos os
+   técnicos ativos do alcance do perfil: código de cada dia (como está na aba) e o tipo (trab, folga, dayoff, ferias,
+   afast, extra, outro, vazio). meses = meses disponíveis na janela da escala. */
+function acaoEscalaCal(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'A escala completa é só para supervisor, controlador e coordenador.' };
+  const e = lerEscala(a.ss);
+  if (!e || !e.ok) return { ok: false, error: (e && e.motivo) || 'A escala não está disponível.' };
+  const escopo = escopoProducao(a.usr, p, a.ss);
+  const pos = {}; e.nomes.forEach((k, i) => { pos[k] = i; });
+  const tecs = [];
+  lerUsuarios(a.ss, ABA_TEC).forEach(u => {
+    if (!u.ativo) return;
+    if (escopo.set && !escopo.set[nomeKey(u.ref)]) return;
+    const k = nomeKey(u.nome);
+    tecs.push({ k: k, nome: up(u.nome), sup: u.ref, tipo: u.tipo || '', i: pos[k] });
+  });
+  const meses = []; e.dias.forEach(iso => { const m = iso.slice(0, 7); if (meses.indexOf(m) < 0) meses.push(m); });
+  meses.sort();
+  const hoje = isoDia(dia(new Date())), mHoje = hoje.slice(0, 7);
+  const mes = /^\d{4}-\d{2}$/.test(String(p.mes || '')) && meses.indexOf(String(p.mes)) >= 0 ? String(p.mes) : meses.indexOf(mHoje) >= 0 ? mHoje : (meses[meses.length - 1] || mHoje);
+  const idx = []; e.dias.forEach((iso, i) => { if (iso.slice(0, 7) === mes) idx.push(i); });
+  idx.sort((x, y) => e.dias[x] < e.dias[y] ? -1 : 1);
+  const colsDia = idx.map(i => String(e.cods[i] || '').split('\u0001'));
+  const dias = idx.map((i, j) => {
+    const iso = e.dias[i], d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+    let nF = 0; colsDia[j].forEach(c => { if (tipoEscala(c) === 'folga' && /^F\b/i.test(sa(c))) nF++; });
+    const fim = d.getDay() === 0 || d.getDay() === 6;
+    return { iso: iso, sem: d.getDay(), fim: fim, feriado: !fim && e.nomes.length > 0 && nF / e.nomes.length >= ESC_FERIADO_PCT };
+  });
+  const pessoas = tecs.map(t => {
+    const c = colsDia.map(l => t.i == null ? '' : (l[t.i] || ''));
+    return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala) };
+  }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
+  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas,
+           supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
+}
+
+
+/* ################################################################
+ * ### Prioridades.gs
+ * ################################################################ */
+/* ---------- PRIORIDADES (aba Prioridades) ---------- */
+function digitosOS(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+// Data/hora da aba Prioridades: Date, texto ou número serial do Sheets (dias desde 30/12/1899, sem fuso)
+function msPrio(v) {
+  if (typeof v === 'number' && v > 30000 && v < 80000) {
+    const d = new Date(Math.round((v - 25569) * 864e5));
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()).getTime();
+  }
+  return msDataHora(v);
+}
+/**
+ * Lê a aba Prioridades. Devolve { ok, n, mapa } onde mapa[protocolo só com dígitos] = { id, sol[], set[], jus[], rel, dt, n }.
+ * A mesma OS pode ter vários pedidos: viram um registro só (n = quantidade de pedidos, dt = data do primeiro pedido).
+ */
+function lerPrioridades(ss) { return viaCache('prio', CACHE_TTL_DADOS, null, () => lerPrioridadesRaw(ss)); }
+function lerPrioridadesRaw(ss) {
+  const sh = ss.getSheetByName(ABA_PRIO);
+  if (!sh) return { ok: false, n: 0, mapa: {}, motivo: 'A aba ' + ABA_PRIO + ' não foi encontrada.' };
+  if (sh.getLastRow() < 2) return { ok: true, n: 0, mapa: {} };
+  const v = sh.getDataRange().getValues();
+  // linha do cabeçalho = a primeira (entre as 15 primeiras) que tem a célula "SOLICITANTE"
+  let h = -1;
+  for (let i = 0; i < Math.min(v.length, 15) && h < 0; i++) { if (v[i].some(c => chaveH(c) === 'solicitante')) h = i; }
+  if (h < 0) h = 0;
+  const ncol = v[h].length;
+  // título da coluna: o da linha do cabeçalho ou, se estiver vazio, o da linha de cima (ex.: "DT REQUIS." fica uma linha acima)
+  const cols = [];
+  for (let j = 0; j < ncol; j++) cols.push(chaveH(v[h][j]) || (h > 0 ? chaveH(v[h - 1][j]) : ''));
+  const exato = nomes => { for (let i = 0; i < nomes.length; i++) { const k = cols.indexOf(nomes[i]); if (k >= 0) return k; } return -1; };
+  const contem = ws => { for (let j = 0; j < cols.length; j++) { if (cols[j] && ws.some(w => cols[j].indexOf(w) >= 0)) return j; } return -1; };
+  let iProt = exato(['protocolo', 'protocolo novo', 'protocolo os', 'os', 'codigo']);
+  if (iProt < 0) {                                   // coluna sem título: a que tem mais números de 8 ou mais dígitos
+    let melhor = 0;
+    for (let j = 0; j < ncol; j++) {
+      let n = 0;
+      for (let i = h + 1; i < Math.min(v.length, h + 60); i++) { if (/^\d{8,}$/.test(String(v[i][j]).trim())) n++; }
+      if (n > melhor) { melhor = n; iProt = j; }
+    }
+  }
+  if (iProt < 0) return { ok: false, n: 0, mapa: {}, motivo: 'Não achei a coluna do protocolo na aba ' + ABA_PRIO + '.' };
+  const iSol = exato(['solicitante']), iSet = contem(['setor']), iJus = exato(['justificativa', 'motivo']),
+        iRel = contem(['relato']), iDt = contem(['requis', 'data solicitacao', 'dt solicitacao']);
+  const mapa = {}; let n = 0;
+  for (let i = h + 1; i < v.length; i++) {
+    const r = v[i], k = digitosOS(r[iProt]);
+    if (k.length < 8) continue;
+    const txt = j => j < 0 ? '' : corrigeTexto(r[j]).replace(/\s+/g, ' ').trim();
+    const un = (arr, t) => { if (t && arr.indexOf(t) < 0) arr.push(t); };
+    const dt = iDt < 0 ? null : msPrio(r[iDt]);
+    let m = mapa[k];
+    if (!m) { m = mapa[k] = { id: k, sol: [], set: [], jus: [], rel: '', dt: null, n: 0 }; n++; }
+    m.n++;
+    un(m.sol, txt(iSol)); un(m.set, txt(iSet)); un(m.jus, txt(iJus));
+    const rel = txt(iRel); if (rel) m.rel = rel.length > 400 ? rel.slice(0, 400) + '…' : rel;   // vale o relato mais recente
+    if (dt != null && (m.dt == null || dt < m.dt)) m.dt = dt;
+  }
+  return { ok: true, n: n, mapa: mapa };
+}
+// dados do pedido que vão junto da OS (compactos)
+function prioInfo(m) { return { sol: m.sol.join(', '), set: m.set.join(', '), jus: m.jus.join(' / '), rel: m.rel, dt: m.dt, n: m.n }; }
+// devolve a OS marcada como prioridade (prio = 1 e pr = dados do pedido); sem pedido, devolve a própria OS
+function comPrio(item, id, pm) {
+  const m = pm && pm.mapa ? pm.mapa[digitosOS(id)] : null;
+  if (!m) return item;
+  const c = Object.assign({}, item); c.prio = 1; c.pr = prioInfo(m);
+  return c;
+}
+// o encerramento vale como atendimento se foi no dia do primeiro pedido ou depois
+function prioValeEnc(m, dt) { return !!dt && (m.dt == null || dia(dt) >= dia(new Date(m.dt))); }
+
+/**
+ * Situação dos pedidos de prioridade (Backlog): cruza a aba Prioridades com a Base_Abertos e as abas de encerramento.
+ *   pendente = ainda aberta (a tela conta pelas OS do backlog) · atendida = tem ENCERRAMENTO desde o pedido (lista dos últimos LIMITE_PRIO_DIAS dias)
+ *   cancelada = só tem CANCELADO · sem registro = não está em nenhuma das bases
+ * somenteNome (visão do técnico): só as atendidas por ele, sem canceladas nem sem registro.
+ */
+function situacaoPrioridades(ss, pm, bk, somenteNome, supsFiltro) {
+  if (!pm || !pm.ok) return { ok: false };
+  const ids = Object.keys(pm.mapa);
+  const r = { ok: true, total: ids.length, atend: [], atendCortado: 0, cancel: 0, semReg: 0, semRegItens: [] };
+  const abertas = {};
+  (bk && bk.ok ? bk.itens : []).forEach(x => { const k = digitosOS(x.id); if (k) abertas[k] = 1; });
+  try {
+    const ab = lerAbertos(ss);
+    if (ab.ok) Object.keys(ab.mapa).forEach(nm => { const m = ab.mapa[nm]; m.play.concat(m.agenda).forEach(it => { const k = digitosOS(it.protocolo); if (k) abertas[k] = 1; }); });
+  } catch (e) {}
+  const hoje = dia(new Date());
+  const enc = {}, canc = {};
+  const visita = (rows, ehHoje) => rows.forEach(x => {
+    const k = digitosOS(idPrio(x, pm)), m = k && pm.mapa[k];
+    if (!m) return;
+    const dt = x.dt || (ehHoje ? hoje : null);
+    if (x.st === 'ENCERRAMENTO' && prioValeEnc(m, dt)) {
+      const d = dia(dt).getTime();
+      if (!enc[k] || d < enc[k].d) enc[k] = { d: d, iso: isoDia(dia(dt)), at: x.at, tp: x.tp, cli: x.cli, cid: x.cid, bai: x.bai };
+    } else if (x.st === 'CANCELADO') canc[k] = 1;
+  });
+  try {
+    const base = lerAbaC(ss, ABA_BASE), hj = lerAbaC(ss, ABA_HOJE);
+    const codsHoje = new Set(hj.rows.filter(x => x.cod).map(x => digitosOS(x.cod)));
+    visita(base.rows.filter(x => !(x.cod && codsHoje.has(digitosOS(x.cod)))), false);   // vale a linha de Encerramentos_Hoje
+    visita(hj.rows, true);
+  } catch (e) { return { ok: false }; }
+  const supT = lerSupervisoresTec(ss).mapa;
+  const lim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (LIMITE_PRIO_DIAS - 1)).getTime();
+  const quem = somenteNome ? nomeKey(somenteNome) : '';
+  const filtroSup = supsFiltro && supsFiltro.length ? supsFiltro : null;
+  if (filtroSup) r.filtrado = true;
+  const atend = [];
+  ids.forEach(k => {
+    if (abertas[k]) return;
+    const m = pm.mapa[k], e = enc[k];
+    if (e) {
+      if ((quem && nomeKey(e.at) !== quem) || e.d < lim) return;
+      if (filtroSup && filtroSup.indexOf(nomeKey(supT[nomeKey(e.at)] || '')) < 0) return;      // filtro de equipes aplicado no servidor
+      atend.push({ id: m.id, iso: e.iso, ms: e.d, tec: e.at, sup: supT[nomeKey(e.at)] || '', tipo: e.tp, cli: e.cli, cid: e.cid, bai: e.bai, emp: empresaDe(e.tp, '', ''), cat: categoriaDe(e.tp), pr: prioInfo(m) });
+    } else if (!quem && !filtroSup) {          // cancelada / sem registro não pertencem a equipe nenhuma: somem quando há filtro de equipes
+      if (canc[k]) r.cancel++;
+      else { r.semReg++; if (r.semRegItens.length < 100) r.semRegItens.push({ id: m.id, pr: prioInfo(m) }); }
+    }
+  });
+  atend.sort((a, b) => b.ms - a.ms || a.id.localeCompare(b.id));
+  if (atend.length > LIMITE_PRIO_LISTA) { r.atendCortado = atend.length - LIMITE_PRIO_LISTA; atend.length = LIMITE_PRIO_LISTA; }
+  r.atend = atend;
+  return r;
+}
+
+
+/* ################################################################
+ * ### Visoes.gs
+ * ################################################################ */
+/* ============================================================
+ * VISÕES SALVAS (Prompt 13): conjuntos de filtros por usuário, guardados no servidor (até VISOES_MAX por pessoa).
+ * Cada visão: { id, nome, f: { periodo, ini, fim, cal:{dias,meses}, ordem, dir, escala, sups:[nomeKey] } }
+ * As equipes são validadas contra o escopo do perfil ao salvar e de novo a cada pedido de produção.
+ * ============================================================ */
+const VISOES_MAX = 10;
+const visKey = usr => 'vis:' + chave(usr.login);
+
+function visoesLer(usr) {
+  try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty(visKey(usr)) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function visoesListar(a) { return { ok: true, visoes: visoesLer(a.usr), max: VISOES_MAX }; }
+function filtroLimpo(f, a) {
+  f = f || {};
+  const per = ['hoje', 'ontem', 'ultimo', 'tudo', '7d', 'mes', 'custom', 'cal'].indexOf(f.periodo) >= 0 ? f.periodo : 'hoje';
+  const ordens = ['sup', 'concl', 'atencao', 'reab', 'reabInst', 'reabPend', 'inst', 'pend', 'nome', 'play', 'gap'];
+  const dt = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '';
+  const lst = (arr, re) => (Array.isArray(arr) ? arr : []).map(String).filter(x => re.test(x)).slice(0, 400);
+  const esc = escopoEquipes(a.usr, (Array.isArray(f.sups) ? f.sups : []).join('|'), a.ss);
+  let sups = (Array.isArray(f.sups) ? f.sups : []).map(nomeKey).filter(k => k && (!esc.set || esc.set[k]));
+  if (a.usr.papel !== 'coordenador') sups = [];       // perfis com equipe fixa não guardam equipes
+  return {
+    periodo: per, ini: dt(f.ini), fim: dt(f.fim),
+    cal: { dias: lst(f.cal && f.cal.dias, /^\d{4}-\d{2}-\d{2}$/), meses: lst(f.cal && f.cal.meses, /^\d{4}-\d{2}$/) },
+    ordem: ordens.indexOf(f.ordem) >= 0 ? f.ordem : 'sup', dir: f.dir === 'asc' || f.dir === 'desc' ? f.dir : '',
+    escala: dt(f.escala), sups: sups
+  };
+}
+function visoesSalvar(a, p) {
+  const nome = String(p.nome || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (!nome) return { ok: false, error: 'Dê um nome para a visão.' };
+  const l = visoesLer(a.usr).filter(v => nomeKey(v.nome) !== nomeKey(nome));   // mesmo nome = substitui
+  if (l.length >= VISOES_MAX) return { ok: false, error: 'Limite de ' + VISOES_MAX + ' visões. Exclua uma para salvar outra.' };
+  l.push({ id: Utilities.getUuid().slice(0, 8), nome: nome, f: filtroLimpo(p.f, a) });
+  PropertiesService.getScriptProperties().setProperty(visKey(a.usr), JSON.stringify(l));
+  return { ok: true, visoes: l, max: VISOES_MAX };
+}
+function visoesExcluir(a, p) {
+  const l = visoesLer(a.usr).filter(v => v.id !== String(p.id || ''));
+  PropertiesService.getScriptProperties().setProperty(visKey(a.usr), JSON.stringify(l));
+  return { ok: true, visoes: l, max: VISOES_MAX };
+}
+
+
+/* ################################################################
+ * ### Gestao.gs
+ * ################################################################ */
+/* ============================================================
+ * GESTÃO (v4.0): histórico/tendência, comentários na OS, registro de erros, sessões, arquivamento,
+ * backup e resumo diário por e-mail. Tudo dentro do Google Planilhas (nenhum banco externo).
+ *
+ * Abas criadas sozinhas quando necessário: Erros, Comentarios, Feriados (opcional, você cria: coluna Data).
+ * Gatilhos: rode instalarGatilhos() UMA vez no editor (resumo diário 07:30, backup semanal, arquivamento mensal).
+ * ============================================================ */
+
+const ABA_ERROS = 'Erros';
+const ABA_COMENT = 'Comentarios';
+const ABA_FERIADOS = 'Feriados';
+const ABA_ARQUIVO = 'Encerramentos_Arquivo';
+const TEND_MAX_DIAS = 120;
+
+/* ---------- utilitários ---------- */
+function abaOuCria(ss, nome, cab) {
+  let sh = ss.getSheetByName(nome);
+  if (!sh) { sh = ss.insertSheet(nome); sh.appendRow(cab); }
+  return sh;
+}
+function semanaIso(d) {                       // segunda-feira da semana (aaaa-mm-dd)
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), w = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - w); return isoDia(x);
+}
+function lerFeriados(ss) {
+  const o = {};
+  try {
+    const sh = ss.getSheetByName(ABA_FERIADOS);
+    if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(r => { const d = lerData(r[0]); if (d) o[isoDia(dia(d))] = 1; });
+  } catch (e) {}
+  return o;
+}
+
+/* ---------- registro de erros (aba Erros) ---------- */
+function registrarErro(acao, msg, quem) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = abaOuCria(ss, ABA_ERROS, ['Data/hora', 'Ação', 'Quem', 'Mensagem']);
+    sh.appendRow([new Date(), String(acao || ''), String(quem || ''), String(msg || '').slice(0, 500)]);
+    if (sh.getLastRow() > 2000) sh.deleteRows(2, 500);          // mantém a aba enxuta
+  } catch (e) {}
+}
+
+/* ---------- tendência / histórico / ranking ---------- */
+/**
+ * acao=tendencia&dias=30 -> série diária (concluídos, reaberturas, técnicos ativos), por equipe, dentro do escopo do perfil.
+ * Devolve também agregados por semana e por mês, ranking de equipes e de técnicos e taxa de reabertura.
+ * Técnico enxerga só a própria série.
+ */
+function acaoTendencia(p, a) {
+  const ss = a.ss, usr = a.usr;
+  const nd = Math.max(7, Math.min(TEND_MAX_DIAS, parseInt(p.dias, 10) || 30));
+  const hoje = dia(new Date()), ini = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (nd - 1));
+  const esc = escopoEquipes(usr, p.sups, ss);
+  const tec = {};                                   // nomeKey -> { nome, equipe }
+  lerUsuarios(ss, ABA_TEC).forEach(u => {
+    if (!u.ativo) return;
+    if (usr.papel === 'tecnico' && nomeKey(u.nome) !== nomeKey(usr.nome)) return;
+    if (usr.papel !== 'tecnico' && esc.set && !esc.set[nomeKey(u.ref)]) return;
+    tec[nomeKey(u.nome)] = { nome: up(u.nome), equipe: u.ref };
+  });
+  const base = lerAbaR(ss, ABA_BASE), hj = lerAbaR(ss, ABA_HOJE);
+  hj.rows.forEach(x => { if (!x.dt) x.dt = hoje; });
+  const cods = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));
+  const linhas = base.rows.filter(x => !(x.cod && cods.has(x.cod))).concat(hj.rows);
+  const feriados = lerFeriados(ss);
+
+  const porDia = {}, porTec = {}, porEq = {};
+  for (let i = 0; i < nd; i++) { const d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i); porDia[isoDia(d)] = { d: isoDia(d), c: 0, r: 0, t: {} }; }
+  linhas.forEach(x => {
+    if (!x.dt || x.st !== 'ENCERRAMENTO') return;
+    const t = tec[nomeKey(x.at)]; if (!t) return;
+    const k = isoDia(dia(x.dt)), b = porDia[k]; if (!b) return;
+    const c = classificarOS(x);
+    const pt = porTec[t.nome] = porTec[t.nome] || { nome: t.nome, equipe: t.equipe, c: 0, r: 0, dias: {} };
+    const pe = porEq[nomeKey(t.equipe)] = porEq[nomeKey(t.equipe)] || { equipe: t.equipe, c: 0, r: 0, tecs: {}, dias: {} };
+    if (c.reab) { b.r++; pt.r++; pe.r++; if (!c.concl) return; }     // 6.2: reaberta no mesmo dia também conta
+    if (!c.concl) return;
+    b.c++; b.t[t.nome] = 1; pt.c++; pe.c++; pt.dias[k] = 1; pe.tecs[t.nome] = 1; pe.dias[k] = (pe.dias[k] || 0) + 1;
+  });
+  const dias = Object.keys(porDia).sort().map(k => {
+    const b = porDia[k], dt = lerData(k), dow = dt.getDay();
+    return { d: k, c: b.c, r: b.r, n: Object.keys(b.t).length, util: !(dow === 0 || dow === 6 || feriados[k]) };
+  });
+  const semanas = {}, meses = {};
+  dias.forEach(x => {
+    const sk = semanaIso(lerData(x.d)), mk = x.d.slice(0, 7);
+    [[semanas, sk], [meses, mk]].forEach(([o, k]) => { const s = o[k] = o[k] || { k: k, c: 0, r: 0, dias: 0 }; s.c += x.c; s.r += x.r; if (x.c > 0) s.dias++; });
+  });
+  const utilComDado = dias.filter(x => x.util && x.c > 0);
+  const totC = dias.reduce((s, x) => s + x.c, 0), totR = dias.reduce((s, x) => s + x.r, 0);
+  const ranking = Object.keys(porTec).map(k => porTec[k]).map(t => ({ nome: t.nome, equipe: t.equipe, c: t.c, r: t.r, dias: Object.keys(t.dias).length, media: Object.keys(t.dias).length ? Math.round(t.c / Object.keys(t.dias).length * 10) / 10 : 0 }))
+    .sort((x, y) => y.c - x.c || x.nome.localeCompare(y.nome)).slice(0, 50);
+  const equipes = Object.keys(porEq).map(k => porEq[k]).map(e => ({ equipe: e.equipe, c: e.c, r: e.r, tecnicos: Object.keys(e.tecs).length, dias: Object.keys(e.dias).length,
+    porTecDia: Object.keys(e.dias).length && Object.keys(e.tecs).length ? Math.round(e.c / Object.keys(e.dias).length / Object.keys(e.tecs).length * 10) / 10 : 0 }))
+    .sort((x, y) => y.c - x.c);
+  const meio = Math.floor(utilComDado.length / 2);
+  const soma = l => l.reduce((s, x) => s + x.c, 0);
+  const antes = utilComDado.slice(0, meio), depois = utilComDado.slice(meio);
+  const mAnt = antes.length ? soma(antes) / antes.length : 0, mDep = depois.length ? soma(depois) / depois.length : 0;
+  return {
+    ok: true, dias: dias, semanas: Object.keys(semanas).sort().map(k => semanas[k]), meses: Object.keys(meses).sort().map(k => meses[k]),
+    ranking: ranking, equipes: equipes,
+    resumo: { total: totC, reab: totR, taxaReab: totC + totR ? Math.round(totR / (totC + totR) * 1000) / 10 : 0,
+      mediaDiaUtil: utilComDado.length ? Math.round(soma(utilComDado) / utilComDado.length * 10) / 10 : 0,
+      tendencia: mAnt ? Math.round((mDep - mAnt) / mAnt * 1000) / 10 : null },
+    n: nd
+  };
+}
+
+/* ---------- comentários na OS (somente registro; não altera nada no sistema de origem) ---------- */
+function acaoComentario(p, a) {
+  const os = String(p.os || '').replace(/[^0-9A-Za-z\-]/g, '').slice(0, 30);
+  if (!os) return { ok: false, error: 'OS inválida.' };
+  const sh = abaOuCria(a.ss, ABA_COMENT, ['Data/hora', 'OS', 'Quem', 'Papel', 'Tipo', 'Texto']);
+  if (String(p.modo || '') === 'listar') {
+    const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues() : [];
+    const itens = v.filter(r => String(r[1]) === os).slice(-30).map(r => ({ quando: new Date(r[0]).getTime(), quem: String(r[2]), papel: String(r[3]), tipo: String(r[4]), texto: String(r[5]) }));
+    return { ok: true, itens: itens };
+  }
+  const texto = String(p.texto || '').trim().slice(0, 400), tipo = String(p.tipo || 'comentario') === 'reatribuir' ? 'reatribuir' : 'comentario';
+  if (!texto) return { ok: false, error: 'Escreva o comentário.' };
+  sh.appendRow([new Date(), os, a.usr.nome, a.usr.papel, tipo, texto.replace(/^[=+\-@]/, "'$&")]);     // evita fórmula injetada na planilha
+  return { ok: true };
+}
+
+/* ---------- sessões ativas (supervisor e coordenador) ---------- */
+function acaoSessoes(p, a) {
+  if (a.usr.papel !== 'supervisor' && a.usr.papel !== 'coordenador') return { ok: false, error: 'Sem permissão.' };
+  const sp = PropertiesService.getScriptProperties(), props = sp.getProperties(), agora = Date.now();
+  const esc = escopoEquipes(a.usr, '', a.ss);
+  const quem = {};
+  lerUsuarios(a.ss, ABA_TEC).concat(lerUsuarios(a.ss, ABA_CONTR)).forEach(u => { if (u.login && (!esc.set || esc.set[nomeKey(u.ref)])) quem[chave(u.login)] = u.nome; });
+  if (a.usr.papel === 'coordenador') [ABA_SUP].forEach(ab => lerUsuarios(a.ss, ab).forEach(u => { if (u.login) quem[chave(u.login)] = u.nome; }));
+  if (String(p.modo || '') === 'revogar') {
+    const l = chave(p.login);
+    if (!quem[l]) return { ok: false, error: 'Pessoa fora do seu alcance.' };
+    revogarSessoesDe(l);
+    auditar(a.ss, a.usr, 'Encerrou sessões', { nome: quem[l], papel: '' });
+    return { ok: true };
+  }
+  const cont = {};
+  Object.keys(props).forEach(k => { if (k.indexOf('ses:') !== 0) return; try { const r = JSON.parse(props[k]); if (r.e > agora && quem[r.l]) cont[r.l] = (cont[r.l] || 0) + 1; } catch (e) {} });
+  return { ok: true, itens: Object.keys(cont).map(l => ({ login: l, nome: quem[l], sessoes: cont[l] })).sort((x, y) => x.nome.localeCompare(y.nome)) };
+}
+
+/* ---------- trilha de auditoria (leitura, só coordenador) ---------- */
+function acaoAuditoria(p, a) {
+  if (a.usr.papel !== 'coordenador') return { ok: false, error: 'Sem permissão.' };
+  const sh = a.ss.getSheetByName(ABA_AUDIT);
+  const v = sh && sh.getLastRow() > 1 ? sh.getRange(Math.max(2, sh.getLastRow() - 99), 1, Math.min(100, sh.getLastRow() - 1), 6).getValues() : [];
+  return { ok: true, itens: v.reverse().map(r => ({ quando: new Date(r[0]).getTime(), quem: String(r[1]), papel: String(r[2]), acao: String(r[3]), alvo: String(r[4]) })) };
+}
+
+/* ---------- rotinas agendadas ---------- */
+/** Resumo do dia por e-mail para cada supervisor/coordenador que tiver a coluna "Email" na própria aba. */
+function resumoDiarioEmail() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const hj = lerAbaR(ss, ABA_HOJE), tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo);
+  const por = {}; hj.rows.forEach(x => { if (x.st !== 'ENCERRAMENTO') return; const c = classificarOS(x); if (c.concl) por[nomeKey(x.at)] = (por[nomeKey(x.at)] || 0) + 1; });
+  let enviados = 0;
+  [[ABA_SUP, 'supervisor'], [ABA_COORD, 'coordenador']].forEach(([aba, papel]) => {
+    const sh = ss.getSheetByName(aba); if (!sh || sh.getLastRow() < 2) return;
+    const v = sh.getDataRange().getValues(), cab = v[0].map(chaveH), iE = cab.indexOf('email');
+    if (iE < 0) return;
+    lerUsuarios(ss, aba).forEach((u, i) => {
+      const linha = v.find((r, k) => k > 0 && nomeKey(r[0]) === nomeKey(u.nome)); const email = linha ? String(linha[iE] || '').trim() : '';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+      const eq = tecs.filter(t => papel === 'coordenador' || nomeKey(t.ref) === nomeKey(u.nome));
+      const total = eq.reduce((s, t) => s + (por[nomeKey(t.nome)] || 0), 0), zero = eq.filter(t => !(por[nomeKey(t.nome)] > 0)).map(t => t.nome);
+      const corpo = 'Resumo de ' + br(new Date()) + '\nConcluídas até agora: ' + total + '\nTécnicos: ' + eq.length + '\nSem nenhuma conclusão: ' + (zero.length ? zero.join(', ') : 'nenhum') + '\n\nAbra o painel para o detalhe.';
+      try { MailApp.sendEmail(email, 'Produção Parcial - resumo do dia', corpo); enviados++; } catch (e) { registrarErro('resumoDiarioEmail', e.message, u.nome); }
+    });
+  });
+  return enviados;
+}
+/** Cópia da planilha inteira numa pasta "Backup Produção Parcial" do Drive (mantém as 8 últimas). */
+function backupPlanilha() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), arq = DriveApp.getFileById(ss.getId());
+  const it = DriveApp.getFoldersByName('Backup Produção Parcial'), pasta = it.hasNext() ? it.next() : DriveApp.createFolder('Backup Produção Parcial');
+  arq.makeCopy(ss.getName() + ' - backup ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd'), pasta);
+  const f = pasta.getFiles(), l = []; while (f.hasNext()) l.push(f.next());
+  l.sort((x, y) => y.getDateCreated() - x.getDateCreated()).slice(8).forEach(x => x.setTrashed(true));
+}
+/** Move para a aba Encerramentos_Arquivo as linhas de Encerramentos com mais de `dias` dias (padrão 400), para o painel continuar rápido. */
+function arquivarAntigos(dias) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(ABA_BASE);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  const v = sh.getDataRange().getValues(), cab = v[0].map(chave), iDt = cab.indexOf(chave('DT conclusão'));
+  if (iDt < 0) return 0;
+  const lim = new Date(); lim.setDate(lim.getDate() - (dias || 400));
+  const velhas = []; for (let i = v.length - 1; i >= 1; i--) { const d = lerData(v[i][iDt]); if (d && d < lim) velhas.push(i); }
+  if (!velhas.length) return 0;
+  const arq = ss.getSheetByName(ABA_ARQUIVO) || ss.insertSheet(ABA_ARQUIVO);
+  if (arq.getLastRow() === 0) arq.appendRow(v[0]);
+  velhas.slice().reverse().forEach(i => arq.appendRow(v[i]));
+  velhas.forEach(i => sh.deleteRow(i + 1));                       // do fim para o começo, os índices não mudam
+  try { limparCache(); } catch (e) {}
+  return velhas.length;
+}
+function instalarGatilhos() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (['resumoDiarioEmail', 'backupPlanilha', 'arquivarMensal', 'gatilhoRegistro'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('gatilhoRegistro').timeBased().everyMinutes(10).create();      // 6.2: registro do primeiro encerramento de cada OS
+  ScriptApp.newTrigger('resumoDiarioEmail').timeBased().everyDays(1).atHour(7).nearMinute(30).create();
+  ScriptApp.newTrigger('backupPlanilha').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  ScriptApp.newTrigger('arquivarMensal').timeBased().onMonthDay(1).atHour(4).create();
+}
+function arquivarMensal() { arquivarAntigos(400); }
+
+
+/* ################################################################
+ * ### Roteirizador.gs
+ * ################################################################ */
+/* ============================================================
+ * ROTEIRIZADOR (4.9): auxiliar para agendar as OS em aberto que ainda estão sem técnico.
+ *  - OS sem técnico = Base_Abertos com responsável vazio, AGENDAMENTO ou ROTEIRIZADOR (mesma regra "fila" do Backlog).
+ *  - Regiões dos técnicos: aba Roteirizador_Regioes (Técnico | Cidade | Bairro | Atualizado por | Atualizado em).
+ *    Bairro vazio = a cidade inteira. Criada sozinha na primeira gravação.
+ *  - Agendamentos feitos na tela: aba Roteirizador_Agenda (Data | Hora | Protocolo | Técnico | Supervisor | Empresa | Cidade | Bairro | Por).
+ *    Servem para não agendar a mesma OS duas vezes e para somar na carga do técnico até o sistema de origem
+ *    sincronizar a Base_Abertos (o agendamento de verdade continua sendo feito no sistema de origem).
+ *  - Quem usa: supervisor, controlador e coordenador (técnico não). Os técnicos mostrados respeitam o escopo de equipe do perfil.
+ * ============================================================ */
+const ABA_ROT_REG = 'Roteirizador_Regioes';
+const ABA_ROT_AGE = 'Roteirizador_Agenda';
+const ROT_AGE_DIAS = 2;            // agendamentos de hoje e de ontem continuam valendo na tela
+const ROT_LOTE_MAX = 300;          // máx. de OS por gravação em lote
+
+/* ---------- 6.4: preferência de OS por técnico ----------
+   Perfis (aba Roteirizador_Perfis: Técnico | Perfil | Atualizado por | Atualizado em; criada sozinha na 1ª gravação):
+     misto      -> qualquer OS, menos PJ e condomínio
+     instalador -> 1º instalações · 2º as demais (regra do misto: nada de PJ nem condomínio)
+     condominio -> 1º PJ e condomínio · 2º instalações e transferências · 3º os demais serviços
+   Sem perfil gravado vale o Tipo da aba Técnicos (Condominio / Instalador / Misto). */
+const ABA_ROT_PERF = 'Roteirizador_Perfis';
+const ROT_PERFIS = { misto: 'Misto', instalador: 'Instalador', condominio: 'Condomínio' };
+// como o sistema reconhece uma OS de PJ ou de condomínio (tipo, categorias cat_1..cat_5, equipe e nome do cliente;
+// comparação por palavra, sem acento). Para incluir outro termo, acrescente aqui.
+const ROT_TERMOS_COND = ['CONDOMINIO', 'CONDOMINIAL', 'CONDOMINIOS'];
+const ROT_TERMOS_PJ = ['PJ', 'PESSOA JURIDICA', 'EMPRESARIAL', 'CORPORATIVO', 'CORPORATIVA', 'LINK DEDICADO'];
+const ROT_CLIENTE_PJ = ['LTDA', 'EIRELI', 'EPP', 'S A', 'CNPJ'];
+function rotTemTermo(txt, termos) { const t = ' ' + tipoLimpo(txt) + ' '; return termos.some(w => t.indexOf(' ' + w + ' ') >= 0); }
+// 'cond' | 'pj' | ''  (condomínio vem antes de PJ)
+function rotSegmento(x) {
+  const txt = [x.tipo, (x.cats || []).join(' '), x.eq].join(' ');
+  if (rotTemTermo(txt + ' ' + (x.cli || ''), ROT_TERMOS_COND)) return 'cond';
+  if (rotTemTermo(txt, ROT_TERMOS_PJ) || rotTemTermo(x.cli || '', ROT_CLIENTE_PJ)) return 'pj';
+  return '';
+}
+function rotPerfilDoTipo(tipo) {
+  const k = chave(tipo);
+  return k.indexOf('condom') >= 0 ? 'condominio' : k.indexOf('instal') >= 0 ? 'instalador' : 'misto';
+}
+/** perfis gravados: { nomeKey: 'misto' | 'instalador' | 'condominio' } */
+function rotPerfisGravados(ss) {
+  const m = {};
+  rotLinhas(ss, ABA_ROT_PERF).forEach(r => { const k = nomeKey(r[0]), v = chave(r[1]).replace(/[^a-z]/g, ''); if (k && ROT_PERFIS[v]) m[k] = v; });
+  return m;
+}
+
+function rotPermitido(a) { return a.usr.papel !== 'tecnico'; }
+function rotNega() { return { ok: false, error: 'O Roteirizador é para supervisor, controlador e coordenador.' }; }
+
+// técnicos ativos que o perfil alcança: { nomeKey: usuário }
+function rotTecnicos(a, p) {
+  const esc = escopoEquipes(a.usr, p.sups, a.ss), o = {};
+  lerUsuarios(a.ss, ABA_TEC).forEach(u => {
+    if (!u.ativo) return;
+    if (esc.set && !esc.set[nomeKey(u.ref)]) return;
+    const k = nomeKey(u.nome); if (!o[k]) o[k] = u;
+  });
+  return o;
+}
+
+function rotAba(ss, nome, cab) {
+  let sh = ss.getSheetByName(nome);
+  if (!sh) { sh = ss.insertSheet(nome); sh.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function rotLinhas(ss, nome) {
+  const sh = ss.getSheetByName(nome);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+}
+
+/** regiões: [{ tec, cid, bai }] (bai '' = cidade inteira) */
+function rotRegioes(ss) {
+  return rotLinhas(ss, ABA_ROT_REG).map(r => ({ tec: corrigeTexto(r[0]).trim(), cid: corrigeTexto(r[1]).trim(), bai: corrigeTexto(r[2]).trim() }))
+    .filter(x => x.tec && x.cid);
+}
+
+/** agendamentos recentes: [{ d, h, prot, tec, sup, emp, cid, bai, por }] */
+function rotAgenda(ss) {
+  const hj = dia(new Date()), lim = isoDia(new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - (ROT_AGE_DIAS - 1)));
+  const fmt = v => v instanceof Date ? isoDia(dia(v)) : String(v || '').trim();
+  const hh = v => v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm') : String(v || '').trim();
+  return rotLinhas(ss, ABA_ROT_AGE).map(r => ({
+    d: fmt(r[0]), h: hh(r[1]), prot: digitosOS(r[2]) || String(r[2] || '').trim(), tec: corrigeTexto(r[3]).trim(), sup: corrigeTexto(r[4]).trim(),
+    emp: String(r[5] || '').trim(), cid: corrigeTexto(r[6]).trim(), bai: corrigeTexto(r[7]).trim(), por: corrigeTexto(r[8]).trim()
+  })).filter(x => x.prot && x.d >= lim);
+}
+
+/** acao=roteirizador: OS sem técnico, técnicos do escopo (carga, escala de hoje, contato), regiões e agendamentos */
+function acaoRoteirizador(p, a) {
+  if (!rotPermitido(a)) return rotNega();
+  const ss = a.ss, b = lerBacklog(ss);
+  if (!b.ok) return { ok: false, error: b.motivo };
+  const tecs = rotTecnicos(a, p);
+  // carga atual de cada técnico (OS abertas em que ele é o responsável)
+  const hj = dia(new Date()), fimHoje = hj.getTime() + 864e5, carga = {};
+  const locais = {};
+  b.itens.forEach(x => {
+    if (x.cid) { const lk = x.cid + '\u0001' + (x.bai || ''); locais[lk] = 1; }
+    if (x.fila) return;
+    const k = nomeKey(x.resp); if (!tecs[k]) return;
+    const c = carga[k] || (carga[k] = { ab: 0, atr: 0, play: 0, hoje: 0 });
+    c.ab++; if (x.atr) c.atr++; if (x.play) c.play++; if (x.pz && x.pz < fimHoje) c.hoje++;
+  });
+  let escHoje = null;
+  try { const e = lerEscala(ss); if (e && e.ok) escHoje = e.mapaDia(isoDia(hj)); } catch (e2) {}
+  let concl = {};
+  try {
+    lerAbaR(ss, ABA_HOJE).rows.forEach(x => { if (x.st === 'ENCERRAMENTO' && !ehPrestacaoContas(x.tp) && (!ehReabertura(x) || x.rd)) { const k = nomeKey(x.at); if (tecs[k]) concl[k] = (concl[k] || 0) + 1; } });
+  } catch (e3) { concl = {}; }
+  const perfis = rotPerfisGravados(ss);
+  const tecnicos = Object.keys(tecs).map(k => {
+    const u = tecs[k], e = escHoje ? escHoje[k] : null;
+    const auto = rotPerfilDoTipo(u.tipo);
+    return {
+      nome: u.nome, sup: u.ref, tipo: u.tipo, tel: u.contato && u.contato.length >= 10 ? u.contato : '',
+      pref: perfis[k] || auto, prefAuto: auto, prefGravado: perfis[k] ? 1 : 0,       // 6.4: preferência de OS
+      carga: carga[k] || { ab: 0, atr: 0, play: 0, hoje: 0 }, concl: concl[k] || 0,
+      esc: e ? { c: e.c, t: e.t, fora: !!ESC_FORA[e.t] } : null
+    };
+  }).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
+  let pm = { ok: false, mapa: {} };
+  try { pm = lerPrioridades(ss); } catch (e4) {}
+  const fila = b.itens.filter(x => x.fila && x.id).map(x => { const c = Object.assign({}, x); c.temDesc = c.desc ? 1 : 0; delete c.desc; c.seg = rotSegmento(x); return pm.ok ? comPrio(c, c.id, pm) : c; });
+  return {
+    ok: true,
+    usuario: usuarioPublico(a.usr),
+    atualizado: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm'),
+    abertosAtualizadoMs: lerSinc(ss).abertos,
+    agoraMs: Date.now(),
+    escalaOk: !!escHoje,
+    supervisores: a.usr.papel === 'coordenador' ? listaSupervisores(ss) : [],
+    filtroSups: a.usr.papel === 'coordenador' ? Object.keys(escopoEquipes(a.usr, p.sups, ss).set || {}) : [],
+    tecnicos: tecnicos,
+    fila: fila,
+    locais: Object.keys(locais).map(s => s.split('\u0001')),
+    regioes: rotRegioes(ss),
+    agenda: rotAgenda(ss),
+    intervalos: a.cfg.intervalos
+  };
+}
+
+/** acao=rotRegioes: troca as regiões de UM técnico. p.tec = nome, p.regs = JSON [{ cid, bai }] */
+function acaoRotRegioes(p, a) {
+  if (!rotPermitido(a)) return rotNega();
+  const tecs = rotTecnicos(a, {}), k = nomeKey(p.tec);
+  if (!k || !tecs[k]) return { ok: false, error: 'Técnico fora da sua equipe ou inativo.' };
+  let regs = [];
+  try { regs = JSON.parse(String(p.regs || '[]')); } catch (e) { return { ok: false, error: 'Regiões inválidas.' }; }
+  const vistos = {};
+  regs = (Array.isArray(regs) ? regs : []).map(r => ({ cid: String(r && r.cid || '').replace(/\s+/g, ' ').trim().slice(0, 80), bai: String(r && r.bai || '').replace(/\s+/g, ' ').trim().slice(0, 80) }))
+    .filter(r => { const c = nomeKey(r.cid) + '|' + nomeKey(r.bai); if (!r.cid || vistos[c]) return false; vistos[c] = 1; return true; }).slice(0, 400);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = rotAba(a.ss, ABA_ROT_REG, ['Técnico', 'Cidade', 'Bairro', 'Atualizado por', 'Atualizado em']);
+    const v = sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues() : [];
+    const resto = v.filter(r => nomeKey(r[0]) !== k && String(r[0] || '').trim());
+    const agora = new Date(), nome = tecs[k].nome;
+    const novas = resto.concat(regs.map(r => [nome, r.cid, r.bai, a.usr.nome, agora]));
+    if (v.length) sh.getRange(2, 1, v.length, 5).clearContent();
+    if (novas.length) sh.getRange(2, 1, novas.length, 5).setValues(novas);
+  } finally { lock.releaseLock(); }
+  return { ok: true, regioes: rotRegioes(a.ss) };
+}
+
+/** 6.4: acao=rotPerfil: grava a preferência de OS de UM técnico. p.tec = nome, p.perfil = misto | instalador | condominio
+ *  ('' ou 'auto' = volta ao Tipo da aba Técnicos). */
+function acaoRotPerfil(p, a) {
+  if (!rotPermitido(a)) return rotNega();
+  const tecs = rotTecnicos(a, {}), k = nomeKey(p.tec);
+  if (!k || !tecs[k]) return { ok: false, error: 'Técnico fora da sua equipe ou inativo.' };
+  const v = chave(p.perfil).replace(/[^a-z]/g, '');
+  if (v && v !== 'auto' && !ROT_PERFIS[v]) return { ok: false, error: 'Preferência inválida.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = rotAba(a.ss, ABA_ROT_PERF, ['Técnico', 'Perfil', 'Atualizado por', 'Atualizado em']);
+    const l = sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues() : [];
+    const resto = l.filter(r => String(r[0] || '').trim() && nomeKey(r[0]) !== k);
+    if (v && v !== 'auto') resto.push([tecs[k].nome, ROT_PERFIS[v], a.usr.nome, new Date()]);
+    if (l.length) sh.getRange(2, 1, l.length, 4).clearContent();
+    if (resto.length) sh.getRange(2, 1, resto.length, 4).setValues(resto);
+  } finally { lock.releaseLock(); }
+  const auto = rotPerfilDoTipo(tecs[k].tipo), g = rotPerfisGravados(a.ss)[k];
+  return { ok: true, tec: tecs[k].nome, pref: g || auto, prefAuto: auto, prefGravado: g ? 1 : 0 };
+}
+
+/** acao=rotAgendar: p.lote = JSON [{ prot, tec }]. Recusa OS já agendada por outra pessoa (a não ser com p.forcar = '1'). */
+function acaoRotAgendar(p, a) {
+  if (!rotPermitido(a)) return rotNega();
+  let lote = [];
+  try { lote = JSON.parse(String(p.lote || '[]')); } catch (e) { return { ok: false, error: 'Pedido inválido.' }; }
+  lote = (Array.isArray(lote) ? lote : []).slice(0, ROT_LOTE_MAX);
+  if (!lote.length) return { ok: false, error: 'Nenhuma OS para agendar.' };
+  const tecs = rotTecnicos(a, {}), b = lerBacklog(a.ss);
+  const porProt = {}; (b.itens || []).forEach(x => { if (x.id) porProt[digitosOS(x.id) || x.id] = x; });
+  const forcar = String(p.forcar || '') === '1';
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const feitos = [], recusados = [];
+  try {
+    const ja = {}; rotAgenda(a.ss).forEach(x => { ja[x.prot] = x; });
+    const sh = rotAba(a.ss, ABA_ROT_AGE, ['Data', 'Hora', 'Protocolo', 'Técnico', 'Supervisor', 'Empresa', 'Cidade', 'Bairro', 'Por']);
+    const agora = new Date(), d = isoDia(dia(agora)), h = Utilities.formatDate(agora, Session.getScriptTimeZone(), 'HH:mm');
+    const linhas = [], mudar = {};
+    lote.forEach(it => {
+      const prot = digitosOS(it && it.prot) || String(it && it.prot || '').trim(), k = nomeKey(it && it.tec);
+      if (!prot) return;
+      if (!tecs[k]) { recusados.push({ prot: prot, motivo: 'técnico fora da sua equipe' }); return; }
+      const os = porProt[prot];
+      if (!os) { recusados.push({ prot: prot, motivo: 'OS não está mais em aberto' }); return; }
+      const ant = ja[prot];
+      if (ant && !forcar && nomeKey(ant.tec) !== k) { recusados.push({ prot: prot, motivo: 'já agendada para ' + ant.tec + (ant.por ? ' por ' + ant.por : '') + ' às ' + ant.h }); return; }
+      if (ant) mudar[prot] = 1;                                     // reagendar: troca a linha antiga
+      linhas.push([d, h, prot, tecs[k].nome, tecs[k].ref, os.emp || '', os.cid || '', os.bai || '', a.usr.nome]);
+      feitos.push(prot);
+    });
+    if (Object.keys(mudar).length) rotApagar(sh, mudar);
+    if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, 9).setValues(linhas);
+  } finally { lock.releaseLock(); }
+  return { ok: true, feitos: feitos, recusados: recusados, agenda: rotAgenda(a.ss) };
+}
+
+/** acao=rotDesfazer: p.prot = protocolo (apaga o agendamento feito na tela; não mexe no sistema de origem) */
+function acaoRotDesfazer(p, a) {
+  if (!rotPermitido(a)) return rotNega();
+  const prot = digitosOS(p.prot) || String(p.prot || '').trim();
+  if (!prot) return { ok: false, error: 'Protocolo inválido.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = a.ss.getSheetByName(ABA_ROT_AGE); if (sh) { const m = {}; m[prot] = 1; rotApagar(sh, m); } }
+  finally { lock.releaseLock(); }
+  return { ok: true, agenda: rotAgenda(a.ss) };
+}
+// apaga (de baixo para cima) as linhas da agenda com estes protocolos
+function rotApagar(sh, protos) {
+  if (sh.getLastRow() < 2) return;
+  const v = sh.getRange(2, 3, sh.getLastRow() - 1, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) { const pr = digitosOS(v[i][0]) || String(v[i][0] || '').trim(); if (protos[pr]) sh.deleteRow(i + 2); }
+}
+
+/** TESTE pelo editor do Apps Script (selecione testarRoteirizador e clique em Executar). Só lê, não grava nada.
+ *  Mostra no registro quantas OS estão sem técnico, quantos técnicos, regiões e agendamentos o Roteirizador encontrou. */
+function testarRoteirizador() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const a = { ss: ss, usr: { papel: 'coordenador', nome: 'TESTE DO EDITOR', login: 'teste', supervisor: '' }, cfg: lerConfig(ss) };
+  const r = acaoRoteirizador({}, a);
+  if (!r.ok) { Logger.log('RESULTADO: FALHOU - ' + r.error); return; }
+  Logger.log('OS sem técnico: ' + r.fila.length);
+  Logger.log('Técnicos ativos: ' + r.tecnicos.length + ' (escala de hoje ' + (r.escalaOk ? 'encontrada' : 'NÃO encontrada') + ')');
+  Logger.log('Regiões cadastradas: ' + r.regioes.length + ' · Agendamentos de hoje/ontem: ' + r.agenda.length);
+  const porCid = {}; r.fila.forEach(x => { const c = x.cid || '(sem cidade)'; porCid[c] = (porCid[c] || 0) + 1; });
+  Object.keys(porCid).sort().forEach(c => Logger.log('  ' + c + ': ' + porCid[c] + ' OS'));
+  Logger.log('RESULTADO: Roteirizador OK');
+}
+
+
+/* ################################################################
+ * ### Rastreio.gs
+ * ################################################################ */
+/* ---------- 6.1: RASTREAR OS e MAPA DOS TIPOS DE OS ----------
+   acao=rastrear  modo=prot&prots=123,456,...      → onde cada protocolo está, quem encerrou, quando e se conta como concluído (e por quê)
+                  modo=dia&tec=NOME&data=aaaa-mm-dd → todos os encerramentos do técnico no dia, com o mesmo diagnóstico
+   acao=tiposOS                                    → todos os tipos de OS das abas de encerramentos e da base de abertos,
+                                                      com a quantidade e como o sistema trata cada um
+   Mesmo alcance da Produção: técnico só vê o que é dele; supervisor / controlador a equipe; coordenador as equipes pedidas.
+   Atendentes que não estão na aba Técnicos aparecem para os gestores (é justamente um dos motivos de uma OS não contar). */
+const RASTREIO_MAX = 60;
+
+// técnicos ativos da aba Técnicos: nomeKey -> { nome, sup, ativo }  (inclui inativos, para explicar o motivo)
+function rastreioTecs(ss) {
+  const m = {};
+  lerUsuarios(ss, ABA_TEC).forEach(u => { m[nomeKey(u.nome)] = { nome: up(u.nome), sup: u.ref, ativo: !!u.ativo }; });
+  return m;
+}
+// nome parecido (mesmo primeiro e último nome): ajuda a achar atendente escrito diferente na base
+function nomeParecido(a, b) {
+  const x = nomeKey(a).split(' '), y = nomeKey(b).split(' ');
+  return x.length > 1 && y.length > 1 && x[0] === y[0] && x[x.length - 1] === y[y.length - 1];
+}
+function fmtDH(d) {
+  if (!(d instanceof Date) || isNaN(d)) return '';
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), temHora(d) ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy');
+}
+// diagnóstico de UMA linha de encerramento (mesma regra de montar())
+function diagnosticoEnc(x, aba, dupHoje, tecs) {
+  const t = tecs[nomeKey(x.at)];
+  const cls = classificarOS(x);
+  const motivos = [];
+  let conta = true;
+  if (dupHoje) { conta = false; motivos.push('Repetida: a mesma OS também está em ' + ABA_HOJE + ', e vale a linha de lá.'); }
+  if (x.st !== 'ENCERRAMENTO') { conta = false; motivos.push('Status "' + (x.st || 'vazio') + '": só ENCERRAMENTO conta como concluído' + (x.st === 'CANCELADO' ? ' (cancelada vai para "Cancelados").' : '.')); }
+  if (!t) { conta = false; motivos.push('O atendente "' + (x.at || 'vazio') + '" não está na aba Técnicos: a OS não entra na produção de ninguém.'); }
+  else if (!t.ativo) { conta = false; motivos.push('O técnico está inativo na aba Técnicos.'); }
+  if (!x.dt && aba !== ABA_HOJE) { conta = false; motivos.push('Sem data de conclusão: fica fora dos filtros por data (Ontem, Mês, Calendário...).'); }
+  if (x.st === 'ENCERRAMENTO') {
+    const nomeReab = cls.cat === 'reabInst' ? 'Reab. Inst.' : cls.cat === 'reabPend' ? 'Reab. Pend.' : 'Reab. prest. contas';
+    const orig = x.rdOrig ? Utilities.formatDate(new Date(x.rdOrig), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') : '';
+    // 6.4: OS com mais de um encerramento no mesmo dia (coluna DT Conclusão)
+    const hrs = x.encDia > 1 ? (x.encHoras || []).map(h => h ? Utilities.formatDate(new Date(h), Session.getScriptTimeZone(), 'HH:mm') : '?').join(', ') : '';
+    if (x.encDia > 1) motivos.push('A OS teve ' + x.encDia + ' encerramentos neste dia (' + hrs + '); este é o ' + x.encOrdem + 'º.');
+    if (x.encDia > 1 && x.encOrdem > 1 && cls.reab) {
+      conta = false;
+      motivos.push('Retrabalho: encerrada de novo no mesmo dia' + (orig ? ' (1º encerramento às ' + orig.slice(-5) + ')' : '') + '. Conta em ' + nomeReab + ', não em Concluídos (a OS já contou em Concluídos no 1º encerramento do dia).');
+    }
+    else if (cls.reab && cls.concl) motivos.push('Reaberta no mesmo dia do primeiro encerramento' + (orig ? ' (' + orig + ', registro do sistema)' : '') + ': conta em Concluídos e também em ' + nomeReab);
+    else if (cls.reab) {
+      conta = false;
+      motivos.push('Reabertura (coluna Reabertura = 1): conta em ' + nomeReab + ', não em Concluídos' + (x.rdFonte ? ', porque o primeiro encerramento foi em outro dia' + (orig ? ' (' + orig + ')' : '') : '') + '.');
+      if (!x.rdFonte) motivos.push('Não há outro encerramento desta OS no mesmo dia (coluna DT Conclusão) nem no registro do sistema, então ela conta como reabertura de outro dia.');
+    }
+    else if (cls.cat === 'outros') { conta = false; motivos.push(ehTipoNaoContado(x.tp) ? 'Tipo na lista TIPOS_NAO_CONTAM: não é contabilizado em lugar nenhum.' : 'Prestação de contas / combustível: fica fora de Concluídos (aparece em "Prest. de contas").'); }
+  }
+  if (conta && !cls.reab) motivos.push('Conta como concluído (' + (cls.cat === 'inst' ? 'Instalação' : 'Pendência') + ')' + (x.dt ? ' no dia ' + Utilities.formatDate(x.dt, Session.getScriptTimeZone(), 'dd/MM') : ' hoje') + (t ? ' para ' + t.nome : '') + '.');
+  return {
+    origem: aba, cod: x.cod, prot: x.prot || '', tec: x.at, tecCad: t ? t.nome : '', sup: t ? t.sup : '', st: x.st, tipo: x.tp, reab: x.re,
+    dt: x.dt ? x.dt.getTime() : null, dtTxt: fmtDH(x.dt) || (aba === ABA_HOJE ? 'hoje (sem data)' : 'sem data'),
+    cli: x.cli, cid: x.cid, bai: x.bai, cat: cls.cat, conta: conta, motivos: motivos
+  };
+}
+function rastreioPode(a, escopo, tecs, nomeAt) {
+  if (a.usr.papel === 'tecnico') return nomeKey(nomeAt) === nomeKey(a.usr.nome);
+  const t = tecs[nomeKey(nomeAt)];
+  if (!t) return true;                                         // atendente fora da aba Técnicos: gestor vê (é o motivo de não contar)
+  return !escopo.set || !!escopo.set[nomeKey(t.sup)];
+}
+function acaoRastrear(p, a) {
+  const ss = a.ss, modo = String(p.modo || 'prot');
+  const tecs = rastreioTecs(ss), escopo = escopoProducao(a.usr, p, ss);
+  // 6.1: lista de técnicos do alcance (campo "Técnico" da aba Técnico e dia)
+  if (modo === 'tecs') {
+    const l = Object.keys(tecs).map(k => tecs[k]).filter(t => t.ativo && rastreioPode(a, escopo, tecs, t.nome)).map(t => ({ nome: t.nome, sup: t.sup }));
+    l.sort((x, y) => x.nome.localeCompare(y.nome));
+    return { ok: true, modo: 'tecs', tecnicos: l };
+  }
+  const base = lerAbaR(ss, ABA_BASE), hj = lerAbaR(ss, ABA_HOJE);
+  const codsHoje = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));          // mesma regra de montar(): código igual nas duas abas
+  const todas = base.rows.map(x => ({ x: x, aba: ABA_BASE })).concat(hj.rows.map(x => ({ x: x, aba: ABA_HOJE })));
+  const chaveOS = v => digitosOS(v) || String(v || '').trim();
+  const diag = o => diagnosticoEnc(o.x, o.aba, o.aba === ABA_BASE && !!o.x.cod && codsHoje.has(o.x.cod), tecs);
+
+  if (modo === 'dia') {
+    const tec = String(p.tec || '').trim(), iso = String(p.data || '');
+    if (!tec || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return { ok: false, error: 'Informe o técnico e a data.' };
+    if (!rastreioPode(a, escopo, tecs, tec)) return { ok: false, error: 'Esse técnico não está no seu alcance.' };
+    const hojeIso = isoDia(dia(new Date()));
+    const doDia = o => o.x.dt ? isoDia(dia(o.x.dt)) === iso : (o.aba === ABA_HOJE && iso === hojeIso);
+    const exato = todas.filter(o => nomeKey(o.x.at) === nomeKey(tec) && doDia(o)).map(diag);
+    const parecidos = todas.filter(o => nomeKey(o.x.at) !== nomeKey(tec) && nomeParecido(o.x.at, tec) && doDia(o)).map(diag);
+    exato.sort((u, v) => (u.dt || 0) - (v.dt || 0));
+    return { ok: true, modo: 'dia', tec: up(tec), data: iso, itens: exato, parecidos: parecidos,
+             resumo: { total: exato.length, contam: exato.filter(x => x.conta).length } };
+  }
+
+  const pedidos = Array.from(new Set(String(p.prots || '').split(/[\s,;|]+/).map(s => s.trim()).filter(Boolean))).slice(0, RASTREIO_MAX);
+  if (!pedidos.length) return { ok: false, error: 'Informe ao menos um protocolo.' };
+  const porCod = {};
+  todas.forEach(o => {                                  // 6.2: acha pelo Protocolo (o número do cliente) ou pelo Código
+    const ks = [chaveOS(o.x.cod), chaveOS(o.x.prot)].filter(Boolean);
+    Array.from(new Set(ks)).forEach(k => (porCod[k] = porCod[k] || []).push(o));
+  });
+  let abertos = {};
+  try { const b = lerBacklog(ss); if (b.ok) b.itens.forEach(i => { const k = chaveOS(i.id); if (k) abertos[k] = i; }); } catch (e) { abertos = {}; }
+  const res = pedidos.map(pr => {
+    const k = chaveOS(pr);
+    const enc = (porCod[k] || []).filter(o => rastreioPode(a, escopo, tecs, o.x.at)).map(diag);
+    const ab = abertos[k];
+    const aberta = ab && rastreioPode(a, escopo, tecs, ab.resp || '') ? { st: ab.st, resp: ab.resp, tipo: ab.tipo, cli: ab.cli, cid: ab.cid, bai: ab.bai, play: ab.play, atr: ab.atr, pz: ab.pz } : null;
+    const oculto = !enc.length && !aberta && ((porCod[k] || []).length || ab);
+    return { prot: pr, enc: enc, aberta: aberta, oculto: !!oculto, conta: enc.some(x => x.conta) };
+  });
+  return { ok: true, modo: 'prot', itens: res };
+}
+
+// ---------- mapa dos tipos de OS (Configurações) ----------
+function regraTipo(tp) {
+  if (ehTipoNaoContado(tp)) return { k: 'nao', n: 'Não contabilizado', d: 'Está em TIPOS_NAO_CONTAM: não entra em Concluídos, em Reaberturas, no Play/agenda nem no Backlog.' };
+  if (ehPrestacaoContas(tp)) return { k: 'outros', n: 'Fora de Concluídos', d: 'Prestação de contas / combustível: não soma em Concluídos nem na meta; aparece em "Prest. de contas" (e "Reab. prest. contas" quando reaberta).' };
+  if (ehInstalacaoFibra(tp)) return { k: 'inst', n: 'Concluído · Instalação', d: 'Conta em Concluídos, na meta e na coluna Instalação. Com Reabertura = 1 vai para Reab. Inst. (mais de um encerramento da OS no mesmo dia: o 1º conta em Concluídos e os seguintes em Reab. Inst.)' + (ehTipoSempreConta(tp) ? ' (este tipo conta mesmo reaberto).' : '') };
+  return { k: 'pend', n: 'Concluído · Pendência', d: 'Conta em Concluídos, na meta e na coluna Pendência. Com Reabertura = 1 vai para Reab. Pend. (mais de um encerramento da OS no mesmo dia: o 1º conta em Concluídos e os seguintes em Reab. Pend.)' + (ehTipoSempreConta(tp) ? ' Este tipo está em TIPOS_SEMPRE_CONTAM: conta mesmo com Reabertura = 1.' : '') };
+}
+function acaoTiposOS(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'O mapa dos tipos de OS é só para os gestores.' };
+  const ss = a.ss, mapa = {};
+  const add = (tp, campo, x) => {
+    const k = tipoLimpo(tp); if (!k) return;
+    const m = mapa[k] || (mapa[k] = { tipo: String(tp).trim(), enc: 0, encOk: 0, reab: 0, canc: 0, abertos: 0, ult: null });
+    if (campo === 'enc') {
+      if (x.st === 'ENCERRAMENTO') { m.enc++; if (ehReabertura(x)) { m.reab++; if (x.rd && !ehPrestacaoContas(x.tp)) m.encOk++; } else if (!ehPrestacaoContas(x.tp)) m.encOk++; }
+      else if (x.st === 'CANCELADO') m.canc++;
+      if (x.dt && (!m.ult || x.dt > m.ult)) m.ult = x.dt;
+    } else m.abertos++;
+  };
+  [lerAbaR(ss, ABA_BASE), lerAbaR(ss, ABA_HOJE)].forEach(t => t.rows.forEach(x => add(x.tp, 'enc', x)));
+  // base de abertos: tipo cru (antes do filtro do backlog), para mostrar também o que fica fora do Backlog
+  try {
+    const sh = ss.getSheetByName(ABA_ABERTOS);
+    if (sh && sh.getLastRow() > 1) {
+      const v = sh.getDataRange().getValues(), cab = v[0].map(chaveH), it = cab.indexOf(chaveH('tipo_solicitacao'));
+      if (it >= 0) v.slice(1).forEach(r => { const tp = corrigeTexto(r[it]).trim(); if (tp) add(tp, 'ab'); });
+    }
+  } catch (e) {}
+  const tipos = Object.keys(mapa).map(k => {
+    const m = mapa[k], r = regraTipo(m.tipo);
+    return { tipo: m.tipo, regra: r.k, regraN: r.n, regraD: r.d, sempre: ehTipoSempreConta(m.tipo) || undefined,
+             backlog: ehForaDoBacklog(m.tipo) ? 'fora' : categoriaDe(m.tipo),
+             enc: m.enc, encOk: m.encOk, reab: m.reab, canc: m.canc, abertos: m.abertos, ult: m.ult ? m.ult.getTime() : null };
+  }).sort((x, y) => (y.enc + y.abertos) - (x.enc + x.abertos) || x.tipo.localeCompare(y.tipo));
+  return { ok: true, tipos: tipos, listas: { naoContam: TIPOS_NAO_CONTAM, sempreContam: TIPOS_SEMPRE_CONTAM, foraBacklog: TIPOS_FORA_BACKLOG } };
+}
+
+/* ---------- 6.2: REGISTRO DO PRIMEIRO ENCERRAMENTO ----------
+   A exportação de encerrados guarda só o ÚLTIMO encerramento da OS: se ela é reaberta, a linha passa a ter Reabertura = 1
+   e a data do novo encerramento, e o encerramento da manhã some. Para saber se a reabertura foi no mesmo dia, o sistema
+   guarda aqui o primeiro encerramento de cada OS que aparece em Encerramentos_Hoje (Reabertura = 0).
+   Atualiza sozinho: pela tela (no máximo a cada 5 min) e pelo gatilho gatilhoRegistro (a cada 10 min, ver instalarGatilhos). */
+let REG_MEMO = null;
+function regVer() { try { return PropertiesService.getScriptProperties().getProperty('reg:ver') || '0'; } catch (e) { return '0'; } }
+// o carimbo inclui o tamanho da aba: linha acrescentada à mão no registro também vale na hora
+function lerRegistro(ss) {
+  const sh = ss.getSheetByName(ABA_REG), car = regVer() + ':' + (sh ? sh.getLastRow() : 0);
+  if (REG_MEMO && REG_MEMO.car === car) return REG_MEMO.m;
+  REG_MEMO = { car: car, m: viaCache('reg', CACHE_TTL_DADOS, car, () => lerRegistroRaw(ss)) };
+  return REG_MEMO.m;
+}
+function lerRegistroRaw(ss) {
+  const sh = ss.getSheetByName(ABA_REG), m = {};
+  if (!sh || sh.getLastRow() < 2) return m;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(r => {
+    const cod = String(r[0] == null ? '' : r[0]).trim(); if (!cod) return;
+    const d = lerData(r[2]); if (!d) return;
+    const o = { dt: d.getTime(), at: String(r[3] || '') };
+    if (!m[cod]) m[cod] = o;
+    const p = String(r[1] == null ? '' : r[1]).trim(); if (p && !m['p:' + p]) m['p:' + p] = o;
+  });
+  return m;
+}
+function registrarEncerramentosAuto(ss) {
+  const c = CacheService.getScriptCache();
+  if (c.get('reg:run')) return;
+  c.put('reg:run', '1', REG_INTERVALO_S);
+  registrarEncerramentos(ss);
+}
+function gatilhoRegistro() { registrarEncerramentos(SpreadsheetApp.getActiveSpreadsheet()); }
+/** Guarda o primeiro encerramento de cada OS nova de Encerramentos_Hoje. Devolve quantas linhas gravou. */
+function registrarEncerramentos(ss) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return 0;
+  try {
+    let sh = ss.getSheetByName(ABA_REG);
+    if (!sh) { sh = ss.insertSheet(ABA_REG); sh.getRange(1, 1, 1, 5).setValues([['Código', 'Protocolo', 'Primeiro encerramento', 'Atendente', 'Registrado em']]); try { sh.setFrozenRows(1); } catch (e) {} }
+    const reg = lerRegistroRaw(ss), agora = new Date(), novas = [];
+    lerAba(ss, ABA_HOJE).rows.forEach(x => {
+      if (x.st !== 'ENCERRAMENTO' || !x.cod || reg[x.cod] || ehReabertura(x)) return;
+      reg[x.cod] = 1;
+      novas.push([x.cod, x.prot || '', x.dt || agora, x.at, agora]);
+    });
+    if (novas.length) sh.getRange(sh.getLastRow() + 1, 1, novas.length, 5).setValues(novas);
+    // limpeza diária: guarda só os últimos REG_DIAS dias
+    const props = PropertiesService.getScriptProperties(), hj = isoDia(dia(agora));
+    if (props.getProperty('reg:limpo') !== hj && sh.getLastRow() > 1) {
+      const lim = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - REG_DIAS);
+      const v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+      const fica = v.filter(r => { const d = lerData(r[2]); return d && d >= lim; });
+      if (fica.length < v.length) {
+        sh.getRange(2, 1, v.length, 5).clearContent();
+        if (fica.length) sh.getRange(2, 1, fica.length, 5).setValues(fica);
+      }
+      props.setProperty('reg:limpo', hj);
+    }
+    if (novas.length) { props.setProperty('reg:ver', String(Date.now())); REG_MEMO = null; }
+    return novas.length;
+  } finally { lock.releaseLock(); }
+}
+
+
+/* ################################################################
+ * ### Code.gs
+ * ################################################################ */
+/**
+ * PONTO DE ENTRADA do Web App.
+ *  - doPost: todas as ações (login, montar, detalhe, os, concluidosHoje, acessos, ping, sair, visões, senhas).
+ *    O corpo é JSON (enviado como text/plain pelo front, para não gerar preflight no Apps Script) e leva o token de sessão.
+ *  - doGet: só diagnóstico público, sem nenhum dado. Login e senha NUNCA viajam na URL.
+ */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (String(p.acao || '') === 'diagnostico') return json({ ok: true, servico: 'Produção Parcial', versao: VERSAO, metodo: 'POST com token' });
+  return json({ ok: false, error: 'Use POST. Este endereço não entrega dados por GET.' });
+}
+
+function doPost(e) {
+  let p = {};
+  try {
+    try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {}; } catch (x) { return json({ ok: false, error: 'Pedido inválido.' }); }
+    _SINC = null;
+    return json(rotear(p));
+  } catch (err) {
+    try { registrarErro(String((p && p.acao) || ''), String(err && err.message || err), ''); } catch (x) {}
+    return json({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function rotear(p) {
+  const acao = String(p.acao || (p.pagina === 'backlog' ? 'backlog' : 'montar'));
+  if (acao === 'login') return fazerLogin(p);
+  if (acao === 'sair') return acaoSair(p);
+  const a = autorizar(p, acao);
+  if (a.erro) return a.erro;
+  switch (acao) {
+    case 'ping': return { ok: true, ms: Date.now() };
+    case 'montar': return montar(p, a);
+    case 'backlog': return montarBacklog(p, a);
+    case 'detalhe': return acaoDetalhe(p, a);
+    case 'os': return acaoOS(p, a);
+    case 'concluidosHoje': return acaoConcluidosHoje(p, a);
+    case 'acessos': return acaoAcessos(p, a);
+    case 'trocarSenha': return acaoTrocarSenha(a, p);
+    case 'redefinirSenha': return acaoRedefinirSenha(a, p);
+    case 'visoesListar': return visoesListar(a);
+    case 'visoesSalvar': return visoesSalvar(a, p);
+    case 'visoesExcluir': return visoesExcluir(a, p);
+    case 'tendencia': return acaoTendencia(p, a);
+    case 'comentario': return acaoComentario(p, a);
+    case 'sessoes': return acaoSessoes(p, a);
+    case 'auditoria': return acaoAuditoria(p, a);
+    case 'roteirizador': return acaoRoteirizador(p, a);
+    case 'rotRegioes': return acaoRotRegioes(p, a);
+    case 'rotAgendar': return acaoRotAgendar(p, a);
+    case 'rotDesfazer': return acaoRotDesfazer(p, a);
+    case 'rotPerfil': return acaoRotPerfil(p, a);            // 6.4: preferência de OS do técnico
+    case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
+    case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
+    case 'tiposOS': return acaoTiposOS(p, a);               // 6.1: mapa dos tipos de OS (gestores)
+    default: return { ok: false, error: 'Ação desconhecida.' };
+  }
+}
+
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* ################################################################
+ * ### Testes.gs
+ * ################################################################ */
+/* ---------- SIMULADOR ----------
+ * Os diagnósticos NÃO usam login nem senha: criam um usuário FICTÍCIO em memória (sem token, sem aba) e chamam as mesmas
+ * funções do servidor. Nenhuma credencial fica no código. Para testar o login real, grave nas Propriedades do script
+ * (Configurações do projeto > Propriedades do script) teste_login e teste_senha: elas não vão para o repositório.
+ */
+function ctxSim(papel, nome, supervisor) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return { ss: ss, cfg: lerConfig(ss), token: '', usr: { papel: papel, nome: nome || 'SIMULADO', login: 'simulado', trocar: false, supervisor: supervisor || '', coordenador: '' } };
+}
+const simCoord = () => ctxSim('coordenador', 'SIMULADO', '');
+
+/**
+ * Testes de classificação com casos fixos (não usam a planilha). Selecione "testarClassificacao", Executar, Registro de execução.
+ */
+function testarClassificacao() {
+  const casos = [
+    ['Instalação Fibra normal',            { tp: 'INSTALAÇÃO FIBRA', re: '0' },                'inst',       true],
+    ['Instalação Fibra reaberta',          { tp: 'INSTALAÇÃO FIBRA', re: '1' },                'reabInst',   false],
+    ['Pendência normal',                   { tp: 'PENDÊNCIA - SEM CONEXÃO', re: '' },          'pend',       true],
+    ['Pendência reaberta',                 { tp: 'PENDÊNCIA - SEM CONEXÃO', re: '1' },         'reabPend',   false],
+    ['Prestação de contas',                { tp: 'PRESTAÇÃO DE CONTAS', re: '0' },              'outros',     false],
+    ['Prestação de contas reaberta',       { tp: 'PRESTAÇÃO DE CONTAS', re: '1' },              'reabOutros', false],
+    ['Liberação de combustível',           { tp: 'LIBERAÇÃO DE COMBUSTÍVEL', re: '0' },          'outros',     false],
+    ['Tipo com hífen e espaço duplo',      { tp: 'JEBNET -  INSTALAÇÃO   FIBRA - NOVA', re: '0' }, 'inst',      true],
+    ['Tipo com espaço não separável',      { tp: 'INSTALAÇÃO\u00A0FIBRA', re: '0' },            'inst',       true],
+    ['REPETIDOR com Reabertura=1 conta',   { tp: 'TROCA DE ULTRA REPETIDOR', re: '1' },         'pend',       true],
+    ['Reabertura com vírgula decimal',     { tp: 'PENDÊNCIA', re: '1,0' },                      'reabPend',   false],
+    ['Tipo com acento quebrado',           { tp: 'INSTALAÃ‡ÃƒO FIBRA', re: '0' },              'inst',       true],
+    ['DNET - Informações sobre transferência de endereço não conta', { tp: 'DNET - INFORMAÇÕES SOBRE TRANSFERÊNCIA DE ENDEREÇO', re: '0' }, 'outros', false],
+    ['DNET - Informações sobre transferência reaberta não conta',     { tp: 'DNET - INFORMAÇÕES SOBRE TRANSFERÊNCIA DE ENDEREÇO', re: '1' }, 'reabOutros', false],
+    ['Outro tipo de transferência continua contando',                 { tp: 'DNET - TRANSFERÊNCIA DE ENDEREÇO', re: '0' }, 'pend', true]
+  ];
+  let falhas = 0;
+  casos.forEach(c => {
+    const r = classificarOS(c[1]);
+    const ok = r.cat === c[2] && r.concl === c[3];
+    if (!ok) falhas++;
+    Logger.log((ok ? 'OK     ' : 'FALHOU ') + c[0] + ' | esperado: ' + c[2] + '/' + c[3] + ' | obtido: ' + r.cat + '/' + r.concl);
+  });
+  Logger.log(falhas ? 'RESULTADO: ' + falhas + ' caso(s) FALHARAM' : 'RESULTADO: todos os ' + casos.length + ' casos OK');
+}
+
+/** Testes das cores (nivelMeta, nivelDia e calcularNivel) com valores fixos. */
+function testarNiveis() {
+  const M = [3.5, 4.4, 5.5, 6.5];
+  const casos = [
+    ['nivelMeta 0 com metas',          () => nivelMeta(0, M),    'atencao'],
+    ['nivelMeta 2,4 (Meta I - 1,1)',   () => nivelMeta(2.4, M),  'atencao'],
+    ['nivelMeta 2,5 (Meta I - 1)',     () => nivelMeta(2.5, M),  'obs'],
+    ['nivelMeta 3,4',                  () => nivelMeta(3.4, M),  'obs'],
+    ['nivelMeta 3,5 (Meta I)',         () => nivelMeta(3.5, M),  'normal'],
+    ['nivelMeta 4,3',                  () => nivelMeta(4.3, M),  'normal'],
+    ['nivelMeta 4,4 (Meta II)',        () => nivelMeta(4.4, M),  'acima'],
+    ['nivelMeta 9',                    () => nivelMeta(9, M),    'acima'],
+    ['nivelDia 0',                     () => nivelDia(0),        'atencao'],
+    ['nivelDia 2',                     () => nivelDia(2),        'atencao'],
+    ['nivelDia 3',                     () => nivelDia(3),        'obs'],
+    ['nivelDia 4',                     () => nivelDia(4),        'normal'],
+    ['nivelDia 5',                     () => nivelDia(5),        'normal'],
+    ['nivelDia 6',                     () => nivelDia(6),        'acima'],
+    ['dia único sem meta, 3 concl.',   () => calcularNivel({ metas: null, diario: true, concl: 3, metaN: 4, metaO: 2 }),   'obs'],
+    ['dia único sem meta, 7 concl.',   () => calcularNivel({ metas: null, diario: true, concl: 7, metaN: 4, metaO: 2 }),   'acima'],
+    ['período longo sem meta, 5/8/2',  () => calcularNivel({ metas: null, diario: false, concl: 5, metaN: 8, metaO: 2 }),  'obs'],
+    ['período longo sem meta, 9/8/2',  () => calcularNivel({ metas: null, diario: false, concl: 9, metaN: 8, metaO: 2 }),  'normal'],
+    ['período longo sem meta, 1/8/2',  () => calcularNivel({ metas: null, diario: false, concl: 1, metaN: 8, metaO: 2 }),  'atencao'],
+    ['com metas, média 4',             () => calcularNivel({ metas: M, diasMeta: 2, media: 4, concl: 8, diario: true }),  'normal'],
+    ['com metas, sem dias produzidos', () => calcularNivel({ metas: M, diasMeta: 0, media: 0, concl: 0, diario: true }),   'atencao']
+  ];
+  let falhas = 0;
+  casos.forEach(c => {
+    const obtido = c[1]();
+    const ok = obtido === c[2];
+    if (!ok) falhas++;
+    Logger.log((ok ? 'OK     ' : 'FALHOU ') + c[0] + ' | esperado: ' + c[2] + ' | obtido: ' + obtido);
+  });
+  Logger.log(falhas ? 'RESULTADO: ' + falhas + ' caso(s) FALHARAM' : 'RESULTADO: todos os ' + casos.length + ' casos OK');
+}
+
+/** Diagnóstico: selecione "testar", clique em Executar e abra o "Registro de execução". */
+function testar() {
+  ['hoje', 'mes', 'tudo'].forEach(per => {
+    const r = montar({ periodo: per }, simCoord());
+    Logger.log('--- ' + per + ': ' + r.periodo.rotulo + ' (' + r.periodo.iniBR + ' a ' + r.periodo.fimBR + ') | TOTAL Concl=' + r.tecnicos.reduce((a, t) => a + t.concl, 0));
+  });
+
+  const r = montar({ periodo: 'tudo' }, simCoord());
+  r.tecnicos.forEach(t => Logger.log([t.nome, 'ReabI=' + t.reabInst, 'ReabP=' + t.reabPend, 'Inst=' + t.inst, 'Pend=' + t.pend, 'Concl=' + t.concl].join(' | ')));
+
+  // --- diagnóstico do sincronismo ---
+  const s = lerSinc(SpreadsheetApp.getActiveSpreadsheet());
+  const fmt = ms => ms ? Utilities.formatDate(new Date(ms), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ' (há ' + Math.round((Date.now() - ms) / 60000) + ' min)' : 'NÃO LIDO (confira a aba Sincronismo, célula B2/C2)';
+  Logger.log('Sincronismo B2 (Encerramentos_Hoje): ' + fmt(s.hoje));
+  Logger.log('Sincronismo C2 (Encerramentos): ' + fmt(s.base));
+
+  // --- diagnóstico das abas ---
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  [ABA_BASE, ABA_HOJE].forEach(nome => {
+    const sh = ss.getSheetByName(nome);
+    if (!sh) { Logger.log('Aba ' + nome + ' NÃO encontrada (confira o nome exato).'); return; }
+    const v = sh.getDataRange().getValues();
+    const cab = v[0].map(chave);
+    Logger.log(nome + ': ' + (v.length - 1) + ' linhas | ' + v[0].length + ' colunas | Status na coluna ' + (cab.indexOf('status') + 1) + ' | Atendente na ' + (cab.indexOf('atendente') + 1));
+    const iSt = cab.indexOf('status'), cont = {};
+    v.slice(1).forEach(l => { const k = String(l[iSt]).slice(0, 25); cont[k] = (cont[k] || 0) + 1; });
+    Logger.log(nome + ' - valores de Status: ' + JSON.stringify(cont).slice(0, 400));
+  });
+}
+
+/** Diagnóstico dos tipos: mostra como cada "Tipo Solicitação" dos encerramentos foi classificado. */
+function testarTipos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  [ABA_BASE, ABA_HOJE].forEach(nome => {
+    const a = lerAba(ss, nome), cont = {};
+    a.rows.filter(x => x.st === 'ENCERRAMENTO').forEach(x => {
+      const k = JSON.stringify(String(x.tp)) + ' -> ' + (ehInstalacaoFibra(x.tp) ? 'INSTALAÇÃO' : 'PENDÊNCIA');
+      cont[k] = (cont[k] || 0) + 1;
+    });
+    Logger.log('=== ' + nome + ' (tipos dos ENCERRAMENTO) ===');
+    Object.keys(cont).sort().forEach(k => Logger.log(cont[k] + 'x  ' + k));
+  });
+}
+
+/** Diagnóstico do Backlog: mostra o total por empresa x categoria e as OS que caíram em "Outros". */
+function testarBacklog() {
+  const b = lerBacklog(SpreadsheetApp.getActiveSpreadsheet());
+  if (!b.ok) { Logger.log('Backlog indisponível: ' + b.motivo); return; }
+  const mat = {}, outros = {};
+  b.itens.forEach(x => {
+    const k = x.emp + ' | ' + x.cat;
+    mat[k] = (mat[k] || 0) + 1;
+    if (x.cat === 'outros') outros[x.tipo] = (outros[x.tipo] || 0) + 1;
+  });
+  Logger.log('OS abertas lidas: ' + b.itens.length + ' | em atraso: ' + b.itens.filter(x => x.atr).length + ' | em play: ' + b.itens.filter(x => x.play).length + ' | na fila: ' + b.itens.filter(x => x.fila).length);
+  Object.keys(mat).sort().forEach(k => Logger.log(mat[k] + 'x  ' + k));
+  Logger.log('Tipos que caíram em OUTROS: ' + JSON.stringify(outros));
+  const s = lerSinc(SpreadsheetApp.getActiveSpreadsheet());
+  Logger.log('Sincronismo A2 (Base_Abertos): ' + (s.abertos ? Utilities.formatDate(new Date(s.abertos), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') : 'vazio (opcional)'));
+}
+
+/** Diagnóstico do Play: mostra o status de cada técnico e as OS em execução. */
+function testarPlay() {
+  const r = montar({ periodo: 'hoje' }, simCoord());
+  Logger.log('Base_Abertos lida: ' + (r.abertosOk ? 'SIM' : 'NÃO (aba ausente ou sem colunas responsavel / em_play)'));
+  r.tecnicos.forEach(t => {
+    Logger.log([t.nome, t.play, 'ativo=' + t.ativo, 'produziu=' + t.produziu, 'agenda=' + t.agenda].concat(t.playItens.map(p => p.tipo + ' #' + p.protocolo + ' ' + p.cliente + ' (' + p.cidade + ')')).join(' | '));
+  });
+}
+
+/**
+ * Diagnóstico das instalações: para cada aba mostra, entre os ENCERRAMENTO de instalação,
+ * quais valores existem na coluna Reabertura e para onde cada OS foi (Instalação ou Reab. Inst.).
+ * Selecione "testarInstalacoes", clique em Executar e abra o Registro de execução.
+ */
+function testarInstalacoes() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  [ABA_BASE, ABA_HOJE].forEach(nome => {
+    const a = lerAba(ss, nome);
+    const enc = a.rows.filter(x => x.st === 'ENCERRAMENTO');
+    const inst = enc.filter(x => ehInstalacaoFibra(x.tp));
+    const cont = {};
+    inst.forEach(x => { const k = JSON.stringify(x.re); cont[k] = (cont[k] || 0) + 1; });
+    Logger.log('=== ' + nome + ': ' + enc.length + ' encerramentos | ' + inst.length + ' de instalação ===');
+    Logger.log('Valores da coluna Reabertura nas instalações: ' + JSON.stringify(cont));
+    const reab = inst.filter(x => Number(String(x.re).replace(',', '.')) === 1).length;
+    Logger.log('-> vão para Instalação: ' + (inst.length - reab) + ' | vão para Reab. Inst.: ' + reab);
+  });
+}
+
+/**
+ * Diagnóstico da aba Encerramentos_Hoje: mostra o cabeçalho, os valores de Status e os
+ * Tipos Solicitação (os 25 mais frequentes), com a classificação de cada um.
+ */
+function testarHoje() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(ABA_HOJE);
+  if (!sh || sh.getLastRow() < 2) { Logger.log('Aba ' + ABA_HOJE + ' vazia ou não encontrada.'); return; }
+  const v = sh.getDataRange().getValues();
+  Logger.log('Cabeçalho: ' + JSON.stringify(v[0]));
+  const cab = v[0].map(chave);
+  const iSt = cab.indexOf('status'), iTp = cab.indexOf(chave('Tipo Solicitação'));
+  Logger.log('Coluna Status = ' + (iSt + 1) + ' | Coluna Tipo Solicitação = ' + (iTp + 1) + ' | linhas = ' + (v.length - 1));
+  const st = {}, tp = {};
+  v.slice(1).forEach(r => {
+    const a = up(r[iSt]); st[a] = (st[a] || 0) + 1;
+    const k = JSON.stringify(String(r[iTp])) + ' -> ' + (ehInstalacaoFibra(r[iTp]) ? 'INSTALAÇÃO' : 'PENDÊNCIA');
+    tp[k] = (tp[k] || 0) + 1;
+  });
+  Logger.log('Status: ' + JSON.stringify(st));
+  Object.keys(tp).sort((a, b) => tp[b] - tp[a]).slice(0, 25).forEach(k => Logger.log(tp[k] + 'x  ' + k));
+}
+
+/** Diagnóstico dos concluídos: mostra as colunas de cliente/cidade/bairro lidas e um exemplo de OS por técnico. */
+function testarConcluidos() {
+  const r = montar({ periodo: 'hoje' }, simCoord());
+  r.tecnicos.slice(0, 5).forEach(t => {
+    Logger.log(t.nome + ' | concl=' + t.concl + ' | itens=' + t.conclItens.length + ' | ex.: ' + JSON.stringify(t.conclItens[0] || null));
+  });
+}
+
+/** Diagnóstico do login: quem tem login e senha (ou hash) preenchidos. Se existirem as propriedades teste_login / teste_senha, testa o login real. */
+function testarLogin() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  gruposUsr().forEach(g => {
+    const l = lerUsuarios(ss, g[1]);
+    const com = l.filter(u => u.login && temSenha(u));
+    Logger.log(g[1] + ': ' + l.length + ' pessoas | ' + com.length + ' com login e senha | ' + l.filter(u => u.hash).length + ' com hash | ' + l.filter(u => !u.ativo).length + ' inativas');
+    com.forEach(u => Logger.log('   ' + u.login + ' -> ' + u.nome + (u.hash ? ' [hash]' : ' [texto: rode migrarSenhas]') + (u.ativo ? '' : ' (INATIVO)')));
+  });
+  const pr = PropertiesService.getScriptProperties(), l = pr.getProperty('teste_login'), s = pr.getProperty('teste_senha');
+  if (!l || !s) { Logger.log('Login real não testado (defina teste_login e teste_senha nas Propriedades do script para testar).'); return; }
+  const r = autenticar(ss, l, s);
+  Logger.log('Teste com o login das Propriedades: ' + (r ? 'OK como ' + r.papel + ' (' + r.nome + ')' : 'FALHOU'));
+}
+
+/** Teste de segurança (não usa a planilha): hash, comparação, regra de senha e limite de tentativas. */
+function testarSeguranca() {
+  const casos = [];
+  const sal = 'saldeteste', h = hashSenha('Abc12345', sal, 50);
+  casos.push(['hash confere a senha certa', conferirSenha({ hash: h, sal: sal, senha: '' }, 'Abc12345'), true]);
+  casos.push(['hash recusa senha errada', conferirSenha({ hash: h, sal: sal, senha: '' }, 'abc12345'), false]);
+  casos.push(['conta não migrada aceita texto puro', conferirSenha({ hash: '', sal: '', senha: 'x1y2z3w4' }, 'x1y2z3w4'), true]);
+  casos.push(['conta migrada NÃO aceita texto puro', conferirSenha({ hash: h, sal: sal, senha: 'Abc12345' }, 'Abc12345'), true]);
+  casos.push(['igualConst iguais', igualConst('abc', 'abc'), true]);
+  casos.push(['igualConst tamanhos diferentes', igualConst('abc', 'abcd'), false]);
+  casos.push(['senha curta recusada', senhaForte('a1') !== '', true]);
+  casos.push(['senha sem número recusada', senhaForte('abcdefghij') !== '', true]);
+  casos.push(['senha boa aceita', senhaForte('abcdefg1') === '', true]);
+  casos.push(['senha temporária é forte', senhaForte(senhaTemporaria()) === '', true]);
+  const k = 'zz-teste-limite'; zerarFalhas(k);
+  for (let i = 0; i < TENT_MAX - 1; i++) registrarFalha(k);
+  casos.push([(TENT_MAX - 1) + ' falhas ainda não bloqueiam', loginBloqueado(k), false]);
+  registrarFalha(k);
+  casos.push([TENT_MAX + ' falhas bloqueiam', loginBloqueado(k), true]);
+  zerarFalhas(k);
+  casos.push(['login correto zera o contador', loginBloqueado(k), false]);
+  casos.push(['token malformado é recusado', sessaoDe('abc') === null, true]);
+  let falhas = 0;
+  casos.forEach(c => { const ok = c[1] === c[2]; if (!ok) falhas++; Logger.log((ok ? 'OK     ' : 'FALHOU ') + c[0]); });
+  Logger.log(falhas ? 'RESULTADO: ' + falhas + ' FALHA(S)' : 'RESULTADO: todos os ' + casos.length + ' casos OK');
+}
+
+/** Teste de ESCOPO (simulador): cada perfil só recebe dados do próprio alcance, mesmo pedindo outras equipes. */
+function testarEscopo() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo), sups = listaSupervisores(ss);
+  const falhas = [];
+  const confere = (nome, ok) => { Logger.log((ok ? 'OK     ' : 'FALHOU ') + nome); if (!ok) falhas.push(nome); };
+  if (!tecs.length || sups.length < 2) { Logger.log('Preciso de técnicos ativos e de ao menos 2 equipes para provar o escopo.'); return; }
+  const outra = e => sups.find(s => nomeKey(s) !== nomeKey(e));
+  // técnico
+  const t = tecs[0], rt = montar({ periodo: 'tudo', sups: sups.join('|') }, ctxSim('tecnico', t.nome, t.ref));
+  confere('técnico recebe só ele mesmo', rt.tecnicos.length <= 1 && rt.tecnicos.every(x => nomeKey(x.nome) === nomeKey(t.nome)));
+  confere('técnico não recebe lista de equipes', rt.supervisores.length === 0);
+  // supervisor e controlador: equipe fixa, mesmo pedindo outra
+  ['supervisor', 'controlador'].forEach(papel => {
+    const eq = sups[0], o = outra(eq);
+    const r = montar({ periodo: 'tudo', sups: o }, ctxSim(papel, 'SIMULADO', eq));
+    confere(papel + ' só vê a própria equipe (pediu outra)', r.tecnicos.every(x => nomeKey(x.supervisor) === nomeKey(eq)));
+    confere(papel + ' lista só a própria equipe', r.supervisores.length <= 1);
+    const b = montarBacklog({ sups: o }, ctxSim(papel, 'SIMULADO', eq));
+    confere(papel + ': backlog filtrado traz só OS da equipe pedida', b.itens.every(x => nomeKey(x.sup) === nomeKey(o)));
+  });
+  // coordenador: pedidas valem; inexistente não devolve nada
+  const c1 = montar({ periodo: 'tudo', sups: sups[0] }, simCoord());
+  confere('coordenador com 1 equipe vê só ela', c1.tecnicos.every(x => nomeKey(x.supervisor) === nomeKey(sups[0])));
+  const c0 = montar({ periodo: 'tudo', sups: 'EQUIPE QUE NAO EXISTE' }, simCoord());
+  confere('coordenador com equipe inexistente não recebe técnicos', c0.tecnicos.length === 0);
+  const ca = montar({ periodo: 'tudo' }, simCoord());
+  confere('coordenador sem filtro vê todos os técnicos ativos', ca.tecnicos.length === tecs.length);
+  // acessos: supervisor só da equipe
+  const ac = acaoAcessos({ sups: outra(sups[0]) }, ctxSim('supervisor', sups[0], sups[0]));
+  confere('acessos do supervisor só da equipe dele', ac.itens.every(x => nomeKey(x.equipe) === nomeKey(sups[0])));
+  Logger.log(falhas.length ? 'RESULTADO: ' + falhas.length + ' FALHA(S)' : 'RESULTADO: escopo OK nos 4 perfis');
+}
+
+/**
+ * Diagnóstico de uma OS: mostra em qual aba ela está e por que entra (ou não) em Concluídos.
+ * Troque o protocolo abaixo, selecione "testarProtocolo", clique em Executar e abra o Registro de execução.
+ */
+const PROTOCOLO_TESTE = '20263949575';
+function testarProtocolo() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let achou = 0;
+  [ABA_BASE, ABA_HOJE].forEach(nome => {
+    const a = lerAba(ss, nome);
+    a.rows.filter(x => x.cod.indexOf(PROTOCOLO_TESTE) >= 0).forEach(x => {
+      achou++;
+      const ehPC = ehPrestacaoContas(x.tp);
+      let destino;
+      if (x.st !== 'ENCERRAMENTO') destino = 'NÃO CONTA: Status = ' + JSON.stringify(x.st) + ' (precisa ser ENCERRAMENTO)';
+      else if (ehReabertura(x)) destino = 'NÃO CONTA em Concluídos: Reabertura = 1 (vai para Reab. ' + (ehPC ? 'prest. contas' : ehInstalacaoFibra(x.tp) ? 'Inst.' : 'Pend.') + ')';
+      else if (ehPC) destino = 'NÃO CONTA em Concluídos: tipo é prestação de contas / combustível';
+      else destino = 'CONTA em Concluídos como ' + (ehInstalacaoFibra(x.tp) ? 'Instalação' : 'Pendência');
+      const tec = lerUsuarios(ss, ABA_TEC).filter(u => nomeKey(u.nome) === nomeKey(x.at));
+      Logger.log(nome + ' | Atendente=' + JSON.stringify(x.at) + (tec.length ? ' (encontrado na aba Técnicos)' : ' (NÃO encontrado na aba Técnicos!)') +
+        ' | Status=' + JSON.stringify(x.st) + ' | Tipo=' + JSON.stringify(x.tp) + ' | Reabertura=' + JSON.stringify(x.re) +
+        ' | Data=' + (x.dt ? br(x.dt) : 'sem data') + '\n   -> ' + destino);
+    });
+  });
+  if (!achou) Logger.log('Protocolo ' + PROTOCOLO_TESTE + ' não encontrado em Encerramentos nem em Encerramentos_Hoje (confira a coluna Código).');
+}
+
+/** Diagnóstico das metas: mostra a aba Metas lida e o Tipo/meta de cada técnico. */
+function testarMetas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const mt = lerMetas(ss);
+  Logger.log('Aba Metas lida: ' + (mt.ok ? 'SIM' : 'NÃO (confira o nome da aba e os valores Meta I a IV)'));
+  Object.keys(mt.mapa).forEach(k => Logger.log('   ' + k + ' -> ' + mt.mapa[k].join(' / ')));
+  const cfg = lerConfig(ss);
+  Logger.log('Faixa usada no GAP: Meta ' + cfg.metaGap + ' | meta padrão (sem tipo): ' + cfg.metaPadrao);
+  lerUsuarios(ss, ABA_TEC).forEach(u => {
+    const m = mt.mapa[chave(u.tipo)];
+    Logger.log(u.nome + ' | Tipo=' + JSON.stringify(u.tipo) + ' | ' + (m ? 'metas ' + m.join(' / ') : 'SEM META (tipo vazio ou fora da aba Metas)'));
+  });
+}
+
+/** Diagnóstico das prioridades: mostra como a aba Prioridades foi lida e a situação de cada pedido (pendente, atendida, cancelada, sem registro). */
+function testarPrioridades() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const pm = lerPrioridadesRaw(ss);
+  if (!pm.ok) { Logger.log('Aba Prioridades: ' + pm.motivo); return; }
+  Logger.log('Pedidos únicos lidos: ' + pm.n);
+  const b = lerBacklogRaw(ss), sp = situacaoPrioridades(ss, pm, b, '');
+  if (!sp.ok) { Logger.log('Não consegui cruzar com as bases.'); return; }
+  const abertas = {}; (b.itens || []).forEach(x => { abertas[digitosOS(x.id)] = 1; });
+  Logger.log('Pendentes (no backlog): ' + Object.keys(pm.mapa).filter(k => abertas[k]).length + ' | atendidas (30 dias): ' + sp.atend.length + ' | canceladas: ' + sp.cancel + ' | sem registro: ' + sp.semReg);
+  sp.atend.slice(0, 15).forEach(a => Logger.log('  atendida ' + a.iso + ' #' + a.id + ' por ' + a.tec));
+  sp.semRegItens.slice(0, 15).forEach(a => Logger.log('  sem registro #' + a.id + ' (' + a.pr.jus + ')'));
+}
+
+/** Diagnóstico da aba Controlador: quem tem login, qual equipe enxerga e quantos técnicos ativos há nela. */
+function testarControlador() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo);
+  lerUsuarios(ss, ABA_CONTR).forEach(u => {
+    const n = tecs.filter(t => nomeKey(t.ref) === nomeKey(u.ref)).length;
+    Logger.log(u.nome + ' | equipe (supervisor): ' + u.ref + ' | ' + n + ' técnicos ativos' + (u.login && temSenha(u) ? '' : ' | SEM login/senha: não consegue entrar') + (u.ativo ? '' : ' | INATIVO'));
+  });
+}
+

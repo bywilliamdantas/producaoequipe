@@ -1,7 +1,7 @@
 // Testes do Roteirizador (4.9) no Apps Script simulado: node testes-locais/roteirizador.js
 const path = require('path');
 const { ambiente } = require(path.join(__dirname, 'run.js'));
-const { post, sheets } = ambiente();
+const { post, sheets, ctx } = ambiente();
 let falhas = 0; const ok = (n, c) => { console.log((c ? 'OK     ' : 'FALHOU ') + n); if (!c) falhas++; };
 const tk = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
 const tS = tk('supa', 'SupA1234'), tC = tk('coord', 'Coord1234'), tT = tk('ta1', 'Tec1A1234');
@@ -41,5 +41,25 @@ r = post({ acao: 'rotAgendar', token: tS, lote: JSON.stringify([{ prot: '9999', 
 ok('OS que não está aberta é recusada', r.ok && /não está mais/.test(r.recusados[0].motivo));
 r = post({ acao: 'rotDesfazer', token: tS, prot: '2003' });
 ok('desfazer apaga', r.ok && r.agenda.length === 0);
+// 6.4: preferência de OS por técnico e OS de PJ / condomínio
+r = post({ acao: 'roteirizador', token: tS });
+ok('preferência automática pelo Tipo da aba Técnicos', r.tecnicos.find(t => t.nome === 'TEC A1').pref === 'instalador' && r.tecnicos.find(t => t.nome === 'TEC A2').pref === 'misto' && !r.tecnicos[0].prefGravado);
+r = post({ acao: 'rotPerfil', token: tS, tec: 'TEC A2', perfil: 'condominio' });
+ok('gestor grava a preferência', r.ok && r.pref === 'condominio' && r.prefGravado === 1 && sheets['Roteirizador_Perfis'].v.length === 2);
+r = post({ acao: 'rotPerfil', token: tS, tec: 'TEC B1', perfil: 'misto' });
+ok('não grava preferência de técnico de outra equipe', !r.ok);
+r = post({ acao: 'rotPerfil', token: tT, tec: 'TEC A1', perfil: 'misto' });
+ok('técnico não grava preferência', !r.ok);
+r = post({ acao: 'roteirizador', token: tS });
+ok('preferência gravada volta na tela', r.tecnicos.find(t => t.nome === 'TEC A2').pref === 'condominio');
+r = post({ acao: 'rotPerfil', token: tS, tec: 'TEC A2', perfil: 'auto' });
+ok('automático apaga a preferência gravada', r.ok && r.pref === 'misto' && !r.prefGravado && sheets['Roteirizador_Perfis'].v.length <= 1);
+const ba = sheets['Base_Abertos'].v;
+ba.push(['2004', 'COND. RES. SOL', 'JEBNET - PENDENCIA CONDOMINIO', 'Agendado', 'Não', '', 'Não', 'Gestão de OS', 'Z']);
+ba.push(['2005', 'MERCADO BOM LTDA', 'PENDÊNCIA', 'Agendado', 'Não', '', 'Não', 'Gestão de OS', 'Z']);
+ctx.limparCache && ctx.limparCache();
+r = post({ acao: 'roteirizador', token: tS });
+const seg = id => (r.fila.find(x => x.id === id) || {}).seg;
+ok('OS de condomínio e de PJ reconhecidas', seg('2004') === 'cond' && seg('2005') === 'pj' && seg('2003') === '');
 console.log(falhas ? 'HÁ FALHAS' : 'ROTEIRIZADOR OK');
 process.exitCode = falhas ? 1 : 0;

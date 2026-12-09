@@ -16,7 +16,11 @@ const CATS = [
 ];
 const catDe = k => CATS.find(c => c.k === k) || CATS[CATS.length - 1];
 const AGB = [{ n: 'Até 1 dia', h: 48 }, { n: '1 a 3 dias', h: 30 }, { n: '3 a 6 dias', h: 12 }, { n: 'Mais de 6 dias', h: 350 }];
-const SIT_N = { atraso: 'Em atraso', atrplay: 'Atrasadas em play', atrfora: 'Atrasadas fora do play', prio: 'Prioridades', play: 'Em play', fila: 'Sem técnico', venc4: 'Vencem em 4h' };
+const SIT_N = { atraso: 'Em atraso', atrplay: 'Atrasadas em play', atrfora: 'Atrasadas fora do play', prio: 'Prioridades', play: 'Em play', fila: 'Sem técnico', venc4: 'Vencem em 4h', remarc: 'Remarcações' };
+/* 6.4: Remarcações = OS com status Remarcação, Reagendado ou Tratamento Infra (mesma regra do servidor, STATUS_REMARCADA).
+   Motivo: Tratamento Infra (status ou coluna de motivo com INFRA) ou Demais motivos. */
+const ST_REMARCADA = ['remarc', 'reagend', 'tratamento infra'];
+const REM_N = { infra: 'Tratamento Infra', outros: 'Demais motivos' };
 const ST_H = { 'abertura': 215, 'andamento': 160, 'agendado': 190, 'reagendado': 38, 'remarcacao': 18, 'tratamento infra': 280, 'inviabilidade tecnica': 350 };
 
 const bl = Object.assign({ emp: 'GERAL', ordem: 'atraso' }, store.get(BL_K, {}));
@@ -53,6 +57,10 @@ function blPrep(x) {
   x.tecK = x.fila ? '_fila' : (nk(x.resp) || '_fila');                  // chave do bloco Por técnico (fila = sem técnico)
   x.tecNome = x.fila ? 'Sem técnico' : (x.resp ? tc(x.resp) : 'Sem técnico');
   x.resp = x.resp || '';
+  const stk = semAcento(x.st || '');
+  x.rem = ST_REMARCADA.some(w => stk.indexOf(w) >= 0) ? 1 : 0;                       // 6.4: OS remarcada
+  x.remM = x.rem ? ((stk + ' ' + semAcento(x.mot || '')).indexOf('infra') >= 0 ? 'infra' : 'outros') : '';
+  x.remDet = x.rem ? (x.mot ? tc(x.mot) : x.stN) : '';                               // motivo detalhado (coluna de motivo ou o status)
   x._s = semAcento([x.id, x.cli, x.tipo, x.cid, x.bai, x.end, x.resp, x.emp, x.st, x.at, x.orig].join(' ')) + ' ' + (String(x.t1 || '') + String(x.t2 || '')).replace(/\D/g, '');
   return x;
 }
@@ -69,8 +77,9 @@ const BLP = {
   cid: (x, v) => x.cidK === v,
   tec: (x, v) => x.tecK === v,
   ag: (x, v) => agBucket(x) === v,
+  rm: (x, v) => x.remM === v,                                                       // 6.4: motivo da remarcação
   sup: (x, v) => x.concl ? true : Array.isArray(v) ? v.includes(nk(x.sup)) : nk(x.sup) === nk(v),
-  sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : true
+  sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : v === 'remarc' ? !!x.rem : true
 };
 /* Busca: texto livre (protocolo, cliente, cidade, técnico, status, tipo...) e, opcionalmente, campo específico:
    status:atrasada   tipo:instalação   (valor com espaço entre aspas: tipo:"troca de endereço") */
@@ -222,7 +231,7 @@ function blRender() {
   $('bFiltBtn').classList.toggle('on', !!bl.f.sup); $('bMenuBtn').classList.toggle('on', !!bl.f.sup);
   if (bl.modo === 'abertas') blSalvar();
   blPrioBar(); blEmps(); blKpis(); blPrio(); blChips(); blStrip();
-  blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
+  blRemarc(); blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
   tituloAba(); botaoNotif(); notificarVencimentos();
   $('bOrdem').value = bl.ordem;
   bnavAtualizar();
@@ -275,7 +284,7 @@ function blEmps() {
   });
 }
 
-const SIT_KPI = { 'Em atraso': 'atraso', 'Taxa de atraso': 'atraso', 'Em play': 'play', 'Sem técnico': 'fila' };   // card -> mesmo filtro do chip de situação
+const SIT_KPI = { 'Em atraso': 'atraso', 'Taxa de atraso': 'atraso', 'Em play': 'play', 'Sem técnico': 'fila', 'Remarcações': 'remarc' };   // card -> mesmo filtro do chip de situação
 function blKpiSit(sit) {           // como em "Concluídos": zera os outros filtros (a equipe fica), preenche a tela com o grupo e volta ao topo; tocar de novo desfaz
   const sup = bl.f.sup, ja = bl.f.sit === sit;
   bl.f = sup ? { sup: sup } : {}; if (!ja) bl.f.sit = sit;
@@ -315,14 +324,17 @@ function blKpis() {
     ['warn dest', 'percent', tot ? pct1(at / tot * 100) : '0%', 'Taxa de atraso'],
     ['ok', 'playo', String(pl), 'Em play'],
     ['inst', 'queue', String(fi), 'Sem técnico'],
-    ['pur', 'tick', ch == null ? '--' : String(ch), 'Concluídos hoje']
+    ['pur', 'tick', ch == null ? '--' : String(ch), 'Concluídos hoje'],
+    ['rmc', 'redo', String(l.filter(x => x.rem).length), 'Remarcações']               // 6.4: OS remarcadas (toque: só elas, com o motivo)
   ];
   const box = $('bKpis'); box.innerHTML = '';
+  box.classList.toggle('k7', defs.length === 7);
   const temLista = ch != null && (Array.isArray(bl.dados.concluidosHojeItens) || bl.dados.concluidosHojeDet === true);   // Code.gs antigo: só o número, sem clique
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
     const kb = el('i', 'kbg'); kb.innerHTML = ic(i === 'stack' ? 'doc' : i === 'queue' ? 'person' : i === 'playo' ? 'playo' : i === 'tick' ? 'tick' : i); k.appendChild(kb);   // 5.0: ilustração discreta à direita
+    if (lb === 'Remarcações') { const rm = l.filter(x => x.rem), ni = rm.filter(x => x.remM === 'infra').length; k.appendChild(el('small', 'krm', ni + ' Trat. Infra · ' + (rm.length - ni) + ' demais')); }
     k.dataset.g = i === 'alert' ? 'linha' : i === 'percent' ? 'barras' : 'icone';
     if (k.dataset.g !== 'icone') { kb.className = 'spark'; kb.innerHTML = sparkSvg('k' + lb, k.dataset.g); }
     const sitK = emOutro ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
@@ -366,7 +378,7 @@ function blChips() {
 }
 
 function facetaNome(k, v) {
-  return k === 'cat' ? catDe(v).n : k === 'st' ? v : k === 'cid' ? (bl.cidN[v] || v) : k === 'tec' ? (v === '_fila' ? 'Sem técnico' : 'Técnico: ' + ((bl.tecN && bl.tecN[v]) || v)) : k === 'ag' ? 'Atraso: ' + AGB[+v].n : k === 'sup' ? 'Equipe: ' + supResumo(v, blSupervisores()) : SIT_N[v] || v;
+  return k === 'rm' ? 'Motivo: ' + (REM_N[v] || v) : k === 'cat' ? catDe(v).n : k === 'st' ? v : k === 'cid' ? (bl.cidN[v] || v) : k === 'tec' ? (v === '_fila' ? 'Sem técnico' : 'Técnico: ' + ((bl.tecN && bl.tecN[v]) || v)) : k === 'ag' ? 'Atraso: ' + AGB[+v].n : k === 'sup' ? 'Equipe: ' + supResumo(v, blSupervisores()) : SIT_N[v] || v;
 }
 function limparTudo() {
   bl.f = {}; bl.busca = ''; $('bBusca').value = ''; bl.limite = 30; blRender();
@@ -410,6 +422,36 @@ function blTipo() {
     const v = g.get(c.k) || { n: 0, a: 0 };
     box.appendChild(bRow({ h: c.h, ic: c.i, nome: c.n, n: v.n, a: v.a, max, on: bl.f.cat === c.k, dim: !!bl.f.cat && bl.f.cat !== c.k, click: () => blToggle('cat', c.k) }));
   });
+}
+
+/* 6.4: bloco Remarcações (aparece ao tocar no card): motivo (Tratamento Infra ou demais) e o detalhe de cada motivo */
+function blRemarc() {
+  const sec = $('bRemSec'); if (!sec) return;
+  const on = bl.modo === 'abertas' && bl.f.sit === 'remarc';
+  sec.hidden = !on; if (!on) return;
+  const l = blFiltrar('rm').filter(x => x.rem), box = $('bRem'); box.innerHTML = '';
+  $('bRemN').textContent = l.length + (l.length === 1 ? ' OS remarcada' : ' OS remarcadas');
+  if (!l.length) { box.appendChild(el('div', 'bempty', 'Nenhuma OS remarcada neste filtro.')); return; }
+  const tiles = el('div', 'rm-tiles');
+  [['infra', 'Tratamento Infra', 'wrench', 18], ['outros', 'Demais motivos', 'redo', 280]].forEach(([k, n, i, h]) => {
+    const g = l.filter(x => x.remM === k), at = g.filter(x => x.atr).length, on2 = bl.f.rm === k;
+    const b = el('button', 'rm-tile' + (on2 ? ' on' : '') + (bl.f.rm && !on2 ? ' dim' : '')); b.type = 'button'; b.style.setProperty('--h', h);
+    b.setAttribute('aria-pressed', String(on2));
+    const hd = el('span', 'rm-th'); hd.innerHTML = ic(i); hd.appendChild(document.createTextNode(n)); b.appendChild(hd);
+    const nv = el('span', 'rm-tn'); nv.appendChild(el('b', '', String(g.length))); nv.appendChild(el('small', '', l.length ? Math.round(g.length / l.length * 100) + '%' : '0%')); b.appendChild(nv);
+    b.appendChild(el('span', 'rm-ts', (at ? at + ' em atraso · ' : '') + new Set(g.filter(x => !x.fila).map(x => x.tecK)).size + ' técnicos'));
+    const pb = el('i', 'rm-pb'); const fi = el('i'); fi.style.width = (l.length ? g.length / l.length * 100 : 0).toFixed(1) + '%'; pb.appendChild(fi); b.appendChild(pb);
+    b.title = on2 ? 'Voltar a todos os motivos' : 'Ver só ' + n;
+    b.onclick = () => blToggle('rm', k);
+    tiles.appendChild(b);
+  });
+  box.appendChild(tiles);
+  // detalhe do motivo (coluna de motivo da Base_Abertos ou o status)
+  const det = new Map(); l.filter(x => !bl.f.rm || x.remM === bl.f.rm).forEach(x => { const k = x.remM + '|' + x.remDet; let g = det.get(k); if (!g) { g = { m: x.remM, n0: x.remDet, n: 0, a: 0 }; det.set(k, g); } g.n++; if (x.atr) g.a++; });
+  const ent = Array.from(det.values()).sort((a, b) => (a.m === 'infra' ? 0 : 1) - (b.m === 'infra' ? 0 : 1) || b.n - a.n);
+  const cap = el('div', 'rm-cap', 'Motivos'); box.appendChild(cap);
+  const max = Math.max(1, ...ent.map(e => e.n));
+  ent.forEach(e => box.appendChild(bRow({ h: e.m === 'infra' ? 18 : 280, ic: e.m === 'infra' ? 'wrench' : 'redo', nome: e.n0, n: e.n, a: e.a, max, on: bl.f.rm === e.m, dim: false, click: () => { const st = bl.itens.some(x => x.rem && x.stN === e.n0) ? e.n0 : ''; if (st) blToggle('st', st); else blToggle('rm', e.m); } })));
 }
 
 function blStatus() {
@@ -603,6 +645,7 @@ function osCard(x) {
   bot.appendChild(realceVarios(el('span', 'tag st'), x.stN, bt.status.concat(bt.livre)));
   if (x.atr && s !== 'bad') bot.appendChild(seloAtraso('tag'));        // quando o prazo já diz "Atrasada há ...", não repete
   if (x.prio) bot.appendChild(seloPrio('tag'));
+  if (x.rem && x.mot) { const mt = el('span', 'tag rmt'); mt.innerHTML = ic('redo'); mt.appendChild(document.createTextNode('Motivo: ' + tc(x.mot))); bot.appendChild(mt); }   // 6.4
   r.appendChild(bot);
   const abrir = () => abrirOS(x);
   r.addEventListener('click', abrir);
@@ -619,13 +662,28 @@ function blLista() {
     if (Object.keys(bl.f).some(k => bl.f[k]) || bl.busca.trim()) { const b = el('button', 'btn vz-btn', 'Limpar filtros'); b.type = 'button'; b.onclick = limparTudo; v.appendChild(b); }
     box.appendChild(v);
   }
-  l.slice(0, n).forEach(x => box.appendChild(x.concl ? cartaoOS(x._p, x._rot || 'Concluído', x._cl || 'cc') : osCard(x)));
+  // 6.4: ordenada por técnico, cada técnico ganha um título com a quantidade de OS dele
+  const porTec = bl.ordem === 'tecnico', nTec = new Map();
+  if (porTec) l.forEach(x => nTec.set(x.tecK, (nTec.get(x.tecK) || 0) + 1));
+  let tecAt = null;
+  l.slice(0, n).forEach(x => {
+    if (porTec && x.tecK !== tecAt) {
+      tecAt = x.tecK;
+      const h = el('div', 'os-tgrp' + (x.tecK === '_fila' ? ' fila' : '')); h.innerHTML = ic(x.tecK === '_fila' ? 'queue' : 'wrench');
+      h.appendChild(el('b', '', x.tecNome)); const q = nTec.get(x.tecK); h.appendChild(el('span', '', q + (q === 1 ? ' OS' : ' OS')));
+      box.appendChild(h);
+    }
+    box.appendChild(x.concl ? cartaoOS(x._p, x._rot || 'Concluído', x._cl || 'cc') : osCard(x));
+  });
+  const ol = $('bOrdemL'); if (ol) ol.value = bl.ordem;
   $('bEnc').hidden = !blPodeEnc() || !l.length;
   $('bEncP').hidden = !blPodeEncPrio();
   const m = $('bMais'); m.hidden = l.length <= n;
   m.textContent = 'Mostrar mais ' + Math.min(30, l.length - n) + ' (restam ' + (l.length - n) + ')';
 }
 $('bMais').onclick = () => { bl.limite += 30; blLista(); };
+// 6.4: ordenação no próprio bloco Ordens de serviço (a mesma do campo Ordenar do topo; os dois ficam iguais)
+$('bOrdemL').addEventListener('change', e => { bl.ordem = e.target.value; $('bOrdem').value = bl.ordem; blSalvar(); blLista(); });
 const fmtDH = ms => { if (!ms) return ''; const p = {}; new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Number(ms))).forEach(x => p[x.type] = x.value); return p.day + '/' + p.month + '/' + p.year + ' ' + p.hour + ':' + p.minute; };
 // mesma lista filtrada e ordenada da tela (todas as OS, não só as que estão visíveis na página)
 function csvBacklog() {

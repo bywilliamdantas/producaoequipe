@@ -289,6 +289,7 @@
     <button type="button" class="kv kv-laranja" data-q="play"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="kv-tt">Em Andamento</span></span><span class="kv-n"><b id="vAnd">0</b></span><span class="kv-t" id="vAndT"></span><i class="spark" data-seed="play"></i></button>
     <button type="button" class="kv kv-roxo" data-q="prio"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg></span><span class="kv-tt">Prioridades</span></span><span class="kv-n"><b id="vPrio">0</b></span><span class="kv-t" id="vPrioT"></span><i class="spark" data-seed="pend"></i></button>
     <button type="button" class="kv kv-ciano" data-q="abaixo"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="kv-tt">Produtividade</span></span><span class="kv-n"><b id="vProd">--</b></span><span class="kv-t" id="vProdT"></span><i class="spark" data-seed="inst"></i></button>
+    <button type="button" class="kv kv-rosa kv-rem" data-q="remarc"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></span><span class="kv-tt">Remarcações</span></span><span class="kv-n"><b id="vRem">0</b></span><span class="kv-t" id="vRemT"></span><i class="spark" data-seed="pend"></i></button>
   </section>
 
   <div class="modo" id="modo" role="status"></div>
@@ -408,6 +409,10 @@
   <div class="fstrip" id="bStrip"></div>
 
   <div class="bsecs">
+    <section class="bsec wide" id="bRemSec" aria-label="Remarcações" hidden>
+      <h2><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg>Remarcações<small id="bRemN"></small></h2>
+      <div id="bRem"></div>
+    </section>
     <section class="bsec wide" id="bPrioSec" aria-label="Prioridades" hidden>
       <div class="lhead"><h2><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Prioridades<small id="bPrioN"></small></h2><button type="button" class="fbtn" id="bPrioVer">Ver lista</button></div>
       <div class="prtiles" id="bPrioKpi"></div>
@@ -421,7 +426,16 @@
     <section class="bsec" id="bTecSec" aria-label="Por técnico"><h2><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Por técnico<small id="bTecN"></small></h2><div id="bTec"></div></section>
     <section class="bsec wide" aria-label="Comparativo por empresa"><h2><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Comparativo por empresa</h2><div class="mxw" id="bMx"></div></section>
     <section class="bsec wide" id="bLista" aria-label="Lista de OS">
-      <div class="lhead"><h2><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Ordens de serviço</h2><small id="bListN"></small><button type="button" class="fbtn" id="bCsv">Exportar CSV</button></div>
+      <div class="lhead"><h2><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Ordens de serviço</h2><small id="bListN"></small>
+        <label class="lord"><span>Ordenar</span><select class="bsel" id="bOrdemL" aria-label="Ordenar as ordens de serviço">
+          <option value="atraso">Mais atrasadas</option>
+          <option value="prazo">Prazo mais próximo</option>
+          <option value="antigas">Mais antigas</option>
+          <option value="recentes">Mais recentes</option>
+          <option value="cidade">Cidade (A a Z)</option>
+          <option value="tecnico">Técnico (A a Z)</option>
+        </select></label>
+        <button type="button" class="fbtn" id="bCsv">Exportar CSV</button></div>
       <div class="olist" id="bOs" aria-live="polite"></div>
       <button class="more" id="bMais" type="button" hidden>Mostrar mais</button>
     </section>

@@ -27,7 +27,10 @@ document.querySelectorAll('.thead .th').forEach(b => { b.addEventListener('click
 state.q = 'todos';
 const abaixoMeta = t => t.metaPer !== undefined ? (Number(t.gap) || 0) < 0 : t.nivel === 'atencao';
 const QF = { todos: () => true, abaixo: abaixoMeta, play: t => nPlay(t) > 0, pend: t => t.pend > 0,
-  concl: t => t.concl > 0, ativos: t => t.ativo !== false, inst: t => t.inst > 0, prio: t => (t.prioPend || 0) > 0 };   // concl, ativos e inst: usados pelos cards clicáveis
+  concl: t => t.concl > 0, ativos: t => t.ativo !== false, inst: t => t.inst > 0, prio: t => (t.prioPend || 0) > 0,
+  remarc: t => nRemarc(t) > 0 };   // 6.4: card Remarcações
+// 6.4: OS remarcadas na agenda do técnico (Remarcação, Reagendado, Tratamento Infra); servidor antigo: só o status Remarcação
+function nRemarc(t) { return t.remInfra !== undefined ? (Number(t.remInfra) || 0) + (Number(t.remOut) || 0) : (Number(t.remarc) || 0); }   // concl, ativos e inst: usados pelos cards clicáveis
 function segDesenhar() {
   const q = QF[state.q] ? state.q : 'todos';
   document.querySelectorAll('#seg button').forEach(b => {
