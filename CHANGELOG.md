@@ -2,6 +2,13 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.6 (09/12/2026): Backlog com os blocos Em atraso e Vencendo em 4h
+**Bloco Em atraso** (abre ao tocar no card Em atraso ou Taxa de atraso, no padrão do bloco Remarcações): **Em play** (atrasadas em play), **Não iniciadas** (fora do play, com técnico), **Prioridades** (atrasadas com pedido de prioridade) e **Sem técnico** (atrasadas sem nenhum técnico), com quantidade, %, técnicos e barra; tocar num cartão mostra só aquelas OS (tocar de novo volta).
+**Bloco Vencendo em 4h** (sempre visível, logo abaixo de Prioridades): total, Em play, Não iniciadas, Prioridades e Sem técnico, e a lista **Por horário** (até 1h, 1 a 2h, 2 a 3h, 3 a 4h). Tocar leva a tela toda só para aquelas OS, como os cards.
+**Chips de situação removidos**: saíram os botões abaixo da busca (Todas, Em atraso, Atrasadas em play, Atrasadas fora do play, Prioridades, Em play, Sem técnico, Vencem em 4h); os cards e os blocos fazem esse papel.
+**Servidor**: só a versão em `gs/Codigo.gs` (opcional colar).
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/backlog.js`, `gs/Codigo.gs`, `CHANGELOG.md`.
+
 ## 6.5 (09/12/2026): status dos técnicos, atualização mais rápida, Backlog mais organizado
 **Status do técnico (painel Técnicos)**: **Em Play** = iniciou alguma OS · **Ocioso** = tem OS na caixa, mas não está executando nenhuma · **Sem OS** = nada agendado. O status **"Sem base" saiu** (aparecia para quem ainda não tinha encerramento, mesmo em execução). Folga, Day off, Férias e Afastado continuam vindo da escala do dia.
 **Atualizar mais rápido**: o servidor não lê nem converte de novo a mesma aba no mesmo pedido; os dados com o carimbo da aba Sincronismo ficam guardados 5 min (antes 1 min) — quando a planilha sincroniza o carimbo muda e o dado novo vale na hora; com o gatilho `gatilhoRegistro` rodando, a tela não faz mais o registro dos encerramentos durante o pedido.

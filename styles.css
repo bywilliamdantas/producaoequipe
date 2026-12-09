@@ -5087,3 +5087,8 @@ body.tv #bFiltros { display: none !important }
   :root:root:root .bsecs:has(> #bTecSec[hidden]) > section[aria-label="Por tipo"],
   :root:root:root .bsecs:has(> #bTecSec[hidden]) > #bStSec { grid-column: span 3 }
 }
+
+/* ---------- 6.6: sem os chips de situação; blocos Em atraso e Vencendo em 4h ---------- */
+:root:root:root:root:root #bFiltros .tools { margin-bottom: 0 }
+@media (min-width: 900px) { :root:root:root .bsecs > #bAtrSec, :root:root:root .bsecs > #bV4Sec { order: 0 } }
+@media (max-width: 520px) { #bV4 .rm-tiles.pr-tiles > .rm-tile:first-child { grid-column: 1 / -1 } }

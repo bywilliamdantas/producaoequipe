@@ -77,7 +77,10 @@ const BLP = {
   cid: (x, v) => x.cidK === v,
   tec: (x, v) => x.tecK === v,
   ag: (x, v) => agBucket(x) === v,
-  rm: (x, v) => x.remM === v,                                                       // 6.4: motivo da remarcação
+  rm: (x, v) => x.remM === v,
+  at: (x, v) => blGrupo(x, v),                                                      // 6.6: grupos do bloco Em atraso
+  v4: (x, v) => blGrupo(x, v),                                                      // 6.6: grupos do bloco Vencendo em 4h
+  v4h: (x, v) => !!x.pz && String(Math.min(3, Math.floor(Math.max(0, x.pz - bl.now) / 3600e3))) === v,                                                       // 6.4: motivo da remarcação
   sup: (x, v) => x.concl ? true : Array.isArray(v) ? v.includes(nk(x.sup)) : nk(x.sup) === nk(v),
   sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : v === 'remarc' ? !!x.rem : true
 };
@@ -92,9 +95,13 @@ const blBuscaOK = (x, b) =>
   (!b.livre || x._s.indexOf(b.livre) >= 0) &&
   b.status.every(v => semAcento(x.stN).indexOf(v) >= 0 || (v.length >= 4 && 'atrasada'.indexOf(v) === 0 && !!x.atr)) &&   // status:atrasada também pega a marca de atraso
   b.tipo.every(v => semAcento(x.tipo).indexOf(v) >= 0);
+// 6.6: Em play · Não iniciadas (fora do play, com técnico) · Prioridades · Sem técnico
+const GRP_N = { play: 'Em play', fora: 'Não iniciadas', prio: 'Prioridades', fila: 'Sem técnico' };
+const V4H_N = ['Vencem em até 1h', 'Vencem em 1 a 2h', 'Vencem em 2 a 3h', 'Vencem em 3 a 4h'];
+function blGrupo(x, v) { return v === 'play' ? !!x.play : v === 'fora' ? !x.play && !x.fila : v === 'prio' ? !!x.prio : v === 'fila' ? !!x.fila : true; }
 function blFiltrar(skip, semEmp) {
   const b = blBuscaParse(bl.busca);
-  const ks = Object.keys(bl.f).filter(k => bl.f[k] && k !== skip);
+  const ks = Object.keys(bl.f).filter(k => bl.f[k] && !(Array.isArray(skip) ? skip.indexOf(k) >= 0 : k === skip));
   return bl.itens.filter(x =>
     (semEmp || bl.emp === 'GERAL' || x.emp === bl.emp) &&
     ks.every(k => BLP[k](x, bl.f[k])) &&
@@ -230,7 +237,7 @@ function blRender() {
   $('bConclBar').hidden = !concl; $('bStSec').hidden = semAb; $('bAgSec').hidden = semAb;      // status e tempo de atraso não se aplicam a OS concluídas
   $('bFiltBtn').classList.toggle('on', !!bl.f.sup); $('bMenuBtn').classList.toggle('on', !!bl.f.sup);
   if (bl.modo === 'abertas') blSalvar();
-  blPrioBar(); blEmps(); blKpis(); blPrio(); blChips(); blStrip();
+  blPrioBar(); blEmps(); blKpis(); blPrio(); blAtraso(); blVence4(); blStrip();      // 6.6: sem os chips de situação (os cards e os blocos fazem esse papel)
   blRemarc(); blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
   tituloAba(); botaoNotif(); notificarVencimentos();
   $('bOrdem').value = bl.ordem;
@@ -361,7 +368,8 @@ function blKpis() {
 }
 
 function blChips() {
-  const l = blFiltrar('sit'), box = $('bChips'); box.innerHTML = '';
+  const box = $('bChips'); if (!box) return;              // 6.6: os chips saíram da tela
+  const l = blFiltrar('sit'); box.innerHTML = '';
   const defs = [['todas', 'Todas', 'list', l.length], ['atraso', 'Em atraso', 'alert', l.filter(x => x.atr).length],
     ['atrplay', 'Atrasadas em play', 'play', l.filter(x => x.atr && x.play).length],
     ['atrfora', 'Atrasadas fora do play', 'stop', l.filter(x => x.atr && !x.play).length]]
@@ -378,7 +386,7 @@ function blChips() {
 }
 
 function facetaNome(k, v) {
-  return k === 'rm' ? 'Motivo: ' + (REM_N[v] || v) : k === 'cat' ? catDe(v).n : k === 'st' ? v : k === 'cid' ? (bl.cidN[v] || v) : k === 'tec' ? (v === '_fila' ? 'Sem técnico' : 'Técnico: ' + ((bl.tecN && bl.tecN[v]) || v)) : k === 'ag' ? 'Atraso: ' + AGB[+v].n : k === 'sup' ? 'Equipe: ' + supResumo(v, blSupervisores()) : SIT_N[v] || v;
+  return k === 'at' ? 'Atrasadas: ' + (GRP_N[v] || v) : k === 'v4' ? 'Vencendo: ' + (GRP_N[v] || v) : k === 'v4h' ? (V4H_N[+v] || v) : k === 'rm' ? 'Motivo: ' + (REM_N[v] || v) : k === 'cat' ? catDe(v).n : k === 'st' ? v : k === 'cid' ? (bl.cidN[v] || v) : k === 'tec' ? (v === '_fila' ? 'Sem técnico' : 'Técnico: ' + ((bl.tecN && bl.tecN[v]) || v)) : k === 'ag' ? 'Atraso: ' + AGB[+v].n : k === 'sup' ? 'Equipe: ' + supResumo(v, blSupervisores()) : SIT_N[v] || v;
 }
 function limparTudo() {
   bl.f = {}; bl.busca = ''; $('bBusca').value = ''; bl.limite = 30; blRender();
@@ -422,6 +430,65 @@ function blTipo() {
     const v = g.get(c.k) || { n: 0, a: 0 };
     box.appendChild(bRow({ h: c.h, ic: c.i, nome: c.n, n: v.n, a: v.a, max, on: bl.f.cat === c.k, dim: !!bl.f.cat && bl.f.cat !== c.k, click: () => blToggle('cat', c.k) }));
   });
+}
+
+/* 6.6: cartão no padrão do bloco Remarcações (ícone, nome, número, %, detalhe e barra) */
+function rmTile(h, i, lb, n, de, sub, on, dim, click) {
+  const b = el('button', 'rm-tile' + (on ? ' on' : '') + (dim ? ' dim' : '')); b.type = 'button'; b.style.setProperty('--h', h);
+  b.setAttribute('aria-pressed', String(!!on));
+  const p = de ? Math.round(n / de * 100) : 0;
+  const hd = el('span', 'rm-th'); hd.innerHTML = ic(i); hd.appendChild(document.createTextNode(lb)); b.appendChild(hd);
+  const nv = el('span', 'rm-tn'); nv.appendChild(el('b', '', String(n))); nv.appendChild(el('small', '', p + '%')); b.appendChild(nv);
+  b.appendChild(el('span', 'rm-ts', sub));
+  const pb = el('i', 'rm-pb'); const fi = el('i'); fi.style.width = Math.min(100, p) + '%'; pb.appendChild(fi); b.appendChild(pb);
+  b.title = on ? 'Voltar a todas' : 'Ver só: ' + lb; b.onclick = click;
+  return b;
+}
+const nTecs = l => { const n = new Set(l.filter(x => !x.fila && x.tecK).map(x => x.tecK)).size; return n + (n === 1 ? ' técnico' : ' técnicos'); };
+/* 6.6: bloco Em atraso (aparece ao tocar no card Em atraso / Taxa de atraso): Em play, Não iniciadas, Prioridades e Sem técnico */
+function blAtraso() {
+  const sec = $('bAtrSec'); if (!sec) return;
+  const on = bl.modo === 'abertas' && bl.f.sit === 'atraso';
+  sec.hidden = !on; if (!on) return;
+  const l = blFiltrar('at').filter(x => x.atr), box = $('bAtr'); box.innerHTML = '';
+  $('bAtrN').textContent = l.length + (l.length === 1 ? ' OS em atraso' : ' OS em atraso');
+  if (!l.length) { box.appendChild(el('div', 'bempty', 'Nenhuma OS em atraso neste filtro.')); return; }
+  const t = el('div', 'rm-tiles pr-tiles');
+  const G = [['play', 145, 'play', 'atrasadas em play'], ['fora', 25, 'stop', 'fora do play, ainda não iniciadas'],
+    ['prio', 270, 'star', 'com pedido de prioridade'], ['fila', 215, 'queue', 'sem nenhum técnico']];
+  G.forEach(([k, h, i, s]) => {
+    if (k === 'prio' && !(bl.dados && bl.dados.prioOk)) return;
+    const g = l.filter(x => blGrupo(x, k));
+    t.appendChild(rmTile(h, i, GRP_N[k], g.length, l.length, s + (k === 'fila' ? '' : ' · ' + nTecs(g)), bl.f.at === k, !!bl.f.at && bl.f.at !== k, () => blToggle('at', k)));
+  });
+  box.appendChild(t);
+}
+/* 6.6: bloco Vencendo em 4h (fica abaixo de Prioridades): total, Em play, Não iniciadas, Prioridades, Sem técnico e as faixas de horas */
+function blVence4() {
+  const sec = $('bV4Sec'); if (!sec) return;
+  const on = bl.modo === 'abertas' && (!bl.f.sit || bl.f.sit === 'venc4');
+  sec.hidden = !on; if (!on) return;
+  const ativo = bl.f.sit === 'venc4';
+  const l = blFiltrar(['sit', 'v4', 'v4h']).filter(vence4), box = $('bV4'); box.innerHTML = '';
+  $('bV4N').textContent = l.length + (l.length === 1 ? ' OS vence nas próximas 4h' : ' OS vencem nas próximas 4h');
+  if (!l.length) { box.appendChild(el('div', 'bempty', 'Nenhuma OS vence nas próximas 4 horas.')); return; }
+  const abrir = (k, v) => {                     // tocar: a tela toda mostra só essas OS (como os cards); tocar de novo volta
+    if (!ativo) { blKpiSit('venc4'); if (k) { bl.f[k] = v; blRender(); } return; }
+    if (!k) { blKpiSit('venc4'); return; }
+    blToggle(k, v);
+  };
+  const t = el('div', 'rm-tiles pr-tiles');
+  t.appendChild(rmTile(38, 'clock', 'Vencendo em 4h', l.length, l.length, nTecs(l), ativo && !bl.f.v4 && !bl.f.v4h, false, () => abrir('', '')));
+  [['play', 145, 'play', 'em play'], ['fora', 25, 'stop', 'ainda não iniciadas'], ['prio', 270, 'star', 'com pedido de prioridade'], ['fila', 215, 'queue', 'sem nenhum técnico']].forEach(([k, h, i, s]) => {
+    if (k === 'prio' && !(bl.dados && bl.dados.prioOk)) return;
+    const g = l.filter(x => blGrupo(x, k));
+    t.appendChild(rmTile(h, i, GRP_N[k], g.length, l.length, s, ativo && bl.f.v4 === k, ativo && !!bl.f.v4 && bl.f.v4 !== k, () => abrir('v4', k)));
+  });
+  box.appendChild(t);
+  box.appendChild(el('div', 'rm-cap', 'Por horário'));
+  const cont = [0, 0, 0, 0]; l.forEach(x => { cont[Math.min(3, Math.floor(Math.max(0, x.pz - bl.now) / 3600e3))]++; });
+  const max = Math.max(1, ...cont);
+  cont.forEach((n, i) => { if (n) box.appendChild(bRow({ h: [0, 25, 38, 50][i], ic: 'clock', nome: V4H_N[i], n: n, a: 0, max, on: ativo && bl.f.v4h === String(i), dim: ativo && !!bl.f.v4h && bl.f.v4h !== String(i), click: () => abrir('v4h', String(i)) })); });
 }
 
 /* 6.4: bloco Remarcações (aparece ao tocar no card): motivo (Tratamento Infra ou demais) e o detalhe de cada motivo */

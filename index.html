@@ -405,11 +405,14 @@
       <option value="tecnico">Técnico (A a Z)</option>
     </select></label>
   </div>
-  <div class="chips" id="bChips" role="group" aria-label="Situação"></div>
   </div>
   <div class="fstrip" id="bStrip"></div>
 
   <div class="bsecs">
+    <section class="bsec wide" id="bAtrSec" aria-label="Em atraso" hidden>
+      <h2><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>Em atraso<small id="bAtrN"></small></h2>
+      <div id="bAtr"></div>
+    </section>
     <section class="bsec wide" id="bRemSec" aria-label="Remarcações" hidden>
       <h2><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg>Remarcações<small id="bRemN"></small></h2>
       <div id="bRem"></div>
@@ -419,6 +422,10 @@
       <div class="prtiles" id="bPrioKpi"></div>
       <div class="prcap" id="bPrioCap"></div>
       <div id="bPrioDia"></div>
+    </section>
+    <section class="bsec wide" id="bV4Sec" aria-label="Vencendo em 4h" hidden>
+      <h2><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Vencendo em 4h<small id="bV4N"></small></h2>
+      <div id="bV4"></div>
     </section>
     <section class="bsec" aria-label="Por tipo"><h2><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Por tipo de OS<small id="bTipoN"></small></h2><div id="bTipo"></div></section>
     <section class="bsec" id="bStSec" aria-label="Por status"><h2><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>Por status<small id="bStN"></small></h2><div id="bSt"></div></section>
