@@ -3,8 +3,8 @@
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
 ## 6.9 (09/12/2026): Produção por tipo com os tipos de OS
-No bloco **Produção por tipo** (Detalhes da Produção, gestor e controlador) os cards agora são: **Instalação**, **Reativação** (tipo com "Reativação"), **Manutenção** (tipo com "Pendência"), **Transferência** (tipo com "Transferência"), **Inst. repetidor** (instalação de repetidor), **Outros** (o que não entrou nos anteriores) e **Cancelados** (tipo com "Cancelamento"). Saíram Reab. Inst., Prest. de contas e Reab. prest. contas. Os cards contam as OS concluídas (somam o total de Concluídos); tocar abre os técnicos de cada tipo.
-Servidor: nova função `tipoProducao()` (ordem: Cancelamento, Transferência, Reativação, Instalação de repetidor, Instalação, Pendência, Outros) e o campo `tpProd` por técnico. **Cole o `gs/Codigo.gs` e publique nova versão da implantação.**
+No bloco **Produção por tipo** (Detalhes da Produção, gestor e controlador) os cards agora são: **Instalação**, **Reativação** (tipo com "Reativação"), **Manutenção** (tipo com "Pendência"), **Transferência** (tipo com "Transferência"), **Inst. repetidor** (instalação de repetidor), **Outros** (o que não entrou nos anteriores) e **Cancelados** (OS com status **CANCELADO**, como antes). Saíram Reab. Inst., Prest. de contas e Reab. prest. contas. Os cards de tipo contam as OS concluídas (somam o total de Concluídos; OS concluída de tipo Cancelamento entra em Outros); tocar abre os técnicos de cada tipo.
+Servidor: nova função `tipoProducao()` (ordem: Transferência, Reativação, Instalação de repetidor, Instalação, Pendência, Outros) e o campo `tpProd` por técnico. **Cole o `gs/Codigo.gs` e publique nova versão da implantação.**
 **Arquivos**: `gs/Codigo.gs`, `js/producao.js`, `sw.js`, `testes-locais/v69.js` (novo), `.github/workflows/testes.yml`, `CHANGELOG.md`.
 
 ## 6.8 (09/12/2026): Detalhes da Produção (gestor e controlador) no padrão Remarcações

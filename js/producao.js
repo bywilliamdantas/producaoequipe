@@ -1000,13 +1000,14 @@ function desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario) {
   // 6) produção por tipo (6.9: concluídos por tipo de OS; somam o total de Concluídos)
   const TPS = [['inst', 'Instalação', 200, 'wrench'], ['reativ', 'Reativação', 145, 'power'], ['manut', 'Manutenção', 38, 'gear'],
     ['transf', 'Transferência', 270, 'swap'], ['repet', 'Inst. repetidor', 175, 'wifi'], ['outros', 'Outros', 215, 'dots'], ['canc', 'Cancelados', 0, 'x']];
-  const vTp = (t, k) => t.tpProd ? Number(t.tpProd[k]) || 0 : (k === 'inst' ? Number(t.inst) || 0 : 0);
+  // Cancelados = OS com status CANCELADO (campo cancel); os demais = concluídos por tipo
+  const vTp = (t, k) => k === 'canc' ? Number(t.cancel) || 0 : t.tpProd ? Number(t.tpProd[k]) || 0 : (k === 'inst' ? Number(t.inst) || 0 : 0);
   const totTp = {}; TPS.forEach(([k]) => { totTp[k] = lista.reduce((a, t) => a + vTp(t, k), 0); });
   const totTipo = TPS.reduce((a, [k]) => a + totTp[k], 0);
   const bp = bloco('tipo', 'grid', 200, 'Produção por tipo', plural(s.concl, 'concluído', 'concluídos'));
   TPS.forEach(([k, n, h, i]) => {
     const v = totTp[k], g = lista.filter(t => vTp(t, k) > 0).sort((a, b) => vTp(b, k) - vTp(a, k));
-    bp.card({ k: k, h: h, i: i, lb: n, v: v, p: pc(v, totTipo), sub: 'dos concluídos', zero: !v, itens: g.map(t => ({ t: t, txt: String(vTp(t, k)), pct: pc(vTp(t, k), v) })) });
+    bp.card({ k: k, h: h, i: i, lb: n, v: v, p: pc(v, totTipo), sub: k === 'canc' ? 'status Cancelado' : 'dos concluídos', zero: !v, itens: g.map(t => ({ t: t, txt: String(vTp(t, k)), pct: pc(vTp(t, k), v) })) });
   });
   bp.fim();
 

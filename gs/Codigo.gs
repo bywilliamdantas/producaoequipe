@@ -692,10 +692,9 @@ function tipoLimpo(s) {
 function ehInstalacaoFibra(s) { return tipoLimpo(s).indexOf('INSTALACAO FIBRA') >= 0; }
 // 6.9: tipo da OS concluída para o bloco "Produção por tipo" (Detalhes). A ordem importa.
 //   inst = Instalação · reativ = Reativação · manut = Manutenção (Pendência) · transf = Transferência
-//   repet = Instalação de repetidor · canc = Cancelamento · outros = o resto
+//   repet = Instalação de repetidor · outros = o resto. (Cancelados = status CANCELADO: campo cancel do técnico)
 function tipoProducao(s) {
   const t = tipoLimpo(s), tem = w => t.indexOf(w) >= 0;
-  if (tem('CANCELAMENTO')) return 'canc';
   if (tem('TRANSFERENCIA')) return 'transf';
   if (tem('REATIVACAO')) return 'reativ';
   if (tem('REPETIDOR') && tem('INSTALACAO')) return 'repet';
@@ -1115,7 +1114,7 @@ function montar(p, a) {
 
   // contagem por técnico
   const mapa = {};
-  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {}, tpProd: { inst: 0, reativ: 0, manut: 0, transf: 0, repet: 0, outros: 0, canc: 0 } }; });
+  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {}, tpProd: { inst: 0, reativ: 0, manut: 0, transf: 0, repet: 0, outros: 0 } }; });
   linhas.forEach(x => {
     const m = mapa[nomeKey(x.at)];
     if (!m) return;
