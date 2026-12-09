@@ -326,21 +326,20 @@ function blKpis() {
     ['plk', 'pin', String(new Set(l.map(x => x.cidK)).size), 'Cidades'],
     ['', 'stack', String(abertasN), 'OS abertas']
   ] : [
-    ['', 'stack', String(tot), 'OS abertas'],
-    ['bad dest', 'alert', String(at), 'Em atraso'],
-    ['warn dest', 'percent', tot ? pct1(at / tot * 100) : '0%', 'Taxa de atraso'],
+    ['bad dest', 'alert', String(at), 'Em atraso'],                                     // 6.7: sem OS abertas (= card Geral) e sem Taxa de atraso (vai dentro do Em atraso)
     ['ok', 'playo', String(pl), 'Em play'],
     ['inst', 'queue', String(fi), 'Sem técnico'],
     ['pur', 'tick', ch == null ? '--' : String(ch), 'Concluídos hoje'],
     ['rmc', 'redo', String(l.filter(x => x.rem).length), 'Remarcações']               // 6.4: OS remarcadas (toque: só elas, com o motivo)
   ];
   const box = $('bKpis'); box.innerHTML = '';
-  box.classList.toggle('k7', defs.length === 7);
+  box.classList.toggle('k7', defs.length === 7); box.classList.toggle('k5', defs.length === 5);
   const temLista = ch != null && (Array.isArray(bl.dados.concluidosHojeItens) || bl.dados.concluidosHojeDet === true);   // Code.gs antigo: só o número, sem clique
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
     const kb = el('i', 'kbg'); kb.innerHTML = ic(i === 'stack' ? 'doc' : i === 'queue' ? 'person' : i === 'playo' ? 'playo' : i === 'tick' ? 'tick' : i); k.appendChild(kb);   // 5.0: ilustração discreta à direita
+    if (lb === 'Em atraso' && !emOutro) k.appendChild(el('small', 'krm', (tot ? pct1(at / tot * 100) : '0%') + ' do total'));   // 6.7: taxa de atraso
     if (lb === 'Remarcações') { const rm = l.filter(x => x.rem), ni = rm.filter(x => x.remM === 'infra').length; k.appendChild(el('small', 'krm', ni + ' Trat. Infra · ' + (rm.length - ni) + ' demais')); }
     k.dataset.g = i === 'alert' ? 'linha' : i === 'percent' ? 'barras' : 'icone';
     if (k.dataset.g !== 'icone') { kb.className = 'spark'; kb.innerHTML = sparkSvg('k' + lb, k.dataset.g); }

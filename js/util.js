@@ -230,24 +230,53 @@ function dividirOS(arr, titulo) {
   if (cur.length) partes.push(cur);
   return partes.map(p => listaTexto(p, titulo));
 }
-/* grupos = [{ nome, tel, itens: [o] }] (um grupo por técnico). Um técnico só e com contato: abre o WhatsApp direto; senão mostra a lista para escolher. */
+/* grupos = [{ nome, tel, itens: [o] }] (um grupo por técnico). Um técnico só e com contato: abre o WhatsApp direto; senão mostra a lista para escolher.
+   6.7: tela nova: resumo (OS, técnicos, sem contato) e um cartão por técnico com iniciais, quantidade, situação do contato,
+   botão do WhatsApp (dividido em partes quando a mensagem é grande) e Copiar texto. */
+function encResumo(grupos) {
+  const r = $('encResumo'); r.innerHTML = '';
+  const nOS = grupos.reduce((a, g) => a + g.itens.length, 0), sem = grupos.filter(g => !telWa(g.tel)).length;
+  const it = (i, v, n, c) => { const s = el('span', 'enc-rs' + (c ? ' ' + c : '')); s.innerHTML = ic(i); s.appendChild(el('b', '', String(v))); s.appendChild(document.createTextNode(n)); r.appendChild(s); };
+  it('list', nOS, nOS === 1 ? ' OS' : ' OS');
+  it('wrench', grupos.length, grupos.length === 1 ? ' técnico' : ' técnicos');
+  if (sem) it('alert', sem, ' sem contato', 'bad');
+}
+function encCabeca(g, tel, info) {
+  const h = el('div', 'enc-ch');
+  const av = el('span', 'enc-av', g.nome ? iniciais(g.nome) : '?'); h.appendChild(av);
+  const nb = el('div', 'enc-nb'); nb.appendChild(el('b', '', g.nome ? tc(g.nome) : 'Sem técnico'));
+  const sb = el('span', 'enc-ct' + (tel ? ' ok' : ' bad')); sb.innerHTML = ic(tel ? 'chat' : 'alert');
+  sb.appendChild(document.createTextNode(tel ? 'WhatsApp cadastrado' : g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável')); nb.appendChild(sb);
+  h.appendChild(nb);
+  if (info) h.appendChild(info);
+  return h;
+}
+function encBotoes(acts, tel, textos, rotulo) {
+  acts.innerHTML = '';
+  if (tel) textos.forEach((t, i) => {
+    const a = el('a', 'oact wa'); a.innerHTML = ic('chat'); a.appendChild(document.createTextNode(textos.length > 1 ? 'Parte ' + (i + 1) + ' de ' + textos.length : rotulo));
+    linkWa(a, tel, t); acts.appendChild(a);
+  });
+  const cp = el('button', 'oact cp'); cp.type = 'button'; cp.innerHTML = ic('copy'); const tx = document.createTextNode('Copiar texto'); cp.appendChild(tx);
+  cp.title = 'Copiar a mensagem para colar onde quiser';
+  cp.onclick = async () => { const ok = await copiarTexto(textos.join('\n\n')); tx.nodeValue = ok ? 'Copiado' : 'Não copiou'; cp.classList.toggle('feito', ok); setTimeout(() => { tx.nodeValue = 'Copiar texto'; cp.classList.remove('feito'); }, 1800); };
+  acts.appendChild(cp);
+}
 function encaminhar(grupos, titulo) {
   grupos = grupos.filter(g => g.itens.length);
   if (!grupos.length) return;
   const pronto = grupos.map(g => ({ g: g, tel: telWa(g.tel), textos: dividirOS(g.itens, titulo) }));
   if (pronto.length === 1 && pronto[0].tel && pronto[0].textos.length === 1) { abrirWa(pronto[0].tel, pronto[0].textos[0]); return; }
   const box = $('encLista'); box.innerHTML = '';
+  $('encTit').textContent = 'Encaminhar';
   $('encSub').textContent = pronto.length === 1 ? 'Escolha como enviar.' : 'As OS são de mais de um técnico: cada um recebe só as dele.';
-  pronto.forEach(p => {
-    const row = el('div', 'enc-row');
-    const info = el('div', 'enc-info'); info.appendChild(el('b', '', p.g.nome ? tc(p.g.nome) : 'Sem técnico')); info.appendChild(el('span', '', p.g.itens.length + (p.g.itens.length === 1 ? ' OS' : ' OS'))); row.appendChild(info);
-    const acts = el('div', 'enc-acts');
-    if (!p.tel) acts.appendChild(el('span', 'enc-sem', p.g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável'));
-    else p.textos.forEach((t, i) => {
-      const a = el('a', 'oact wa'); a.innerHTML = ic('chat'); a.appendChild(document.createTextNode(p.textos.length > 1 ? 'Parte ' + (i + 1) + ' de ' + p.textos.length : 'WhatsApp'));
-      linkWa(a, p.tel, t); acts.appendChild(a);
-    });
-    row.appendChild(acts); box.appendChild(row);
+  encResumo(grupos);
+  pronto.slice().sort((a, b) => (!a.tel) - (!b.tel) || b.g.itens.length - a.g.itens.length).forEach(p => {
+    const card = el('div', 'enc-card' + (p.tel ? '' : ' sem'));
+    const qt = el('span', 'enc-qt', p.g.itens.length + (p.g.itens.length === 1 ? ' OS' : ' OS'));
+    card.appendChild(encCabeca(p.g, p.tel, qt));
+    const acts = el('div', 'enc-acts'); encBotoes(acts, p.tel, p.textos, 'Enviar pelo WhatsApp'); card.appendChild(acts);
+    box.appendChild(card);
   });
   abrirDlg($('dlgEnc'));
 }
@@ -273,38 +302,41 @@ function barraEnc(d, fn) {
 }
 
 /* ----- Encaminhar com seleção: por técnico, escolhe todas as OS ou só algumas (ex.: prioridades) -----
-   grupos = [{ nome, tel, itens: [o] }] */
+   grupos = [{ nome, tel, itens: [o] }]. 6.7: cartão por técnico com "Todas", lista que abre e fecha, Enviar e Copiar texto. */
 function encaminharSelecao(grupos, titulo) {
   grupos = grupos.filter(g => g.itens.length);
   if (!grupos.length) return;
   const box = $('encLista'); box.innerHTML = '';
+  $('encTit').textContent = /prioridade/i.test(titulo || '') ? 'Enviar prioridades' : 'Encaminhar';
   $('encSub').textContent = 'Marque as OS de cada técnico e envie pelo WhatsApp.';
-  grupos.forEach(g => {
+  encResumo(grupos);
+  grupos.slice().sort((a, b) => (!telWa(a.tel)) - (!telWa(b.tel)) || b.itens.length - a.itens.length).forEach(g => {
     const tel = telWa(g.tel), sel = g.itens.map(() => true);
-    const row = el('div', 'enc-row enc-sel');
-    const info = el('div', 'enc-info'); info.appendChild(el('b', '', g.nome ? tc(g.nome) : 'Sem técnico')); const cont = el('span', '', ''); info.appendChild(cont); row.appendChild(info);
-    const todas = el('label', 'enc-chk enc-todas'); const ct = document.createElement('input'); ct.type = 'checkbox'; todas.appendChild(ct); todas.appendChild(document.createTextNode('Todas')); row.appendChild(todas);
-    const lista = el('div', 'enc-itens'); row.appendChild(lista);
-    const acts = el('div', 'enc-acts'); row.appendChild(acts);
+    const card = el('div', 'enc-card enc-sel' + (tel ? '' : ' sem'));
+    const lado = el('div', 'enc-lado');
+    const todas = el('label', 'enc-chk enc-todas'); const ct = document.createElement('input'); ct.type = 'checkbox'; todas.appendChild(ct); todas.appendChild(document.createTextNode('Todas')); lado.appendChild(todas);
+    const cont = el('span', 'enc-qt', ''); lado.appendChild(cont);
+    const tg = el('button', 'enc-tg'); tg.type = 'button'; tg.innerHTML = ic('down'); tg.setAttribute('aria-label', 'Mostrar ou esconder as OS'); lado.appendChild(tg);
+    card.appendChild(encCabeca(g, tel, lado));
+    const lista = el('div', 'enc-itens');
+    const aberto = g.itens.length <= 8; lista.hidden = !aberto; tg.setAttribute('aria-expanded', String(aberto)); card.classList.toggle('fechado', !aberto);
+    tg.onclick = () => { lista.hidden = !lista.hidden; tg.setAttribute('aria-expanded', String(!lista.hidden)); card.classList.toggle('fechado', lista.hidden); };
+    card.appendChild(lista);
+    const acts = el('div', 'enc-acts'); card.appendChild(acts);
     const cks = g.itens.map((o, i) => {
-      const lb = el('label', 'enc-chk'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
-      lb.appendChild(c); lb.appendChild(el('span', 'enc-os', String(o.id))); lb.appendChild(el('span', 'enc-cli', o.cli ? tc(o.cli) : 'Cliente não informado'));
+      const lb = el('label', 'enc-chk enc-it'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
+      lb.appendChild(c); lb.appendChild(el('span', 'enc-os', String(o.id))); lb.appendChild(el('span', 'enc-cli', [o.cli ? tc(o.cli) : 'Cliente não informado', o.bai ? tc(o.bai) : '', o.cid ? tc(o.cid) : ''].filter(Boolean).join(' · ')));
       c.onchange = () => { sel[i] = c.checked; atualiza(); }; lista.appendChild(lb); return c;
     });
     ct.onchange = () => { cks.forEach((c, i) => { c.checked = ct.checked; sel[i] = ct.checked; }); atualiza(); };
     function atualiza() {
       const esc = g.itens.filter((_, i) => sel[i]);
-      cont.textContent = esc.length + ' de ' + g.itens.length + (g.itens.length === 1 ? ' OS selecionada' : ' OS selecionadas');
+      cont.textContent = esc.length + ' de ' + g.itens.length;
       ct.checked = esc.length === g.itens.length; ct.indeterminate = esc.length > 0 && esc.length < g.itens.length;
-      acts.innerHTML = '';
-      if (!tel) { acts.appendChild(el('span', 'enc-sem', g.nome ? 'Sem contato cadastrado' : 'Sem técnico responsável')); return; }
-      if (!esc.length) { acts.appendChild(el('span', 'enc-sem', 'Marque ao menos uma OS')); return; }
-      dividirOS(esc, titulo).forEach((t, i, a) => {
-        const l = el('a', 'oact wa'); l.innerHTML = ic('chat'); l.appendChild(document.createTextNode((a.length > 1 ? 'Parte ' + (i + 1) + ' de ' + a.length : 'Enviar') + (a.length === 1 ? ' (' + esc.length + ')' : '')));
-        linkWa(l, tel, t); acts.appendChild(l);
-      });
+      if (!esc.length) { acts.innerHTML = ''; acts.appendChild(el('span', 'enc-sem', 'Marque ao menos uma OS')); return; }
+      encBotoes(acts, tel, dividirOS(esc, titulo), 'Enviar ' + esc.length + (esc.length === 1 ? ' OS' : ' OS'));
     }
-    atualiza(); box.appendChild(row);
+    atualiza(); box.appendChild(card);
   });
   abrirDlg($('dlgEnc'));
 }

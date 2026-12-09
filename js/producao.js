@@ -451,6 +451,48 @@ function outrasDesenhar() {
   mi.querySelector('small').textContent = !on ? 'Só a minha equipe' : !state.sups.length ? 'Todas as equipes · escolha em Filtros' : supResumo(state.sups, d.supervisores) + ' · escolha em Filtros';
   mi.title = on ? 'Mostrando outras equipes. Toque para voltar só à sua equipe.' : 'Ver a produção das outras equipes';
 }
+// 6.7: barra para escolher as outras equipes (o supervisor logado não aparece: a equipe dele sempre vem)
+function outrasBarDesenhar() {
+  const bar = $('outrasBar'); if (!bar) return;
+  const on = papel() === 'supervisor' && !!state.outras && !!state.dados && !ehTec();
+  bar.hidden = !on; if (!on) { bar.innerHTML = ''; return; }
+  const meu = supsPadrao()[0] || '';
+  const todos = (state.dados.supervisores || []).filter(n => nk(n) && nk(n) !== meu);
+  const sel = new Set(state.sups.length ? state.sups : todos.map(nk).concat(meu ? [meu] : []));
+  bar.innerHTML = '';
+  const h = el('div', 'ob-h'); h.innerHTML = ic('users');
+  const tt = el('div', 'ob-tt'); tt.appendChild(el('b', '', 'Outras equipes'));
+  const nSel = todos.filter(n => sel.has(nk(n))).length;
+  tt.appendChild(el('small', '', 'Sua equipe sempre aparece · ' + nSel + ' de ' + todos.length + ' selecionadas'));
+  h.appendChild(tt);
+  const acs = el('div', 'ob-acs');
+  const bt = (txt, fn) => { const b = el('button', 'fbtn', txt); b.type = 'button'; b.onclick = fn; acs.appendChild(b); };
+  const aplicar = s => {
+    const ks = Array.from(s); if (meu && ks.indexOf(meu) < 0) ks.push(meu);
+    state.sups = todos.every(n => ks.indexOf(nk(n)) >= 0) ? [] : ks;
+    store.set(supKey(), state.sups); outrasDesenhar(); outrasBarDesenhar(); carregar();
+  };
+  bt('Todas', () => aplicar(new Set(todos.map(nk))));
+  bt('Nenhuma', () => aplicar(new Set()));
+  const algumFechado = Array.from(new Set(state.dados.tecnicos.map(t => nk(t.supervisor) || '_sem'))).some(k => state.grpFechado.has(k));
+  bt(algumFechado ? 'Expandir equipes' : 'Recolher equipes', () => {
+    const ks = Array.from(new Set(state.dados.tecnicos.map(t => nk(t.supervisor) || '_sem')));
+    if (algumFechado) ks.forEach(k => state.grpFechado.delete(k)); else ks.forEach(k => state.grpFechado.add(k));
+    render();
+  });
+  h.appendChild(acs); bar.appendChild(h);
+  const ch = el('div', 'ob-chips');
+  todos.forEach(n => {
+    const k = nk(n), ativo = sel.has(k);
+    const b = el('button', 'ob-chip' + (ativo ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(ativo));
+    b.innerHTML = ic(ativo ? 'tick' : 'plus'); b.appendChild(document.createTextNode(tc(n)));
+    b.title = ativo ? 'Tirar a equipe de ' + tc(n) : 'Ver a equipe de ' + tc(n);
+    b.onclick = () => { const s = new Set(sel); if (s.has(k)) s.delete(k); else s.add(k); s.delete(meu); aplicar(s); };
+    ch.appendChild(b);
+  });
+  if (!todos.length) ch.appendChild(el('span', 'ob-vz', 'Nenhuma outra equipe encontrada.'));
+  bar.appendChild(ch);
+}
 $('outrasMi').addEventListener('click', e => {
   e.stopPropagation();
   if (papel() !== 'supervisor') return;
@@ -673,7 +715,7 @@ function render() {
   $('kFalta').textContent = pct == null ? '' : s.concl >= meta ? 'meta atingida' : 'faltam ' + fmtN(Math.round((meta - s.concl) * 100) / 100);
   { const g = comMeta ? Math.round((s.concl - meta) * 100) / 100 : null; $('kGapTxt').textContent = g == null ? '' : g > 0 ? 'acima da meta' : g < 0 ? 'abaixo da meta' : 'na meta'; }
   segDesenhar();
-  tecInfoDesenhar(); outrasDesenhar();
+  tecInfoDesenhar(); outrasDesenhar(); outrasBarDesenhar();
   if (typeof painelDesenhar === 'function') painelDesenhar(lista, meta, temMeta, diario);   // 5.8: visual novo
 
   desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario);

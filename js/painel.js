@@ -225,8 +225,14 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   if (!lista.length) { rows.appendChild(el('div', 'tp-vazio', state.busca || state.q !== 'todos' ? 'Nenhum técnico encontrado com esse filtro.' : 'Nenhum técnico para mostrar.')); return; }
   if (tp.tab === 'rank') { tpRanking(rows, lista); return; }
   tpCabecalho();
-  const l = tpOrdenar(lista);
-  const agrupar = !tp.ord && state.ordem === 'sup' && new Set(l.map(t => nk(t.supervisor) || '_sem')).size > 1;
+  let l = tpOrdenar(lista);
+  // 6.7: supervisor vendo outras equipes: sempre em blocos por supervisor (a equipe dele primeiro), mesmo ordenando por coluna
+  const porSup = papel() === 'supervisor' && !!state.outras;
+  if (porSup) {
+    const meu = supsPadrao()[0] || '', gk = t => nk(t.supervisor) || '_sem', nome = t => tc(t.supervisor || 'zzz');
+    l = l.map((t, i) => [t, i]).sort((a, b) => (gk(b[0]) === meu) - (gk(a[0]) === meu) || (gk(a[0]) === '_sem') - (gk(b[0]) === '_sem') || nome(a[0]).localeCompare(nome(b[0]), 'pt-BR') || a[1] - b[1]).map(x => x[0]);
+  }
+  const agrupar = (porSup || (!tp.ord && state.ordem === 'sup')) && new Set(l.map(t => nk(t.supervisor) || '_sem')).size > 1;
   let g = null;
   l.forEach(t => {
     if (agrupar) {

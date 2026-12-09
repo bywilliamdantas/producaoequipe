@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.7 (09/12/2026): Backlog mais enxuto, Encaminhar novo, escolher as outras equipes na Produção
+**Backlog · cards**: saíram **OS abertas** (o mesmo número do card Geral) e **Taxa de atraso**; a taxa agora aparece dentro do card **Em atraso** ("x% do total"). Ficaram Em atraso, Em play, Sem técnico, Concluídos hoje e Remarcações. Nas telas de concluídas e de prioridades nada mudou.
+**Backlog · bloco da busca**: a faixa dos filtros ativos (OS no filtro, Equipe, Limpar, Enviar prioridades, Encaminhar, Ver lista) passou para dentro do bloco da busca; **Equipes** e **Ordenar** com o mesmo tamanho.
+**Encaminhar e Enviar prioridades**: tela nova: resumo (OS, técnicos, sem contato), um cartão por técnico com iniciais, quantidade e situação do WhatsApp (cadastrado / sem contato), botão verde de enviar e **Copiar texto**; quem não tem contato vai para o fim. Em Enviar prioridades: "Todas", contador "x de y" e a lista de OS (com cliente, bairro e cidade) que abre e fecha pela setinha.
+**Produção · Ver outras equipes (supervisor)**: a lista fica sempre em **blocos por supervisor** (a equipe dele primeiro), mesmo ordenando por coluna; cada bloco abre e fecha pela seta. Nova barra **Outras equipes** acima do painel Técnicos: escolha quais supervisores ver (o supervisor logado não aparece na lista: a equipe dele sempre vem), com Todas, Nenhuma e Recolher / Expandir equipes.
+**Servidor**: só a versão em `gs/Codigo.gs` (opcional colar).
+**Arquivos**: `index.html`, `styles.css`, `sw.js`, `js/backlog.js`, `js/util.js`, `js/painel.js`, `js/producao.js`, `gs/Codigo.gs`, `CHANGELOG.md`.
+
 ## 6.6 (09/12/2026): Backlog com os blocos Em atraso e Vencendo em 4h
 **Bloco Em atraso** (abre ao tocar no card Em atraso ou Taxa de atraso, no padrão do bloco Remarcações): **Em play** (atrasadas em play), **Não iniciadas** (fora do play, com técnico), **Prioridades** (atrasadas com pedido de prioridade) e **Sem técnico** (atrasadas sem nenhum técnico), com quantidade, %, técnicos e barra; tocar num cartão mostra só aquelas OS (tocar de novo volta).
 **Bloco Vencendo em 4h** (sempre visível, logo abaixo de Prioridades): total, Em play, Não iniciadas, Prioridades e Sem técnico, e a lista **Por horário** (até 1h, 1 a 2h, 2 a 3h, 3 a 4h). Tocar leva a tela toda só para aquelas OS, como os cards.
