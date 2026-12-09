@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 6.8
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 6.9
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '6.8 (Produção: Detalhes do gestor e controlador no padrão Remarcações)';
+const VERSAO = '6.9 (Produção por tipo: Instalação, Reativação, Manutenção, Transferência, Inst. repetidor, Outros, Cancelados)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -690,6 +690,19 @@ function tipoLimpo(s) {
   return sa(corrigeTexto(s).toUpperCase()).replace(/[^A-Z0-9]+/g, ' ').trim();
 }
 function ehInstalacaoFibra(s) { return tipoLimpo(s).indexOf('INSTALACAO FIBRA') >= 0; }
+// 6.9: tipo da OS concluída para o bloco "Produção por tipo" (Detalhes). A ordem importa.
+//   inst = Instalação · reativ = Reativação · manut = Manutenção (Pendência) · transf = Transferência
+//   repet = Instalação de repetidor · canc = Cancelamento · outros = o resto
+function tipoProducao(s) {
+  const t = tipoLimpo(s), tem = w => t.indexOf(w) >= 0;
+  if (tem('CANCELAMENTO')) return 'canc';
+  if (tem('TRANSFERENCIA')) return 'transf';
+  if (tem('REATIVACAO')) return 'reativ';
+  if (tem('REPETIDOR') && tem('INSTALACAO')) return 'repet';
+  if (tem('INSTALACAO')) return 'inst';
+  if (tem('PENDENCIA')) return 'manut';
+  return 'outros';
+}
 // Prestação de contas e Liberação de combustível (abastecimento) seguem a mesma regra: ficam fora de Concluídos
 // Tipos de OS que NÃO são contabilizados em lugar nenhum (Produção, Concluídos, Backlog): comparação por "contém", sem acento nem pontuação.
 // Para incluir outro tipo, acrescente uma linha aqui (ex.: 'JEBNET INFORMACOES SOBRE TRANSFERENCIA DE ENDERECO').
@@ -1102,7 +1115,7 @@ function montar(p, a) {
 
   // contagem por técnico
   const mapa = {};
-  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {} }; });
+  tecs.forEach(t => { mapa[nomeKey(t.nome)] = { dias: {}, reabInst: 0, reabPend: 0, inst: 0, pend: 0, concl: 0, outros: 0, reabOutros: 0, cancel: 0, atraso: 0, naBase: false, conclItens: [], reabItens: [], prioAtend: 0, hs: {}, tpProd: { inst: 0, reativ: 0, manut: 0, transf: 0, repet: 0, outros: 0, canc: 0 } }; });
   linhas.forEach(x => {
     const m = mapa[nomeKey(x.at)];
     if (!m) return;
@@ -1138,6 +1151,7 @@ function montar(p, a) {
     else {
       if (catC === 'inst') m.inst++; else m.pend++;
       m.concl++;
+      m.tpProd[tipoProducao(x.tp)]++;                // 6.9: Produção por tipo (Detalhes)
       dd.concl++;
       // detalhe da OS concluída (aberto ao clicar no valor de Concluídos); limite de segurança por técnico
       if (m.conclItens.length < LIMITE_CONCL_ITENS) {
@@ -1183,6 +1197,7 @@ function montar(p, a) {
       nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel,
       reabInst: m.reabInst, reabPend: m.reabPend, inst: m.inst, pend: m.pend, concl: m.concl,
       outros: m.outros, reabOutros: m.reabOutros, cancel: m.cancel, atraso: m.atraso,
+      tpProd: m.tpProd,                                                                 // 6.9: concluídos por tipo
       nivel: nivel,
       escTipo: t.esc ? t.esc.tp : undefined, escCod: t.esc ? t.esc.cod : undefined,    // só com o filtro de escala ligado
       escSit: escSit, escDiaCod: eD && eD.c ? eD.c : undefined,                         // escala do dia (só em período de um dia)

@@ -997,12 +997,16 @@ function desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario) {
   bo.card({ k: 'sla', h: 0, i: 'clock', lb: 'Concluídos em atraso', v: s.atraso, p: pc(s.atraso, s.concl), sub: 'fora do prazo (SLA)', zero: !s.atraso, itens: itensDe(comAtr, t => plural(t.atraso, 'em atraso', 'em atraso'), t => pc(t.atraso, t.concl)) });
   bo.fim();
 
-  // 6) produção por tipo
-  const totTipo = s.inst + s.reabI + s.outros + s.reabO + s.canc;
+  // 6) produção por tipo (6.9: concluídos por tipo de OS; somam o total de Concluídos)
+  const TPS = [['inst', 'Instalação', 200, 'wrench'], ['reativ', 'Reativação', 145, 'power'], ['manut', 'Manutenção', 38, 'gear'],
+    ['transf', 'Transferência', 270, 'swap'], ['repet', 'Inst. repetidor', 175, 'wifi'], ['outros', 'Outros', 215, 'dots'], ['canc', 'Cancelados', 0, 'x']];
+  const vTp = (t, k) => t.tpProd ? Number(t.tpProd[k]) || 0 : (k === 'inst' ? Number(t.inst) || 0 : 0);
+  const totTp = {}; TPS.forEach(([k]) => { totTp[k] = lista.reduce((a, t) => a + vTp(t, k), 0); });
+  const totTipo = TPS.reduce((a, [k]) => a + totTp[k], 0);
   const bp = bloco('tipo', 'grid', 200, 'Produção por tipo', plural(s.concl, 'concluído', 'concluídos'));
-  [['inst', 'Instalação', s.inst, 'inst', 200, 'wrench'], ['reabI', 'Reab. Inst.', s.reabI, 'reabInst', 25, 'redo'], ['outros', 'Prest. de contas', s.outros, 'outros', 145, 'doc'], ['reabO', 'Reab. prest. contas', s.reabO, 'reabOutros', 38, 'redo'], ['canc', 'Cancelados', s.canc, 'cancel', 0, 'x']].forEach(([k, n, v, campo, h, i]) => {
-    const g = lista.filter(t => (Number(t[campo]) || 0) > 0).sort((a, b) => b[campo] - a[campo]);
-    bp.card({ k: k, h: h, i: i, lb: n, v: v, p: pc(v, totTipo), sub: 'do total por tipo', zero: !v, itens: g.map(t => ({ t: t, txt: String(t[campo]), pct: pc(t[campo], v) })) });
+  TPS.forEach(([k, n, h, i]) => {
+    const v = totTp[k], g = lista.filter(t => vTp(t, k) > 0).sort((a, b) => vTp(b, k) - vTp(a, k));
+    bp.card({ k: k, h: h, i: i, lb: n, v: v, p: pc(v, totTipo), sub: 'dos concluídos', zero: !v, itens: g.map(t => ({ t: t, txt: String(vTp(t, k)), pct: pc(vTp(t, k), v) })) });
   });
   bp.fim();
 
