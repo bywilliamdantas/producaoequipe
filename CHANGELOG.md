@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 6.8 (09/12/2026): Detalhes da Produção (gestor e controlador) no padrão Remarcações
+A aba **Detalhes** do painel Técnicos (supervisor, coordenador e controlador) virou blocos no padrão do bloco Remarcações do Backlog: cada bloco com ícone, título e contagem, e cartões coloridos com número, %, detalhe e barra. **Tocar num cartão abre logo abaixo a lista dos técnicos daquele grupo** (iniciais, equipe, situação e barra de progresso); tocar no técnico abre a ficha dele; tocar de novo (ou no X) fecha.
+Blocos: **Resultado da equipe** (Concluídos e % da meta, Gap, Técnicos ativos, Média por técnico × meta por técnico, Média por dia trabalhado, Projeção do dia), **Técnicos por meta** (barra + Abaixo da Meta I a Meta IV, com quanto falta para a próxima meta), **Situação do dia** (Em atenção, Em observação, Normal, Acima), **Quem precisa de atenção** (Perto da próxima meta, Abaixo da Meta I, Sem agenda e sem conclusão + listas Mais perto da próxima meta e Abaixo da Meta I · maior distância), **Play e agenda** (Em play, Ociosos, Agenda concluída, Sem OS, Concluídos em atraso), **Produção por tipo** (com os técnicos que mais fizeram cada tipo), **Prioridades** (Pendentes, Atendidas, atendidas por dia) e **Escala**. A aba Detalhes do técnico não mudou.
+**Arquivos**: `js/producao.js`, `styles.css`, `sw.js`, `gs/Codigo.gs` (só a versão), `CHANGELOG.md`.
+
 ## 6.7 (09/12/2026): Backlog mais enxuto, Encaminhar novo, escolher as outras equipes na Produção
 **Backlog · cards**: saíram **OS abertas** (o mesmo número do card Geral) e **Taxa de atraso**; a taxa agora aparece dentro do card **Em atraso** ("x% do total"). Ficaram Em atraso, Em play, Sem técnico, Concluídos hoje e Remarcações. Nas telas de concluídas e de prioridades nada mudou.
 **Backlog · bloco da busca**: a faixa dos filtros ativos (OS no filtro, Equipe, Limpar, Enviar prioridades, Encaminhar, Ver lista) passou para dentro do bloco da busca; **Equipes** e **Ordenar** com o mesmo tamanho.

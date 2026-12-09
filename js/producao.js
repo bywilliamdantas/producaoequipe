@@ -859,90 +859,175 @@ function desenharDetalhes(lista, s, nAtivos, temMeta, meta, fmtN, diario) {
     return;
   }
 
-  /* ================= SUPERVISOR / COORDENADOR / CONTROLADOR: a equipe ================= */
+  /* ================= SUPERVISOR / COORDENADOR / CONTROLADOR: a equipe =================
+     6.8: no padrão do bloco Remarcações do Backlog: cada bloco com cartões (ícone, nome, número, %, detalhe e barra);
+     tocar num cartão abre logo abaixo a lista dos técnicos daquele grupo (tocar de novo fecha); tocar no técnico abre a ficha. */
+  dg.classList.add('dx-g');
   const ativos = lista.filter(t => t.ativo !== false);
   const diasTot = lista.reduce((a, t) => a + (t.diasMeta || 0), 0);               // dias-técnico trabalhados
   const mediaDia = diasTot ? s.concl / diasTot : 0;
   const gapTot = Math.round((s.concl - meta) * 100) / 100;
+  const pc = (v, de) => de ? Math.round(v / de * 100) : 0;
+  const nm = t => tc(t.nome);
+  // um bloco: cabeçalho com ícone, título e contagem; cartões; e a lista do cartão escolhido
+  const bloco = (id, icone, h, titulo, cont) => {
+    const b = el('section', 'dx-blk'); b.style.setProperty('--h', h);
+    const hd = el('div', 'dx-bh'); const bi = el('span', 'dx-bi'); bi.innerHTML = ic(icone); hd.appendChild(bi);
+    hd.appendChild(el('h4', '', titulo)); if (cont) hd.appendChild(el('small', '', cont)); b.appendChild(hd);
+    const tiles = el('div', 'rm-tiles dx-rt'); b.appendChild(tiles); dg.appendChild(b);
+    const obj = { b: b, tiles: tiles, listas: {} };
+    obj.card = o => {                       // o = { k, h, i, lb, v, p, sub, itens: [{ t, txt, pct }] }
+      const chave = id + ':' + o.k, on = state.dxSel === chave, outro = state.dxSel && state.dxSel.indexOf(id + ':') === 0 && !on;
+      const x = el('button', 'rm-tile' + (on ? ' on' : '') + (outro ? ' dim' : '') + (o.zero ? ' zero' : '')); x.type = 'button'; x.style.setProperty('--h', o.h);
+      const th = el('span', 'rm-th'); th.innerHTML = ic(o.i); th.appendChild(document.createTextNode(o.lb)); x.appendChild(th);
+      const tn = el('span', 'rm-tn'); tn.appendChild(el('b', '', String(o.v))); if (o.p != null) tn.appendChild(el('small', '', o.p + '%')); x.appendChild(tn);
+      if (o.sub) x.appendChild(el('span', 'rm-ts', o.sub));
+      const pb = el('i', 'rm-pb'); const fi = el('i'); fi.style.width = Math.max(0, Math.min(100, o.p || 0)) + '%'; pb.appendChild(fi); x.appendChild(pb);
+      if (o.itens && o.itens.length) {
+        x.title = on ? 'Fechar a lista' : 'Ver os técnicos'; x.setAttribute('aria-expanded', String(on));
+        x.onclick = () => { state.dxSel = on ? '' : chave; render(); };
+        obj.listas[o.k] = o;
+      } else { x.classList.add('sem-lista'); x.disabled = !o.itens; if (o.itens) x.title = 'Nenhum técnico neste grupo'; }
+      tiles.appendChild(x); return x;
+    };
+    obj.fim = () => {
+      const k = state.dxSel && state.dxSel.indexOf(id + ':') === 0 ? state.dxSel.slice(id.length + 1) : '';
+      const o = k && obj.listas[k]; if (!o) return;
+      const box = el('div', 'dx-sel'); box.style.setProperty('--h', o.h);
+      const cap = el('div', 'rm-cap'); cap.appendChild(document.createTextNode(o.lb + ' · ' + plural(o.itens.length, 'técnico', 'técnicos')));
+      const fx = el('button', 'dx-fx'); fx.type = 'button'; fx.innerHTML = ic('x'); fx.setAttribute('aria-label', 'Fechar a lista'); fx.onclick = () => { state.dxSel = ''; render(); }; cap.appendChild(fx);
+      box.appendChild(cap);
+      o.itens.forEach(it => box.appendChild(dxLinha(it.t, it.txt, it.pct, o.h)));
+      b.appendChild(box);
+    };
+    obj.linhas = (titulo, itens, hh, vazio) => {      // lista fixa (ex.: mais perto da próxima meta)
+      const box = el('div', 'dx-sel fixa'); box.style.setProperty('--h', hh);
+      box.appendChild(el('div', 'rm-cap', titulo));
+      if (!itens.length) box.appendChild(el('div', 'bempty', vazio || 'Ninguém neste grupo.'));
+      itens.forEach(it => box.appendChild(dxLinha(it.t, it.txt, it.pct, hh)));
+      b.appendChild(box);
+    };
+    return obj;
+  };
+  const dxLinha = (t, txt, pct, h) => {
+    const r = el('button', 'brow dx-row'); r.type = 'button'; r.style.setProperty('--h', h);
+    const bi = el('span', 'bi dx-av', iniciais(t.nome)); r.appendChild(bi);
+    const bn = el('span', 'bn'); bn.appendChild(document.createTextNode(nm(t)));
+    if (t.supervisor && (papel() !== 'supervisor' || state.outras)) bn.appendChild(el('small', '', 'Equipe ' + tc(t.supervisor)));
+    r.appendChild(bn);
+    const bv = el('span', 'bv'); bv.appendChild(el('b', 'dx-txt', txt)); r.appendChild(bv);
+    const bb = el('span', 'bb'), u = el('u'); u.style.width = Math.max(pct > 0 ? 3 : 0, Math.min(100, pct || 0)).toFixed(1) + '%'; bb.appendChild(u); r.appendChild(bb);
+    r.onclick = () => abrirTecnico(t, r);
+    return r;
+  };
+  const pctMeta = t => t.metaPer ? Math.round((Number(t.concl) || 0) / t.metaPer * 100) : 0;
+  const itensDe = (l, txt, pct) => l.map(t => ({ t: t, txt: txt(t), pct: pct ? pct(t) : pctMeta(t) }));
+  const txtConcl = t => (Number(t.concl) || 0) + (t.metaPer !== undefined ? ' de ' + fmtN(t.metaPer) : '') + ' concl.';
+  const porConcl = l => l.slice().sort((a, b) => (Number(b.concl) || 0) - (Number(a.concl) || 0) || nm(a).localeCompare(nm(b), 'pt-BR'));
 
   // 1) resultado da equipe
-  const a = sec('Resultado da equipe' + (rotPer ? ' · ' + rotPer : '')), ga = grade(a);
-  tile(ga, 'Concluídos', s.concl, 'meta do período: ' + fmtN(meta), 'forte');
+  const pMeta = meta ? pc(s.concl, meta) : null;
+  const r1 = bloco('res', 'chart', 215, 'Resultado da equipe' + (rotPer ? ' · ' + rotPer : ''), meta ? 'meta ' + fmtN(meta) : '');
+  r1.card({ k: 'concl', h: 145, i: 'tick', lb: 'Concluídos', v: s.concl, p: pMeta, sub: meta ? 'da meta do período (' + fmtN(meta) + ')' : 'no período', itens: itensDe(porConcl(lista.filter(t => t.concl > 0)), txtConcl) });
   if ((diario || temMeta) && meta) {
-    tile(ga, 'Gap do período', sinal(gapTot), gapTot >= 0 ? 'meta batida (' + Math.round(s.concl / meta * 100) + '%)' : Math.round(s.concl / meta * 100) + '% da meta · faltam ' + fmtN(-gapTot), gapCls(gapTot));
+    const abx = ativos.filter(t => t.metaPer !== undefined && (Number(t.gap) || 0) < 0).sort((a, b) => (Number(a.gap) || 0) - (Number(b.gap) || 0));
+    r1.card({ k: 'gap', h: gapTot >= 0 ? 145 : 0, i: gapTot >= 0 ? 'tick' : 'alert', lb: 'Gap do período', v: sinal(gapTot), p: Math.min(100, pMeta), sub: gapTot >= 0 ? 'meta batida' : 'faltam ' + fmtN(-gapTot) + ' para a meta', itens: itensDe(abx, t => 'gap ' + sinal(Math.round((Number(t.gap) || 0) * 100) / 100)) });
   }
-  tile(ga, 'Técnicos ativos', nAtivos + ' / ' + lista.length, lista.length - nAtivos ? plural(lista.length - nAtivos, 'inativo', 'inativos') + ' no filtro' : 'todos ativos');
-  tile(ga, 'Média por técnico ativo', nAtivos ? fmtN(s.concl / nAtivos) : '0', 'concluídos ÷ técnicos ativos');
-  if (diasTot && diasTot !== nAtivos) tile(ga, 'Média por dia trabalhado', fmtN(mediaDia), plural(diasTot, 'dia-técnico', 'dias-técnico') + ' no período');
-  if (frT) tile(ga, 'Projeção do dia', fmtProj(s.concl / frT), 'estimativa linear' + (meta ? ' · meta ' + fmtN(meta) : ''));
+  r1.card({ k: 'ativos', h: 200, i: 'users', lb: 'Técnicos ativos', v: nAtivos + ' / ' + lista.length, p: pc(nAtivos, lista.length), sub: lista.length - nAtivos ? plural(lista.length - nAtivos, 'inativo', 'inativos') + ' no filtro' : 'todos ativos', itens: itensDe(lista.filter(t => t.ativo === false), () => 'inativo', () => 0) });
+  const metaTec = nAtivos && meta ? meta / nAtivos : 0, med = nAtivos ? s.concl / nAtivos : 0;
+  r1.card({ k: 'media', h: 190, i: 'person', lb: 'Média por técnico', v: nAtivos ? fmtN(med) : '0', p: metaTec ? pc(med, metaTec) : null, sub: metaTec ? 'meta por técnico: ' + fmtN(Math.round(metaTec * 100) / 100) : 'concluídos ÷ técnicos ativos' });
+  if (diasTot && diasTot !== nAtivos) r1.card({ k: 'mdia', h: 175, i: 'cal', lb: 'Média por dia trabalhado', v: fmtN(mediaDia), p: null, sub: plural(diasTot, 'dia-técnico', 'dias-técnico') + ' no período' });
+  if (frT) { const pj = s.concl / frT; r1.card({ k: 'proj', h: 270, i: 'chart', lb: 'Projeção do dia', v: fmtProj(pj), p: meta ? pc(pj, meta) : null, sub: 'no ritmo atual' + (meta ? ' · ' + (pj >= meta ? 'bate a meta' : 'faltariam ' + fmtN(Math.ceil(meta - pj))) : '') }); }
+  r1.fim();
 
-  // 2) distribuição por meta
+  // 2) técnicos por meta
   if (temMeta) {
-    const niv = [0, 0, 0, 0, 0]; let semMeta = 0;
-    ativos.forEach(t => { if (Array.isArray(t.metasTipo)) niv[faixaTec(t)]++; else semMeta++; });
-    const tot = niv.reduce((x, y) => x + y, 0), b = sec('Técnicos por meta');
+    const grupos = [[], [], [], [], []], semMeta = [];
+    ativos.forEach(t => { if (Array.isArray(t.metasTipo)) grupos[faixaTec(t)].push(t); else semMeta.push(t); });
+    const tot = grupos.reduce((x, g) => x + g.length, 0);
+    const bm = bloco('meta', 'gap', 145, 'Técnicos por meta', plural(tot, 'técnico ativo', 'técnicos ativos'));
     if (tot) {
       const bar = el('div', 'dx-stack'); bar.setAttribute('role', 'img');
       const nomes = ['Abaixo da Meta I', 'Meta I', 'Meta II', 'Meta III', 'Meta IV'];
-      bar.setAttribute('aria-label', nomes.map((n, i) => n + ': ' + niv[i]).join(', '));
-      niv.forEach((n, i) => { if (n) { const sg = el('i', 'f' + i); sg.style.flexGrow = n; sg.title = nomes[i] + ': ' + n; bar.appendChild(sg); } });
-      b.appendChild(bar);
+      bar.setAttribute('aria-label', nomes.map((n, i) => n + ': ' + grupos[i].length).join(', '));
+      grupos.forEach((g, i) => { if (g.length) { const sg = el('i', 'f' + i); sg.style.flexGrow = g.length; sg.title = nomes[i] + ': ' + g.length; bar.appendChild(sg); } });
+      bm.b.insertBefore(bar, bm.tiles);
     }
-    const g = grade(b);
-    [['Abaixo da Meta I', 0], ['Meta I', 1], ['Meta II', 2], ['Meta III', 3], ['Meta IV', 4]].forEach(([n, i]) => tile(g, n, niv[i], tot ? Math.round(niv[i] / tot * 100) + '% dos ativos' : '', 'f' + i + (niv[i] ? '' : ' zero')));
-    if (semMeta) tile(g, 'Sem meta definida (Tipo)', semMeta, 'usam a meta padrão');
+    [['Abaixo da Meta I', 0, 'alert'], ['Meta I', 38, 'bookmark'], ['Meta II', 145, 'bookmark'], ['Meta III', 215, 'bookmark'], ['Meta IV', 270, 'trophy']].forEach(([n, h, i], f) => {
+      const g = grupos[f];
+      bm.card({ k: 'f' + f, h: h, i: i, lb: n, v: g.length, p: pc(g.length, tot), sub: 'dos ativos', zero: !g.length,
+        itens: itensDe(porConcl(g), t => { const pm = proximaMeta(t); return (Number(t.concl) || 0) + ' concl.' + (pm && pm.prox && pm.falta > 0 ? ' · faltam ' + pm.falta + ' p/ ' + pm.prox : ''); }) });
+    });
+    if (semMeta.length) bm.card({ k: 'sm', h: 215, i: 'dots', lb: 'Sem meta definida', v: semMeta.length, p: pc(semMeta.length, ativos.length), sub: 'usam a meta padrão', itens: itensDe(porConcl(semMeta), txtConcl) });
+    bm.fim();
   }
-  const bn = sec('Situação do dia'), gn = grade(bn);
-  [['Em atenção', s.atencao, 'bad'], ['Em observação', s.obs, 'warn'], ['Normal', s.normal, 'ok'], ['Acima', s.acima, 'acc']].forEach(([k, v, c]) => tile(gn, k, v, '', v ? c : 'zero'));
 
-  // 3) quem precisa de atenção: perto da próxima meta e parados
+  // 3) situação do dia
+  const nv = k => lista.filter(t => t.nivel === k);
+  const bs = bloco('sit', 'signal', 38, 'Situação do dia', plural(lista.length, 'técnico', 'técnicos'));
+  [['atencao', 'Em atenção', 0, 'alert', 'precisam de ajuda'], ['obs', 'Em observação', 38, 'eye', 'acompanhar de perto'], ['normal', 'Normal', 145, 'tick', 'no ritmo'], ['acima', 'Acima', 215, 'trophy', 'acima do esperado']].forEach(([k, n, h, i, sub]) => {
+    const g = nv(k); bs.card({ k: k, h: h, i: i, lb: n, v: g.length, p: pc(g.length, lista.length), sub: sub, zero: !g.length, itens: itensDe(porConcl(g), txtConcl) });
+  });
+  bs.fim();
+
+  // 4) quem precisa de atenção
   const prox = ativos.map(t => ({ t: t, pm: proximaMeta(t) })).filter(x => x.pm && x.pm.prox && x.pm.falta > 0);
-  const lstLinha = (box, x, txt) => {
-    const b = el('button', 'dx-li'); b.type = 'button';
-    b.appendChild(el('span', 'dx-nm', tc(x.t.nome))); b.appendChild(el('b', '', txt));
-    b.addEventListener('click', () => abrirTecnico(x.t, b)); box.appendChild(b);
-  };
-  const perto = prox.slice().sort((x, y) => x.pm.falta - y.pm.falta || (y.t.concl - x.t.concl)).slice(0, 5);
-  if (perto.length) {
-    const b = sec('Mais perto da próxima meta'), ls = el('div', 'dx-list'); b.appendChild(ls);
-    perto.forEach(x => lstLinha(ls, x, 'faltam ' + x.pm.falta + ' p/ ' + x.pm.prox));
-  }
-  const baixo = prox.filter(x => x.pm.f === 0 && (x.t.diasMeta || 0) > 0).sort((x, y) => y.pm.falta - x.pm.falta).slice(0, 5);
-  if (baixo.length) {
-    const b = sec('Abaixo da Meta I · maior distância'), ls = el('div', 'dx-list'); b.appendChild(ls);
-    baixo.forEach(x => lstLinha(ls, x, x.t.concl + ' feitas · faltam ' + x.pm.falta));
-  }
+  const perto = prox.slice().sort((x, y) => x.pm.falta - y.pm.falta || (y.t.concl - x.t.concl)).slice(0, 6);
+  const baixo = prox.filter(x => x.pm.f === 0 && (x.t.diasMeta || 0) > 0).sort((x, y) => y.pm.falta - x.pm.falta).slice(0, 6);
   const paradosL = lista.filter(t => t.play === 'vazio');
-  if (paradosL.length) {
-    const b = sec('Sem agenda e sem conclusão'), ls = el('div', 'dx-list'); b.appendChild(ls);
-    paradosL.slice(0, 8).forEach(t => lstLinha(ls, { t: t }, 'sem produção'));
-    if (paradosL.length > 8) b.appendChild(el('p', 'dx-mais', '+ ' + (paradosL.length - 8) + ' técnicos'));
+  const pAlvo = x => x.pm.alvo ? Math.round((Number(x.t.concl) || 0) / x.pm.alvo * 100) : 0;
+  const ba = bloco('aten', 'bell', 0, 'Quem precisa de atenção', '');
+  ba.card({ k: 'perto', h: 38, i: 'bookmark', lb: 'Perto da próxima meta', v: prox.filter(x => x.pm.falta <= 2).length, p: pc(prox.filter(x => x.pm.falta <= 2).length, ativos.length), sub: 'faltam até 2 OS', itens: prox.filter(x => x.pm.falta <= 2).sort((x, y) => x.pm.falta - y.pm.falta).map(x => ({ t: x.t, txt: 'faltam ' + x.pm.falta + ' p/ ' + x.pm.prox, pct: pAlvo(x) })) });
+  ba.card({ k: 'baixo', h: 0, i: 'alert', lb: 'Abaixo da Meta I', v: prox.filter(x => x.pm.f === 0).length, p: pc(prox.filter(x => x.pm.f === 0).length, ativos.length), sub: 'dos técnicos ativos', itens: prox.filter(x => x.pm.f === 0).sort((x, y) => y.pm.falta - x.pm.falta).map(x => ({ t: x.t, txt: x.t.concl + ' feitas · faltam ' + x.pm.falta, pct: pAlvo(x) })) });
+  ba.card({ k: 'vazio', h: 215, i: 'dots', lb: 'Sem agenda e sem conclusão', v: paradosL.length, p: pc(paradosL.length, lista.length), sub: 'sem produção', zero: !paradosL.length, itens: itensDe(paradosL, () => 'sem produção', () => 0) });
+  ba.fim();
+  if (!(state.dxSel || '').startsWith('aten:')) {
+    ba.linhas('Mais perto da próxima meta', perto.map(x => ({ t: x.t, txt: 'faltam ' + x.pm.falta + ' p/ ' + x.pm.prox, pct: pAlvo(x) })), 38, 'Ninguém perto de uma nova meta.');
+    if (baixo.length) ba.linhas('Abaixo da Meta I · maior distância', baixo.map(x => ({ t: x.t, txt: x.t.concl + ' feitas · faltam ' + x.pm.falta, pct: pAlvo(x) })), 0);
   }
 
-  // 4) operação: play e agenda
-  const bo = sec('Play e agenda'), go = grade(bo);
-  tile(go, 'Em play agora', lista.filter(t => t.play === 'play').length, 'técnicos executando');
-  tile(go, 'Agendados sem play', lista.filter(t => t.play === 'parado').length);
-  tile(go, 'Agenda concluída', lista.filter(t => t.play === 'fim').length);
-  tile(go, 'Sem agenda e sem conclusão', paradosL.length, '', paradosL.length ? 'warn' : 'zero');
-  tile(go, 'Em atraso (SLA)', s.atraso, 'concluídos fora do prazo', s.atraso ? 'bad' : 'zero');
+  // 5) play e agenda
+  const pl = k => lista.filter(t => t.play === k);
+  const bo = bloco('play', 'playo', 145, 'Play e agenda', plural(lista.reduce((a, t) => a + nPlay(t), 0), 'OS em execução', 'OS em execução'));
+  bo.card({ k: 'play', h: 145, i: 'play', lb: 'Em play agora', v: pl('play').length, p: pc(pl('play').length, lista.length), sub: 'técnicos executando', itens: itensDe(pl('play'), t => plural(nPlay(t), 'OS em play', 'OS em play'), () => 100) });
+  bo.card({ k: 'parado', h: 38, i: 'hourglass', lb: 'Ociosos', v: pl('parado').length, p: pc(pl('parado').length, lista.length), sub: 'OS na caixa, sem play', zero: !pl('parado').length, itens: itensDe(pl('parado').sort((a, b) => (b.agenda || 0) - (a.agenda || 0)), t => plural(t.agenda || 0, 'OS na caixa', 'OS na caixa'), () => 0) });
+  bo.card({ k: 'fim', h: 215, i: 'tick', lb: 'Agenda concluída', v: pl('fim').length, p: pc(pl('fim').length, lista.length), sub: 'sem OS pendente', zero: !pl('fim').length, itens: itensDe(pl('fim'), txtConcl) });
+  bo.card({ k: 'vazio', h: 0, i: 'dots', lb: 'Sem OS', v: paradosL.length, p: pc(paradosL.length, lista.length), sub: 'nada agendado', zero: !paradosL.length, itens: itensDe(paradosL, () => 'sem produção', () => 0) });
+  const comAtr = lista.filter(t => t.atraso > 0).sort((a, b) => b.atraso - a.atraso);
+  bo.card({ k: 'sla', h: 0, i: 'clock', lb: 'Concluídos em atraso', v: s.atraso, p: pc(s.atraso, s.concl), sub: 'fora do prazo (SLA)', zero: !s.atraso, itens: itensDe(comAtr, t => plural(t.atraso, 'em atraso', 'em atraso'), t => pc(t.atraso, t.concl)) });
+  bo.fim();
 
-  // 5) produção por tipo
-  const bp = sec('Produção por tipo'), gp = grade(bp);
-  [['Instalação', s.inst], ['Reab. Inst.', s.reabI], ['Prest. de contas', s.outros], ['Reab. prest. contas', s.reabO], ['Cancelados', s.canc]].forEach(([k, v]) => tile(gp, k, v, '', v ? '' : 'zero'));
+  // 6) produção por tipo
+  const totTipo = s.inst + s.reabI + s.outros + s.reabO + s.canc;
+  const bp = bloco('tipo', 'grid', 200, 'Produção por tipo', plural(s.concl, 'concluído', 'concluídos'));
+  [['inst', 'Instalação', s.inst, 'inst', 200, 'wrench'], ['reabI', 'Reab. Inst.', s.reabI, 'reabInst', 25, 'redo'], ['outros', 'Prest. de contas', s.outros, 'outros', 145, 'doc'], ['reabO', 'Reab. prest. contas', s.reabO, 'reabOutros', 38, 'redo'], ['canc', 'Cancelados', s.canc, 'cancel', 0, 'x']].forEach(([k, n, v, campo, h, i]) => {
+    const g = lista.filter(t => (Number(t[campo]) || 0) > 0).sort((a, b) => b[campo] - a[campo]);
+    bp.card({ k: k, h: h, i: i, lb: n, v: v, p: pc(v, totTipo), sub: 'do total por tipo', zero: !v, itens: g.map(t => ({ t: t, txt: String(t[campo]), pct: pc(t[campo], v) })) });
+  });
+  bp.fim();
 
-  // 6) prioridades e escala
+  // 7) prioridades e escala
   if (d.prioOk) {
-    const bq = sec('Prioridades'), gq = grade(bq);
-    tile(gq, 'Pendentes (agenda)', lista.reduce((x, t) => x + (t.prioPend || 0), 0));
-    tile(gq, 'Atendidas (período)', lista.reduce((x, t) => x + (t.prioAtend || 0), 0));
+    const pend = lista.filter(t => (t.prioPend || 0) > 0).sort((a, b) => b.prioPend - a.prioPend), atd = lista.filter(t => (t.prioAtend || 0) > 0).sort((a, b) => b.prioAtend - a.prioAtend);
+    const nP = lista.reduce((x, t) => x + (t.prioPend || 0), 0), nA = lista.reduce((x, t) => x + (t.prioAtend || 0), 0);
+    const bq = bloco('prio', 'star', 270, 'Prioridades', plural(nP + nA, 'pedido', 'pedidos'));
+    bq.card({ k: 'pend', h: 270, i: 'star', lb: 'Pendentes', v: nP, p: pc(nP, nP + nA), sub: 'na agenda dos técnicos', zero: !nP, itens: pend.map(t => ({ t: t, txt: plural(t.prioPend, 'pendente', 'pendentes'), pct: pc(t.prioPend, nP) })) });
+    bq.card({ k: 'atend', h: 145, i: 'tick', lb: 'Atendidas', v: nA, p: pc(nA, nP + nA), sub: 'no período', zero: !nA, itens: atd.map(t => ({ t: t, txt: plural(t.prioAtend, 'atendida', 'atendidas'), pct: pc(t.prioAtend, nA) })) });
+    bq.fim();
     const porDia = {}; lista.forEach(t => (t.dias || []).forEach(x => { if (x.prio) porDia[x.iso] = (porDia[x.iso] || 0) + x.prio; }));
-    const ks = Object.keys(porDia).sort().slice(-7);
-    if (ks.length > 1) bq.appendChild(el('p', 'dx-p', 'Atendidas por dia: ' + ks.map(k => k.slice(8, 10) + '/' + k.slice(5, 7) + ': ' + porDia[k]).join(' · ')));
+    const ks = Object.keys(porDia).sort().slice(-7).reverse();
+    if (ks.length > 1) {
+      const mx = Math.max(1, ...ks.map(k => porDia[k])), box = el('div', 'dx-sel fixa'); box.appendChild(el('div', 'rm-cap', 'Atendidas por dia'));
+      ks.forEach(k => box.appendChild(bRow({ h: 145, ic: 'check', nome: k.slice(8, 10) + '/' + k.slice(5, 7), n: porDia[k], a: 0, max: mx, on: false, dim: false, click: null })));
+      bq.b.appendChild(box);
+    }
   }
   if (d.escala && d.escala.ok) {
-    const be = sec('Escala · ' + rotEsc(d.escala.data)), ge = grade(be);
-    tile(ge, 'Em escala', lista.filter(t => t.escTipo === 'escala').length); tile(ge, 'Em extra', lista.filter(t => t.escTipo === 'extra').length);
+    const esc = lista.filter(t => t.escTipo === 'escala'), ext = lista.filter(t => t.escTipo === 'extra');
+    const be = bloco('esc', 'cal', 175, 'Escala · ' + rotEsc(d.escala.data), '');
+    be.card({ k: 'esc', h: 175, i: 'cal', lb: 'Em escala', v: esc.length, p: pc(esc.length, lista.length), sub: 'dos técnicos', zero: !esc.length, itens: itensDe(porConcl(esc), txtConcl) });
+    be.card({ k: 'ext', h: 270, i: 'plus', lb: 'Em extra', v: ext.length, p: pc(ext.length, lista.length), sub: 'dos técnicos', zero: !ext.length, itens: itensDe(porConcl(ext), txtConcl) });
+    be.fim();
   }
 }
 
