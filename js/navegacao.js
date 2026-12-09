@@ -52,10 +52,12 @@ function zoomNormal() {
 // puxar para atualizar: atualiza a tela aberta agora e marca as outras para recarregar ao abrir (o Backlog também, por causa do sino)
 function atualizarTudo() {
   zoomNormal();
-  if (emRot()) rtCarregar(); else if (emBacklog()) carregarBacklog(); else carregar();
+  const ps = [];
+  if (emRot()) ps.push(rtCarregar()); else if (emBacklog()) ps.push(carregarBacklog()); else ps.push(carregar());
   if (!emRot() && rt.dados) rt.ultima = 0;
-  if (emRot() || !emBacklog()) { if (bl.dados) carregarBacklog(); else bl.ultima = 0; }
+  if (emRot() || !emBacklog()) { if (bl.dados) ps.push(carregarBacklog()); else bl.ultima = 0; }
   if (emBacklog() || emRot()) state.ultimaCarga = 0;
+  return Promise.all(ps.map(p => Promise.resolve(p).catch(() => {})));
 }
 // zoom com os dedos e soltou perto do normal: encaixa de volta em 100% (evita a tela "torta", menor que a largura do celular)
 if (window.visualViewport) {
@@ -66,14 +68,18 @@ if (window.visualViewport) {
   });
 }
 
-/* ----- puxar para atualizar (celular, só com a página no topo) ----- */
+/* ----- puxar para atualizar (celular, só com a página no topo) -----
+   6.5: em vez da frase aparece o símbolo de atualizar, que gira conforme o dedo desce; ao soltar ele fica girando
+   até os dados chegarem e então some, e a página volta ao normal. */
 (function () {
   const ptr = $('ptr'), toque = window.matchMedia('(pointer: coarse)');
-  let y0 = null, dy = 0;
+  let y0 = null, dy = 0, ocupado = false;
   const reduz = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const esconder = () => { ptr.className = 'ptr'; ptr.style.transform = ''; };
+  ptr.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>';
+  const ico = ptr.firstChild;
+  const esconder = () => { ptr.className = 'ptr'; ptr.style.transform = ''; ico.style.transform = ''; };
   window.addEventListener('touchstart', e => {
-    if (!toque.matches || e.touches.length !== 1 || window.scrollY > 0 || document.body.classList.contains('sem-login') || document.querySelector('dialog[open]')) { y0 = null; return; }
+    if (ocupado || !toque.matches || e.touches.length !== 1 || window.scrollY > 0 || document.body.classList.contains('sem-login') || document.querySelector('dialog[open]')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
   window.addEventListener('touchmove', e => {
@@ -84,11 +90,23 @@ if (window.visualViewport) {
     const d = Math.min(dy, 110);
     ptr.className = 'ptr on' + (dy > 70 ? ' pronto' : '') + (reduz() ? ' sem-mov' : '');
     ptr.style.transform = 'translate(-50%, ' + Math.round(d * .55) + 'px)';
-    ptr.textContent = dy > 70 ? 'Solte para atualizar' : 'Puxe para atualizar';
+    ico.style.transform = 'rotate(' + Math.round(Math.min(dy, 140) * 2.6) + 'deg)';      // gira junto com o dedo
   }, { passive: true });
-  window.addEventListener('touchend', () => {
+  window.addEventListener('touchend', async () => {
     const vai = y0 != null && dy > 70;
-    y0 = null; dy = 0; esconder();
-    if (vai) atualizarTudo();
+    y0 = null; dy = 0;
+    if (!vai) { esconder(); return; }
+    ocupado = true;
+    ptr.className = 'ptr on pronto girando' + (reduz() ? ' sem-mov' : '');
+    ptr.style.transform = 'translate(-50%, 44px)'; ico.style.transform = '';
+    try {
+      await atualizarTudo();
+      // espera também uma carga que já estava em andamento (o pedido novo é ignorado enquanto ela não termina)
+      const t0 = Date.now();
+      while (document.body.classList.contains('loading') && Date.now() - t0 < 60000) await new Promise(r => setTimeout(r, 150));
+    } finally {
+      ptr.className = 'ptr saindo'; ptr.style.transform = '';
+      setTimeout(() => { esconder(); ocupado = false; }, 220);
+    }
   }, { passive: true });
 })();

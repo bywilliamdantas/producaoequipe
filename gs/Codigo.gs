@@ -1,8 +1,7 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 6.4
- * Como usar: no Apps Script, apague os arquivos .gs antigos (Config, Cache, Auth, Producao, Backlog, Acessos,
- * Escala, Prioridades, Visoes, Gestao, Roteirizador, Rastreio, Code, Testes), deixe só este arquivo
- * (ex.: Code.gs), cole tudo, salve e publique nova versão da implantação. A ordem das seções importa: não mude.
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 6.5
+ * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
+ * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
 
 
@@ -143,12 +142,13 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '6.4 (retrabalho por DT Conclusão; preferência de OS no Roteirizador; cards Remarcações; Backlog ordena por técnico)';
+const VERSAO = '6.5 (status Em Play / Ocioso / Sem OS; atualização mais rápida; Backlog: filtros, Prioridades e Por técnico)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
 const TIPOS_SEMPRE_CONTAM = ['REPETIDOR'];   // ex.: TROCA DE ULTRA REPETIDOR
 const LIMITE_CONCL_ITENS = 400;   // máx. de OS concluídas detalhadas por técnico (evita resposta gigante em "Todo o período")
+const CACHE_TTL_CARIMBO = 300;  // 6.5: segundos: dados com o carimbo da aba Sincronismo na chave (Encerramentos, Encerramentos_Hoje, Base_Abertos)
 const CACHE_TTL_DADOS = 60;       // segundos: dados brutos das abas de encerramentos e abertos (a chave também leva o carimbo da aba Sincronismo)
 const CACHE_TTL_CFG = 300;        // segundos: usuários, configuração e metas
 const CACHE_PARTE = 30000;        // caracteres por pedaço (o CacheService aceita ~100 KB por chave; 30 mil caracteres ficam abaixo disso mesmo com acentos)
@@ -267,6 +267,9 @@ function cacheGravar(chave, obj, ttl) {
   c.put(chave, 'P' + n, ttl);                           // o índice é gravado por último
 }
 function viaCache(nome, ttl, carimbo, fn, revive) {
+  // 6.5: com o carimbo do Sincronismo na chave, o dado antigo já deixa de valer quando a planilha sincroniza;
+  // então ele pode ficar mais tempo guardado (menos leituras da planilha = atualização mais rápida)
+  if (carimbo != null && ttl < CACHE_TTL_CARIMBO) ttl = CACHE_TTL_CARIMBO;
   const chave = 'dp1:' + cacheVer() + ':' + nome + ':' + (carimbo == null ? 'x' : carimbo);
   try {
     const v = cacheLer(chave);
@@ -831,7 +834,13 @@ function br(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'dd
  * Cada aba tem as colunas localizadas pelo próprio cabeçalho.
  */
 // versão com cache (Encerramentos_Hoje usa o carimbo B2 do Sincronismo; Encerramentos usa C2)
+// 6.5: memória por requisição (a mesma aba lida duas vezes no mesmo pedido não é lida/convertida de novo)
+let _ABA_MEMO = {};
 function lerAbaC(ss, nome) {
+  if (_ABA_MEMO[nome]) return _ABA_MEMO[nome];
+  return (_ABA_MEMO[nome] = lerAbaC0(ss, nome));
+}
+function lerAbaC0(ss, nome) {
   const s = sincMemo(ss);
   return viaCache('aba:' + nome, CACHE_TTL_DADOS, nome === ABA_HOJE ? s.hoje : s.base, () => lerAba(ss, nome),
     v => { (v.rows || []).forEach(x => { x.dt = x.dt ? new Date(x.dt) : null; x.dtr = x.dtr ? new Date(x.dtr) : null; }); return v; });
@@ -2649,12 +2658,17 @@ function lerRegistroRaw(ss) {
   return m;
 }
 function registrarEncerramentosAuto(ss) {
+  // 6.5: com o gatilho gatilhoRegistro rodando (últimos 15 min), a tela não faz esse trabalho (resposta mais rápida)
+  try { const tg = Number(PropertiesService.getScriptProperties().getProperty('reg:trig') || 0); if (tg && Date.now() - tg < 15 * 60000) return; } catch (e) {}
   const c = CacheService.getScriptCache();
   if (c.get('reg:run')) return;
   c.put('reg:run', '1', REG_INTERVALO_S);
   registrarEncerramentos(ss);
 }
-function gatilhoRegistro() { registrarEncerramentos(SpreadsheetApp.getActiveSpreadsheet()); }
+function gatilhoRegistro() {
+  try { PropertiesService.getScriptProperties().setProperty('reg:trig', String(Date.now())); } catch (e) {}
+  registrarEncerramentos(SpreadsheetApp.getActiveSpreadsheet());
+}
 /** Guarda o primeiro encerramento de cada OS nova de Encerramentos_Hoje. Devolve quantas linhas gravou. */
 function registrarEncerramentos(ss) {
   const lock = LockService.getScriptLock();
@@ -2706,7 +2720,7 @@ function doPost(e) {
   let p = {};
   try {
     try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {}; } catch (x) { return json({ ok: false, error: 'Pedido inválido.' }); }
-    _SINC = null;
+    _SINC = null; _ABA_MEMO = {};
     return json(rotear(p));
   } catch (err) {
     try { registrarErro(String((p && p.acao) || ''), String(err && err.message || err), ''); } catch (x) {}

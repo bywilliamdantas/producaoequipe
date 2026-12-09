@@ -56,7 +56,7 @@ function ambiente() {
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return s; } }) }
   };
   vm.createContext(ctx);
-  const src = ['Config.gs', 'Cache.gs', 'Auth.gs', 'Producao.gs', 'Backlog.gs', 'Acessos.gs', 'Escala.gs', 'Prioridades.gs', 'Visoes.gs', 'Gestao.gs', 'Roteirizador.gs', 'Rastreio.gs', 'Code.gs', 'Testes.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const src = ['Codigo.gs'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   vm.runInContext(src, ctx, { filename: 'gs' });
   const post = obj => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
   return { ctx, ss, sheets, post, cache, props };

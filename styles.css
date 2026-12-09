@@ -5014,3 +5014,76 @@ body.tv .lhead .lord { display: none !important }
   :root:root:root:root:root body #bKpis.k7 .kpi > .i:first-child { width: 28px; height: 28px; padding: 6px }
   :root:root:root:root:root body #bKpis.k7 .kpi > span { font-size: clamp(.68rem, .55vw, .8rem); letter-spacing: .01em }
 }
+
+/* ---------- 6.5: puxar para atualizar com o símbolo girando ---------- */
+:root:root .ptr { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 6px 18px rgba(0,0,0,.28); color: var(--accent); transition: opacity .15s, transform .2s ease }
+:root:root .ptr .i { width: 22px; height: 22px; transition: none }
+:root:root .ptr.pronto { color: var(--accent); border-color: var(--accent) }
+:root:root .ptr.girando .i { animation: rot .8s linear infinite }
+:root:root .ptr.saindo { opacity: 0 }
+:root:root .ptr.sem-mov, :root:root .ptr.sem-mov .i { transition: none }
+@media (prefers-reduced-motion: reduce) { :root:root .ptr.girando .i { animation-duration: 2s } }
+
+/* ---------- 6.5: Backlog · painel de busca e filtros (busca, Equipes, Ordenar e chips de situação) ---------- */
+#bFiltros { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; padding: 12px; margin: 0 0 14px; box-shadow: 0 6px 18px rgba(0,0,0,.12) }
+:root:root:root:root:root #bFiltros .tools { display: flex; align-items: stretch; gap: 10px; margin: 0 0 12px; flex-wrap: nowrap }
+:root:root:root:root:root #bFiltros .tools .search { flex: 1 1 auto; min-width: 0; height: 46px; border-radius: 12px; background: var(--surface2, var(--surface)); border: 1.5px solid var(--line-strong) }
+:root:root:root:root:root #bFiltros .tools .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) }
+:root:root:root:root:root #bFiltros .tools .search input { font-size: .95rem }
+:root:root:root:root:root #bFiltros .tools .fbtn.beq { height: 46px; padding: 0 14px; border-radius: 12px; font-size: .92rem; background: var(--surface2, var(--surface)) }
+#bFiltros .bf-ord { position: relative; display: flex; flex: 0 0 auto; min-width: 0 }
+#bFiltros .bf-ord > span { position: absolute; left: 14px; top: 6px; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); pointer-events: none; z-index: 1 }
+:root:root:root:root:root #bFiltros .tools .bf-ord .bsel { height: 46px; min-width: 200px; max-width: none; padding-top: 14px; font-size: .9rem; font-weight: 600; border-radius: 12px; background-color: var(--surface2, var(--surface)) }
+/* chips: cor de cada situação, contagem em selo, a marcada preenchida na cor */
+:root:root:root:root:root #bFiltros .chips { margin: 0; padding: 12px 0 0; gap: 8px; border-top: 1px solid var(--line) }
+:root:root:root:root:root #bFiltros .chp { --cc: 59,130,246; height: 36px; min-height: 36px; padding: 0 6px 0 12px; gap: 7px; border-radius: 999px; font-size: .84rem; font-weight: 600; white-space: nowrap; flex: none;
+  background: rgba(var(--cc),.08); border: 1px solid rgba(var(--cc),.38); color: var(--ink); box-shadow: none }
+:root:root:root:root:root #bFiltros .chp .i { width: 15px; height: 15px; color: rgb(var(--cc)) }
+:root:root:root:root:root #bFiltros .chp b { min-width: 24px; height: 24px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 999px; font-size: .76rem; background: rgba(var(--cc),.18); color: var(--ink) }
+:root:root:root:root:root #bFiltros .chp:hover { background: rgba(var(--cc),.16); border-color: rgba(var(--cc),.7) }
+:root:root:root:root:root #bFiltros .chp.on { background: rgb(var(--cc)); border-color: rgb(var(--cc)); color: #fff; box-shadow: 0 6px 16px rgba(var(--cc),.35) }
+:root:root:root:root:root #bFiltros .chp.on .i { color: #fff }
+:root:root:root:root:root #bFiltros .chp.on b { background: rgba(255,255,255,.25); color: #fff }
+:root:root:root:root:root #bFiltros .chp[data-s="atraso"] { --cc: 239,68,68 } :root:root:root:root:root #bFiltros .chp[data-s="atrplay"] { --cc: 249,115,22 } :root:root:root:root:root #bFiltros .chp[data-s="atrfora"] { --cc: 236,72,153 }
+:root:root:root:root:root #bFiltros .chp[data-s="prio"] { --cc: 168,85,247 } :root:root:root:root:root #bFiltros .chp[data-s="play"] { --cc: 34,197,94 } :root:root:root:root:root #bFiltros .chp[data-s="fila"] { --cc: 100,116,139 } :root:root:root:root:root #bFiltros .chp[data-s="venc4"] { --cc: 245,158,11 }
+@media (min-width: 701px) { :root:root:root:root:root #bFiltros .chips { flex-wrap: wrap; overflow: visible } }
+@media (max-width: 700px) {
+  #bFiltros { padding: 10px; border-radius: 14px }
+  :root:root:root:root:root #bFiltros .tools { flex-wrap: wrap; gap: 8px; margin-bottom: 10px }
+  :root:root:root:root:root #bFiltros .tools .search { flex: 1 1 100% }
+  :root:root:root:root:root #bFiltros .tools .fbtn.beq { flex: 1 1 0; justify-content: center }
+  #bFiltros .bf-ord { flex: 1 1 0 }
+  :root:root:root:root:root #bFiltros .tools .bf-ord .bsel { min-width: 0; width: 100% }
+  /* chips numa linha só, rolando para o lado, com o fim esmaecido */
+  :root:root:root:root:root #bFiltros .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -10px; padding: 10px 10px 2px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent) }
+}
+body.tv #bFiltros { display: none !important }
+@media print { #bFiltros { display: none !important } }
+
+/* ---------- 6.5: Backlog · Prioridades no padrão de Remarcações ---------- */
+.rm-tiles.pr-tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) }
+.rm-tile:hover { filter: brightness(1.08) }
+#bPrioSec .rm-cap { margin-top: 4px }
+
+/* ---------- 6.5: Backlog · Por técnico na mesma linha de Por tipo e Por status ---------- */
+@media (min-width: 900px) {
+  :root:root:root .bsecs { grid-template-columns: repeat(6, minmax(0,1fr)) }
+  :root:root:root .bsecs > .bsec { grid-column: span 3 }
+  :root:root:root .bsecs > .bsec.wide { grid-column: 1 / -1 }
+  :root:root:root .bsecs > #bRemSec, :root:root:root .bsecs > #bPrioSec { order: 0 }
+  :root:root:root .bsecs > section[aria-label="Por tipo"] { order: 1; grid-column: span 2 }
+  :root:root:root .bsecs > #bStSec { order: 2; grid-column: span 2 }
+  :root:root:root .bsecs > #bTecSec { order: 3; grid-column: span 2 }
+  :root:root:root .bsecs > #bAgSec { order: 4 }
+  :root:root:root .bsecs > section[aria-label="Por cidade"] { order: 5 }
+  :root:root:root .bsecs > section[aria-label="Comparativo por empresa"] { order: 6 }
+  :root:root:root .bsecs > #bLista { order: 7 }
+  /* sem Status / Tempo de atraso (concluídas e prioridades atendidas): Tipo, Técnico e Cidade numa linha */
+  :root:root:root .bsecs:has(> #bStSec[hidden]) > section[aria-label="Por tipo"],
+  :root:root:root .bsecs:has(> #bStSec[hidden]) > #bTecSec,
+  :root:root:root .bsecs:has(> #bStSec[hidden]) > section[aria-label="Por cidade"] { grid-column: span 2 }
+  :root:root:root .bsecs:has(> #bStSec[hidden]) > section[aria-label="Por cidade"] { order: 4 }
+  /* sem Por técnico (técnico): Tipo e Status, depois Tempo de atraso e Cidade */
+  :root:root:root .bsecs:has(> #bTecSec[hidden]) > section[aria-label="Por tipo"],
+  :root:root:root .bsecs:has(> #bTecSec[hidden]) > #bStSec { grid-column: span 3 }
+}

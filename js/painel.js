@@ -6,12 +6,13 @@ const TP_K = 'dp_tp';
 const tp = Object.assign({ tab: 'geral', ord: '', dir: -1 }, (() => { try { return JSON.parse(localStorage.getItem(TP_K) || '{}'); } catch (_) { return {}; } })());
 const tpSalvar = () => { try { localStorage.setItem(TP_K, JSON.stringify({ tab: tp.tab, ord: tp.ord, dir: tp.dir })); } catch (_) {} };
 
-// 5.9: status = Em Play (iniciou alguma OS) ou Ocioso; folga, day off, férias e afastado vêm da escala do dia
+// 6.5: status = Em Play (iniciou alguma OS) · Ocioso (tem OS na caixa, mas não está executando nenhuma) · Sem OS (nada agendado).
+// Folga, day off, férias e afastado continuam vindo da escala do dia. "Sem base" não aparece mais.
 function tpStatus(t) {
   if (t.escFora || ESC_SIT[t.escSit]) return [ESC_SIT_EXT[t.escSit] || 'Fora da escala', 'roxo', 'Fora da escala do dia'];
-  if (t.semBase) return ['Sem base', 'cinza', 'O nome não aparece na base'];
-  if (t.play === 'na') return ['Sem base', 'cinza', 'Sem a base de abertos'];
-  return t.play === 'play' ? ['Em Play', 'ok', 'Iniciou uma OS (em play agora)'] : ['Ocioso', 'warn', 'Nenhuma OS iniciada agora'];
+  if (t.play === 'play' || nPlay(t) > 0) return ['Em Play', 'ok', 'Iniciou uma OS (em execução agora)'];
+  if ((Number(t.agenda) || 0) > 0) return ['Ocioso', 'warn', 'Tem OS na caixa, mas não está executando nenhuma'];
+  return ['Sem OS', 'cinza', 'Nada agendado'];
 }
 const tpAberto = t => t.play === 'na' ? null : (Number(t.agenda) || 0);
 const tpProd = t => (Number(t.metaPer) > 0 ? Math.round((Number(t.concl) || 0) / Number(t.metaPer) * 100) : null);

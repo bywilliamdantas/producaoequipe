@@ -367,7 +367,7 @@ function blChips() {
     ['atrfora', 'Atrasadas fora do play', 'stop', l.filter(x => x.atr && !x.play).length]]
     .concat(bl.dados && bl.dados.prioOk ? [['prio', 'Prioridades', 'star', l.filter(x => x.prio).length]] : [])
     .concat([['play', 'Em play', 'play', l.filter(x => x.play).length], ['fila', 'Sem técnico', 'queue', l.filter(x => x.fila).length],
-    ['venc4', 'Vencem em 4h:', 'clock', l.filter(vence4).length]]);
+    ['venc4', 'Vencem em 4h', 'clock', l.filter(vence4).length]]);
   (bl.modo === 'concl' ? defs.filter(d => d[0] === 'todas' || d[0] === 'prio') : bl.modo === 'prio' && bl.prAba !== 'pend' ? defs.filter(d => d[0] === 'todas') : defs).forEach(([s, n, i, c]) => {
     const on = s === 'todas' ? !bl.f.sit : bl.f.sit === s;
     const b = el('button', 'chp' + (on ? ' on' : '')); b.type = 'button'; b.dataset.s = s; b.setAttribute('aria-pressed', String(on));
@@ -827,32 +827,37 @@ function blPrio() {
   sec.hidden = false;
   const pend = prPend(), atend = prAtend(), sp = d.prioridades || {}, hoje = dataHoje();
   $('bPrioN').textContent = pend.length + (pend.length === 1 ? ' pendente' : ' pendentes');
-  const k = $('bPrioKpi'); k.innerHTML = '';
-  const tile = (cls, v, lb, aba) => {
-    const b = el('button', 'prt ' + cls); b.type = 'button'; b.appendChild(el('b', '', String(v))); b.appendChild(el('span', '', lb));
-    b.setAttribute('aria-label', lb + ': ' + v + '. Ver lista'); b.onclick = () => blModoPrio(aba, ''); k.appendChild(b);
+  // 6.5: mesmo padrão do bloco Remarcações (cartões com número, %, detalhe e barra; lista por dia embaixo)
+  const k = $('bPrioKpi'); k.innerHTML = ''; k.className = 'rm-tiles pr-tiles';
+  const semReg = !ehTec() && sp.semReg ? sp.semReg : 0, atrN = pend.filter(x => x.atr).length, hojeN = atend.filter(x => x.iso === hoje).length;
+  const tot = pend.length + atend.length + semReg;
+  const pct = (v, de) => de ? Math.round(v / de * 100) : 0;
+  const nTec = l => new Set(l.filter(x => !x.fila && x.tecK).map(x => x.tecK)).size;
+  const tile = (h, i, lb, v, p, sub, aba) => {
+    const b = el('button', 'rm-tile'); b.type = 'button'; b.style.setProperty('--h', h);
+    const hd = el('span', 'rm-th'); hd.innerHTML = ic(i); hd.appendChild(document.createTextNode(lb)); b.appendChild(hd);
+    const nv = el('span', 'rm-tn'); nv.appendChild(el('b', '', String(v))); nv.appendChild(el('small', '', p + '%')); b.appendChild(nv);
+    b.appendChild(el('span', 'rm-ts', sub));
+    const pb = el('i', 'rm-pb'); const fi = el('i'); fi.style.width = Math.min(100, p) + '%'; pb.appendChild(fi); b.appendChild(pb);
+    b.title = 'Ver a lista: ' + lb.toLowerCase(); b.setAttribute('aria-label', lb + ': ' + v + '. Ver lista');
+    b.onclick = () => blModoPrio(aba, ''); k.appendChild(b);
   };
-  tile('pend', pend.length, 'Pendentes', 'pend');
-  tile('bad', pend.filter(x => x.atr).length, 'Pendentes em atraso', 'pend');
-  tile('ok', atend.filter(x => x.iso === hoje).length, 'Atendidas hoje', 'atend');
-  tile('ok', atend.length, 'Atendidas (30 dias)', 'atend');
-  if (!ehTec() && sp.semReg) tile('dim', sp.semReg, 'Sem registro', 'semreg');
-  // atendidas por dia: últimos 7 dias
+  tile(270, 'star', 'Pendentes', pend.length, pct(pend.length, tot), nTec(pend) + (nTec(pend) === 1 ? ' técnico' : ' técnicos') + ' · do total de pedidos', 'pend');
+  tile(0, 'alert', 'Pendentes em atraso', atrN, pct(atrN, pend.length), 'das pendentes', 'pend');
+  tile(145, 'check', 'Atendidas hoje', hojeN, pct(hojeN, atend.length), 'das atendidas nos 30 dias', 'atend');
+  tile(175, 'tick', 'Atendidas (30 dias)', atend.length, pct(atend.length, tot), 'do total de pedidos', 'atend');
+  if (semReg) tile(215, 'dots', 'Sem registro', semReg, pct(semReg, tot), 'fora das bases de abertos e encerrados', 'semreg');
+  // atendidas por dia: últimos 7 dias (lista no mesmo padrão dos motivos das Remarcações)
   const dias = []; for (let i = 6; i >= 0; i--) dias.push(isoMenos(i));
   const cont = dias.map(iso => atend.filter(x => x.iso === iso).length), max = Math.max(1, ...cont);
-  $('bPrioCap').textContent = 'Atendidas por dia (últimos 7 dias)';
+  $('bPrioCap').textContent = 'Atendidas por dia (últimos 7 dias)'; $('bPrioCap').className = 'rm-cap';
   const box = $('bPrioDia'); box.innerHTML = '';
-  const wrap = el('div', 'age prdias');
-  dias.forEach((iso, i) => {
-    const b = el('button', 'agc'); b.type = 'button'; b.style.setProperty('--h', 280);
-    b.setAttribute('aria-label', rotDia(iso) + ': ' + cont[i] + ' atendidas');
-    b.appendChild(el('b', '', String(cont[i])));
-    const c = el('i', 'col'); c.style.height = (cont[i] ? Math.max(8, cont[i] / max * 96) : 4) + 'px'; b.appendChild(c);
-    b.appendChild(el('span', '', rotDia(iso)));
-    b.onclick = () => blModoPrio('atend', iso);
-    wrap.appendChild(b);
+  const comAtend = dias.slice().reverse().filter(iso => cont[dias.indexOf(iso)] > 0);
+  if (!comAtend.length) box.appendChild(el('div', 'bempty', 'Nenhuma prioridade atendida nos últimos 7 dias.'));
+  comAtend.forEach(iso => {
+    const n = cont[dias.indexOf(iso)];
+    box.appendChild(bRow({ h: 145, ic: 'check', nome: rotDia(iso), n: n, a: 0, max, on: false, dim: false, click: () => blModoPrio('atend', iso) }));
   });
-  box.appendChild(wrap);
 }
 $('bPrioVer').onclick = () => blModoPrio('pend', '');
 // cartão de prioridade atendida / sem registro (mesmo cartão das OS concluídas)

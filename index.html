@@ -93,7 +93,6 @@
 <aside class="side" id="side" aria-label="Menu lateral">
   <div class="sd-brand"><img class="sd-logo" src="icons/curujito-128.png" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
   <nav class="sd-nav">
-    <button type="button" data-sd="inicio"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></button>
     <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
@@ -390,22 +389,24 @@
   <section class="emps" id="bEmps" aria-label="Empresas"></section>
   <section class="kpis bk" id="bKpis" aria-label="Resumo do backlog"></section>
 
+  <div class="bfiltros" id="bFiltros">
   <div class="tools">
     <label class="search">
       <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="bBusca" type="search" placeholder="Protocolo, cliente, status, tipo… (ex.: status:atrasada)" autocomplete="off" aria-label="Pesquisar OS. Dica: status:atrasada ou tipo:instalação filtram um campo" title="Dicas: status:atrasada · tipo:instalação · tipo:&quot;troca de endereço&quot;">
     </label>
     <button type="button" class="fbtn beq" id="bEqBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Equipes<b id="bEqN" hidden></b></button>
-    <select class="bsel" id="bOrdem" aria-label="Ordenar lista">
+    <label class="bf-ord"><span>Ordenar</span><select class="bsel" id="bOrdem" aria-label="Ordenar lista">
       <option value="atraso">Mais atrasadas</option>
       <option value="prazo">Prazo mais próximo</option>
       <option value="antigas">Mais antigas</option>
       <option value="recentes">Mais recentes</option>
       <option value="cidade">Cidade (A a Z)</option>
       <option value="tecnico">Técnico (A a Z)</option>
-    </select>
+    </select></label>
   </div>
   <div class="chips" id="bChips" role="group" aria-label="Situação"></div>
+  </div>
   <div class="fstrip" id="bStrip"></div>
 
   <div class="bsecs">
