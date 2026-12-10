@@ -92,8 +92,13 @@ function el(tag, cls, text) {
 }
 
 // Todas as chamadas ao Apps Script são POST (JSON enviado como text/plain para não gerar preflight). Login e senha nunca vão na URL.
+/* 7.0: "Atualizar" (botão ou puxar para atualizar) liga o modo fresco por alguns segundos: os pedidos desse período vão com
+   fresco=1 e o servidor relê TODAS as abas da planilha (técnico ativado/desativado, escala, metas...) em vez do cache dele. */
+let frescoAte = 0;
+const pedirFresco = () => { frescoAte = Date.now() + 12000; };
 async function postar(q, ms) {
   const corpo = {}; if (q instanceof URLSearchParams) q.forEach((v, k) => { corpo[k] = v; }); else Object.assign(corpo, q);
+  if (Date.now() < frescoAte && corpo.acao && corpo.acao !== 'login' && corpo.acao !== 'sair') corpo.fresco = '1';
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 45000);
   try {

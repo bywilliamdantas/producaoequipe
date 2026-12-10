@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '6.9 (Produção por tipo: Instalação, Reativação, Manutenção, Transferência, Inst. repetidor, Outros, Cancelados)';
+const VERSAO = '7.0 (Atualizar sincroniza tudo com a planilha · Escala completa)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -284,6 +284,19 @@ function viaCache(nome, ttl, carimbo, fn, revive) {
 function limparCache() {
   try { CacheService.getScriptCache().remove('dp:ver'); Logger.log('Cache limpo: a próxima requisição lê direto da planilha.'); }
   catch (e) { Logger.log('Não foi possível limpar o cache: ' + e); }
+}
+/** 7.0: "Atualizar" no app (botão ou puxar para atualizar) manda fresco=1: a próxima leitura de TODAS as abas vem direto da
+ *  planilha (técnicos ativos/inativos, supervisores, metas, config, escala, prioridades, encerramentos, abertos).
+ *  Troca a versão do cache (como limparCache), no máximo 1 vez a cada CACHE_FRESCO_S segundos: os pedidos do mesmo toque
+ *  (Produção + Backlog + Escala) e o toque repetido aproveitam a mesma releitura e a planilha não é lida várias vezes. */
+const CACHE_FRESCO_S = 15;
+function cacheFresco() {
+  try {
+    const c = CacheService.getScriptCache(), ult = Number(c.get('dp:fresco') || 0), agora = Date.now();
+    if (ult > 0 && agora - ult < CACHE_FRESCO_S * 1000) return;           // outro pedido do mesmo toque já fez a releitura
+    c.put('dp:fresco', String(agora), 120);
+    c.put('dp:ver', String(agora), 21600);
+  } catch (e) {}
 }
 /** Diagnóstico: roda duas leituras seguidas e mostra de onde veio cada dado (cache ou planilha). */
 function testarCache() {
@@ -1833,9 +1846,18 @@ function acaoEscalaCal(p, a) {
     const fim = d.getDay() === 0 || d.getDay() === 6;
     return { iso: iso, sem: d.getDay(), fim: fim, feriado: !fim && e.nomes.length > 0 && nF / e.nomes.length >= ESC_FERIADO_PCT };
   });
+  // 7.0: dias seguidos de trabalho (T/extra) que vêm do mês anterior, para o alerta de sequência sem folga não "zerar" no dia 1
+  const posDia = {}; e.dias.forEach((iso, i) => { posDia[iso] = i; });
+  const cacheCol = {}, colDe = i => cacheCol[i] || (cacheCol[i] = String(e.cods[i] || '').split('\u0001'));
+  const seqAntes = ti => {
+    if (ti == null || !dias.length) return 0;
+    const d0 = dias[0].iso; let d = new Date(+d0.slice(0, 4), +d0.slice(5, 7) - 1, +d0.slice(8, 10) - 1), n = 0;
+    while (n < 31) { const i = posDia[isoDia(d)]; if (i == null) break; const t = tipoEscala(colDe(i)[ti] || ''); if (t !== 'trab' && t !== 'extra') break; n++; d.setDate(d.getDate() - 1); }
+    return n;
+  };
   const pessoas = tecs.map(t => {
     const c = colsDia.map(l => t.i == null ? '' : (l[t.i] || ''));
-    return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala) };
+    return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala), seqAnt: seqAntes(t.i) || undefined };
   }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
   return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas,
            supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
@@ -2748,6 +2770,7 @@ function rotear(p) {
   if (acao === 'sair') return acaoSair(p);
   const a = autorizar(p, acao);
   if (a.erro) return a.erro;
+  if (String(p.fresco || '') === '1' && acao !== 'ping') { cacheFresco(); a.cfg = lerConfig(a.ss); }   // 7.0: "Atualizar" lê tudo de novo da planilha
   switch (acao) {
     case 'ping': return { ok: true, ms: Date.now() };
     case 'montar': return montar(p, a);

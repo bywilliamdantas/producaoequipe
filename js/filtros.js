@@ -324,4 +324,4 @@ $('maisBtn').onclick = () => {
   $('maisBtn').setAttribute('aria-expanded', String(!d.hidden));
   if (!d.hidden) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 };
-$('refBtn').onclick = () => carregar();
+$('refBtn').onclick = () => atualizarTudo();   // 7.0: sincroniza tudo (lê a planilha de novo)

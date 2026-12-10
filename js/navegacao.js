@@ -9,7 +9,7 @@ function abrirBacklog() {
 function fecharBacklog() {
   document.body.classList.remove('v-blk', 'v-rot'); store.set(K.view, '');
   window.scrollTo(0, 0);
-  if (state.dados) render();
+  if (state.dados) { render(); if (!state.ultimaCarga) carregar(); }   // 7.0: marcada pelo "Atualizar" de outra tela: recarrega já
   else carregar();
   bnavAtualizar();
 }
@@ -49,14 +49,21 @@ function zoomNormal() {
   m.setAttribute('content', orig + ', maximum-scale=1');
   setTimeout(() => { m.setAttribute('content', orig); window.scrollTo(0, window.scrollY); }, 350);
 }
-// puxar para atualizar: atualiza a tela aberta agora e marca as outras para recarregar ao abrir (o Backlog também, por causa do sino)
+// 7.0: "Atualizar" (botões da Produção, Backlog e Roteirizador, e puxar para atualizar) sincroniza TUDO com a planilha:
+// o servidor relê as abas (fresco=1), a tela aberta recarrega na hora (se já estava carregando, recarrega de novo ao terminar,
+// para não ficar com o dado antigo), o Backlog também (por causa do sino) e as outras telas e a Escala recarregam ao abrir.
+const esperarLivre = async ocupado => { const t0 = Date.now(); while (ocupado() && Date.now() - t0 < 60000) await new Promise(r => setTimeout(r, 150)); };
+const recarregarJa = (ocupado, fn) => esperarLivre(ocupado).then(() => fn());
 function atualizarTudo() {
   zoomNormal();
+  pedirFresco();
   const ps = [];
-  if (emRot()) ps.push(rtCarregar()); else if (emBacklog()) ps.push(carregarBacklog()); else ps.push(carregar());
+  const prod = () => recarregarJa(() => carregando, carregar), blk = () => recarregarJa(() => bl.carregando, carregarBacklog), rot = () => recarregarJa(() => rt.carregando, rtCarregar);
+  if (emRot()) ps.push(rot()); else if (emBacklog()) ps.push(blk()); else ps.push(prod());
   if (!emRot() && rt.dados) rt.ultima = 0;
-  if (emRot() || !emBacklog()) { if (bl.dados) ps.push(carregarBacklog()); else bl.ultima = 0; }
+  if (emRot() || !emBacklog()) { if (bl.dados) ps.push(blk()); else bl.ultima = 0; }
   if (emBacklog() || emRot()) state.ultimaCarga = 0;
+  if (typeof escInvalidar === 'function') escInvalidar();
   return Promise.all(ps.map(p => Promise.resolve(p).catch(() => {})));
 }
 // zoom com os dedos e soltou perto do normal: encaixa de volta em 100% (evita a tela "torta", menor que a largura do celular)

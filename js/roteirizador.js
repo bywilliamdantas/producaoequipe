@@ -32,7 +32,7 @@ document.querySelectorAll('.rotbtn').forEach(b => b.addEventListener('click', ab
 $('rProd').onclick = () => fecharBacklog();
 $('rBlk').onclick = () => abrirBacklog();
 $('rSairBtn').onclick = () => sair();
-$('rRef').onclick = () => rtCarregar();
+$('rRef').onclick = () => atualizarTudo();   // 7.0: sincroniza tudo (lê a planilha de novo)
 
 /* ----- carregamento ----- */
 function rtAviso(msg, retry) {

@@ -1,7 +1,7 @@
 /* ----- eventos ----- */
 $('bBusca').addEventListener('input', e => { bl.busca = e.target.value; bl.limite = 30; blRender(); });
 $('bOrdem').addEventListener('change', e => { bl.ordem = e.target.value; blSalvar(); blLista(); });
-$('bRef').onclick = () => carregarBacklog();
+$('bRef').onclick = () => atualizarTudo();   // 7.0: sincroniza tudo (lê a planilha de novo)
 
 /* ----- barra inferior no celular (Etapa 19) ----- */
 function filtrosAtivos() {                              // quantos filtros da Produção estão fora do padrão

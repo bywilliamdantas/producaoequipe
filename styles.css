@@ -5212,3 +5212,81 @@ body.tv .outras-bar { display: none !important }
   :root:root .dx-row .bv { grid-column: 2; justify-content: flex-start }
   :root:root .dx-row .bv b.dx-txt { text-align: left }
 }
+
+/* ---------- 7.0: Escala completa (atualizar, exportar, pontos de atenção, rodapé Trabalhando, ficha do técnico) ---------- */
+.esc-acts { display: flex; gap: 8px; flex: none }
+:root .esc-dnav .esc-nav.esc-cp .i, :root .esc-dnav .esc-nav.esc-fx .i { transform: none }
+:root .esc-dnav .esc-nav.esc-prev .i { transform: rotate(180deg) }
+.esc-ref.girando .i { animation: rot 1s linear infinite }
+@media (prefers-reduced-motion: reduce) { .esc-ref.girando .i { animation-duration: 2.5s } }
+.esc-nav.esc-cp.feito { color: #22c55e; border-color: #22c55e }
+.esc-aviso { margin: 0 0 12px }
+.esc-dia .esc-aviso, .esc-ficha .esc-aviso { margin: 0 16px 12px }
+.esc-aviso.baixa { background: color-mix(in srgb, #f59e0b 14%, transparent); border-color: color-mix(in srgb, #f59e0b 55%, transparent) }
+.esc-at { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--line)); background: color-mix(in srgb, #f59e0b 7%, transparent) }
+.esc-at.ok { flex-direction: row; align-items: center; gap: 8px; border-color: color-mix(in srgb, #22c55e 40%, var(--line)); background: color-mix(in srgb, #22c55e 6%, transparent); font-size: .86rem; color: var(--muted) }
+.esc-at.ok .i { width: 18px; height: 18px; color: #22c55e; flex: none }
+.esc-ath { display: flex; align-items: center; gap: 8px; font-size: .9rem } .esc-ath .i { width: 18px; height: 18px; color: #f59e0b }
+.esc-atc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.esc-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer }
+.esc-chip b { font-weight: 800 }
+.esc-chip.seq b, .esc-chip.semesc b { color: #ef4444 } .esc-chip.baixa b { color: #f59e0b }
+.esc-chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent) }
+.esc-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.esc-mais { font-size: .8rem; color: var(--muted) }
+.esc-bar .esc-ord { height: 48px; border-radius: 12px; min-width: 200px }
+.esc-cor.seq { background: transparent; border: 2px solid #ef4444 }
+.esc-cor.baixa { background: #f59e0b }
+.esc-b.seq { box-shadow: 0 0 0 2px #ef4444; }
+/* nome clicável (abre a ficha) */
+.esc-nbb { border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; flex: 1; min-width: 0 }
+.esc-nbb:hover b { text-decoration: underline; text-underline-offset: 3px }
+.esc-nbb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
+.esc-grade tbody tr.on td, .esc-grade tbody tr.on .esc-nm { background-color: color-mix(in srgb, var(--accent) 12%, var(--surface)) }
+.esc-tot.mal { color: #ef4444 }
+.esc-dh.baixa button small { color: #f59e0b; font-weight: 800 }
+/* rodapé "Trabalhando" fixo embaixo da grade */
+.esc-grade tfoot th, .esc-grade tfoot td { position: sticky; bottom: 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--line-strong); border-bottom: 0 }
+:root:not([data-theme="light"]) .esc-grade tfoot th, :root:not([data-theme="light"]) .esc-grade tfoot td { background: #0d1a3d }
+.esc-grade tfoot .esc-nm { z-index: 3; display: flex; flex-direction: column; line-height: 1.2 }
+.esc-grade tfoot .esc-nm b { font-size: .86rem } .esc-grade tfoot .esc-nm small { font-size: .7rem; color: var(--muted); font-weight: 500 }
+.esc-ft { height: 40px; font-weight: 800; color: #22c55e }
+.esc-ft.sel { box-shadow: inset 0 3px 0 var(--accent) }
+.esc-ft.baixa { color: #f59e0b; background-image: linear-gradient(color-mix(in srgb, #f59e0b 16%, transparent), color-mix(in srgb, #f59e0b 16%, transparent)) }
+/* calendário: alerta de cobertura */
+.esc-cd.baixa { border-color: color-mix(in srgb, #f59e0b 60%, transparent) }
+.esc-cw-al { display: inline-grid; place-items: center; margin-right: auto; margin-left: 4px } .esc-cw-al .i { width: 14px; height: 14px; color: #f59e0b }
+/* ficha do técnico */
+.esc-ficha { margin-bottom: 18px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) }
+.esc-ficha .tp-h > .tp-av { width: 44px; height: 44px; font-size: .9rem; flex: none }
+.esc-ficha .tp-h { padding-bottom: 8px }
+.esc-fnum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 0 16px 12px }
+.esc-fn { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface2) 35%, transparent) }
+.esc-fn b { font-size: 1.4rem; font-weight: 800; line-height: 1.1 } .esc-fn span { font-size: .8rem; font-weight: 600 } .esc-fn small { font-size: .72rem; color: var(--muted) }
+.esc-fn.mal { border-color: color-mix(in srgb, #ef4444 55%, transparent) } .esc-fn.mal b { color: #ef4444 }
+.esc-fti { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 16px 10px; font-size: .8rem; color: var(--muted) }
+.esc-fcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 0 16px 16px; max-width: 560px }
+.esc-fcal .esc-cw { padding: 0 0 2px; font-size: .7rem }
+.esc-fd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 46px; padding: 3px; border-radius: 9px; border: 1px solid rgba(var(--ec), .45); background: rgba(var(--ec), .14); color: rgb(var(--ec)); font: inherit; cursor: pointer }
+.esc-fd.vazio { border: 0; background: none; cursor: default }
+.esc-fd.t-vazio { color: var(--muted); background: transparent; border-style: dashed }
+.esc-fd small { font-size: .66rem; color: var(--muted); font-weight: 600 } .esc-fd b { font-size: .76rem; font-weight: 800 }
+.esc-fd.hoje small { color: var(--accent); font-weight: 800 }
+.esc-fd.sel { box-shadow: 0 0 0 2px var(--accent) }
+.esc-fd.seq { box-shadow: 0 0 0 2px #ef4444 } .esc-fd.seq.sel { box-shadow: 0 0 0 2px #ef4444, 0 0 0 4px var(--accent) }
+:root[data-theme="light"] .esc-fd { filter: brightness(.78) saturate(1.2) }
+/* painel do dia: técnico selecionado e selo de sequência */
+.esc-pi.on { background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.esc-sq { flex: none; margin-left: auto; padding: 1px 7px; border-radius: 99px; font-size: .68rem; font-weight: 800; color: #ef4444; border: 1px solid color-mix(in srgb, #ef4444 55%, transparent) }
+@media (max-width: 700px) {
+  .esc-acts { order: 1; margin-left: auto }
+  .esc-top .esc-x { order: 2; margin-left: 0 }
+  .esc-acts .esc-nav { width: 40px; height: 44px }
+  .esc-bar .esc-ord, .esc-bar .esc-eq { flex: 1 1 140px; min-width: 0; max-width: none; width: auto }
+  .esc-fnum { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12px 10px } .esc-fn:last-child { grid-column: span 2 }
+  .esc-fcal { padding: 0 12px 14px; gap: 3px } .esc-fd { min-height: 40px } .esc-fd b { font-size: .66rem }
+  .esc-fti { padding: 0 12px 8px }
+  .esc-at { padding: 8px 10px } .esc-chip { font-size: .76rem; min-height: 30px; padding: 3px 10px }
+  .esc-dia .tp-h .esc-dnav { width: 100%; justify-content: flex-end }
+  .esc-grade tfoot .esc-nm small { display: none }
+}
