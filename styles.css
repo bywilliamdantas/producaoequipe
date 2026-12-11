@@ -10,7 +10,6 @@
 /* --- cores como variáveis (Etapa 18): o tema escuro usa os valores originais; :root[data-theme="light"] troca todos --- */
 :root {
   /* cores do tema escuro (as originais); o tema claro troca estes valores */
-  --ic-reab-i: #ff4a55; --ic-reab-p: #ffb020; --ic-inst: #7fb0ff; --ic-pend: #b9d0ff; --ic-concl: #2be37c; --ic-play: #2be37c;
   --cor-bd-1: #8db8ff;
   --cor-bd-2: #07102a;
   --cor-bd-3: #19d46b;
@@ -249,16 +248,10 @@
   --cor-txf-13: #2b1500;
 }
 :root[data-theme="light"] {
-  color-scheme: light;
   /* tokens base do tema claro */
-  --ink: #0f1b33; --muted: #475a7d; --dim: #64779d;
-  --bg: #eef3fb; --surface: #ffffff; --surface2: #e8effb;
-  --line: rgba(30,70,150,.16); --line-strong: rgba(30,70,150,.34);
-  --accent: #1f63e6; --ok: #0b7a43; --warn: #9a5200; --bad: #c62828;
-  --ok-bg: rgba(15,150,85,.12); --ok-line: rgba(15,150,85,.42);
-  --warn-bg: rgba(200,120,0,.13); --warn-line: rgba(180,100,0,.45);
-  --bad-bg: rgba(198,40,40,.1); --bad-line: rgba(198,40,40,.42);
-  --ic-reab-i: #d6303c; --ic-reab-p: #b86e00; --ic-inst: #1f63e6; --ic-pend: #3b5fa6; --ic-concl: #0b7a43; --ic-play: #0b7a43;
+  --ok-bg: rgba(15,150,85,.12);
+  --warn-bg: rgba(200,120,0,.13);
+  --bad-bg: rgba(198,40,40,.1);
   --cor-bd-1: #8db8ff;
   --cor-bd-2: #ccd3e7;
   --cor-bd-3: #19d46b;
@@ -496,18 +489,6 @@
   --cor-txf-12: #04210f;
   --cor-txf-13: #2b1500;
 }
-:root {
-  color-scheme: dark;
-  --ink: #e8edf8;
-  --muted: #97a6c4;
-  --dim: #5d6c8c;
-  --ok-bg: rgba(61,220,151,.15);
-  --ok-line: rgba(61,220,151,.38);
-  --warn-bg: rgba(251,191,36,.16);
-  --warn-line: rgba(251,191,36,.42);
-  --bad-bg: rgba(255,107,115,.17);
-  --bad-line: rgba(255,107,115,.42);
-}
 
 @keyframes pulso {  0% { box-shadow: 0 0 0 0 var(--cor-sh-1) }
    70%, 100% { box-shadow: 0 0 0 7px var(--cor-sh-2) }
@@ -520,19 +501,6 @@
 }
 
 @keyframes sobe {  from { transform: translateY(24px); opacity: 0 }
-}
-
-:root {
-  --bg: #050b1a;
-  --surface: #0b1630;
-  --surface2: #10204a;
-  --line: rgba(90,140,255,.22);
-  --line-strong: rgba(90,150,255,.4);
-  --accent: #2f7bff;
-  --ok: #2be37c;
-  --warn: #ffb020;
-  --bad: #ff4a55;
-  --font: "Barlow Semi Condensed",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 
 @property --fill{syntax:'<percentage>';inherits:true;initial-value:0%}
@@ -569,15 +537,9 @@ body {
 
 .i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 
-html { scrollbar-color: var(--cor-other-1) var(--cor-other-2) }
-
 ::-webkit-scrollbar { width: 12px; height: 12px }
 
-::-webkit-scrollbar-track { background: var(--cor-bg-3) }
-
-::-webkit-scrollbar-thumb { background: var(--cor-bg-4); border-radius: 99px; border: 3px solid var(--cor-bd-2) }
-
-::-webkit-scrollbar-thumb:hover { background: var(--cor-bg-5) }
+::-webkit-scrollbar-thumb { border-radius: 99px; border: 3px solid var(--cor-bd-2) }
 
 body { min-height: 100vh; min-height: 100dvh }
 
@@ -607,8 +569,6 @@ body { min-height: 100vh; min-height: 100dvh }
 .search svg { width: 20px; height: 20px; color: var(--muted); flex: none }
 
 .search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0 }
-
-.search input::placeholder { color: var(--dim) }
 
 .filter-btn { flex: none; position: relative; padding: 0 14px; display: flex; align-items: center; gap: 8px; cursor: pointer }
 
@@ -718,7 +678,6 @@ body { min-height: 100vh; min-height: 100dvh }
   padding: 7px 14px;
   border-radius: 99px;
   background: linear-gradient(180deg,var(--cor-bgf-1),var(--cor-bgf-2));
-  color: var(--cor-txf-1);
   font-weight: 700;
   box-shadow: 0 0 14px var(--cor-sh-10);
   white-space: nowrap;
@@ -727,8 +686,6 @@ body { min-height: 100vh; min-height: 100dvh }
 .modo .live .i { width: 20px; height: 20px }
 
 .modo button { color: var(--cor-tx-2); white-space: nowrap }
-
-.loading .refbtn .i { animation: rot .9s linear infinite }
 
 .modo.sync-warn {
   border-color: var(--cor-bd-5);
@@ -748,7 +705,7 @@ body { min-height: 100vh; min-height: 100dvh }
   color: var(--cor-tx-7);
 }
 
-.modo.sync-bad .live { background: linear-gradient(180deg,var(--cor-bgf-5),var(--cor-bgf-6)); box-shadow: 0 0 14px var(--cor-sh-15) }
+.modo.sync-bad .live { box-shadow: 0 0 14px var(--cor-sh-15) }
 
 .modo.sync-bad .dot { background: var(--cor-bg-25); box-shadow: 0 0 10px var(--cor-sh-16); animation: none }
 
@@ -764,8 +721,6 @@ body { min-height: 100vh; min-height: 100dvh }
 .modo .mt .up .i { width: 14px; height: 14px; flex: none }
 
 .modo .mt .up em { font-style: normal; font-weight: 700; color: var(--cor-tx-2); font-variant-numeric: tabular-nums }
-
-.sem-login #login { display: flex }
 
 .sem-login .wrap { display: none }
 
@@ -809,7 +764,7 @@ body { min-height: 100vh; min-height: 100dvh }
 
 .kpis { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px }
 
-.kpis.k6 { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px }
+.kpis.k6 { gap: 4px }
 
 .kpis.k6 .kpi span { font-size: clamp(.5rem,2.3vw,.78rem) }
 
@@ -970,15 +925,13 @@ body { min-height: 100vh; min-height: 100dvh }
   box-shadow: 0 0 8px var(--lv,transparent);
 }
 
-.row.atencao { --lv: var(--bad) }
-
 .row.obs { --lv: var(--warn) }
 
 .row.normal { --lv: var(--ok) }
 
 .c { height: 36px; font-size: 1.2rem; font-weight: 700; color: var(--cor-tx-2) }
 
-.c.zero { color: var(--cor-tx-15); font-weight: 400 }
+.c.zero { font-weight: 400 }
 
 .c.normal, .c.obs, .c.atencao { height: 44px; font-size: 1.5rem; border-width: 1.5px }
 
@@ -1129,7 +1082,7 @@ dialog::backdrop { background: var(--cor-bg-45) }
 
 .chip.obs { background: var(--warn-bg); color: var(--warn) }
 
-.chip.atencao { background: var(--bad-bg); color: var(--bad) }
+.chip.atencao { background: var(--bad-bg) }
 
 dl.det { display: grid; grid-template-columns: 1fr auto; margin: 14px 0 0 }
 
@@ -1335,7 +1288,7 @@ dl.det dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-n
 
 .odesc p { margin: 0; font-size: .86rem; line-height: 1.5; color: var(--cor-tx-24); overflow-wrap: anywhere }
 
-dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain }
+dialog { max-height: calc(100vh - 24px) }
 
 .mopt:hover { background: var(--cor-bg-59) }
 
@@ -1344,16 +1297,6 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
 .mopt.on .mbox { background: linear-gradient(180deg,var(--cor-bg-17),var(--cor-bg-61)); border-color: var(--cor-bd-20); color: var(--cor-tx-2) }
 
 .mopt.todos { font-weight: 600; margin-bottom: 2px }
-
-.mhint { margin: 6px 2px 0; font-size: .78rem; color: var(--muted) }
-
-#dlgCH { width: min(520px,calc(100% - 24px)) }
-
-#chBox { max-height: calc(100dvh - 32px); overflow-y: auto }
-
-#chBox .chips { margin: 6px -2px 8px }
-
-.chsearch { margin-bottom: 6px }
 
 #blk { display: none }
 
@@ -1456,7 +1399,7 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
 
     .ecard.geral .ev { font-size: 2.6rem }}
 
-.kpis.bk { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 12px }
+.kpis.bk { gap: 8px; margin-bottom: 12px }
 
 .kpis.bk .kpi { padding: 12px 4px 10px; border-radius: 15px }
 
@@ -1779,14 +1722,13 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
   font-size: .9rem;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: hsl(var(--c,215) 90% 55%/var(--a,0));
   color: var(--cor-tx-2);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.mx td button.z { color: var(--cor-tx-29); font-weight: 400; background: transparent }
+.mx td button.z { font-weight: 400; background: transparent }
 
 .mx td button.on { border-color: var(--cor-bd-24); box-shadow: 0 0 10px var(--cor-sh-44) }
 
@@ -1812,7 +1754,6 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
     .olist { grid-template-columns: repeat(2,minmax(0,1fr)) }}
 
 .os {
-  position: relative;
   display: block;
   width: 100%;
   min-width: 0;
@@ -1860,7 +1801,6 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
   padding: 2px 9px 2px 7px;
   border-radius: 99px;
   border: 1px solid hsl(var(--h) 90% 72%/.45);
-  background: linear-gradient(160deg,hsl(var(--h) 75% 50%),hsl(var(--h) 70% 30%));
   color: var(--cor-txf-1);
   font-size: .66rem;
   font-weight: 700;
@@ -1975,8 +1915,6 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
 
     .os:hover { transform: translateY(-1px) }}
 
-.mlabel { display: block; margin: 14px 0 6px; font-size: .88rem; font-weight: 500; color: var(--muted) }
-
 .msel {
   display: grid;
   gap: 4px;
@@ -2030,20 +1968,6 @@ dialog { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overfl
 
 .pchip.selo-atr .i { width: 12px; height: 12px; color: var(--bad) }
 
-.chg {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 6px 2px 4px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.chg b { font-size: 1rem; font-weight: 700; color: var(--cor-tx-2) }
-
-.chg span { font-size: .8rem; font-weight: 600; color: var(--muted) }
-
 /* ===================================================================
    9. PERFIS DE USUÁRIO
    =================================================================== */
@@ -2085,8 +2009,6 @@ body.m-desk .kpi .i { width: 30px; height: 30px }
 body.m-desk .kpi b { font-size: 2.4rem }
 
 body.m-desk .kpi span { font-size: .95rem }
-
-body.m-desk .kpis.bk { grid-template-columns: repeat(6,minmax(0,1fr)) }
 
 body.m-desk .kpis.bk .kpi b { font-size: 2.3rem }
 
@@ -2184,8 +2106,6 @@ body.m-desk .row:focus-visible { outline-offset: -2px; border-radius: 12px }
 
     body.m-desk .modo { padding: 10px 16px; margin-bottom: 12px }}
 
-body.m-desk #dlgCH { width: min(760px,calc(100% - 48px)) }
-
 /* ===================================================================
    11. ACESSIBILIDADE E MOVIMENTO REDUZIDO
    =================================================================== */
@@ -2193,7 +2113,6 @@ body.m-desk #dlgCH { width: min(760px,calc(100% - 48px)) }
     .skel, .modo .dot, dialog[open] { animation: none }}
 
 @media (prefers-reduced-motion:reduce) {
-    .loading .refbtn .i { animation: none }
 
     .pl-btn.play { animation: none }}
 
@@ -2537,7 +2456,7 @@ body.tv .tvbar b { font-size: 1.8rem; margin-right: auto; }
 body.tv .tvbar span { color: var(--muted); font-variant-numeric: tabular-nums; }
 body.tv #tvRelogio { color: var(--ink); font-weight: 700; font-size: 1.9rem; }
 body.tv .tv-sair { display: block; position: fixed; top: 0; right: 0; width: 84px; height: 84px; z-index: 80; }
-body.tv .top, body.tv .tools, body.tv .bnav, body.tv .tema-menu, body.tv #maisBtn, body.tv .bnotif, body.tv .lhead .fbtn, body.tv #bMais, body.tv .bsearch, body.tv .os-env, body.tv #ptr, body.tv #aviso, body.tv #bAviso { display: none !important; }
+body.tv .top, body.tv .tools, body.tv .bnav, body.tv .tema-menu, body.tv #maisBtn, body.tv .bnotif, body.tv .lhead .fbtn, body.tv #bMais, body.tv .os-env, body.tv #ptr, body.tv #aviso, body.tv #bAviso { display: none !important; }
 body.tv .wrap, body.tv .bwrap { zoom: 1.4; pointer-events: none; }
 body.tv .th { pointer-events: none; }
 @supports not (zoom: 1) { body.tv { font-size: 140%; }}
@@ -2552,9 +2471,6 @@ body.tv { overflow-x: hidden; }
 
 /* contraste final (Etapa 17/18): ajustes finos dos dois temas */
 .bnav button.on { color: #9cc0ff; }
-:root[data-theme="light"] {
-  --ok: #075c31; --warn: #8a4a00; --bad: #b01c1c;
-}
 :root[data-theme="light"] .bnav button.on { color: #1450c8; }
 :root[data-theme="light"] .foot b { color: #7a4400; }
 :root[data-theme="light"] .pcard .live { color: #0a6a3a; }
@@ -2597,8 +2513,7 @@ body.tv { overflow-x: hidden; }
 
 .pr-bdg {
   display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px;
-  border-radius: 99px; border: 1px solid hsl(280 85% 70% / .55); background: hsl(280 80% 60% / .18);
-  color: hsl(280 95% 86%); font-size: .72rem; font-weight: 700; vertical-align: middle;
+  border-radius: 99px; border: 1px solid hsl(280 85% 70% / .55); background: hsl(280 80% 60% / .18); font-size: .72rem; font-weight: 700; vertical-align: middle;
 }
 .pr-bdg .i { width: 11px; height: 11px }
 
@@ -2613,12 +2528,6 @@ body.tv { overflow-x: hidden; }
 .prt.ok { border-color: var(--ok-line); background: var(--ok-bg) }
 .prt.dim { border-color: var(--line-strong); background: transparent }
 .prcap { margin: 6px 4px 0; font-size: .8rem; font-weight: 600; color: var(--muted) }
-.prdias { grid-template-columns: repeat(7,minmax(0,1fr)) }
-.prdias .agc { min-height: 140px }
-#dlgPrio { width: min(520px,calc(100% - 24px)) }
-#prBox { max-height: calc(100dvh - 32px); overflow-y: auto }
-#prBox .chips { margin: 6px -2px 8px }
-body.m-desk #dlgPrio { width: min(760px,calc(100% - 48px)) }
 #oPrioDet { grid-template-columns: auto minmax(0,1fr); column-gap: 16px; margin-top: 0 }
 #oPrioDet dd { overflow-wrap: anywhere }
 #oPrioRel { margin-top: 8px }
@@ -2639,7 +2548,7 @@ body.m-desk #dlgPrio { width: min(760px,calc(100% - 48px)) }
 
 /* ===== escala / extra e acessos (novo) ===== */
 .esc-bdg { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: .66rem; font-weight: 700; letter-spacing: .04em; vertical-align: middle; border: 1px solid; }
-.esc-bdg.escala { background: rgba(47,123,255,.2); border-color: rgba(47,123,255,.6); color: #b9d0ff }
+.esc-bdg.escala { background: rgba(47,123,255,.2); border-color: rgba(47,123,255,.6) }
 .esc-bdg.extra { background: rgba(43,212,192,.18); border-color: rgba(43,212,192,.6); color: var(--sem-extra) }
 :root[data-theme="light"] .esc-bdg.escala { color: #123a8f } :root[data-theme="light"] .esc-bdg.extra { color: var(--sem-extra) }
 #dlgAcess { width: min(520px,calc(100% - 24px)) }
@@ -2741,7 +2650,6 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 .hmenu .mi .i { width: 20px; height: 20px; flex: none; color: var(--accent) }
 .hmenu .mi:hover, .hmenu .mi:focus-visible { background: rgba(90,140,255,.16); outline: none }
 .hmenu .mi.bfiltbtn.on::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--warn) }
-.loading .refbtn .i { animation: rot .9s linear infinite }
 
 /* ===================================================================
    13. LOGIN (neon, adaptativo: 2 colunas no desktop, 1 coluna no celular)
@@ -2754,13 +2662,6 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: calc(env(safe-area-inset-top,0px) + 20px) clamp(14px,4vw,56px) calc(env(safe-area-inset-bottom,0px) + 20px);
-  color: #eaf1ff;
-  background:
-    radial-gradient(60% 40% at 0% 0%, rgba(255,122,0,.55), transparent 62%),
-    radial-gradient(55% 45% at 100% 0%, rgba(34,102,255,.45), transparent 65%),
-    radial-gradient(60% 40% at 100% 100%, rgba(255,122,0,.40), transparent 62%),
-    radial-gradient(60% 50% at 0% 100%, rgba(20,70,200,.35), transparent 65%),
-    #050d1f;
 }
 .sem-login #login { display: flex }
 .ln-shell { margin: auto; width: 100%; max-width: 460px }
@@ -2861,8 +2762,8 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 /* --- cores com um único significado (paleta documentada no README) ---
    marca/empresa: só logo, linha de topo e barras de progresso · sucesso verde · atenção/observação âmbar · crítico/atraso vermelho
    prioridade violeta · escala azul · extra turquesa. Sempre acompanhadas de símbolo (▼ ● ✔ ▲) ou texto. */
-:root { --marca: #ff8a1f; --sem-sucesso: #2be37c; --sem-atencao: #ffb020; --sem-critico: #ff4a55; --sem-prioridade: #c77dff; --sem-escala: #6ea0ff; --sem-extra: #2bd4c0; }
-:root[data-theme="light"] { --sem-sucesso: #0b7a43; --sem-atencao: #8a4b00; --sem-critico: #b3202c; --sem-prioridade: #6b2bb3; --sem-escala: #1f4fc4; --sem-extra: #0a6b61; }
+:root { --sem-prioridade: #c77dff; }
+:root[data-theme="light"] { --sem-prioridade: #6b2bb3; }
 .row.atencao { --lv: var(--sem-critico) }
 
 /* --- login: erro junto ao campo, mensagem geral acima do botão, botão sempre ativo --- */
@@ -2919,7 +2820,7 @@ body.m-desk .kpis.bk { grid-template-columns: minmax(0,1.7fr) minmax(0,1.7fr) re
 }
 
 /* --- aviso de dados não oficiais: uma linha, expansível; aparece também na impressão --- */
-.ofic { margin: 4px 0 8px; font-size: .78rem; color: var(--muted) }
+.ofic { margin: 4px 0 8px; font-size: .78rem }
 .ofic-b { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left }
 .ofic-b .i { width: 15px; height: 15px; flex: none }
 .ofic-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
@@ -2940,9 +2841,6 @@ body.m-desk .kpis.bk { grid-template-columns: minmax(0,1.7fr) minmax(0,1.7fr) re
 /* --- alerta de técnico abaixo da meta --- */
 .alerta-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--warn-line); background: var(--warn-bg) }
 .alerta-meta[hidden] { display: none }
-.am-ic { flex: none; color: var(--sem-atencao) } .am-ic .i { width: 22px; height: 22px }
-.am-tx { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: .86rem; line-height: 1.3 }
-.am-bt { flex: none; min-height: 44px }
 
 /* --- dados defasados e aviso de nova versão --- */
 .stale { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: .78rem; font-weight: 700; color: var(--sem-atencao) }
@@ -3024,7 +2922,7 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 .lhead .fbtn.enc + .fbtn { margin-left: 0 }
 .fstrip .fbtn.enc { margin-left: auto }
 .fstrip .fbtn.enc + .fbtn.go { margin-left: 0 }
-.bprio-btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
+.bprio-btns { display: flex; flex-wrap: wrap; gap: 8px }
 .bprio > .i { color: var(--sem-prioridade) }
 #bPrChips[hidden] { display: none }
 #bPrChips { margin: 0 0 10px }
@@ -3040,13 +2938,12 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 
 /* --- ícone de encaminhar em cada OS e seleção de OS por técnico --- */
 .os { position: relative }
-.os-top { padding-right: 34px }
-.os-env { position: absolute; top: 6px; right: 6px; z-index: 2; width: 34px; height: 34px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: var(--ok); cursor: pointer }
+.os-env { position: absolute; top: 6px; z-index: 2; width: 34px; height: 34px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: transparent; color: var(--ok); cursor: pointer }
 .os-env .i { width: 20px; height: 20px }
 .os-env:hover { background: var(--ok-bg) }
 .os-env:focus-visible { outline: 2px solid var(--ok); outline-offset: 1px }
 .os-top .etag { margin-left: auto }
-@media (pointer: coarse), (max-width: 520px) { .os-env { width: 44px; height: 44px; top: 2px; right: 2px } .os-top { padding-right: 40px } }
+@media (pointer: coarse), (max-width: 520px) { .os-env { width: 44px; height: 44px; top: 2px } }
 .enc-sel { flex-direction: column; align-items: stretch; gap: 6px }
 .enc-chk { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 0; font-size: .9rem; color: var(--ink); cursor: pointer; min-height: 36px }
 .enc-chk input { width: 20px; height: 20px; flex: none; accent-color: var(--ok) }
@@ -3105,10 +3002,6 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
    =================================================================== */
 :root {
   color-scheme: dark;
-  --bg: #0a1020; --surface: #111a2e; --surface2: #17223a;
-  --ink: #e8edf8; --muted: #a3b1cf; --dim: #8d9bb8;
-  --line: #25314b; --line-strong: #34425f; --nv-border: #6b7ea6;
-  --accent: #7aa7ff; --nv-on-accent: #0a1a40; --nv-link: #8db4ff;
   --nv-ok-bg: #12382a;   --nv-ok-fg: #6ee7a4;   --nv-ok-solid: #4ade80;   --nv-ok-on: #052e16;
   --nv-warn-bg: #3a290b; --nv-warn-fg: #fbbf5a; --nv-warn-solid: #fbbf5a; --nv-warn-on: #2b1a00;
   --nv-bad-bg: #4a1820;  --nv-bad-fg: #ff9aa2;  --nv-bad-solid: #ff8a93;  --nv-bad-on: #3b0509;
@@ -3126,8 +3019,7 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
   color-scheme: light;
   --bg: #f4f6fb; --surface: #ffffff; --surface2: #eef2f9;
   --ink: #0f1b33; --muted: #46577a; --dim: #566888;
-  --line: #dbe2ef; --line-strong: #b9c5db; --nv-border: #7487ab;
-  --accent: #1d4ed8; --nv-on-accent: #ffffff; --nv-link: #1d4ed8;
+  --line: #dbe2ef; --line-strong: #b9c5db; --nv-border: #7487ab; --nv-on-accent: #ffffff;
   --nv-ok-bg: #dcf3e4;   --nv-ok-fg: #0a5c30;   --nv-ok-solid: #0a5c30;   --nv-ok-on: #ffffff;
   --nv-warn-bg: #fdebc6; --nv-warn-fg: #7a4300; --nv-warn-solid: #7a4300; --nv-warn-on: #ffffff;
   --nv-bad-bg: #fde1e1;  --nv-bad-fg: #a01616;  --nv-bad-solid: #a01616;  --nv-bad-on: #ffffff;
@@ -3323,22 +3215,21 @@ html { scrollbar-color: var(--line-strong) var(--bg) }
 
 /* --- Backlog: cartões de empresa neutros (sem matiz por empresa) --- */
 :root:root .ecard { color: var(--ink); border: 1px solid var(--line-strong) }
-:root:root .ecard.on { background: var(--nv-info-bg); border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent) }
-:root:root .ecard.on::after { background: var(--accent); box-shadow: none }
-:root:root .ecard .en { color: var(--muted); opacity: 1 }
+:root:root .ecard.on::after { box-shadow: none }
+:root:root .ecard .en { opacity: 1 }
 :root:root .ecard .ev { color: var(--ink) }
 :root:root .ecard .ea { color: var(--nv-bad-fg) }
 :root:root .ecard .ea .i { color: var(--nv-bad-fg) }
 :root:root .ecard .eb { background: var(--line) }
-:root:root .ecard .eb u { background: var(--accent); box-shadow: none }
+:root:root .ecard .eb u { box-shadow: none }
 
 
 /* ===================================================================
    VERSÃO DESIGNER (v3.0): herói da meta, técnicos com avatar e progresso, abas rápidas, barra inferior flutuante,
    cores por empresa no Backlog. Mesma paleta e mesmos tokens do NOVO VISUAL (v2.3); fonte Inter.
    =================================================================== */
-:root { --font: "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --nv-hero: linear-gradient(135deg,#243a78 0%,#16254f 100%); --nv-raise: 0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28) }
-:root[data-theme="light"] { --nv-hero: linear-gradient(135deg,#1f4fd8 0%,#173fb8 100%); --nv-raise: 0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06) }
+:root { --font: "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme="light"] { --nv-raise: 0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06) }
 body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
 :root:root .brand h1 { letter-spacing: -.02em; font-weight: 700 }
 :root:root .logo { box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) }
@@ -3449,7 +3340,7 @@ body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
   grid-template-columns: minmax(0,1fr) 48px 62px 28px;
   grid-template-areas: "nome play concl chev" "mg play concl chev" "rs rs rs rs";
 }
-:root:root body.m-mob .grid.thead { grid-template-areas: "nome play concl chev"; padding-block: 0 }
+:root:root body.m-mob .grid.thead { padding-block: 0 }
 :root:root body.m-mob .row > .r-prog, :root:root body.m-mob .row > [data-c="ri"], :root:root body.m-mob .row > [data-c="rp"], :root:root body.m-mob .row > [data-c="inst"], :root:root body.m-mob .row > [data-c="pend"],
 :root:root body.m-mob .thead > .t-prog, :root:root body.m-mob .thead > [data-k="reabInst"], :root:root body.m-mob .thead > [data-k="reabPend"], :root:root body.m-mob .thead > [data-k="inst"], :root:root body.m-mob .thead > [data-k="pend"] { display: none }
 :root:root body.m-mob .row > .c.mg { display: flex !important; grid-area: mg; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 6px; height: auto; font-size: .78rem; font-weight: 500; color: var(--muted); padding-left: 50px }
@@ -3457,7 +3348,7 @@ body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
 :root:root body.m-mob .row > [data-c="concl"] { width: 100% }
 :root:root body.m-mob .row > .rs { grid-area: rs; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 4px 2px 50px; font-size: .8rem; color: var(--muted) }
 :root:root body.m-mob .row > .rs[hidden] { display: none }
-:root:root body.m-mob .rs-tg { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer }
+:root:root body.m-mob .rs-tg { display: inline-grid; place-items: center; flex: none; border: 0; background: transparent; color: var(--muted); cursor: pointer }
 :root:root body.m-mob .rs-tg .i { width: 18px; height: 18px; transition: transform .2s }
 :root:root body.m-mob .rs-tg.on .i { transform: rotate(180deg) }
 :root:root body.m-mob .row .c { height: 40px }
@@ -3581,7 +3472,7 @@ body.dens-comp .row { padding-block: 3px }
 :root:root .tools .fbtn.beq:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
 :root:root .tools .bsel { border-radius: 12px; border: 1.5px solid var(--nv-border); box-shadow: none; font-size: 1rem; color: var(--ink) }
-:root:root .os .os-info > * { align-items: flex-start; text-align: left }
+:root:root .os .os-info > * { text-align: left }
 :root:root .tools .bsel { background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; padding: 0 38px 0 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") }
 :root:root .os .os-info > * { align-items: stretch }
 
@@ -3702,16 +3593,9 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
 }
 
 /* ===== 4.8: escala do dia (aba Escala) e protocolo copiável ===== */
-.escbar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 10px 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2) }
+.escbar { align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 10px 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface2) }
 .escbar[hidden] { display: none }
-.eb-ic { flex: none; display: grid; color: var(--accent) } .eb-ic .i { width: 20px; height: 20px }
-.eb-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3 }
-.eb-tx b { font-size: .86rem; font-weight: 700; color: var(--ink) }
-.eb-tx span { font-size: .76rem; color: var(--muted) }
-:root:root .eb-btn { flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: .8rem; font-weight: 700; white-space: nowrap }
-.eb-btn[aria-pressed="true"] { background: var(--accent); color: var(--nv-on-accent, #fff); border-color: var(--accent) }
-@media (pointer: coarse) { :root:root .eb-btn { min-height: 44px } }
-@media (max-width: 520px) { .escbar { flex-wrap: wrap } :root:root .eb-btn { margin-left: auto } }
+@media (max-width: 520px) { .escbar { flex-wrap: wrap } }
 body.tv .escbar { display: none }
 .esc-bdg.fora { background: rgba(140,150,170,.16); border-color: var(--line-strong); color: var(--muted) }
 /* protocolo: um toque copia */
@@ -3931,17 +3815,15 @@ body.tv #rot { display: none!important }
 /* ---------- menu lateral (só computador) ---------- */
 .side { display: none }
 body.m-desk:not(.sem-login):not(.tv) .side {
-  display: flex; flex-direction: column; position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: 192px;
-  background: linear-gradient(180deg, #0a1430, #070f26); border-right: 1px solid var(--line); padding: 18px 12px 14px
+  display: flex; flex-direction: column; position: fixed; z-index: 40; padding: 18px 12px 14px
 }
 :root[data-theme="light"] body.m-desk .side { background: #ffffff }
-body.m-desk:not(.sem-login):not(.tv) { padding-left: 192px }
 .sd-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 26px }
 .sd-logo { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 10px rgba(47,123,255,.45)) }
 .sd-brand div { display: flex; flex-direction: column; line-height: 1 }
 .sd-brand b { font-size: 1.22rem; font-weight: 800; letter-spacing: .01em; color: var(--ink) }
 .sd-brand small { margin-top: 3px; font-size: .64rem; font-weight: 700; letter-spacing: .22em; color: var(--mb-eletrico) }
-.sd-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow: auto }
+.sd-nav { display: flex; flex-direction: column; flex: 1; overflow: auto }
 .sd-nav button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s }
 .sd-nav button[hidden] { display: none }
 .sd-nav button .i { width: 21px; height: 21px; flex: none; color: var(--muted) }
@@ -3959,9 +3841,7 @@ body.m-desk:not(.sem-login):not(.tv) { padding-left: 192px }
 
 /* ---------- topo: hambúrguer à esquerda, status, sino e lua ---------- */
 :root:root:root .top { align-items: center; gap: 10px }
-:root:root:root .top .menu-btn { order: -2 }
 :root:root:root .top .brand { order: -1 }
-:root:root:root .top .hmenu { left: 0; right: auto }
 :root:root:root .top .ref-top { order: 1 } :root:root:root .top .bell-btn { order: 2 } :root:root:root .top .moon-btn { order: 3 }
 :root:root:root .top .icon-btn { border: 0; background: transparent; box-shadow: none; color: var(--ink) }
 :root:root:root .top .icon-btn:hover { background: rgba(47,123,255,.14) }
@@ -4093,7 +3973,7 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
   box-shadow: 0 0 0 1px rgba(59,139,255,.25), 0 0 40px rgba(29,92,240,.45), 0 30px 60px rgba(0,0,0,.55); color: #eaf0ff
 }
 :root:root:root #login .ln-logo { display: none }
-:root:root:root #login .ln-h { display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-size: clamp(1.6rem,5vw,2rem); font-weight: 800 }
+:root:root:root #login .ln-h { display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 800 }
 .ln-tic { width: 30px; height: 30px; flex: none; color: #2f7bff }
 :root:root:root #login .ln-sub { color: #b3c3ea }
 :root:root:root #login .ln-grp label { display: flex; align-items: center; gap: 8px; color: #fff; font-size: .95rem }
@@ -4139,13 +4019,12 @@ body.p-tec .hmenu .msec-exib { margin-top: 0; border-top: 0 }
 :root:root:root .top .menu-btn { order: 9 }
 :root:root:root .top .hmenu { left: auto; right: 0 }
 /* menu lateral (computador) do lado direito */
-body.m-desk:not(.sem-login):not(.tv) .side { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--line) }
-body.m-desk:not(.sem-login):not(.tv) { padding-left: 0; padding-right: 192px }
+body.m-desk:not(.sem-login):not(.tv) .side { left: auto; border-right: 0; border-left: 1px solid var(--line) }
+body.m-desk:not(.sem-login):not(.tv) { padding-left: 0 }
 /* marca: coruja + "Produção Parcial" com o texto saindo da linha dos pés da coruja; sem "quem está logado" (fica no menu) */
 :root:root:root .wrap .top .brand, :root:root:root .bwrap .top .brand { align-items: flex-end; gap: 6px }
-:root:root:root .top .brand > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0 }
-:root:root:root .top .brand h1 { line-height: 1; margin-bottom: -.14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-:root:root:root .top .logo { align-self: flex-end }
+:root:root:root .top .brand > div { display: flex; flex-direction: column; min-width: 0 }
+:root:root:root .top .brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 :root:root:root .top .logo img { display: block }
 #subtitulo { display: none }
 @media (max-width: 520px) { :root:root:root .top .brand h1 { font-size: clamp(1.15rem, 5.6vw, 1.5rem) } :root:root:root .top { gap: 2px } :root:root:root .top .logo { width: 40px; height: 40px } :root:root:root .top .logo img { width: 40px; height: 40px } }
@@ -4266,7 +4145,7 @@ body.m-desk:not(.tv) .top .menu-btn, body.m-desk .top .hmenu { display: none !im
 :root:root:root .sd-nav .sd-gb .sd-cv { width: 16px; height: 16px; margin-left: auto; transition: transform .18s }
 .sd-grp.aberto > .sd-gb .sd-cv { transform: rotate(180deg) }
 .sd-grp.aberto > .sd-gb { background: rgba(47,123,255,.10) }
-.sd-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 8px; border-left: 1px solid var(--line) }
+.sd-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; border-left: 1px solid var(--line) }
 :root:root:root .sd-nav .sd-it { min-height: 36px; gap: 10px; padding: 4px 8px; font-size: .84rem }
 :root:root:root .sd-nav .sd-it .i { width: 17px; height: 17px }
 .sd-it .sd-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
@@ -4287,7 +4166,6 @@ body.m-desk:not(.tv) .top .menu-btn, body.m-desk .top .hmenu { display: none !im
 .sd-sair .i { width: 18px; height: 18px }
 .sd-sair:hover { color: #ef4444; background: rgba(239,68,68,.12) }
 .sd-sair:focus-visible { outline: 2px solid var(--accent) }
-body.m-desk:not(.sem-login):not(.tv) .side { width: 236px }
 body.m-desk:not(.sem-login):not(.tv) { padding-right: 236px }
 .sd-sub { margin-left: 14px; padding-left: 6px }
 .sd-it .sd-tx { white-space: normal }
@@ -4350,7 +4228,7 @@ body.p-tec .thead [data-k="concl"] .th .l { display: inline !important }
 /* ===== 5.6: menu lateral (computador) com seta para ocultar / mostrar ===== */
 .sd-tog { display: none }
 body.m-desk:not(.sem-login):not(.tv) .sd-tog {
-  display: flex; align-items: center; justify-content: center; position: fixed; z-index: 41; top: 50%; right: 236px; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; position: fixed; z-index: 41; top: 50%; transform: translateY(-50%);
   width: 22px; height: 56px; padding: 0; border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px;
   background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: -4px 0 12px rgba(0,0,0,.25); transition: right .25s ease, color .15s
 }
@@ -4359,9 +4237,8 @@ body.m-desk:not(.sem-login):not(.tv) .sd-tog:focus-visible { outline: 2px solid 
 .sd-tog .i { width: 16px; height: 16px; transition: transform .25s ease }
 body.m-desk:not(.sem-login):not(.tv) .side { transition: transform .25s ease }
 body.m-desk:not(.sem-login):not(.tv) { transition: padding-right .25s ease }
-body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s }
+body.m-desk.sd-off:not(.sem-login):not(.tv) .side { visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s }
 body.m-desk.sd-off:not(.sem-login):not(.tv) { padding-right: 0 }
-body.m-desk.sd-off:not(.sem-login):not(.tv) .sd-tog { right: 0 }
 body.m-desk.sd-off .sd-tog .i { transform: rotate(180deg) }
 @media (prefers-reduced-motion: reduce) { body.m-desk .side, body.m-desk, .sd-tog, .sd-tog .i { transition: none !important } }
 :root:root:root body .rt-kpis.rt-k6 .kpi > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2 }
@@ -4534,7 +4411,7 @@ html, body { overflow-x: clip }
 .tp-c-nome { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 10px 0 10px 12px }
 .tp-av { --h: 215; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: .95rem; font-weight: 800; color: #fff; background: linear-gradient(140deg, hsl(var(--h) 55% 45%), hsl(calc(var(--h) + 30) 60% 30%)); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px hsl(var(--h) 60% 50% / .55) }
 .tp-nb { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px }
-.tp-nm { max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tp-nm { max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis }
 .tp-nm:hover { text-decoration: underline }
 .tp-tipo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .84rem; color: var(--muted) }
 .tp-selo { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 99px; font-size: .72rem; font-weight: 700 }
@@ -4672,7 +4549,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 @media (min-width: 601px) {
   :root:root:root:root body .kpis.bk .kpi { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto 1fr; grid-template-areas: "ic lb" "num num"; align-content: start; align-items: center; column-gap: 10px; row-gap: 8px; min-height: 118px; padding: 14px 16px; text-align: left }
   :root:root:root:root body .kpis.bk .kpi > .i:first-child { grid-area: ic; grid-row: auto; width: 32px; height: 32px; padding: 7px; border-radius: 9px }
-  :root:root:root:root body .kpis.bk .kpi > span { grid-area: lb; margin: 0; font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  :root:root:root:root body .kpis.bk .kpi > span { grid-area: lb; margin: 0; font-size: .95rem; font-weight: 600; text-overflow: ellipsis }
   :root:root:root:root body .kpis.bk .kpi > b { grid-area: num; align-self: end; font-size: clamp(1.8rem, 2.4vw, 2.4rem); line-height: 1; margin: 0 }
   :root:root:root:root body .kpis.bk .kpi > small { grid-column: 1 / -1 }
 }
@@ -4819,58 +4696,71 @@ body:not(.tv):not(.sem-login) .wrap > .top::before, body:not(.tv):not(.sem-login
 body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain }
 @media (max-width: 899px) { body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100dvh - 240px) } }
 
-/* ---------- pele única dos cards ---------- */
-.kv-azul { --k: 59,130,246 } .kv-verde { --k: 34,197,94 } .kv-laranja { --k: 249,115,22 } .kv-roxo { --k: 168,85,247 } .kv-ciano { --k: 34,211,238 }
+/* ---------- pele única dos cards (7.1: fundo neutro; cor só com significado) ----------
+   Azul de destaque em todos os ícones; vermelho, âmbar e verde só nos cards que indicam situação
+   (Em atraso, Gap abaixo da meta, Pendências, Em play, Concluídos hoje). Sem degradê, sem brilho. */
+.kv-azul, .kv-verde, .kv-laranja, .kv-roxo, .kv-ciano, .kv-rosa { --k: 59,130,246 }
+:root[data-theme="light"] .kv-azul, :root[data-theme="light"] .kv-verde, :root[data-theme="light"] .kv-laranja, :root[data-theme="light"] .kv-roxo, :root[data-theme="light"] .kv-ciano, :root[data-theme="light"] .kv-rosa { --k: 37,99,235 }
 :root:root:root:root:root .kpis.k6 .kpi.hero { --k: 59,130,246 }
-:root:root:root:root:root .kv, :root:root:root:root:root .kpis.bk .kpi, :root:root:root:root:root .kpis.k6 .kpi {
+:root:root:root:root:root .kv, :root:root:root:root:root .kpis.bk .kpi, :root:root:root:root:root .kpis.k6 .kpi, :root:root:root:root:root .ecard {
   position: relative; overflow: hidden; border-radius: 14px; color: var(--ink);
-  border: 1.5px solid rgba(var(--k),.75);
-  background: linear-gradient(160deg, rgba(var(--k),.40), rgba(var(--k),.13) 55%, rgba(6,12,30,.6)), var(--surface);
-  background-image: linear-gradient(160deg, rgba(var(--k),.40), rgba(var(--k),.13) 55%, rgba(6,12,30,.6));
-  box-shadow: 0 0 18px rgba(var(--k),.22), 0 10px 26px rgba(0,0,0,.4)
+  border: 1px solid var(--line-strong);
+  background: var(--surface); background-image: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18)
 }
-:root[data-theme="light"]:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root .kpis.bk .kpi, :root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi {
-  background: linear-gradient(160deg, rgba(var(--k),.16), #fff 70%); background-image: linear-gradient(160deg, rgba(var(--k),.16), #fff 70%); box-shadow: 0 6px 18px rgba(var(--k),.16)
+:root[data-theme="light"]:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root .kpis.bk .kpi, :root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi, :root[data-theme="light"]:root:root:root:root .ecard {
+  background: #fff; background-image: none; box-shadow: 0 1px 2px rgba(15,23,42,.06)
 }
-:root:root:root:root:root .kv::before, :root:root:root:root:root .kpis.bk .kpi::before, :root:root:root:root:root .kpis.k6 .kpi::before {
-  content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: rgb(var(--k)); box-shadow: 0 0 10px rgb(var(--k)); z-index: 2; display: block
+:root:root:root:root:root .kv::before, :root:root:root:root:root .kpis.bk .kpi::before, :root:root:root:root:root .kpis.k6 .kpi::before { display: none }
+/* faixa no topo só quando o card indica situação */
+:root:root:root:root:root .kpis .kpi.bad::before, :root:root:root:root:root .kpis .kpi.gap::before, :root:root:root:root:root .kpis .kpi.warn::before {
+  content: ""; display: block; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: rgb(var(--k)); box-shadow: none; z-index: 2
 }
+:root:root:root:root:root .ecard::before { box-shadow: none }
+:root[data-theme="light"]:root:root .ecard { background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.06) }
+:root:root:root:root:root .ecard .eic { box-shadow: none }
 :root:root:root:root:root .kpis.k6 .kpi.hero::after { display: none }
-/* ícone em quadrado colorido */
+/* ícone em quadrado suave */
 :root:root:root:root:root .kv-ic, :root:root:root:root:root .kpis.bk .kpi > .i:first-child, :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child, :root:root:root:root:root .kpis.k6 .kpi.hero .hk .i {
-  background: rgb(var(--k)); color: #fff; border-radius: 8px; box-shadow: 0 0 12px rgba(var(--k),.6)
+  background: rgba(var(--k),.16); color: rgb(var(--k)); border-radius: 8px; box-shadow: none
 }
-:root:root:root:root:root .kv-ic .i { color: #fff }
+:root:root:root:root:root .kv-ic .i { color: rgb(var(--k)) }
 /* nome em maiúsculas, número grande */
 :root:root:root:root:root .kv-h, :root:root:root:root:root .kpis.bk .kpi > span, :root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span, :root:root:root:root:root .kpis.k6 .kpi.hero .hk span {
-  color: var(--ink); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: 1
+  color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: 1
 }
-:root:root:root:root:root .kv-h { font-size: .86rem }
 :root:root:root:root:root .kv-n b, :root:root:root:root:root .kv-n small, :root:root:root:root:root .kpis.bk .kpi > b, :root:root:root:root:root .kpis.k6 .kpi b, :root:root:root:root:root .kpis.k6 .kpi.hero .hbig b { color: var(--ink); text-shadow: none }
 :root:root:root:root:root .kv-n small { color: var(--muted) }
-/* linha de baixo: vermelho/verde como no card de empresa */
+/* linha de baixo: verde/vermelho só quando é melhor/pior */
 :root:root:root:root:root .kv-t { color: var(--muted) }
 :root:root:root:root:root .kv-t .up { color: #22c55e } :root:root:root:root:root .kv-t .down { color: #ff6b7a } :root:root:root:root:root .kv-t .neu { color: var(--muted) }
 :root[data-theme="light"]:root:root:root:root .kv-t .up { color: #0a7a3c } :root[data-theme="light"]:root:root:root:root .kv-t .down { color: #c81e3a }
 :root:root:root:root:root .kpis.k6 .kpi small { color: var(--muted) }
 :root:root:root:root:root .kpis.k6 .kpi.gap small { color: #ff6b7a } :root:root:root:root:root .kpis.k6 .kpi.gap.trofeu small { color: #22c55e }
-/* gráfico na cor do card */
-:root:root:root:root:root .kv .spark, :root:root:root:root:root .kpis.bk .kpi .spark, :root:root:root:root:root .kpis.k6 .kpi .spark { color: rgb(var(--k)); opacity: .95; filter: none }
-/* card do técnico "Concluídos": barra e textos na mesma pele */
+:root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi.gap small { color: #c81e3a } :root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi.gap.trofeu small { color: #0a7a3c }
+/* 7.1: minigráfico = dados reais dos últimos 7 dias (barras; a última é hoje, ainda parcial) */
+:root:root:root:root:root .kv .spark, :root:root:root:root:root .kpis.k6 .kpi .spark { color: rgb(var(--k)); opacity: 1; filter: none }
+.spark.serie { position: absolute; right: 12px; bottom: 12px; width: 76px; height: 30px; pointer-events: none }
+.spark.serie svg { width: 100%; height: 100%; display: block }
+.spark.serie rect { fill: currentColor; opacity: .35 } .spark.serie rect.hj { opacity: 1 }
+.spark.serie[hidden] { display: none }
+:root:root:root:root:root .kv .kv-n .spark.serie { position: static; margin-left: auto; align-self: center; width: 64px; height: 26px; filter: none }
+:root:root:root:root:root .kpis.k6 .kpi .spark.serie { position: absolute; right: 12px; top: 14px; bottom: auto; left: auto; width: 64px; height: 26px; filter: none }
+/* card do técnico "Concluídos" */
 :root:root:root:root:root .kpis.k6 .kpi.hero .hbig em, :root:root:root:root:root .kpis.k6 .kpi.hero .hsub { color: var(--muted) }
-:root:root:root:root:root .kpis.k6 .kpi.hero .hbar { background: rgba(var(--k),.2) }
-:root:root:root:root:root .kpis.k6 .kpi.hero .hbar i { background: rgb(var(--k)); box-shadow: 0 0 8px rgba(var(--k),.7) }
-/* selecionado: borda acesa como o card de empresa marcado */
+:root:root:root:root:root .kpis.k6 .kpi.hero .hbar { background: rgba(var(--k),.18) }
+:root:root:root:root:root .kpis.k6 .kpi.hero .hbar i { background: rgb(var(--k)); box-shadow: none }
+/* selecionado */
 :root:root:root:root:root .kv.on, :root:root:root:root:root .kpis.bk .kpi[aria-pressed="true"], :root:root:root:root:root .kpis.bk .kpi.on, :root:root:root:root:root .kpis.k6 .kpi[aria-pressed="true"] {
-  outline: 0; border-color: rgb(var(--k)); box-shadow: 0 0 0 2px rgba(var(--k),.6), 0 0 26px rgba(var(--k),.45)
+  outline: 0; border-color: rgb(var(--k)); box-shadow: 0 0 0 2px rgba(var(--k),.45)
 }
-:root:root:root:root:root .kv:hover, :root:root:root:root:root .kpis.bk .kpi.clk:hover, :root:root:root:root:root .kpis.k6 .kpi.clk:hover { filter: brightness(1.12) }
-/* cores dos cards do Backlog / Roteirizador e do técnico pela situação */
+:root:root:root:root:root .kv:hover, :root:root:root:root:root .kpis.bk .kpi.clk:hover, :root:root:root:root:root .kpis.k6 .kpi.clk:hover { filter: none; border-color: rgba(var(--k),.7) }
+/* cores pela situação (significado) */
 :root:root:root:root:root .kpis .kpi.bad, :root:root:root:root:root .kpis .kpi.gap { --k: 239,68,68 }
 :root:root:root:root:root .kpis .kpi.gap.trofeu { --k: 34,197,94 }
 :root:root:root:root:root .kpis .kpi.warn { --k: 245,158,11 }
 :root:root:root:root:root .kpis .kpi.ok, :root:root:root:root:root .kpis .kpi.plk, :root:root:root:root:root .kpis .kpi.pur { --k: 34,197,94 }
-:root:root:root:root:root .kpis .kpi.inst { --k: 59,130,246 }
+:root:root:root:root:root .kpis .kpi.inst, :root:root:root:root:root .kpis .kpi.rmc, :root:root:root:root:root .kpis .kpi.katv { --k: 59,130,246 }
 :root:root:root:root:root .kpis .kpi.rt-defreg { --k: 245,158,11 }
 /* nomes em maiúsculas cabem em até 2 linhas, sem quebrar palavra no meio */
 :root:root:root:root:root .kv-h { font-size: .8rem; letter-spacing: .03em; white-space: normal; align-items: center }
@@ -4956,19 +4846,27 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
 .opill.rt-seg { font-weight: 800; letter-spacing: .02em }
 
 /* ---------- 6.4: card Remarcações (Produção e Backlog) ---------- */
-.kv-rosa { --c1: 190,24,93; --c2: 90,10,48; --cl: 244,114,182; --k: 236,72,153 }
+.kv-rosa { --c1: 190,24,93; --c2: 90,10,48; --cl: 244,114,182 }
 :root:root:root:root:root .kpis.kv5#kpisV { grid-template-columns: repeat(6, minmax(0,1fr)) }
 @media (max-width: 1180px) { :root:root:root:root:root .kpis.kv5#kpisV { grid-template-columns: repeat(3, minmax(0,1fr)) } }
 @media (max-width: 700px) {
-  /* celular: Técnicos Ativos e OS Concluídas lado a lado; logo abaixo Remarcações, na largura do card Produtividade */
-  :root:root:root:root:root .kpis.kv5#kpisV { grid-template-columns: repeat(2, minmax(0,1fr)) }
-  :root:root:root:root:root #kpisV .kv { grid-column: auto }
-  :root:root:root:root:root #kpisV .kv[data-q="ativos"] { order: 1 }
-  :root:root:root:root:root #kpisV .kv[data-q="concl"] { order: 2 }
-  :root:root:root:root:root #kpisV .kv[data-q="remarc"] { order: 3; grid-column: 1 / -1 }
+  /* 7.1 celular: faixa compacta de 3 colunas (os técnicos aparecem já na primeira tela) */
+  :root:root:root:root:root .kpis.kv5#kpisV { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px }
+  :root:root:root:root:root #kpisV .kv { grid-column: auto; min-height: 0; padding: 10px 10px 9px; gap: 2px; border-radius: 12px }
+  :root:root:root:root:root #kpisV .kv[data-q="concl"] { order: 1 }
+  :root:root:root:root:root #kpisV .kv[data-q="abaixo"] { order: 2 }
+  :root:root:root:root:root #kpisV .kv[data-q="ativos"] { order: 3 }
   :root:root:root:root:root #kpisV .kv[data-q="play"] { order: 4 }
-  :root:root:root:root:root #kpisV .kv[data-q="prio"] { order: 5 }
-  :root:root:root:root:root #kpisV .kv[data-q="abaixo"] { order: 6; grid-column: 1 / -1 }
+  :root:root:root:root:root #kpisV .kv[data-q="remarc"] { order: 5 }
+  :root:root:root:root:root #kpisV .kv[data-q="prio"] { order: 6 }
+  :root:root:root:root:root #kpisV .kv-ic { display: none }
+  :root:root:root:root:root #kpisV .kv-h { font-size: .64rem; letter-spacing: .03em; gap: 0 }
+  :root:root:root:root:root #kpisV .kv-tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100% }
+  :root:root:root:root:root #kpisV .kv-n { margin-top: 2px }
+  :root:root:root:root:root #kpisV .kv-n b { font-size: 1.55rem }
+  :root:root:root:root:root #kpisV .kv-n small { font-size: .85rem }
+  :root:root:root:root:root #kpisV .kv-t { font-size: .66rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px }
+  :root:root:root:root:root #kpisV .kv .spark { display: none }
 }
 /* Backlog: 7 cards (Remarcações por último) */
 :root:root:root:root:root .kpis.bk#bKpis.k7 { grid-template-columns: repeat(7, minmax(0,1fr)) }
@@ -4977,7 +4875,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
   :root:root:root:root:root .kpis.bk#bKpis.k7 { grid-template-columns: repeat(3, minmax(0,1fr)) }
   :root:root:root:root:root #bKpis.k7 .kpi.rmc { grid-column: 1 / -1 }
 }
-:root:root:root:root:root .kpis .kpi.rmc { --k: 236,72,153 }
+/* 7.1: Remarcações sem cor própria (azul de destaque) */
 :root:root:root:root:root body .kpis.bk .kpi > small.krm { grid-column: 1 / -1; font-size: .7rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1; margin: 0 }
 /* bloco Remarcações do Backlog */
 .rm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 12px }
@@ -5033,7 +4931,7 @@ body.tv .lhead .lord { display: none !important }
 :root:root:root:root:root #bFiltros .tools .fbtn.beq { height: 46px; padding: 0 14px; border-radius: 12px; font-size: .92rem; background: var(--surface2, var(--surface)) }
 #bFiltros .bf-ord { position: relative; display: flex; flex: 0 0 auto; min-width: 0 }
 #bFiltros .bf-ord > span { position: absolute; left: 14px; top: 6px; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); pointer-events: none; z-index: 1 }
-:root:root:root:root:root #bFiltros .tools .bf-ord .bsel { height: 46px; min-width: 200px; max-width: none; padding-top: 14px; font-size: .9rem; font-weight: 600; border-radius: 12px; background-color: var(--surface2, var(--surface)) }
+:root:root:root:root:root #bFiltros .tools .bf-ord .bsel { height: 46px; max-width: none; padding-top: 14px; font-size: .9rem; font-weight: 600; border-radius: 12px; background-color: var(--surface2, var(--surface)) }
 /* chips: cor de cada situação, contagem em selo, a marcada preenchida na cor */
 :root:root:root:root:root #bFiltros .chips { margin: 0; padding: 12px 0 0; gap: 8px; border-top: 1px solid var(--line) }
 :root:root:root:root:root #bFiltros .chp { --cc: 59,130,246; height: 36px; min-height: 36px; padding: 0 6px 0 12px; gap: 7px; border-radius: 999px; font-size: .84rem; font-weight: 600; white-space: nowrap; flex: none;
@@ -5204,7 +5102,7 @@ body.tv .outras-bar { display: none !important }
   .rm-tiles.dx-rt { grid-template-columns: repeat(2, minmax(0,1fr)) }
   .dx-rt .rm-tile .rm-tn b { font-size: 1.45rem }
   .dx-rt .rm-tile .rm-ts { white-space: normal }
-  :root:root .dx-row .bv b.dx-txt { font-size: .78rem; white-space: normal; text-align: right }
+  :root:root .dx-row .bv b.dx-txt { font-size: .78rem; white-space: normal }
 }
 @media print { .dx-fx { display: none } }
 @media (max-width: 520px) {
@@ -5290,3 +5188,112 @@ body.tv .outras-bar { display: none !important }
   .esc-dia .tp-h .esc-dnav { width: 100%; justify-content: flex-end }
   .esc-grade tfoot .esc-nm small { display: none }
 }
+
+/* =====================================================================
+   7.1 · Backlog no celular: lista primeiro, gráficos recolhidos; linhas zeradas escondidas
+   ===================================================================== */
+.an-tog { display: none }
+.zeros-tog { display: block; width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer }
+.zeros-tog:hover { color: var(--ink); border-color: var(--accent) }
+:root:root:root:root .kpis.kv5#kpisV.sem-prio { grid-template-columns: repeat(5, minmax(0,1fr)) }
+:root:root:root:root #kpisV .kv[hidden] { display: none }
+@media (max-width: 1180px) { :root:root:root:root:root .kpis.kv5#kpisV.sem-prio { grid-template-columns: repeat(3, minmax(0,1fr)) } }
+@media (max-width: 700px) {
+  :root:root:root:root .bsecs > .bsec { order: 0 }
+  :root:root:root:root .bsecs > #bLista { order: 1 }
+  :root:root:root:root .bsecs > .an-tog { order: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; text-align: center; grid-column: 1 / -1 }
+  :root:root:root:root .bsecs > .an-tog small { flex-basis: 100%; font-weight: 500; color: var(--muted); font-size: .74rem }
+  :root:root:root:root .bsecs > .an-tog .i { width: 18px; height: 18px }
+  :root:root:root:root .bsecs > .bsec.an { order: 3; display: none }
+  :root:root:root:root .bsecs.an-on > .bsec.an { display: block }
+  :root:root:root:root .bsecs.an-on > #bStSec[hidden], :root:root:root:root .bsecs.an-on > #bAgSec[hidden], :root:root:root:root .bsecs.an-on > #bTecSec[hidden] { display: none }
+  /* cards de empresa mais baixos */
+  :root:root:root:root:root .ecard { padding: 10px 12px 10px; gap: 2px; min-height: 0 }
+  :root:root:root:root:root .ecard .ev, :root:root:root:root:root .ecard.geral .ev { font-size: 1.7rem }
+  :root:root:root:root:root .ecard .en { font-size: .72rem }
+  :root:root:root:root:root .ecard .ea { font-size: .7rem }
+  :root:root:root:root:root .ecard .eic { width: 22px; height: 22px }
+  :root:root:root:root:root .ecard .eic .i { width: 14px; height: 14px }
+  :root:root:root:root:root .ecard .eb { margin-top: 4px }
+}
+
+/* 7.1 · aviso "sem validade oficial" no rodapé da tela (antes ficava no topo) */
+.ofic.ofic-rod { margin: 18px auto 0; max-width: 640px; opacity: .85 }
+.ofic.ofic-rod .ofic-b { font-size: .76rem }
+
+/* 7.1 · "OS hoje": comparação com ontem escrita por extenso */
+.tp-tend { white-space: nowrap }
+.tp-tend .vs { font-weight: 500; opacity: .8 }
+
+/* 7.1 · login também no tema claro (segue o tema escolhido / do aparelho) */
+:root[data-theme="light"]:root:root #login {
+  background: radial-gradient(1.4px 1.4px at 50% 50%, rgba(37,99,235,.18) 98%, transparent) 0 0 / 14px 14px, radial-gradient(900px 500px at 50% 40%, rgba(37,99,235,.10), transparent 70%), #f4f6fb
+}
+:root[data-theme="light"]:root:root #login .ln-card { background: #fff; border: 1px solid #c9d6f2; box-shadow: 0 20px 50px rgba(15,23,42,.12); color: #0f172a }
+:root[data-theme="light"]:root:root #login .ln-sub { color: #475569 }
+:root[data-theme="light"]:root:root #login .ln-grp label { color: #0f172a }
+:root[data-theme="light"]:root:root #login .ln-grp label .i, :root[data-theme="light"]:root:root #login .ln-ic, :root[data-theme="light"]:root:root #login .ln-eye { color: #64748b }
+:root[data-theme="light"]:root:root #login .ln-field { border-color: #cbd5e1; background: #f8fafc }
+:root[data-theme="light"]:root:root #login .ln-field:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.18) }
+:root[data-theme="light"]:root:root #login .ln-field input { color: #0f172a }
+:root[data-theme="light"]:root:root #login .ln-field input::placeholder { color: #94a3b8 }
+:root[data-theme="light"]:root:root #login .ln-keep { color: #334155 }
+:root[data-theme="light"]:root:root #login .ln-forgot { color: #1d4ed8 }
+:root[data-theme="light"]:root:root #login .ln-btn { box-shadow: 0 8px 20px rgba(37,99,235,.28) }
+:root[data-theme="light"]:root:root #login .ln-foot { border-top-color: #e2e8f0; color: #64748b }
+:root[data-theme="light"]:root:root #login .ln-msg, :root[data-theme="light"]:root:root #login .ln-ferr { color: #b3202c }
+:root[data-theme="light"] .ln-brand b { color: #0f172a }
+:root[data-theme="light"] .ln-brand small { color: #1d4ed8 }
+:root[data-theme="light"] .ln-brand img { filter: drop-shadow(0 6px 14px rgba(37,99,235,.25)) }
+:root[data-theme="light"]:root:root #login .ln-div { opacity: .6 }
+:root:root:root:root .ecard .ea.zero { color: var(--muted); font-weight: 600 }
+@media (max-width: 700px) { :root:root:root:root:root #kpisV .kv-h { letter-spacing: 0 } }
+:root:root:root:root:root:root .kpis .kpi.warn.zero { --k: 59,130,246 }
+:root:root:root:root:root:root .kpis .kpi.warn.zero::before { display: none }
+:root:root:root:root:root:root .kpis.bk .kpi.bad.zero { --k: 59,130,246 }
+:root:root:root:root:root:root .kpis.bk .kpi.bad.zero::before { display: none }
+/* 7.1 · sino: OS na última hora do prazo */
+.nt-it.urg .nt-ic { background: rgba(239,68,68,.16); color: #ef4444 }
+.nt-it.urg .nt-t b { color: #ef4444 }
+:root[data-theme="light"] .nt-it.urg .nt-t b, :root[data-theme="light"] .nt-it.urg .nt-ic { color: #c81e3a }
+
+/* 7.1 · técnico: cartão Próxima OS */
+.prox-os { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 6px }
+:root[data-theme="light"] .prox-os { background: #fff }
+.prox-os[hidden] { display: none }
+.px-h { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em }
+.px-h .i { width: 18px; height: 18px; color: var(--accent) }
+.px-h b { color: var(--ink); font-weight: 800 }
+.px-h small { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: .76rem }
+.px-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.px-prot { font: inherit; font-size: 1.35rem; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; cursor: copy; border-bottom: 2px dotted var(--line-strong); font-variant-numeric: tabular-nums }
+.px-tag { font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(59,130,246,.14); color: var(--accent) }
+.px-tag.bad { background: rgba(239,68,68,.15); color: #ef4444 }
+:root[data-theme="light"] .px-tag.bad { color: #c81e3a }
+.px-cli { margin: 0; font-weight: 700; color: var(--ink) }
+.px-loc, .px-tipo { margin: 0; font-size: .86rem; color: var(--muted) }
+.px-vazio { margin: 0; color: var(--muted) }
+.px-ac { display: flex; gap: 8px; margin-top: 6px }
+.px-ac .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; text-decoration: none }
+.px-ac .btn .i { width: 18px; height: 18px }
+body.tv .prox-os { display: none }
+
+/* 7.1 · curva do dia (aba Detalhes) */
+.curva { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface) }
+:root[data-theme="light"] .curva { background: #fff }
+.curva[hidden] { display: none }
+.curva-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px }
+.curva-h > .i { width: 18px; height: 18px; color: var(--accent) }
+.curva-h b { font-weight: 800 }
+.curva-leg { margin-left: auto; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: .76rem; color: var(--muted) }
+.curva-leg i { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: -4px }
+.curva-leg .lg-hj { border-color: #3b82f6 } .curva-leg .lg-md { border-color: var(--muted); border-top-style: dashed } .curva-leg .lg-mt { border-color: #ef4444; border-top-style: dotted }
+.curva-svg { width: 100%; height: auto; display: block }
+.curva-svg .cg { stroke: var(--line); stroke-width: 1 }
+.curva-svg .ct { fill: var(--muted); font-size: 11px }
+.curva-svg .chj { fill: none; stroke: #3b82f6; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round }
+.curva-svg .cdot { fill: #3b82f6; stroke: var(--surface); stroke-width: 2 }
+.curva-svg .cmed { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5 }
+.curva-svg .cmeta { stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 2 4 }
+.curva-cap { margin: 6px 0 0; font-size: .84rem; color: var(--muted) }
+.curva-skel { height: 200px; border-radius: 10px }

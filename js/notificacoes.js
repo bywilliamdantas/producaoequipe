@@ -22,8 +22,8 @@ function ntItens() {
   const l = [];
   if (bl.dados) {
     (bl.itensAbertos || bl.itens || []).filter(vence4).sort((a, b) => a.pz - b.pz).forEach(x => l.push({
-      id: 'os:' + x.id + ':' + x.pz, tipo: 'venc', ic: 'clock',
-      tit: 'OS vence às ' + fmtDH(x.pz).slice(11),
+      id: (vence1(x) ? 'os1:' : 'os:') + x.id + ':' + x.pz, tipo: vence1(x) ? 'venc urg' : 'venc', ic: vence1(x) ? 'alert' : 'clock',
+      tit: (vence1(x) ? 'Urgente · vence em menos de 1 h (' : 'OS vence às ') + fmtDH(x.pz).slice(11) + (vence1(x) ? ')' : ''),
       txt: x.id + ' · ' + (x.cli ? tc(x.cli) : 'cliente') + (x.tec && !ehTec() ? ' · ' + tc(x.tec) : '') + (x.emp ? ' · ' + x.emp : ''),
       quando: 'Vence em ' + fmtIdade((x.pz - (bl.now || Date.now())) / 60000),
       abrir: () => { if (telaAtual() !== 'blk') abrirBacklog(); setTimeout(() => abrirOS(x), 60); }
@@ -136,3 +136,29 @@ window.addEventListener('scroll', () => { if (!ntP.hidden) ntPosicionar(); }, { 
 setInterval(() => { if (document.hidden) return; if (ntP.hidden) ntBadge(); else ntDesenhar(); }, 5000);
 ntBadge();
 if (typeof botaoNotif === 'function') botaoNotif();
+
+/* ----- 7.1: OS vencendo em menos de 1 hora -----
+   Segundo aviso, mais forte, quando a OS entra na última hora do prazo (uma vez por OS). Para supervisor, coordenador e
+   controlador o backlog é atualizado a cada 10 min em segundo plano (mesmo fora da tela Backlog), para o aviso sair na hora. */
+const NOTIF_U_K = 'dp_notif_1h';
+function vence1(x) { return vence4(x) && x.pz - (bl.now || Date.now()) <= 3600e3; }
+function notificarUrgentes() {
+  if (!bl.dados) return;
+  bl.now = Date.now();
+  let vistos = []; try { vistos = JSON.parse(localStorage.getItem(NOTIF_U_K) || '[]'); } catch (_) {}
+  const novos = (bl.itensAbertos || bl.itens || []).filter(vence1).filter(x => vistos.indexOf(x.id + ':' + x.pz) < 0);
+  if (!novos.length) return;
+  if (notifLigadas()) novos.slice(0, 5).forEach(x => {
+    try { new Notification('Vence em menos de 1 h: OS ' + x.id, { body: (x.cli ? tc(x.cli) : 'cliente') + (x.tec && !ehTec() ? ' · ' + tc(x.tec) : '') + ' · prazo ' + fmtDH(x.pz).slice(11), tag: 'os1-' + x.id, requireInteraction: true }); } catch (_) {}
+  });
+  vistos = vistos.concat(novos.map(x => x.id + ':' + x.pz)).slice(-300);
+  try { localStorage.setItem(NOTIF_U_K, JSON.stringify(vistos)); } catch (_) {}
+  ntBadge();
+}
+setInterval(() => {
+  if (document.hidden || !state.cred || document.body.classList.contains('sem-login')) return;
+  notificarUrgentes();
+  if (!ehTec() && ntAtivas() && !emBacklog() && !bl.carregando && (!bl.ultima || Date.now() - bl.ultima > 10 * 60000)) {
+    const p = carregarBacklog(); if (p && p.then) p.then(notificarUrgentes);
+  }
+}, 60000);

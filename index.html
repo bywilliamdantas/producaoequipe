@@ -93,7 +93,7 @@
 <div id="tvDica" class="tv-dica" role="status" hidden>Sair: <b>Esc</b>, voltar do controle ou toque longo no canto superior direito · Pausar/retomar: <b>Espaço</b>, <b>OK/Enter</b> ou toque</div>
 <div id="tvSair" class="tv-sair" aria-hidden="true" title="Segure para sair do modo TV"></div>
 <aside class="side" id="side" aria-label="Menu lateral">
-  <div class="sd-brand"><img class="sd-logo" src="icons/curujito-128.png" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
+  <div class="sd-brand"><img class="sd-logo" src="icons/curujito-96.webp" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
   <nav class="sd-nav">
     <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
@@ -173,7 +173,7 @@
 <div id="login" role="dialog" aria-labelledby="lgTitulo">
   <div class="ln-shell">
     <form class="ln-card" id="lgForm" novalidate>
-      <div class="ln-brand" aria-hidden="true"><img src="icons/curujito.png" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
+      <div class="ln-brand" aria-hidden="true"><img src="icons/curujito-192.webp" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
       <i class="ln-div" aria-hidden="true"></i>
       <p class="ln-sub">As informações registradas no sistema não representam valores oficialmente validados para fins de premiação.</p>
 
@@ -213,7 +213,7 @@
 
   <header class="top">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
+      <div class="logo" aria-hidden="true"><img src="icons/curujito-96.webp" alt=""></div>
       <div><h1 id="titulo">Produção</h1><p id="subtitulo"></p></div>
     </div>
     <div class="top-st" id="pTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
@@ -275,22 +275,24 @@
 
   <section class="kpis k6" aria-label="Resumo">
     <div class="kpi ok dest hero"><div class="hk"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><span>Concluídos</span></div><div class="hbig"><b id="kConcl">0</b><em id="kMetaTxt">sem meta</em></div><div class="hbar" aria-hidden="true"><i></i></div><div class="hsub"><span id="kPct">--</span><span id="kFalta"></span></div></div>
-    <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span><small id="kGapTxt"></small><i class="spark" data-seed="gap"></i></div>
-    <div class="kpi katv"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span><small>técnicos</small><i class="spark" data-seed="ativos"></i></div>
-    <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span><small>em aberto</small><i class="spark" data-seed="pend"></i></div>
-    <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span><small>no período</small><i class="spark" data-seed="inst"></i></div>
-    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span><small>em execução</small><i class="spark" data-seed="play"></i></div>
+    <div class="kpi gap dest" id="kGapCard"><svg class="i" id="kGapIcon" aria-hidden="true"><use href="#i-gap"/></svg><b id="kGap">0</b><span>Gap</span><small id="kGapTxt"></small><i class="spark serie" data-serie="c" hidden></i></div>
+    <div class="kpi katv"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b id="kTec">0</b><span>Ativos</span><small>técnicos</small></div>
+    <div class="kpi warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><b id="kPend">0</b><span>Pendências</span><small>em aberto</small></div>
+    <div class="kpi inst"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><b id="kInst">0</b><span>Instalações</span><small>no período</small></div>
+    <div class="kpi plk"><svg class="i" aria-hidden="true"><use href="#i-playo"/></svg><b id="kPlay">0</b><span>Play</span><small>em execução</small></div>
   </section>
+  <!-- 7.1: técnico · Próxima OS (a que está em execução ou a de prazo mais próximo), com rota e protocolo copiável -->
+  <section class="prox-os" id="proxOS" aria-label="Próxima OS" hidden></section>
 
 
   <!-- 5.8: cards do topo (supervisor, controlador e coordenador) no visual novo -->
   <section class="kpis kv5" id="kpisV" aria-label="Resumo da equipe">
-    <button type="button" class="kv kv-azul" data-q="ativos"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg></span><span class="kv-tt">Técnicos Ativos</span></span><span class="kv-n"><b id="vAtv">0</b><small id="vAtvTot">/ 0</small></span><span class="kv-t" id="vAtvT"></span><i class="spark" data-seed="ativos"></i></button>
-    <button type="button" class="kv kv-verde" data-q="concl"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg></span><span class="kv-tt">OS Concluídas</span></span><span class="kv-n"><b id="vConc">0</b></span><span class="kv-t" id="vConcT"></span><i class="spark" data-seed="concl"></i></button>
-    <button type="button" class="kv kv-laranja" data-q="play"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="kv-tt">Em Andamento</span></span><span class="kv-n"><b id="vAnd">0</b></span><span class="kv-t" id="vAndT"></span><i class="spark" data-seed="play"></i></button>
-    <button type="button" class="kv kv-roxo" data-q="prio"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg></span><span class="kv-tt">Prioridades</span></span><span class="kv-n"><b id="vPrio">0</b></span><span class="kv-t" id="vPrioT"></span><i class="spark" data-seed="pend"></i></button>
-    <button type="button" class="kv kv-ciano" data-q="abaixo"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="kv-tt">Produtividade</span></span><span class="kv-n"><b id="vProd">--</b></span><span class="kv-t" id="vProdT"></span><i class="spark" data-seed="inst"></i></button>
-    <button type="button" class="kv kv-rosa kv-rem" data-q="remarc"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></span><span class="kv-tt">Remarcações</span></span><span class="kv-n"><b id="vRem">0</b></span><span class="kv-t" id="vRemT"></span><i class="spark" data-seed="pend"></i></button>
+    <button type="button" class="kv kv-azul" data-q="ativos"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg></span><span class="kv-tt">Técnicos Ativos</span></span><span class="kv-n"><b id="vAtv">0</b><small id="vAtvTot">/ 0</small><i class="spark serie" data-serie="n" hidden></i></span><span class="kv-t" id="vAtvT"></span></button>
+    <button type="button" class="kv kv-verde" data-q="concl"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg></span><span class="kv-tt">OS Concluídas</span></span><span class="kv-n"><b id="vConc">0</b><i class="spark serie" data-serie="c" hidden></i></span><span class="kv-t" id="vConcT"></span></button>
+    <button type="button" class="kv kv-laranja" data-q="play"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="kv-tt">Em Andamento</span></span><span class="kv-n"><b id="vAnd">0</b></span><span class="kv-t" id="vAndT"></span></button>
+    <button type="button" class="kv kv-roxo" data-q="prio"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg></span><span class="kv-tt">Prioridades</span></span><span class="kv-n"><b id="vPrio">0</b></span><span class="kv-t" id="vPrioT"></span></button>
+    <button type="button" class="kv kv-ciano" data-q="abaixo"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="kv-tt">Produtividade</span></span><span class="kv-n"><b id="vProd">--</b><i class="spark serie" data-serie="p" hidden></i></span><span class="kv-t" id="vProdT"></span></button>
+    <button type="button" class="kv kv-rosa kv-rem" data-q="remarc"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></span><span class="kv-tt">Remarcações</span></span><span class="kv-n"><b id="vRem">0</b></span><span class="kv-t" id="vRemT"></span></button>
   </section>
 
   <div class="modo" id="modo" role="status"></div>
@@ -317,7 +319,7 @@
     </div>
     <div class="tp-grid tp-head" id="tpHead" role="row"></div>
     <div class="tp-rows" id="tpRows" role="rowgroup" aria-live="polite"></div>
-    <div class="tp-det" id="tpDet" hidden></div>
+    <div class="tp-det" id="tpDet" hidden><section class="curva" id="curvaBox" aria-label="Curva do dia" hidden></section></div>
   </section>
 
   <section class="table" role="table" aria-label="Desempenho por técnico">
@@ -348,7 +350,7 @@
 <div class="bwrap" id="blk">
   <header class="top">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
+      <div class="logo" aria-hidden="true"><img src="icons/curujito-96.webp" alt=""></div>
       <div><h1 id="bTitulo">Backlog</h1><p id="bSub">OS abertas</p></div>
     </div>
     <div class="top-st" id="bTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
@@ -432,12 +434,12 @@
       <h2><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Vencendo em 4h<small id="bV4N"></small></h2>
       <div id="bV4"></div>
     </section>
-    <section class="bsec" aria-label="Por tipo"><h2><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Por tipo de OS<small id="bTipoN"></small></h2><div id="bTipo"></div></section>
-    <section class="bsec" id="bStSec" aria-label="Por status"><h2><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>Por status<small id="bStN"></small></h2><div id="bSt"></div></section>
-    <section class="bsec" id="bAgSec" aria-label="Tempo de atraso"><h2><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg>Tempo de atraso<small id="bAgN"></small></h2><div id="bAg"></div></section>
-    <section class="bsec" aria-label="Por cidade"><h2><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Por cidade<small id="bCidN"></small></h2><div id="bCid"></div></section>
-    <section class="bsec" id="bTecSec" aria-label="Por técnico"><h2><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Por técnico<small id="bTecN"></small></h2><div id="bTec"></div></section>
-    <section class="bsec wide" aria-label="Comparativo por empresa"><h2><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Comparativo por empresa</h2><div class="mxw" id="bMx"></div></section>
+    <section class="bsec an" aria-label="Por tipo"><h2><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Por tipo de OS<small id="bTipoN"></small></h2><div id="bTipo"></div></section>
+    <section class="bsec an" id="bStSec" aria-label="Por status"><h2><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>Por status<small id="bStN"></small></h2><div id="bSt"></div></section>
+    <section class="bsec an" id="bAgSec" aria-label="Tempo de atraso"><h2><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg>Tempo de atraso<small id="bAgN"></small></h2><div id="bAg"></div></section>
+    <section class="bsec an" aria-label="Por cidade"><h2><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Por cidade<small id="bCidN"></small></h2><div id="bCid"></div></section>
+    <section class="bsec an" id="bTecSec" aria-label="Por técnico"><h2><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Por técnico<small id="bTecN"></small></h2><div id="bTec"></div></section>
+    <section class="bsec wide an" aria-label="Comparativo por empresa"><h2><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg>Comparativo por empresa</h2><div class="mxw" id="bMx"></div></section>
     <section class="bsec wide" id="bLista" aria-label="Lista de OS">
       <div class="lhead"><h2><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Ordens de serviço</h2><small id="bListN"></small>
         <label class="lord"><span>Ordenar</span><select class="bsel" id="bOrdemL" aria-label="Ordenar as ordens de serviço">
@@ -452,6 +454,8 @@
       <div class="olist" id="bOs" aria-live="polite"></div>
       <button class="more" id="bMais" type="button" hidden>Mostrar mais</button>
     </section>
+    <!-- 7.1: no celular os gráficos do backlog ficam depois da lista, recolhidos neste botão -->
+    <button class="more an-tog" id="bAnTog" type="button" aria-expanded="false" aria-controls="bAnSecs"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Ver análise do backlog</span><small>por tipo, status, atraso, cidade, técnico e empresa</small></button>
   </div>
 </div>
 
@@ -459,7 +463,7 @@
 <div class="bwrap rwrap" id="rot">
   <header class="top">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><img src="icons/curujito-128.png" alt=""></div>
+      <div class="logo" aria-hidden="true"><img src="icons/curujito-96.webp" alt=""></div>
       <div><h1>Roteirizador</h1><p id="rSub">OS sem técnico</p></div>
     </div>
     <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
@@ -797,7 +801,6 @@
 <script src="js/navegacao.js" defer></script>
 <script src="js/visoes.js" defer></script>
 <script src="js/alertas.js" defer></script>
-<script src="js/manual-dados.js" defer></script>
 <script src="js/manual.js" defer></script>
 <script src="js/pwa.js" defer></script>
 <script src="js/visual.js" defer></script>

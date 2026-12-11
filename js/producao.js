@@ -685,7 +685,7 @@ function render() {
   // técnicos ativos: com OS agendada (Hoje) ou que já encerraram alguma OS; ausentes não entram na contagem nem na meta
   const nAtivos = lista.filter(t => t.ativo !== false).length;
   $('kTec').textContent = nAtivos;
-  $('kPend').textContent = s.pend;
+  $('kPend').textContent = s.pend; $('kPend').closest('.kpi').classList.toggle('zero', !Number(s.pend));   // 7.1: sem cor de alerta quando é zero
   $('kInst').textContent = s.inst;
   // atividades em play agora (OS com em_play = Sim dos técnicos visíveis)
   $('kPlay').textContent = lista.reduce((a, t) => a + nPlay(t), 0);

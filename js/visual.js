@@ -121,7 +121,6 @@ document.querySelectorAll('.moon-btn').forEach(b => b.addEventListener('click', 
 
 new MutationObserver(() => { sideAtualizar(); topoAtualizar(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 setInterval(() => { if (!document.hidden) { sideAtualizar(); topoAtualizar(); } }, 2000);
-document.querySelectorAll('.spark[data-seed]').forEach(x => { x.innerHTML = sparkSvg(x.dataset.seed, 'linha'); });
 sideAtualizar(); topoAtualizar();
 
 /* 5.6: menu lateral (computador) com seta para ocultar / mostrar; a escolha fica guardada no aparelho */
@@ -140,3 +139,6 @@ sideAtualizar(); topoAtualizar();
     try { localStorage.setItem('dp_sd_off', off ? '1' : '0'); } catch (_) {}
   });
 })();
+
+/* 7.1: aviso "sem validade oficial para premiação" vai para o rodapé da tela (continua no login e no Sobre) */
+document.querySelectorAll('.ofic').forEach(o => { o.classList.add('ofic-rod'); o.parentElement.appendChild(o); });

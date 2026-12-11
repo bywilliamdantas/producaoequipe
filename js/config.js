@@ -1,8 +1,8 @@
 /* ============ CONFIGURAÇÃO ============ */
 // URL do app da web (termina em /exec), gerada ao implantar o Apps Script
-const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbyfiukd2spVckF4Qik-nhe0h-GhtPt6x2ikTsQOBywVfyVJE_a5p4H3EfNpt8jkUlqt/exec';
-// Opcional: link CSV da aba "URL" publicada na web (assim você troca a URL só na planilha)
-const URL_CSV = 'https://script.google.com/macros/s/AKfycbyfiukd2spVckF4Qik-nhe0h-GhtPt6x2ikTsQOBywVfyVJE_a5p4H3EfNpt8jkUlqt/exec';
+const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbwGeXxUydx_gydp9npTibMZ9R2MHUNjcHzBzbEzJRIZ34WvfZ1qy3gUzAqzgvKbkUhu/exec';
+// Opcional: link CSV da aba "URL" publicada na web (assim você troca a URL só na planilha). Vazio = usa URL_PADRAO.
+const URL_CSV = '';
 // Atualização automática (minutos)
 const AUTO_MIN = 5;
 // Modo TV: tempo por tela (segundos), rotação automática entre Produção e Backlog e rolagem da lista
@@ -13,6 +13,8 @@ const TV_CFG = {
   pausaTopoMs: 4000,        // pausa no começo da lista
   pausaFimMs: 4000          // pausa no fim da lista, antes de voltar ao topo
 };
+// 7.1: versão do "contrato" entre o app e o servidor (gs/Codigo.gs → API_VER). Só muda quando um lado deixa de entender o outro.
+const API_VER = 2;
 /* ====================================== */
 
 const $ = id => document.getElementById(id);

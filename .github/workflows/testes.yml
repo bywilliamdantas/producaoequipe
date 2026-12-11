@@ -1,0 +1,45 @@
+name: Testes
+on: [push, pull_request]
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Testes do servidor (Apps Script simulado)
+        run: |
+          node testes-locais/run.js
+          node testes-locais/gestao.js
+          node testes-locais/roteirizador.js
+          node testes-locais/v57.js
+          node testes-locais/v58.js
+          node testes-locais/v59.js
+          node testes-locais/v61.js
+          node testes-locais/v62.js
+          node testes-locais/v64.js
+          node testes-locais/v69.js
+          node testes-locais/v70.js
+          node testes-locais/v71.js
+          node testes-locais/e2e.js
+      - name: Sintaxe do front-end
+        run: for f in js/*.js sw.js; do node --check "$f" || exit 1; done
+  tela:
+    # 7.1: teste de tela no navegador (login nos 3 perfis, claro e escuro, celular e computador)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Teste de tela
+        run: |
+          node testes-locais/server.js &
+          python -m http.server 8080 &
+          sleep 3
+          python testes-locais/ui-smoke.py

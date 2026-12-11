@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '7.0 (Atualizar sincroniza tudo com a planilha · Escala completa)';
+const VERSAO = '7.1 (minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -197,6 +197,11 @@ function lerConfigRaw(ss) {
       coordenador: limitar(num('atualizacao coordenador (min)', 5), 1, 30),
       controlador: limitar(num('atualizacao controlador (min)', 5), 1, 30),
       tv: limitar(num('atualizacao tv (min)', 3), 1, 15)
+    },
+    // 7.1: resumo do fim do dia por e-mail. Linhas: "Resumo email (Sim/Nao)" e "Resumo email horario" (padrão: 30 min depois do fim do expediente)
+    resumo: {
+      on: nomeKey(cfg['resumo email (sim/nao)'] == null ? 'SIM' : cfg['resumo email (sim/nao)']) !== 'NAO',
+      hora: horaCfg(ss, cfg['resumo email horario'], '')
     }
   };
 }
@@ -242,6 +247,17 @@ function cacheVer() {
     return v;
   } catch (e) { return '0'; }
 }
+/** 7.1: versão separada para as abas de CADASTRO (Técnicos, Supervisor, Config, Metas, Escala, Prioridades...): são as que
+ *  não têm o carimbo do Sincronismo. O "Atualizar" do app troca só esta versão; Encerramentos e Base_Abertos continuam no
+ *  cache até a planilha sincronizar (o carimbo muda e o dado novo vale na hora), então vários toques não releem tudo. */
+function cacheVerCad() {
+  try {
+    const c = CacheService.getScriptCache();
+    let v = c.get('dp:verCad');
+    if (!v) { v = String(Date.now()); c.put('dp:verCad', v, 21600); }
+    return v;
+  } catch (e) { return '0'; }
+}
 function cacheLer(chave) {
   const c = CacheService.getScriptCache();
   const v = c.get(chave);
@@ -270,7 +286,7 @@ function viaCache(nome, ttl, carimbo, fn, revive) {
   // 6.5: com o carimbo do Sincronismo na chave, o dado antigo já deixa de valer quando a planilha sincroniza;
   // então ele pode ficar mais tempo guardado (menos leituras da planilha = atualização mais rápida)
   if (carimbo != null && ttl < CACHE_TTL_CARIMBO) ttl = CACHE_TTL_CARIMBO;
-  const chave = 'dp1:' + cacheVer() + ':' + nome + ':' + (carimbo == null ? 'x' : carimbo);
+  const chave = 'dp1:' + cacheVer() + (carimbo == null ? '.' + cacheVerCad() : '') + ':' + nome + ':' + (carimbo == null ? 'x' : carimbo);
   try {
     const v = cacheLer(chave);
     if (v !== undefined) { if (CACHE_LOG) CACHE_LOG.push(nome + ': cache'); return revive ? revive(v) : v; }
@@ -282,12 +298,12 @@ function viaCache(nome, ttl, carimbo, fn, revive) {
 }
 /** Rode manualmente para forçar a releitura das abas na próxima requisição. */
 function limparCache() {
-  try { CacheService.getScriptCache().remove('dp:ver'); Logger.log('Cache limpo: a próxima requisição lê direto da planilha.'); }
+  try { CacheService.getScriptCache().removeAll(['dp:ver', 'dp:verCad']); Logger.log('Cache limpo: a próxima requisição lê direto da planilha.'); }
   catch (e) { Logger.log('Não foi possível limpar o cache: ' + e); }
 }
 /** 7.0: "Atualizar" no app (botão ou puxar para atualizar) manda fresco=1: a próxima leitura de TODAS as abas vem direto da
  *  planilha (técnicos ativos/inativos, supervisores, metas, config, escala, prioridades, encerramentos, abertos).
- *  Troca a versão do cache (como limparCache), no máximo 1 vez a cada CACHE_FRESCO_S segundos: os pedidos do mesmo toque
+ *  7.1: troca só a versão das abas de cadastro (cacheVerCad), no máximo 1 vez a cada CACHE_FRESCO_S segundos: os pedidos do mesmo toque
  *  (Produção + Backlog + Escala) e o toque repetido aproveitam a mesma releitura e a planilha não é lida várias vezes. */
 const CACHE_FRESCO_S = 15;
 function cacheFresco() {
@@ -295,7 +311,7 @@ function cacheFresco() {
     const c = CacheService.getScriptCache(), ult = Number(c.get('dp:fresco') || 0), agora = Date.now();
     if (ult > 0 && agora - ult < CACHE_FRESCO_S * 1000) return;           // outro pedido do mesmo toque já fez a releitura
     c.put('dp:fresco', String(agora), 120);
-    c.put('dp:ver', String(agora), 21600);
+    c.put('dp:verCad', String(agora), 21600);                             // 7.1: só as abas de cadastro (as com carimbo seguem o Sincronismo)
   } catch (e) {}
 }
 /** Diagnóstico: roda duas leituras seguidas e mostra de onde veio cada dado (cache ou planilha). */
@@ -327,7 +343,7 @@ const ERRO_LOGIN_LIMITE = 'Login ou senha inválidos. Tente novamente em alguns 
 const MSG_SESSAO = 'Sua sessão expirou. Entre novamente.';
 const SESSAO_H = 12;              // validade normal do token (horas)
 const SESSAO_LONGA_H = 24 * 30;   // validade com "Manter conectado" (30 dias)
-const HASH_ITER = 1000;           // iterações do hash (rode benchmarkHash() para medir; aumente se a execução for rápida)
+const HASH_ITER = 4000;           // 7.1: era 1000. Contas antigas são regravadas sozinhas no próximo login. Rode benchmarkHash() para medir
 const TENT_MAX = 5;               // falhas seguidas permitidas por login
 const TENT_BLOQ_S = 15 * 60;      // bloqueio (segundos)
 const SENHA_MIN = 8;              // tamanho mínimo de uma senha nova
@@ -432,7 +448,8 @@ function senhaTemporaria() {
 /** Rode no editor para medir o custo do hash (tempo de 1 login). */
 function benchmarkHash() {
   const t = Date.now(); hashSenha('teste1234', 'sal', HASH_ITER);
-  Logger.log('Hash com ' + HASH_ITER + ' iterações levou ' + (Date.now() - t) + ' ms.');
+  const ms = Date.now() - t, alvo = 400, sug = Math.max(1000, Math.round(HASH_ITER * alvo / Math.max(1, ms) / 500) * 500);
+  Logger.log('Hash com ' + HASH_ITER + ' iterações levou ' + ms + ' ms. Para cerca de ' + alvo + ' ms por login, use HASH_ITER = ' + sug + '.');
 }
 
 /* ---------- limite de tentativas ---------- */
@@ -466,7 +483,14 @@ function autenticar(ss, login, senha) {
   const s = String(senha == null ? '' : senha);
   const a = acharUsuario(ss, login);
   if (!a || !s) { hashSenha(s, 'x', 50); return null; }       // gasta tempo parecido, para não revelar se o login existe
-  return temSenha(a.u) && conferirSenha(a.u, s) ? montarUsr(a.papel, a.u) : null;
+  if (!(temSenha(a.u) && conferirSenha(a.u, s))) return null;
+  // 7.1: senha certa, mas guardada no formato antigo (texto puro ou hash com menos iterações): regrava com o hash atual.
+  // Mantém a marca "TrocarSenha" e não muda a senha. Se falhar, o login segue normalmente.
+  try {
+    const itAtual = a.u.hash ? Number(String(a.u.hash).split('$')[0]) || 0 : 0;
+    if (itAtual < HASH_ITER) gravarSenha(ss, a.aba, chave(login), s, !!a.u.trocar, true);
+  } catch (e) {}
+  return montarUsr(a.papel, a.u);
 }
 function negaLogin(msg) { return { ok: false, login: true, error: msg || ERRO_LOGIN }; }
 function negaSessao() { return { ok: false, sessao: true, codigo: 'SESSAO_EXPIRADA', error: MSG_SESSAO }; }
@@ -800,6 +824,7 @@ function calcularNivel(o) {
 
 function lerData(v) {
   if (v instanceof Date) return isNaN(v) ? null : v;
+  if (v && typeof v === 'object' && typeof v.getTime === 'function') { const t = v.getTime(); return isNaN(t) ? null : new Date(t); }   // data vinda de outro contexto (testes)
   const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
   if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
   const i = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -2088,6 +2113,35 @@ function registrarErro(acao, msg, quem) {
   } catch (e) {}
 }
 
+/* ---------- 7.1: curva do dia (concluídas hora a hora × média dos últimos dias) ----------
+ * acao=curvaDia -> { hoje: [24 acumulados], media: [24 acumulados] | null, diasMedia, hora, ini, fim }
+ * Só gestores e controlador, no escopo do perfil. A média usa até 10 dias anteriores do mesmo tipo (dia útil ou fim de
+ * semana/feriado) com alguma conclusão. Encerramentos sem horário (só a data) ficam de fora da curva. */
+const CURVA_DIAS = 10;
+function acaoCurvaDia(p, a) {
+  const ss = a.ss, usr = a.usr;
+  if (usr.papel === 'tecnico') return { ok: false, error: 'Sem permissão.' };
+  const esc = escopoEquipes(usr, p.sups, ss), tec = {};
+  lerUsuarios(ss, ABA_TEC).forEach(u => { if (u.ativo && (!esc.set || esc.set[nomeKey(u.ref)])) tec[nomeKey(u.nome)] = 1; });
+  const agora = new Date(), hoje = dia(agora), isoHj = isoDia(hoje), feriados = lerFeriados(ss);
+  const base = lerAbaR(ss, ABA_BASE), hj = lerAbaR(ss, ABA_HOJE);
+  const cods = new Set(hj.rows.filter(x => x.cod).map(x => x.cod));
+  const linhas = base.rows.filter(x => !(x.cod && cods.has(x.cod))).concat(hj.rows);
+  const lim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 45), porDia = {};
+  linhas.forEach(x => {
+    const d = x.dt; if (!d || typeof d.getTime !== 'function' || isNaN(d.getTime()) || d < lim || x.st !== 'ENCERRAMENTO' || !tec[nomeKey(x.at)]) return;
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) return;        // sem horário
+    if (!classificarOS(x).concl) return;
+    const k = isoDia(dia(d)); (porDia[k] = porDia[k] || new Array(24).fill(0))[d.getHours()]++;
+  });
+  const util = iso => { const dw = lerData(iso).getDay(); return !(dw === 0 || dw === 6 || feriados[iso]); };
+  const acum = v => { let t = 0; return v.map(n => (t += n)); };
+  const tipoHj = util(isoHj), ant = Object.keys(porDia).filter(k => k < isoHj && util(k) === tipoHj).sort().reverse().slice(0, CURVA_DIAS);
+  let media = null;
+  if (ant.length) { media = new Array(24).fill(0); ant.forEach(k => acum(porDia[k]).forEach((n, h) => { media[h] += n / ant.length; })); media = media.map(n => Math.round(n * 10) / 10); }
+  return { ok: true, hoje: acum(porDia[isoHj] || new Array(24).fill(0)), media: media, diasMedia: ant.length, hora: agora.getHours(), ini: a.cfg.expedIni, fim: a.cfg.expedFim, util: tipoHj };
+}
+
 /* ---------- tendência / histórico / ranking ---------- */
 /**
  * acao=tendencia&dias=30 -> série diária (concluídos, reaberturas, técnicos ativos), por equipe, dentro do escopo do perfil.
@@ -2200,26 +2254,74 @@ function acaoAuditoria(p, a) {
 }
 
 /* ---------- rotinas agendadas ---------- */
-/** Resumo do dia por e-mail para cada supervisor/coordenador que tiver a coluna "Email" na própria aba. */
+/** 7.1: RESUMO DO FIM DO DIA por e-mail para cada supervisor/coordenador que tiver a coluna "Email" na própria aba.
+ *  Usa as MESMAS regras do painel (montar e montarBacklog), então os números batem com a tela:
+ *  concluídas × meta, gap, técnicos sem conclusão, os 3 que mais concluíram e o backlog (abertas, em atraso, sem técnico, remarcadas).
+ *  Antes rodava às 7h30 (com o dia ainda vazio); agora roda depois do fim do expediente (ver instalarGatilhos).
+ *  Aba Config: "Resumo email (Sim/Nao)" (padrão Sim) e "Resumo email horario" (padrão: fim do expediente + 30 min). */
 function resumoDiarioEmail() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const hj = lerAbaR(ss, ABA_HOJE), tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo);
-  const por = {}; hj.rows.forEach(x => { if (x.st !== 'ENCERRAMENTO') return; const c = classificarOS(x); if (c.concl) por[nomeKey(x.at)] = (por[nomeKey(x.at)] || 0) + 1; });
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), cfg = lerConfig(ss);
+  if (cfg.resumo && cfg.resumo.on === false) return 0;
+  const sist = { ss: ss, cfg: cfg, usr: { papel: 'coordenador', nome: 'Resumo automático', login: '' } };
+  const prod = montar({ periodo: 'hoje' }, sist);
+  let blk = null; try { blk = montarBacklog({}, sist); } catch (e) { registrarErro('resumoDiarioEmail', 'backlog: ' + e.message, ''); }
   let enviados = 0;
   [[ABA_SUP, 'supervisor'], [ABA_COORD, 'coordenador']].forEach(([aba, papel]) => {
     const sh = ss.getSheetByName(aba); if (!sh || sh.getLastRow() < 2) return;
     const v = sh.getDataRange().getValues(), cab = v[0].map(chaveH), iE = cab.indexOf('email');
     if (iE < 0) return;
-    lerUsuarios(ss, aba).forEach((u, i) => {
+    lerUsuarios(ss, aba).forEach(u => {
+      if (!u.ativo) return;
       const linha = v.find((r, k) => k > 0 && nomeKey(r[0]) === nomeKey(u.nome)); const email = linha ? String(linha[iE] || '').trim() : '';
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
-      const eq = tecs.filter(t => papel === 'coordenador' || nomeKey(t.ref) === nomeKey(u.nome));
-      const total = eq.reduce((s, t) => s + (por[nomeKey(t.nome)] || 0), 0), zero = eq.filter(t => !(por[nomeKey(t.nome)] > 0)).map(t => t.nome);
-      const corpo = 'Resumo de ' + br(new Date()) + '\nConcluídas até agora: ' + total + '\nTécnicos: ' + eq.length + '\nSem nenhuma conclusão: ' + (zero.length ? zero.join(', ') : 'nenhum') + '\n\nAbra o painel para o detalhe.';
-      try { MailApp.sendEmail(email, 'Produção Parcial - resumo do dia', corpo); enviados++; } catch (e) { registrarErro('resumoDiarioEmail', e.message, u.nome); }
+      const daEquipe = sup => papel === 'coordenador' || nomeKey(sup) === nomeKey(u.nome);
+      const r = resumoDados(prod, blk, daEquipe);
+      const titulo = papel === 'coordenador' ? 'todas as equipes' : 'equipe ' + tcS(u.nome);
+      try {
+        MailApp.sendEmail({ to: email, subject: 'Curujito · resumo do dia ' + br(new Date()) + ' · ' + titulo, body: resumoTexto(r, titulo), htmlBody: resumoHtml(r, titulo) });
+        enviados++;
+      } catch (e) { registrarErro('resumoDiarioEmail', e.message, u.nome); }
     });
   });
   return enviados;
+}
+const tcS = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
+const n2 = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+/** Números do resumo (testável sem e-mail). daEquipe(supervisor) diz se a linha entra. */
+function resumoDados(prod, blk, daEquipe) {
+  const tecs = (prod && prod.tecnicos || []).filter(t => t.ativo !== false && daEquipe(t.supervisor));
+  const concl = tecs.reduce((a, t) => a + (Number(t.concl) || 0), 0), meta = tecs.reduce((a, t) => a + (Number(t.metaPer) || 0), 0);
+  const top = tecs.filter(t => t.concl > 0).sort((a, b) => b.concl - a.concl || String(a.nome).localeCompare(String(b.nome))).slice(0, 3).map(t => ({ nome: t.nome, concl: t.concl }));
+  const sem = tecs.filter(t => !(t.concl > 0) && !t.escFora).map(t => t.nome);
+  const its = blk && Array.isArray(blk.itens) ? blk.itens.filter(x => daEquipe(x.sup)) : null;
+  return {
+    tecnicos: tecs.length, concl: concl, meta: meta, gap: meta ? Math.round((concl - meta) * 10) / 10 : null, pct: meta ? Math.round(concl / meta * 100) : null,
+    abaixo: tecs.filter(t => t.metaPer && t.concl < t.metaPer).length, top: top, sem: sem,
+    backlog: its ? { abertas: its.length, atraso: its.filter(x => x.atr).length, semTec: its.filter(x => x.fila).length, remarc: its.filter(x => ehRemarcada(x.st)).length } : null
+  };
+}
+function resumoTexto(r, titulo) {
+  const L = ['Resumo do dia ' + br(new Date()) + ' · ' + titulo, '',
+    'Concluídas: ' + r.concl + (r.meta ? ' de ' + n2(r.meta) + ' na meta (' + r.pct + '%) · Gap ' + (r.gap > 0 ? '+' : '') + n2(r.gap) : ''),
+    'Técnicos: ' + r.tecnicos + (r.meta ? ' · abaixo da meta: ' + r.abaixo : ''),
+    'Mais concluíram: ' + (r.top.length ? r.top.map(t => tcS(t.nome) + ' (' + t.concl + ')').join(', ') : 'ninguém concluiu hoje'),
+    'Sem nenhuma conclusão: ' + (r.sem.length ? r.sem.map(tcS).join(', ') : 'nenhum')];
+  if (r.backlog) L.push('', 'Backlog agora: ' + r.backlog.abertas + ' abertas · ' + r.backlog.atraso + ' em atraso · ' + r.backlog.semTec + ' sem técnico · ' + r.backlog.remarc + ' remarcadas');
+  L.push('', 'Abra o Curujito para o detalhe. (Para não receber: aba Config, "Resumo email (Sim/Nao)" = Nao.)');
+  return L.join('\n');
+}
+function resumoHtml(r, titulo) {
+  const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const card = (rot, val, sub, cor) => '<td style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;vertical-align:top"><div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.04em;font-weight:700">' + e(rot) + '</div><div style="font-size:24px;font-weight:800;color:' + (cor || '#0f172a') + '">' + e(val) + '</div><div style="font-size:12px;color:#64748b">' + e(sub || '') + '</div></td>';
+  const corGap = r.gap == null ? '#0f172a' : r.gap >= 0 ? '#0a7a3c' : '#c81e3a';
+  let h = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;color:#0f172a">';
+  h += '<h2 style="margin:0 0 4px;font-size:18px">Resumo do dia ' + e(br(new Date())) + '</h2><div style="color:#64748b;margin-bottom:14px">' + e(titulo) + '</div>';
+  h += '<table cellspacing="8" style="border-collapse:separate;width:100%"><tr>' + card('Concluídas', r.concl, r.meta ? 'de ' + n2(r.meta) + ' na meta (' + r.pct + '%)' : 'sem meta') + card('Gap', r.gap == null ? '–' : (r.gap > 0 ? '+' : '') + n2(r.gap), r.meta ? r.abaixo + ' abaixo da meta' : '', corGap) + card('Técnicos', r.tecnicos, r.sem.length + ' sem conclusão') + '</tr></table>';
+  if (r.backlog) h += '<table cellspacing="8" style="border-collapse:separate;width:100%"><tr>' + card('Backlog', r.backlog.abertas, 'OS abertas agora') + card('Em atraso', r.backlog.atraso, '', r.backlog.atraso ? '#c81e3a' : '') + card('Sem técnico', r.backlog.semTec, '') + card('Remarcadas', r.backlog.remarc, '') + '</tr></table>';
+  h += '<p style="margin:14px 0 4px;font-weight:700">Mais concluíram</p><p style="margin:0">' + (r.top.length ? r.top.map((t, i) => (i + 1) + 'º ' + e(tcS(t.nome)) + ' (' + t.concl + ')').join(' · ') : 'Ninguém concluiu hoje.') + '</p>';
+  h += '<p style="margin:14px 0 4px;font-weight:700">Sem nenhuma conclusão</p><p style="margin:0">' + (r.sem.length ? r.sem.map(x => e(tcS(x))).join(', ') : 'Nenhum.') + '</p>';
+  h += '<p style="margin:18px 0 0;font-size:12px;color:#94a3b8">Enviado pelo Curujito. Para não receber, na aba Config use "Resumo email (Sim/Nao)" = Nao.</p></div>';
+  return h;
 }
 /** Cópia da planilha inteira numa pasta "Backup Produção Parcial" do Drive (mantém as 8 últimas). */
 function backupPlanilha() {
@@ -2240,15 +2342,22 @@ function arquivarAntigos(dias) {
   if (!velhas.length) return 0;
   const arq = ss.getSheetByName(ABA_ARQUIVO) || ss.insertSheet(ABA_ARQUIVO);
   if (arq.getLastRow() === 0) arq.appendRow(v[0]);
-  velhas.slice().reverse().forEach(i => arq.appendRow(v[i]));
-  velhas.forEach(i => sh.deleteRow(i + 1));                       // do fim para o começo, os índices não mudam
+  // 7.1: em lote (antes era uma chamada à planilha por linha, o que estourava o tempo do Apps Script com muitas linhas)
+  const w = v[0].length, sv = new Set(velhas), manter = [], mover = [];
+  for (let i = 1; i < v.length; i++) (sv.has(i) ? mover : manter).push(v[i]);
+  arq.getRange(arq.getLastRow() + 1, 1, mover.length, w).setValues(mover);
+  if (manter.length) sh.getRange(2, 1, manter.length, w).setValues(manter);
+  sh.deleteRows(manter.length + 2, mover.length);
   try { limparCache(); } catch (e) {}
   return velhas.length;
 }
 function instalarGatilhos() {
   ScriptApp.getProjectTriggers().forEach(t => { if (['resumoDiarioEmail', 'backupPlanilha', 'arquivarMensal', 'gatilhoRegistro'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('gatilhoRegistro').timeBased().everyMinutes(10).create();      // 6.2: registro do primeiro encerramento de cada OS
-  ScriptApp.newTrigger('resumoDiarioEmail').timeBased().everyDays(1).atHour(7).nearMinute(30).create();
+  // 7.1: resumo depois do fim do expediente (Config "Resumo email horario"; padrão fim do expediente + 30 min)
+  const cfg = lerConfig(SpreadsheetApp.getActiveSpreadsheet()), hr = (cfg.resumo && cfg.resumo.hora) || cfg.expedFim || '18:00';
+  let [hh, mm] = hr.split(':').map(Number); if (!(cfg.resumo && cfg.resumo.hora)) { mm += 30; if (mm >= 60) { mm -= 60; hh++; } }
+  ScriptApp.newTrigger('resumoDiarioEmail').timeBased().everyDays(1).atHour(Math.min(23, hh)).nearMinute(mm).create();
   ScriptApp.newTrigger('backupPlanilha').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
   ScriptApp.newTrigger('arquivarMensal').timeBased().onMonthDay(1).atHour(4).create();
 }
@@ -2759,8 +2868,11 @@ function doPost(e) {
     _SINC = null; _ABA_MEMO = {};
     return json(rotear(p));
   } catch (err) {
-    try { registrarErro(String((p && p.acao) || ''), String(err && err.message || err), ''); } catch (x) {}
-    return json({ ok: false, error: String(err && err.message || err) });
+    // 7.1: o usuário vê uma mensagem clara com um código; o detalhe técnico fica só na aba Erros (procure pelo código)
+    const msg = String(err && err.message || err), cod = 'E' + Date.now().toString(36).toUpperCase().slice(-6);
+    try { registrarErro(String((p && p.acao) || ''), '[' + cod + '] ' + msg, ''); } catch (x) {}
+    const visivel = /^(Cabeçalho da aba|A aba |Aba )/.test(msg);          // erro de configuração da planilha: vale mostrar
+    return json({ ok: false, codigo: cod, error: (visivel ? msg + ' ' : 'Não foi possível concluir agora. Tente de novo em instantes. ') + '(código ' + cod + ')' });
   }
 }
 
@@ -2795,12 +2907,16 @@ function rotear(p) {
     case 'rotPerfil': return acaoRotPerfil(p, a);            // 6.4: preferência de OS do técnico
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
-    case 'tiposOS': return acaoTiposOS(p, a);               // 6.1: mapa dos tipos de OS (gestores)
+    case 'tiposOS': return acaoTiposOS(p, a);
+    case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)               // 6.1: mapa dos tipos de OS (gestores)
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }
 
+/** 7.1: versão do contrato com o app (js/config.js → API_VER). Mude só quando o app antigo deixar de entender o servidor. */
+const API_VER = 2;
 function json(o) {
+  if (o && typeof o === 'object' && !Array.isArray(o)) o.api = API_VER;
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 

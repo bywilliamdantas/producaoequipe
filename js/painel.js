@@ -91,7 +91,7 @@ function tpLinha(t) {
   const c3 = el('div', 'tp-c tp-c-oshoje'); c3.setAttribute('role', 'cell');
   c3.appendChild(el('b', 'tp-num', String(tpOsHoje(t))));
   const td = tpTend(t);
-  if (td != null) { const tv = el('small', 'tp-tend ' + (td > 0 ? 'up' : td < 0 ? 'down' : ''), (td < 0 ? '↓' : '↑') + (td > 0 ? '+' : '') + td); tv.title = 'Concluídas hoje comparado com ontem até a mesma hora'; c3.appendChild(tv); }
+  if (td != null) { const tv = el('small', 'tp-tend ' + (td > 0 ? 'up' : td < 0 ? 'down' : ''), (td < 0 ? '↓ ' : td > 0 ? '↑ +' : '= ') + Math.abs(td)); tv.appendChild(el('span', 'vs', ' vs ontem')); tv.title = 'Concluídas hoje comparado com ontem até a mesma hora'; c3.appendChild(tv); }
   c3.appendChild(el('span', 'tp-ml', state.periodo === 'hoje' ? 'OS hoje' : 'OS'));
   r.appendChild(c3);
   // concluídas
@@ -136,7 +136,7 @@ function tpEquipe(gk, membros) {
   const atv = membros.filter(t => t.ativo !== false).length;
   b.innerHTML = ic('down');
   b.appendChild(el('b', '', gk === '_sem' ? 'Sem supervisor' : 'Equipe ' + tc(membros[0].supervisor)));
-  b.appendChild(el('span', '', atv + ' ativos · ' + conc + ' concluídas' + (meta ? ' · ' + Math.round(conc / meta * 100) + '% da meta' : '')));
+  b.appendChild(el('span', '', atv + (atv === 1 ? ' ativo · ' : ' ativos · ') + conc + (conc === 1 ? ' concluída' : ' concluídas') + (meta ? ' · ' + Math.round(conc / meta * 100) + '% da meta' : '')));
   b.onclick = () => { if (fechado) state.grpFechado.delete(gk); else state.grpFechado.add(gk); render(); };
   return b;
 }
@@ -168,16 +168,19 @@ function kvDesenhar(base, meta, temMeta, diario, equipe) {
   $('vAtv').textContent = atv; $('vAtvTot').textContent = '/ ' + total;
   const ten = (n, txt, cls) => { const s = el('span', cls || ''); s.textContent = n; const w = document.createDocumentFragment(); w.appendChild(s); if (txt) w.appendChild(document.createTextNode(' ' + txt)); return w; };
   const pinta = (id, frag) => { const x = $(id); x.innerHTML = ''; x.appendChild(frag); };
-  pinta('vAtvT', ten('↑ ' + (total ? Math.round(atv / total * 100) : 0) + '%', 'do time', 'up'));
+  pinta('vAtvT', ten((total ? Math.round(atv / total * 100) : 0) + '%', 'do time', 'neu'));   // 7.1: sem seta (não é tendência)
   $('vConc').textContent = conc;
   const ont = state.periodo === 'hoje' && base.some(t => t.cmpOntem !== undefined) ? base.reduce((a, t) => a + (Number(t.cmpOntem) || 0), 0) : null;
   if (ont != null && ont > 0) { const v = Math.round((conc - ont) / ont * 100); pinta('vConcT', ten((v >= 0 ? '↑ +' : '↓ ') + v + '%', 'vs ontem', v >= 0 ? 'up' : 'down')); }
   else if (ont === 0) pinta('vConcT', ten(conc ? '↑ +' + conc : '+0', 'vs ontem', conc ? 'up' : ''));
   else pinta('vConcT', ten(state.periodo === 'hoje' ? 'hoje' : 'no período', '', ''));
   $('vAnd').textContent = and;
-  pinta('vAndT', ten(String(Math.max(0, agd - and)), 'agendadas', 'neu'));
+  const agE = Math.max(0, agd - and); pinta('vAndT', ten(String(agE), agE === 1 ? 'agendada' : 'agendadas', 'neu'));
   $('vPrio').textContent = d.prioOk === false ? '–' : prio;
-  pinta('vPrioT', ten(d.prioOk === false ? 'sem a aba Prioridades' : 'pendentes na agenda', '', 'neu'));
+  pinta('vPrioT', ten(prio === 1 ? 'pendente na agenda' : 'pendentes na agenda', '', 'neu'));
+  // 7.1: sem a aba Prioridades o card some (antes mostrava um aviso de configuração para todos)
+  const kvPrio = document.querySelector('#kpisV .kv[data-q="prio"]'); if (kvPrio) kvPrio.hidden = d.prioOk === false;
+  $('kpisV').classList.toggle('sem-prio', d.prioOk === false);
   const comMeta = !!((diario || temMeta) && meta);
   const pct = comMeta ? Math.round(conc / meta * 100) : null;
   $('vProd').textContent = pct == null ? '--' : pct + '%';
@@ -202,6 +205,8 @@ document.querySelectorAll('#kpisV .kv').forEach(b => b.addEventListener('click',
 function painelDesenhar(lista, meta, temMeta, diario) {
   const pn = $('tecPanel'); if (!pn) return;
   const tec = ehTec();
+  setTimeout(serieCarregar, 0);                    // 7.1: minigráficos reais (com cache de 15 min)
+  if (typeof proxDesenhar === 'function') setTimeout(proxDesenhar, 0);   // 7.1: Próxima OS (técnico)
   pn.hidden = tec; $('kpisV').hidden = tec;
   const det = $('detalhes'), mais = $('maisBtn');
   if (tec) {                                       // técnico: "Mais detalhes" volta para baixo do painel dele
@@ -221,7 +226,8 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   $('tpDet').hidden = tp.tab !== 'det'; $('tpHead').hidden = tp.tab !== 'geral'; rows.hidden = tp.tab === 'det';
   if (det.parentElement !== $('tpDet')) $('tpDet').appendChild(det);
   det.hidden = false;
-  if (tp.tab === 'det') return;
+  if (tp.tab === 'det') { curvaCarregar((diario || temMeta) && meta ? meta : 0); return; }
+  $('curvaBox').hidden = true;
   if (!lista.length) { rows.appendChild(el('div', 'tp-vazio', state.busca || state.q !== 'todos' ? 'Nenhum técnico encontrado com esse filtro.' : 'Nenhum técnico para mostrar.')); return; }
   if (tp.tab === 'rank') { tpRanking(rows, lista); return; }
   tpCabecalho();
@@ -261,3 +267,91 @@ document.addEventListener('fullscreenchange', () => {
   const on = !!document.fullscreenElement;
   document.querySelectorAll('.fs-btn').forEach(b => { b.querySelector('use').setAttribute('href', on ? '#i-shrink' : '#i-expand'); const t = on ? 'Sair da tela cheia' : 'Tela cheia'; b.title = t; b.setAttribute('aria-label', t); });
 });
+
+/* ----- 7.1: minigráficos com dados reais (últimos 7 dias) -----
+   Usa a mesma ação do Histórico ('tendencia', 7 dias), no escopo do usuário. Guardado por 15 min no aparelho (memória).
+   c = concluídas por dia · n = técnicos que concluíram no dia · p = média de concluídas por técnico. A última barra é hoje. */
+const serie = { k: '', t: 0, dias: null, busy: false };
+const serieChave = () => (state.cred ? state.cred.login : '') + '|' + (papel() === 'coordenador' ? state.sups.join('|') : '');
+function serieDesenhar() {
+  const ok = state.periodo === 'hoje' && Array.isArray(serie.dias) && serie.dias.length >= 2;
+  document.querySelectorAll('.spark.serie[data-serie]').forEach(sp => {
+    if (!ok) { sp.hidden = true; return; }
+    const f = sp.dataset.serie;
+    const vals = serie.dias.map(x => f === 'n' ? (Number(x.n) || 0) : f === 'p' ? (x.n ? (Number(x.c) || 0) / x.n : 0) : (Number(x.c) || 0));
+    sp.innerHTML = serieSvg(vals); sp.hidden = false;
+    const rot = f === 'n' ? 'técnicos com conclusão' : f === 'p' ? 'média por técnico' : 'concluídas';
+    const card = sp.closest('.kv, .kpi');
+    if (card) card.dataset.serieTit = 'Últimos ' + vals.length + ' dias (' + rot + '): ' + serie.dias.map((x, i) => x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + ' ' + fmtN2(Math.round(vals[i] * 10) / 10)).join(' · ') + ' (hoje parcial)';
+    if (card) card.title = String(card.title || '').split('\n')[0] + (card.title ? '\n' : '') + card.dataset.serieTit;
+  });
+}
+async function serieCarregar() {
+  if (!state.cred || state.periodo !== 'hoje') { serieDesenhar(); return; }
+  const k = serieChave();
+  if (serie.k === k && Date.now() - serie.t < 15 * 60000) { serieDesenhar(); return; }
+  if (serie.busy) return;
+  serie.busy = true;
+  try {
+    const q = qAuth(new URLSearchParams({ acao: 'tendencia', dias: '7' }));
+    if (papel() === 'coordenador' && state.sups.length) q.set('sups', state.sups.join('|'));
+    const j = await buscarServidor(q, 30000);
+    serie.dias = Array.isArray(j.dias) ? j.dias.slice(-7) : null;
+  } catch (_) { serie.dias = null; }
+  serie.k = k; serie.t = Date.now(); serie.busy = false;
+  serieDesenhar();
+}
+
+/* ----- 7.1: curva do dia (aba Detalhes · gestores e controlador) -----
+   Concluídas acumuladas hora a hora hoje × a média dos últimos dias do mesmo tipo, com a linha da meta da equipe. */
+const curva = { k: '', t: 0, d: null, busy: false, meta: 0 };
+async function curvaCarregar(meta) {
+  const box = $('curvaBox'); if (!box) return;
+  curva.meta = meta || 0;
+  if (ehTec() || state.periodo !== 'hoje') { box.hidden = true; return; }
+  const k = serieChave();
+  if (curva.k === k && curva.d && Date.now() - curva.t < 5 * 60000) { curvaDesenhar(); return; }
+  if (curva.busy) return;
+  curva.busy = true;
+  if (!curva.d) { box.hidden = false; box.innerHTML = ''; box.appendChild(el('div', 'skelb curva-skel')); }
+  try {
+    const q = qAuth(new URLSearchParams({ acao: 'curvaDia' }));
+    if (papel() === 'coordenador' && state.sups.length) q.set('sups', state.sups.join('|'));
+    curva.d = await buscarServidor(q, 30000); curva.k = k; curva.t = Date.now();
+  } catch (_) { curva.d = null; }
+  curva.busy = false;
+  curvaDesenhar();
+}
+function curvaDesenhar() {
+  const box = $('curvaBox'), d = curva.d;
+  if (!d || !Array.isArray(d.hoje)) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = '';
+  const hIni = Math.max(0, Math.min((parseInt(String(d.ini || '08'), 10) || 8) - 1, d.hora)), hFim = Math.min(23, Math.max((parseInt(String(d.fim || '18'), 10) || 18) + 1, d.hora));   // depois do expediente a curva vai até a hora atual
+  const hrs = []; for (let h = hIni; h <= hFim; h++) hrs.push(h);
+  const agoraH = Math.min(d.hora, hFim), hojeV = hrs.filter(h => h <= agoraH).map(h => d.hoje[h]), medV = d.media ? hrs.map(h => d.media[h]) : null;
+  const meta = curva.meta || 0, max = Math.max(1, meta, ...hojeV, ...(medV || [0])) * 1.1;
+  const W = 640, H = 200, L = 34, R = 12, T = 12, B = 26, x = i => L + i * (W - L - R) / (hrs.length - 1), y = v => T + (H - T - B) * (1 - v / max);
+  const ns = 'http://www.w3.org/2000/svg', mk = (t, at, tx) => { const e = document.createElementNS(ns, t); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (tx != null) e.textContent = tx; return e; };
+  const hd = el('div', 'curva-h'); hd.innerHTML = ic('gap'); hd.appendChild(el('b', '', 'Curva do dia'));
+  const legenda = el('span', 'curva-leg');
+  legenda.appendChild(el('i', 'lg-hj')); legenda.appendChild(document.createTextNode('Hoje'));
+  if (medV) { legenda.appendChild(el('i', 'lg-md')); legenda.appendChild(document.createTextNode('Média de ' + d.diasMedia + (d.diasMedia === 1 ? ' dia' : ' dias') + (d.util ? ' úteis' : ''))); }
+  if (meta) { legenda.appendChild(el('i', 'lg-mt')); legenda.appendChild(document.createTextNode('Meta')); }
+  hd.appendChild(legenda); box.appendChild(hd);
+  const sv = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'curva-svg', role: 'img' });
+  const passo = max > 40 ? 10 : max > 16 ? 5 : max > 6 ? 2 : 1;
+  for (let v = 0; v <= max; v += passo) { sv.appendChild(mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'cg' })); sv.appendChild(mk('text', { x: L - 6, y: y(v) + 4, class: 'ct', 'text-anchor': 'end' }, String(v))); }
+  hrs.forEach((h, i) => { if ((h - hIni) % 2 === 0) sv.appendChild(mk('text', { x: x(i), y: H - 8, class: 'ct', 'text-anchor': 'middle' }, h + 'h')); });
+  if (meta) sv.appendChild(mk('line', { x1: L, x2: W - R, y1: y(meta), y2: y(meta), class: 'cmeta' }));
+  const linha = (vals, cls) => sv.appendChild(mk('polyline', { points: vals.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' '), class: cls }));
+  if (medV) linha(medV, 'cmed');
+  if (hojeV.length) { linha(hojeV, 'chj'); const i = hojeV.length - 1; sv.appendChild(mk('circle', { cx: x(i), cy: y(hojeV[i]), r: 4, class: 'cdot' })); }
+  const ate = hojeV.length ? hojeV[hojeV.length - 1] : 0, mAte = medV && hojeV.length ? medV[hojeV.length - 1] : null;
+  let txt = 'Até as ' + agoraH + 'h: ' + ate + (ate === 1 ? ' concluída' : ' concluídas');
+  if (mAte != null) { const df = mAte ? Math.round((ate - mAte) / mAte * 100) : null; txt += ' · média ' + fmtN2(mAte) + (df != null ? ' (' + (df >= 0 ? '+' : '') + df + '%)' : ''); }
+  if (medV && mAte) { const fim = medV[medV.length - 1], proj = Math.round(ate / mAte * fim); txt += ' · no ritmo de hoje, o dia fecha perto de ' + proj + (meta ? ' (meta ' + fmtN2(meta) + ')' : ''); }
+  sv.setAttribute('aria-label', 'Curva do dia. ' + txt);
+  box.appendChild(sv);
+  box.appendChild(el('p', 'curva-cap', txt));
+  if (!medV) box.appendChild(el('p', 'curva-cap', 'Ainda não há dias anteriores com horário de conclusão para comparar.'));
+}

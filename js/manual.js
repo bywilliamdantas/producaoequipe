@@ -41,7 +41,10 @@
   }
   document.querySelectorAll('[data-manual]').forEach(b => b.addEventListener('click', () => {
     const p = typeof papel === 'function' ? papel() : ''; if (PERFIS.some(x => x[0] === p)) perfil = p;
-    desenhar(); const d = $('dlgManual'); abrirDlg(d, b); d.scrollTop = 0;
+    const abrir = () => { desenhar(); const d = $('dlgManual'); abrirDlg(d, b); d.scrollTop = 0; };
+    if (typeof MANUAL !== 'undefined') { abrir(); return; }
+    // 7.1: o conteúdo do manual (75 KB) só é carregado quando alguém abre a Ajuda
+    const sc = document.createElement('script'); sc.src = 'js/manual-dados.js'; sc.onload = abrir; sc.onerror = abrir; document.head.appendChild(sc);
   }));
   $('mnFechar').onclick = () => $('dlgManual').close();
 })();

@@ -35,7 +35,7 @@ r = post({ acao: 'login', login: 'naoexiste', senha: 'x' }); const r2 = (() => {
 ok('login inexistente bloqueia igual (não revela se existe)', /alguns minutos/.test(r2.error));
 // migração
 ctx.migrarSenhas(); console.log('   ' + logs[logs.length - 1]);
-const ts = sheets['Técnicos'].v; ok('Senha em texto limpa e hash gravado', ts[1][4] === '' && /^1000\$[0-9a-f]{64}$/.test(String(ts[1][6])), ts[1]);
+const ts = sheets['Técnicos'].v; ok('Senha em texto limpa e hash gravado', ts[1][4] === '' && /^4000\$[0-9a-f]{64}$/.test(String(ts[1][6])), ts[1]);
 ctx.migrarSenhas(); ok('migrar de novo é idempotente (0 migradas)', /0 conta\(s\) migrada/.test(logs[logs.length - 1]), logs[logs.length - 1]);
 r = post({ acao: 'login', login: 'coord', senha: 'Coord1234' }); ok('login funciona após migração', r.ok);
 r = post({ acao: 'login', login: 'coord', senha: 'errada' }); ok('senha errada recusada após migração', !r.ok);

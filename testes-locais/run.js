@@ -24,7 +24,7 @@ class Sheet {
   deleteRows(n, k) { this.v.splice(n - 1, k); }
   setFrozenRows() {}
 }
-function mkCache() { const m = new Map(); return { get: k => m.has(k) ? m.get(k) : null, put: (k, v) => m.set(k, v), putAll: o => Object.keys(o).forEach(k => m.set(k, o[k])), getAll: ks => { const r = {}; ks.forEach(k => { if (m.has(k)) r[k] = m.get(k); }); return r; }, remove: k => m.delete(k) }; }
+function mkCache() { const m = new Map(); return { get: k => m.has(k) ? m.get(k) : null, put: (k, v) => m.set(k, v), putAll: o => Object.keys(o).forEach(k => m.set(k, o[k])), getAll: ks => { const r = {}; ks.forEach(k => { if (m.has(k)) r[k] = m.get(k); }); return r; }, remove: k => m.delete(k), removeAll: ks => ks.forEach(k => m.delete(k)) }; }
 function mkProps() { const m = new Map(); return { getProperty: k => m.has(k) ? m.get(k) : null, setProperty: (k, v) => m.set(k, String(v)), deleteProperty: k => m.delete(k), getProperties: () => Object.fromEntries(m) }; }
 function ambiente() {
   const hoje = new Date(), d = n => { const x = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - n); return x; };

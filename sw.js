@@ -3,11 +3,11 @@
  * - Apps Script: as chamadas são POST para outro domínio e passam direto pela rede (o Cache API não guarda POST).
  *   Offline, o app abre o último dado salvo no próprio aparelho (cache local do app.js, por usuário) e mostra "Sem conexão".
  */
-const VERSAO = 'pp-2026-12-10-70';
+const VERSAO = 'pp-2026-12-10-71';
 const ESTATICOS = ['./', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/config.js', 'js/estado.js', 'js/tema.js', 'js/util.js', 'js/api.js', 'js/producao.js', 'js/painel.js', 'js/escala.js', 'js/rastreio.js', 'js/filtros.js', 'js/login.js', 'js/acessos.js', 'js/gestao.js',
   'js/backlog.js', 'js/roteirizador.js', 'js/barra.js', 'js/tv.js', 'js/navegacao.js', 'js/visoes.js', 'js/manual-dados.js', 'js/manual.js', 'js/alertas.js', 'js/pwa.js', 'js/visual.js', 'js/notificacoes.js', 'js/main.js',
-  'icons/curujito.png', 'icons/curujito-128.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+  'icons/curujito-192.webp', 'icons/curujito-96.webp', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ESTATICOS)));   // não chama skipWaiting: o usuário escolhe quando atualizar

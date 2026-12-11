@@ -180,6 +180,7 @@ async function carregarBacklog() {
     blAplicar(j);
     bl.ultima = Date.now(); bl.offline = false; bl.dadosEm = bl.ultima; bl.doCache = false;
     blRender();
+    if (typeof proxDesenhar === 'function') proxDesenhar();          // 7.1: Próxima OS do técnico
   } catch (e) {
     if (!bl.dados) { $('bEmps').innerHTML = ''; }
     const abortou = e && e.name === 'AbortError';
@@ -283,8 +284,7 @@ function blEmps() {
     b.setAttribute('aria-label', empNome(e) + ': ' + tot + ' OS, ' + at + ' em atraso');
     const en = el('span', 'en'); const ei = el('i', 'eic'); ei.innerHTML = ic(EMP_IC[e] || 'stack'); en.appendChild(ei); en.appendChild(document.createTextNode(empNome(e))); b.appendChild(en);
     b.appendChild(el('b', 'ev', String(tot)));
-    const ea = el('span', 'ea'); ea.innerHTML = ic('up'); ea.appendChild(document.createTextNode(at + ' em atraso • ' + pct1(pc))); b.appendChild(ea);
-    const sp = el('i', 'spark'); sp.innerHTML = sparkSvg('emp' + e, 'linha'); b.appendChild(sp);
+    const ea = el('span', 'ea' + (at ? '' : ' zero')); ea.innerHTML = at ? ic('alert') : ''; ea.appendChild(document.createTextNode(at ? at + ' em atraso · ' + pct1(pc) : (tot ? 'nenhuma em atraso' : 'sem OS abertas'))); b.appendChild(ea);   // 7.1: sem seta (não é tendência); vermelho só quando há atraso
     const eb = el('i', 'eb'), u = el('u'); u.style.width = pc.toFixed(1) + '%'; eb.appendChild(u); b.appendChild(eb);
     b.onclick = () => { bl.emp = (bl.emp === e && e !== 'GERAL') ? 'GERAL' : e; blSalvar(); bl.limite = 30; blRender(); };
     box.appendChild(b);
@@ -336,13 +336,12 @@ function blKpis() {
   box.classList.toggle('k7', defs.length === 7); box.classList.toggle('k5', defs.length === 5);
   const temLista = ch != null && (Array.isArray(bl.dados.concluidosHojeItens) || bl.dados.concluidosHojeDet === true);   // Code.gs antigo: só o número, sem clique
   defs.forEach(([c, i, v, lb]) => {
-    const k = el('div', 'kpi' + (c ? ' ' + c : '')); k.innerHTML = ic(i);
+    const k = el('div', 'kpi' + (c ? ' ' + c : '') + (v === '0' ? ' zero' : '')); k.innerHTML = ic(i);   // 7.1: zero = sem cor de alerta
     k.appendChild(el('b', '', v)); k.appendChild(el('span', '', lb));
     const kb = el('i', 'kbg'); kb.innerHTML = ic(i === 'stack' ? 'doc' : i === 'queue' ? 'person' : i === 'playo' ? 'playo' : i === 'tick' ? 'tick' : i); k.appendChild(kb);   // 5.0: ilustração discreta à direita
     if (lb === 'Em atraso' && !emOutro) k.appendChild(el('small', 'krm', (tot ? pct1(at / tot * 100) : '0%') + ' do total'));   // 6.7: taxa de atraso
     if (lb === 'Remarcações') { const rm = l.filter(x => x.rem), ni = rm.filter(x => x.remM === 'infra').length; k.appendChild(el('small', 'krm', ni + ' Trat. Infra · ' + (rm.length - ni) + ' demais')); }
-    k.dataset.g = i === 'alert' ? 'linha' : i === 'percent' ? 'barras' : 'icone';
-    if (k.dataset.g !== 'icone') { kb.className = 'spark'; kb.innerHTML = sparkSvg('k' + lb, k.dataset.g); }
+    k.dataset.g = 'icone';     // 7.1: sem minigráfico ilustrativo (não havia série real por trás)
     const sitK = emOutro ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
     const acao = bl.modo !== 'prio' && c === 'pur' && temLista ? () => blModoConcl(true) : emOutro && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : !emOutro && lb === 'OS abertas' ? blKpiAbertas : null;
     if (acao) {
@@ -420,15 +419,26 @@ function bRow(o) {
   b.onclick = o.click; return b;
 }
 
+/* 7.1: linhas zeradas ficam escondidas; um botão mostra / esconde (vale para Por tipo e Comparativo) */
+function zerosBtn(box, n, nome, redesenhar) {
+  if (!n && !bl.verZeros) return;
+  const b = el('button', 'zeros-tog', bl.verZeros ? 'Esconder os zerados' : 'Mostrar ' + n + (n === 1 ? ' ' + nome.replace(/s$/, '') + ' zerado' : ' ' + nome + ' zerados')); b.type = 'button';
+  b.onclick = () => { bl.verZeros = !bl.verZeros; blTipo(); blMatriz(); };
+  box.appendChild(b);
+  return b;
+}
 function blTipo() {
   const l = blFiltrar('cat'), g = agrupa(l, x => x.cat), box = $('bTipo'); box.innerHTML = '';
   $('bTipoN').textContent = l.length + ' OS';
-  const rows = CATS.filter(c => c.k !== 'outros' || g.has('outros') || bl.f.cat === 'outros');
+  const todas = CATS.filter(c => c.k !== 'outros' || g.has('outros') || bl.f.cat === 'outros');
+  const rows = bl.verZeros ? todas : todas.filter(c => (g.get(c.k) || { n: 0 }).n > 0 || bl.f.cat === c.k);   // 7.1: sem linhas zeradas
   const max = Math.max(1, ...rows.map(c => (g.get(c.k) || { n: 0 }).n));
+  if (!rows.length) box.appendChild(el('p', 'pvazio', 'Nenhuma OS neste filtro.'));
   rows.forEach(c => {
     const v = g.get(c.k) || { n: 0, a: 0 };
     box.appendChild(bRow({ h: c.h, ic: c.i, nome: c.n, n: v.n, a: v.a, max, on: bl.f.cat === c.k, dim: !!bl.f.cat && bl.f.cat !== c.k, click: () => blToggle('cat', c.k) }));
   });
+  zerosBtn(box, todas.length - rows.length, 'tipos', blTipo);
 }
 
 /* 6.6: cartão no padrão do bloco Remarcações (ícone, nome, número, %, detalhe e barra) */
@@ -591,7 +601,8 @@ function blMatriz() {
   const l = blFiltrar('cat', true), emps = blEmpresas(), box = $('bMx'); box.innerHTML = '';
   const cell = {}; let max = 1;
   l.forEach(x => { [x.emp, 'GERAL'].forEach(e => { const k = x.cat + '|' + e; cell[k] = (cell[k] || 0) + 1; if (e !== 'GERAL') max = Math.max(max, cell[k]); }); });
-  const rows = CATS.filter(c => c.k !== 'outros' || emps.some(e => cell['outros|' + e]));
+  const todas = CATS.filter(c => c.k !== 'outros' || emps.some(e => cell['outros|' + e]));
+  const rows = bl.verZeros ? todas : todas.filter(c => cell[c.k + '|GERAL'] || bl.f.cat === c.k);      // 7.1: sem linhas zeradas
   const t = el('table', 'mx'); t.setAttribute('role', 'grid');
   const hr = el('tr'); hr.appendChild(el('th', '', 'Tipo'));
   emps.forEach(e => hr.appendChild(el('th', '', empNome(e)))); t.appendChild(el('thead')).appendChild(hr);
@@ -622,6 +633,7 @@ function blMatriz() {
     ta.appendChild(ba); atr.appendChild(ta);
   });
   tb.appendChild(tot); tb.appendChild(atr); t.appendChild(tb); box.appendChild(t);
+  const zb = zerosBtn(box, todas.length - rows.length, 'tipos', blMatriz); if (zb) box.appendChild(zb);
 }
 
 /* ----- lista ----- */
@@ -1016,3 +1028,58 @@ async function blModoConcl(on, manter) {
   blRender();
 }
 $('bConclVoltar').onclick = () => blModoConcl(false);
+
+/* 7.1: celular · análise do backlog recolhida depois da lista */
+$('bAnTog').onclick = () => {
+  const box = document.querySelector('#blk .bsecs') || $('bAnTog').parentElement, on = !box.classList.contains('an-on');
+  box.classList.toggle('an-on', on); $('bAnTog').setAttribute('aria-expanded', String(on));
+  $('bAnTog').querySelector('span').textContent = on ? 'Esconder análise do backlog' : 'Ver análise do backlog';
+  if (on) setTimeout(() => { const a = box.querySelector('.bsec.an'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+};
+
+/* ----- 7.1: técnico · cartão "Próxima OS" na tela Produção -----
+   Ordem: a OS em execução (play); senão as atrasadas; senão a de prazo mais próximo; sem prazo por último.
+   Usa as OS de "Minhas OS" (que trazem endereço e, quando houver, latitude/longitude para a rota). */
+function proxEscolher(l) {
+  const v = (l || []).filter(x => !x.concl);
+  if (!v.length) return null;
+  const k = x => [x.play ? 0 : 1, x.atr ? 0 : 1, x.pz || 9e15];
+  return v.slice().sort((a, b) => { const A = k(a), B = k(b); return A[0] - B[0] || A[1] - B[1] || A[2] - B[2]; })[0];
+}
+function proxRota(x) {
+  if (x.lat != null && x.lon != null && x.lat !== '' && x.lon !== '') return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(x.lat + ',' + x.lon);
+  const end = [x.end, x.bai, x.cid].filter(Boolean).join(', ');
+  return end ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(end) : '';
+}
+let proxPediu = false;
+function proxDesenhar() {
+  const box = $('proxOS'); if (!box) return;
+  if (!ehTec() || state.periodo !== 'hoje' || emBacklog()) { box.hidden = true; return; }
+  if (!bl.dados) {
+    box.hidden = true;
+    if (!proxPediu && !bl.carregando && state.cred) { proxPediu = true; const p = carregarBacklog(); if (p && p.then) p.then(proxDesenhar); }
+    return;
+  }
+  const x = proxEscolher(bl.itensAbertos || bl.itens);
+  box.innerHTML = ''; box.hidden = false;
+  const h = el('div', 'px-h'); h.innerHTML = ic(x && x.play ? 'playo' : 'pin');
+  h.appendChild(el('b', '', x && x.play ? 'Em execução' : 'Próxima OS'));
+  if (x) { const tot = (bl.itensAbertos || bl.itens || []).length; h.appendChild(el('small', '', tot + (tot === 1 ? ' OS na sua agenda' : ' OS na sua agenda'))); }
+  box.appendChild(h);
+  if (!x) { box.appendChild(el('p', 'px-vazio', 'Nenhuma OS aberta na sua agenda agora.')); return; }
+  const top = el('div', 'px-top');
+  const pr = el('button', 'px-prot', String(x.id)); pr.type = 'button'; pr.title = 'Copiar o protocolo';
+  pr.onclick = () => copiarTexto(String(x.id)); top.appendChild(pr);
+  if (x.atr) top.appendChild(el('span', 'px-tag bad', 'Em atraso'));
+  else if (x.pz) top.appendChild(el('span', 'px-tag' + (x.pz - Date.now() <= 3600e3 ? ' bad' : ''), 'Prazo ' + fmtDH(x.pz).slice(x.pz - Date.now() < 864e5 ? 11 : 0)));
+  box.appendChild(top);
+  if (x.cli) box.appendChild(el('p', 'px-cli', tc(x.cli)));
+  const loc = [x.end, x.bai, x.cid].filter(Boolean).map(tc).join(' · ');
+  if (loc) box.appendChild(el('p', 'px-loc', loc));
+  if (x.tipo) box.appendChild(el('p', 'px-tipo', tc(x.tipo) + (x.st ? ' · ' + tc(x.st) : '')));
+  const ac = el('div', 'px-ac');
+  const rota = proxRota(x);
+  if (rota) { const a = el('a', 'btn pri px-rota'); a.href = rota; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = ic('pin'); a.appendChild(document.createTextNode('Rota')); ac.appendChild(a); }
+  const ver = el('button', 'btn px-ver', 'Ver a OS'); ver.type = 'button'; ver.onclick = () => abrirOS(x); ac.appendChild(ver);
+  box.appendChild(ac);
+}
