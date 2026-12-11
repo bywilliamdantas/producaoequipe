@@ -5462,3 +5462,167 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:not([data-theme="light"]):root:root #login .ln-forgot, :root:not([data-theme="light"]) .ln-brand small { color: #00C8FF }
 :root:not([data-theme="light"]):root:root #login .ln-foot { border-top-color: #142B48 }
 .curva-leg .lg-hj { border-color: var(--nc-fg) }
+
+/* =====================================================================
+   7.5 · cards no estilo "painel neon" (referência Dashboard_Neon_de_Registros)
+   borda neon com brilho, cantos com filetes diagonais, ícone em bloco com degradê,
+   divisória ao lado do título, número grande, variação em "pílula" e barras dos últimos dias
+   ===================================================================== */
+:root { --cn-a: 0,200,255; --cn-b: 0,140,255 }
+:root:root:root:root:root:root:root .kv,
+:root:root:root:root:root:root:root body .kpis.bk .kpi,
+:root:root:root:root:root:root:root .kpis.k6 .kpi,
+:root:root:root:root:root:root:root .ecard,
+:root:root:root:root:root:root:root .rm-tile {
+  border: 1px solid rgba(var(--cn-a), .38);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, transparent 0 15px, rgba(var(--cn-a), .55) 15px 16.5px, transparent 16.5px 22px, rgba(var(--cn-a), .25) 22px 23px, transparent 23px) top left / 64px 64px no-repeat,
+    linear-gradient(315deg, rgba(var(--cn-b), .55) 0 14px, rgba(var(--cn-b), .0) 14px 20px, rgba(var(--cn-a), .45) 20px 21.5px, transparent 21.5px) bottom right / 70px 70px no-repeat,
+    radial-gradient(120% 90% at 100% 100%, rgba(var(--cn-b), .14), transparent 55%),
+    linear-gradient(180deg, #0B1220, #070C16);
+  box-shadow: 0 0 0 1px rgba(var(--cn-b), .12), 0 0 22px rgba(var(--cn-b), .22), inset 0 0 24px rgba(var(--cn-b), .07);
+  overflow: hidden
+}
+/* cards que indicam situação mantêm a cor: borda e brilho na cor do significado */
+:root:root:root:root:root:root:root .kpis .kpi.bad:not(.zero), :root:root:root:root:root:root:root .kpis .kpi.gap:not(.trofeu) { border-color: rgba(239,68,68,.55); box-shadow: 0 0 0 1px rgba(239,68,68,.12), 0 0 22px rgba(239,68,68,.22), inset 0 0 24px rgba(239,68,68,.06) }
+:root:root:root:root:root:root:root .kpis .kpi.warn:not(.zero), :root:root:root:root:root:root:root .kpis .kpi.rt-defreg { border-color: rgba(245,158,11,.5); box-shadow: 0 0 0 1px rgba(245,158,11,.1), 0 0 20px rgba(245,158,11,.18) }
+:root:root:root:root:root:root:root .ecard { border-color: hsl(var(--h) 95% 60% / .55); box-shadow: 0 0 0 1px hsl(var(--h) 95% 60% / .12), 0 0 22px hsl(var(--h) 95% 55% / .22), inset 0 0 22px hsl(var(--h) 95% 55% / .06) }
+:root:root:root:root:root:root:root .kv::before, :root:root:root:root:root:root:root .kpis .kpi::before, :root:root:root:root:root:root:root .ecard::before { display: none }
+/* ícone em bloco com degradê neon */
+:root:root:root:root:root:root:root .kv-ic,
+:root:root:root:root:root:root:root body .kpis.bk .kpi > .i:first-child,
+:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child,
+:root:root:root:root:root:root:root .kpis.k6 .kpi.hero .hk .i {
+  background: linear-gradient(140deg, rgb(var(--cn-a)), #0052CC); color: #fff; border-radius: 12px;
+  box-shadow: 0 0 16px rgba(var(--cn-b), .45), inset 0 1px 0 rgba(255,255,255,.25)
+}
+:root:root:root:root:root:root:root .kv-ic .i { color: #fff }
+:root:root:root:root:root:root:root .kpis .kpi.bad:not(.zero) > .i:first-child, :root:root:root:root:root:root:root .kpis .kpi.gap:not(.trofeu) > .i:first-child { background: linear-gradient(140deg, #ff5a6e, #b3122a); box-shadow: 0 0 16px rgba(239,68,68,.45) }
+:root:root:root:root:root:root:root .kpis .kpi.warn:not(.zero) > .i:first-child, :root:root:root:root:root:root:root .kpis .kpi.rt-defreg > .i:first-child { background: linear-gradient(140deg, #fbbf24, #c2410c); box-shadow: 0 0 16px rgba(245,158,11,.4) }
+:root:root:root:root:root:root:root .kpis .kpi.ok:not(.zero) > .i:first-child, :root:root:root:root:root:root:root .kpis .kpi.plk:not(.zero) > .i:first-child, :root:root:root:root:root:root:root .kpis .kpi.pur:not(.zero) > .i:first-child { background: linear-gradient(140deg, #34d399, #047857); box-shadow: 0 0 16px rgba(34,197,94,.4) }
+:root:root:root:root:root:root:root .ecard .eic { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(140deg, hsl(var(--h) 95% 62%), hsl(var(--h) 85% 38%)); box-shadow: 0 0 14px hsl(var(--h) 95% 55% / .5) }
+:root:root:root:root:root:root:root .ecard .eic .i { width: 19px; height: 19px }
+/* título em destaque, com divisória vertical neon ao lado do ícone */
+:root:root:root:root:root:root:root .kv-h { gap: 12px; font-size: .95rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #fff }
+:root:root:root:root:root:root:root .kv-tt { border-left: 2px solid rgba(var(--cn-a), .55); padding-left: 12px }
+:root:root:root:root:root:root:root .ecard .en { font-size: .92rem; font-weight: 800; letter-spacing: .04em; gap: 10px }
+/* número grande */
+:root:root:root:root:root:root:root .kv-n b { font-size: clamp(2.2rem, 3vw, 2.9rem); font-weight: 800; color: #fff; text-shadow: 0 0 18px rgba(var(--cn-b), .25) }
+:root:root:root:root:root:root:root .ecard .ev, :root:root:root:root:root:root:root .ecard.geral .ev { font-size: 2.6rem; color: #fff; text-shadow: 0 0 18px rgba(var(--cn-b), .25) }
+:root:root:root:root:root:root:root body .kpis.bk .kpi > b { font-size: 2.1rem; color: #fff }
+/* variação (vs ontem / gap) em "pílula" colorida */
+:root:root:root:root:root:root:root .kv-t:has(.up), :root:root:root:root:root:root:root .kv-t:has(.down) {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-weight: 700
+}
+:root:root:root:root:root:root:root .kv-t:has(.down) { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.45); color: #fca5b0; box-shadow: 0 0 14px rgba(239,68,68,.18) }
+:root:root:root:root:root:root:root .kv-t:has(.up) { background: rgba(34,197,94,.10); border: 1px solid rgba(34,197,94,.42); color: #a7f3c0; box-shadow: 0 0 14px rgba(34,197,94,.16) }
+/* barras dos últimos dias (dados reais) maiores, em degradê */
+:root:root:root:root:root:root:root .kv .kv-n .spark.serie { width: 96px; height: 44px }
+.spark.serie rect { fill: rgb(var(--cn-b)); opacity: .45 } .spark.serie rect.hj { fill: rgb(var(--cn-a)); opacity: 1 }
+/* barra de progresso neon (cards de empresa e dos blocos) */
+:root:root:root:root:root:root:root .ecard .eb { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08) }
+:root:root:root:root:root:root:root .ecard .eb u { border-radius: 999px; box-shadow: 0 0 10px hsl(var(--h) 95% 60% / .7) }
+:root:root:root:root:root:root:root .rm-tile .rm-pb { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08) }
+:root:root:root:root:root:root:root .rm-tile .rm-pb > i { border-radius: 999px; box-shadow: 0 0 10px hsl(var(--h) 90% 55% / .6) }
+/* tema claro: mesmo desenho, sem o brilho escuro */
+:root[data-theme="light"]:root:root:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root:root:root body .kpis.bk .kpi,
+:root[data-theme="light"]:root:root:root:root:root:root .kpis.k6 .kpi, :root[data-theme="light"]:root:root:root:root:root:root .ecard, :root[data-theme="light"]:root:root:root:root:root:root .rm-tile {
+  background:
+    linear-gradient(135deg, transparent 0 15px, rgba(0,140,255,.45) 15px 16.5px, transparent 16.5px) top left / 64px 64px no-repeat,
+    linear-gradient(315deg, rgba(0,140,255,.30) 0 14px, transparent 14px 20px, rgba(0,140,255,.35) 20px 21.5px, transparent 21.5px) bottom right / 70px 70px no-repeat,
+    #fff;
+  box-shadow: 0 0 0 1px rgba(0,140,255,.10), 0 8px 22px rgba(0,90,200,.10)
+}
+:root[data-theme="light"]:root:root:root:root:root:root .kv-h, :root[data-theme="light"]:root:root:root:root:root:root .kv-n b, :root[data-theme="light"]:root:root:root:root:root:root .ecard .ev, :root[data-theme="light"]:root:root:root:root:root:root body .kpis.bk .kpi > b { color: #0f172a; text-shadow: none }
+@media (max-width: 700px) {
+  :root:root:root:root:root:root:root .kv-h { font-size: .66rem; gap: 6px }
+  :root:root:root:root:root:root:root .kv-tt { border-left-width: 2px; padding-left: 6px }
+  :root:root:root:root:root:root:root .kv-n b { font-size: 1.6rem }
+  :root:root:root:root:root:root:root .kv-t:has(.up), :root:root:root:root:root:root:root .kv-t:has(.down) { padding: 2px 7px }
+  :root:root:root:root:root:root:root .ecard .ev, :root:root:root:root:root:root:root .ecard.geral .ev { font-size: 1.8rem }
+}
+/* 7.5 · ajustes de encaixe */
+:root:root:root:root:root:root:root:root .kv-h { font-size: .8rem; letter-spacing: .02em; gap: 10px }
+:root:root:root:root:root:root:root:root .kv-tt { padding-left: 10px; line-height: 1.15 }
+:root:root:root:root:root:root:root:root .kv-n { flex-wrap: nowrap; white-space: nowrap; align-items: flex-end }
+:root:root:root:root:root:root:root:root .kv .kv-n .spark.serie { width: 70px; height: 40px; margin-left: auto }
+:root:root:root:root:root:root:root:root body .kpis.bk .kpi > span { text-transform: uppercase; font-weight: 800; letter-spacing: .03em; font-size: .78rem; color: #fff; border-left: 2px solid rgba(var(--cn-a), .55); padding-left: 10px }
+:root[data-theme="light"]:root:root:root:root:root:root:root body .kpis.bk .kpi > span { color: #0f172a }
+:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span, :root:root:root:root:root:root:root:root .kpis.k6 .kpi.hero .hk span { text-transform: uppercase; font-weight: 800; letter-spacing: .03em }
+:root:root:root:root:root:root:root:root .rm-th { text-transform: uppercase; font-weight: 800; letter-spacing: .03em; font-size: .78rem }
+@media (max-width: 700px) {
+  :root:root:root:root:root:root:root:root .kv-h { font-size: .62rem }
+  :root:root:root:root:root:root:root:root body .kpis.bk .kpi > span { font-size: .66rem; padding-left: 6px }
+}
+
+/* =====================================================================
+   7.5 · estilo "painel neon" no restante da aplicação
+   painéis, blocos, cartões de OS, menu lateral, diálogos, login, barra de busca e barra inferior
+   ===================================================================== */
+:root {
+  --cn-frame:
+    linear-gradient(135deg, transparent 0 17px, rgba(0,200,255,.55) 17px 18.5px, transparent 18.5px 25px, rgba(0,200,255,.22) 25px 26px, transparent 26px) top left / 72px 72px no-repeat,
+    linear-gradient(315deg, rgba(0,140,255,.50) 0 16px, transparent 16px 23px, rgba(0,200,255,.40) 23px 24.5px, transparent 24.5px) bottom right / 80px 80px no-repeat;
+  --cn-glow: 0 0 0 1px rgba(0,140,255,.10), 0 0 26px rgba(0,140,255,.18), inset 0 0 30px rgba(0,140,255,.05);
+}
+/* painéis grandes: Técnicos, blocos do Backlog, Roteirizador, Carga da equipe, Curva do dia, Próxima OS, Detalhes */
+:root:not([data-theme="light"]):root:root:root:root:root:root .tpanel,
+:root:not([data-theme="light"]):root:root:root:root:root:root .bsec,
+:root:not([data-theme="light"]):root:root:root:root:root:root .rt-main,
+:root:not([data-theme="light"]):root:root:root:root:root:root .curva,
+:root:not([data-theme="light"]):root:root:root:root:root:root .prox-os,
+:root:not([data-theme="light"]):root:root:root:root:root:root .bfiltros,
+:root:not([data-theme="light"]):root:root:root:root:root:root .dx-blk, :root:not([data-theme="light"]):root:root:root:root:root:root .dx-sec {
+  border: 1px solid rgba(0,200,255,.30); border-radius: 20px;
+  background: var(--cn-frame), radial-gradient(90% 70% at 100% 0%, rgba(0,140,255,.08), transparent 60%), linear-gradient(180deg, #0B1220, #080E1A);
+  box-shadow: var(--cn-glow)
+}
+/* ícone do título das seções em bloco neon */
+:root:root:root:root:root:root .tp-ic, :root:root:root:root:root:root .bsec h2 > .i:first-child, :root:root:root:root:root:root .curva-h > .i, :root:root:root:root:root:root .px-h .i {
+  background: linear-gradient(140deg, #00C8FF, #0052CC); color: #fff; border-radius: 12px; box-shadow: 0 0 16px rgba(0,140,255,.45), inset 0 1px 0 rgba(255,255,255,.25)
+}
+:root:root:root:root:root:root .curva-h > .i, :root:root:root:root:root:root .px-h .i { width: 30px; height: 30px; padding: 6px }
+:root:root:root:root:root:root .tp-tt h2, :root:root:root:root:root:root .bsec h2 { border-left: 2px solid rgba(0,200,255,.5); padding-left: 12px }
+:root:root:root:root:root:root .bsec h2 { border-left: 0; padding-left: 0 }
+/* cartões de OS (Backlog e Roteirizador): moldura neon mais leve; a faixa da esquerda segue a situação */
+:root:not([data-theme="light"]):root:root:root:root:root .os, :root:not([data-theme="light"]):root:root:root:root:root .rt-os {
+  border-color: rgba(0,200,255,.22); border-radius: 16px;
+  background:
+    linear-gradient(315deg, rgba(0,140,255,.35) 0 10px, transparent 10px 15px, rgba(0,200,255,.30) 15px 16px, transparent 16px) bottom right / 48px 48px no-repeat,
+    linear-gradient(180deg, #0C1424, #09101C);
+  box-shadow: 0 0 0 1px rgba(0,140,255,.06), 0 0 16px rgba(0,140,255,.10)
+}
+/* linhas da tabela de técnicos (celular: cartões) */
+@media (max-width: 899px) {
+  :root:not([data-theme="light"]):root:root:root:root:root .tp-row { border: 1px solid rgba(0,200,255,.22); border-radius: 16px; background: linear-gradient(315deg, rgba(0,140,255,.32) 0 10px, transparent 10px) bottom right / 40px 40px no-repeat, #0B1220; box-shadow: 0 0 14px rgba(0,140,255,.10) }
+}
+/* menu lateral */
+:root:not([data-theme="light"]):root:root:root body.m-desk:not(.sem-login):not(.tv) .side {
+  border: 1px solid rgba(0,200,255,.30); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, #0A111E, #070C16); box-shadow: var(--cn-glow)
+}
+/* diálogos (ficha do técnico, OS, filtros, histórico, aparência...) */
+:root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc):not(.fsheet) {
+  border: 1px solid rgba(0,200,255,.35); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, #0B1220, #080E1A); box-shadow: 0 0 40px rgba(0,140,255,.22), 0 30px 70px rgba(0,0,0,.6)
+}
+:root:not([data-theme="light"]):root:root:root dialog.fsheet .dlg { background: var(--cn-frame), linear-gradient(180deg, #0B1220, #080E1A) }
+/* login: mesma moldura, com filetes nos cantos */
+:root:not([data-theme="light"]):root:root:root #login .ln-card { background: var(--cn-frame), rgba(11,18,32,.95); border-radius: 24px }
+/* barra de busca e campos: borda neon ao focar */
+:root:not([data-theme="light"]):root:root:root .search, :root:not([data-theme="light"]):root:root:root .bsel { border-color: rgba(0,200,255,.25) }
+:root:root:root:root .search:focus-within, :root:root:root:root .bsel:focus { border-color: #00C8FF; box-shadow: 0 0 0 3px rgba(0,200,255,.18), 0 0 14px rgba(0,200,255,.22) }
+/* barra inferior (celular) */
+:root:not([data-theme="light"]):root:root:root .bnav { border: 1px solid rgba(0,200,255,.30); background: rgba(9,15,27,.96); box-shadow: 0 0 22px rgba(0,140,255,.22) }
+/* botões das abas (Visão Geral / Detalhes / Ranking, A agendar...) e chips de empresa */
+:root:not([data-theme="light"]):root:root:root .tp-tabs button:not(.on), :root:not([data-theme="light"]):root:root:root .rt-abas .chp:not(.on) { border-color: rgba(0,200,255,.25) }
+:root:root:root:root .tp-tabs button.on, :root:root:root:root .rt-abas .chp.on { background: linear-gradient(90deg, #008CFF, #00C8FF); border-color: #00C8FF; box-shadow: 0 0 16px rgba(0,200,255,.35) }
+/* tema claro: só a moldura e os filetes, sem brilho escuro */
+:root[data-theme="light"]:root:root:root:root:root:root .tpanel, :root[data-theme="light"]:root:root:root:root:root:root .bsec,
+:root[data-theme="light"]:root:root:root:root:root:root .rt-main, :root[data-theme="light"]:root:root:root:root:root:root .curva, :root[data-theme="light"]:root:root:root:root:root:root .prox-os {
+  border: 1px solid rgba(0,140,255,.25); border-radius: 20px;
+  background: linear-gradient(135deg, transparent 0 17px, rgba(0,140,255,.40) 17px 18.5px, transparent 18.5px) top left / 72px 72px no-repeat,
+              linear-gradient(315deg, rgba(0,140,255,.22) 0 16px, transparent 16px) bottom right / 80px 80px no-repeat, #fff;
+  box-shadow: 0 8px 24px rgba(0,90,200,.08)
+}
+:root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc) .dlg-bar { background: linear-gradient(180deg, #0B1220 70%, rgba(11,18,32,0)) }
+:root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc):not(.fsheet) .dlg { background: transparent }

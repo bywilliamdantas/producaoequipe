@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.5 (10/12/2026): estilo "painel neon" em toda a aplicação
+**Cards** (Produção, Backlog, Roteirizador, Detalhes, técnico): borda neon com brilho, filetes diagonais nos cantos, ícone em bloco com degradê, título em maiúsculas com divisória vertical, número grande, variação em "pílula" (verde = alta, vermelha = queda) e barras dos últimos 7 dias onde há dado real. Cards de alerta mantêm a cor da situação (vermelho, âmbar, verde); empresas mantêm a cor delas.
+**Restante da aplicação**: painéis (Técnicos, blocos do Backlog, Roteirizador, Carga da equipe, Curva do dia, Próxima OS, Detalhes), menu lateral, janelas, login, cartões de OS (moldura mais leve), abas selecionadas em degradê neon, campos com borda neon ao focar e barra inferior do celular no mesmo padrão. Tema claro: mesma moldura, sem o brilho escuro.
+**Servidor**: não mudou (não precisa colar o Codigo.gs).
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 7.4 (10/12/2026): paleta Neon Cyber Blue
 **Nova paleta** (futurista, digital, vibrante): fundo #05080F com grade digital sutil, superfícies #0B1220, linhas #142B48, destaque em degradê #008CFF → #00C8FF e neon #00C8FF em ícones, links, minigráficos e Curva do dia. Login com cartão de borda neon e botão Entrar em degradê. Tema claro: só o azul de destaque mudou. Vermelho, verde, âmbar e as cores das empresas continuam com o mesmo significado. Cor do app instalado (barra do navegador) #05080F.
 **Empresas do Backlog com o mesmo ícone** (o que era do DNET); o card Geral mantém a grade.
