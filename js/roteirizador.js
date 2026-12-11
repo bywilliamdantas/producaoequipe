@@ -223,7 +223,8 @@ function rtAgendarTela(box) {
   // KPIs
   const k = el('section', 'kpis bk rt-kpis'); k.setAttribute('aria-label', 'Resumo');
   const kp = (cls, i, v, n, s) => {
-    const d = el('button', 'kpi clk ' + cls + (rt.sit === s ? ' on' : '') + (!v ? ' zero' : '')); d.type = 'button'; d.setAttribute('aria-pressed', String(rt.sit === s));   // 7.2: zero = sem cor de alerta
+    const sel = !!s && rt.sit === s;   // 7.7: "Sem técnico" é a visão padrão, não conta como selecionado
+    const d = el('button', 'kpi clk ' + cls + (sel ? ' on' : '') + (!v ? ' zero' : '')); d.type = 'button'; d.setAttribute('aria-pressed', String(sel));   // 7.2: zero = sem cor de alerta
     d.innerHTML = ic(i); d.appendChild(el('b', '', String(v))); d.appendChild(el('span', '', n));
     d.onclick = () => { rt.sit = rt.sit === s ? '' : s; rtSalvar(); rtRender(); };
     k.appendChild(d);

@@ -5707,3 +5707,49 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
   /* cards de empresa: nome inteiro */
   :root:root:root:root:root:root:root:root:root .ecard .en { white-space: normal; overflow: visible; font-size: .76rem }
 }
+
+/* =====================================================================
+   7.7 · card SELECIONADO bem visível (1º toque filtra, 2º toque volta)
+   borda neon mais grossa, brilho forte, fundo levemente aceso, selo ✓ no canto
+   e os outros cards do grupo ficam apagados enquanto um está selecionado
+   ===================================================================== */
+:root:root:root:root:root:root:root:root:root:root .kv.on,
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi[aria-pressed="true"],
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.on,
+:root:root:root:root:root:root:root:root:root:root .ecard.on:not(.geral),
+:root:root:root:root:root:root:root:root:root:root .rm-tile.on {
+  --sel: 0,200,255;
+  border: 2px solid rgb(var(--sel));
+  box-shadow: 0 0 0 3px rgba(var(--sel), .22), 0 0 34px rgba(var(--sel), .45), inset 0 0 0 999px rgba(var(--sel), .07);
+  transform: translateY(-2px); filter: none; opacity: 1; position: relative; z-index: 1
+}
+/* a cor do selecionado acompanha o significado do card */
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.bad[aria-pressed="true"], :root:root:root:root:root:root:root:root:root:root .kpis .kpi.bad.on { --sel: 255,90,110 }
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.warn[aria-pressed="true"], :root:root:root:root:root:root:root:root:root:root .kpis .kpi.warn.on { --sel: 251,191,36 }
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.ok[aria-pressed="true"], :root:root:root:root:root:root:root:root:root:root .kpis .kpi.plk[aria-pressed="true"],
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.ok.on, :root:root:root:root:root:root:root:root:root:root .kpis .kpi.pur.on { --sel: 52,211,153 }
+:root:root:root:root:root:root:root:root:root:root .ecard.on:not(.geral) { border-color: hsl(var(--h) 95% 62%); box-shadow: 0 0 0 3px hsl(var(--h) 95% 60% / .25), 0 0 34px hsl(var(--h) 95% 55% / .5), inset 0 0 0 999px hsl(var(--h) 95% 55% / .08) }
+:root:root:root:root:root:root:root:root:root:root .rm-tile.on { border-color: hsl(var(--h) 90% 60%); box-shadow: 0 0 0 3px hsl(var(--h) 90% 60% / .22), 0 0 28px hsl(var(--h) 90% 55% / .4), inset 0 0 0 999px hsl(var(--h) 90% 55% / .07) }
+/* selo ✓ no canto superior direito */
+:root:root:root:root:root:root:root:root:root:root .kv.on::after,
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi[aria-pressed="true"]::after,
+:root:root:root:root:root:root:root:root:root:root .kpis .kpi.on::after,
+:root:root:root:root:root:root:root:root:root:root .ecard.on:not(.geral)::after,
+:root:root:root:root:root:root:root:root:root:root .rm-tile.on::after {
+  content: "✓"; display: grid; place-items: center; position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 19px; height: 19px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; color: #05080F;
+  background: rgb(var(--sel, 0,200,255)); box-shadow: 0 0 12px rgba(var(--sel, 0,200,255), .8); inset: 6px 6px auto auto
+}
+:root:root:root:root:root:root:root:root:root:root .ecard.on:not(.geral)::after { background: hsl(var(--h) 95% 62%); box-shadow: 0 0 12px hsl(var(--h) 95% 60% / .8) }
+:root:root:root:root:root:root:root:root:root:root .rm-tile.on::after { background: hsl(var(--h) 90% 62%); box-shadow: 0 0 12px hsl(var(--h) 90% 60% / .8) }
+:root:root:root:root:root:root:root:root:root:root .kv.on .kv-h { padding-right: 12px }
+/* os demais cards do grupo ficam apagados (continuam clicáveis) */
+:root:root:root:root:root:root:root:root:root:root .kpis:has(> .kv.on) > .kv:not(.on),
+:root:root:root:root:root:root:root:root:root:root .kpis:has(> .kpi[aria-pressed="true"], > .kpi.on) > .kpi:not([aria-pressed="true"]):not(.on),
+:root:root:root:root:root:root:root:root:root:root .emps:has(> .ecard.on:not(.geral)) > .ecard:not(.on),
+:root:root:root:root:root:root:root:root:root:root .rm-tiles:has(> .rm-tile.on) > .rm-tile:not(.on) { opacity: .5; filter: saturate(.6) }
+:root:root:root:root:root:root:root:root:root:root .kpis:has(> .kv.on) > .kv:not(.on):hover,
+:root:root:root:root:root:root:root:root:root:root .kpis:has(> .kpi[aria-pressed="true"], > .kpi.on) > .kpi:not([aria-pressed="true"]):not(.on):hover,
+:root:root:root:root:root:root:root:root:root:root .emps:has(> .ecard.on:not(.geral)) > .ecard:not(.on):hover,
+:root:root:root:root:root:root:root:root:root:root .rm-tiles:has(> .rm-tile.on) > .rm-tile:not(.on):hover { opacity: .85; filter: none }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root .kv.on, :root:root:root:root:root:root:root:root:root:root .kpis .kpi.on, :root:root:root:root:root:root:root:root:root:root .kpis .kpi[aria-pressed="true"] { transform: none } }
