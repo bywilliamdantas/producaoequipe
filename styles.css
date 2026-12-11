@@ -5626,3 +5626,84 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 }
 :root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc) .dlg-bar { background: linear-gradient(180deg, #0B1220 70%, rgba(11,18,32,0)) }
 :root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc):not(.fsheet) .dlg { background: transparent }
+
+/* =====================================================================
+   7.6 · nova disposição dos cards (mesma anatomia em toda a aplicação)
+   1) cabeçalho: ícone em bloco + nome inteiro (quebra em até 2 linhas, nunca corta)
+   2) número em destaque (e, no computador, as barras dos últimos 7 dias à direita)
+   3) rodapé: detalhe ou variação em pílula
+   ===================================================================== */
+/* --- Produção (gestor): .kv --- */
+:root:root:root:root:root:root:root:root:root .kv { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto; row-gap: 10px; align-content: stretch; padding: 16px 16px 14px; min-height: 150px }
+:root:root:root:root:root:root:root:root:root .kv-h { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: .74rem; letter-spacing: .04em; line-height: 1.2 }
+:root:root:root:root:root:root:root:root:root .kv-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center }
+:root:root:root:root:root:root:root:root:root .kv-ic .i { width: 19px; height: 19px }
+:root:root:root:root:root:root:root:root:root .kv-tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: none; min-width: 0; max-width: none; border-left: 2px solid rgba(var(--cn-a), .55); padding-left: 10px }
+:root:root:root:root:root:root:root:root:root .kv-n { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 0; min-width: 0 }
+:root:root:root:root:root:root:root:root:root .kv-n b { font-size: clamp(2.3rem, 3.1vw, 3rem); line-height: .95; letter-spacing: -.02em }
+:root:root:root:root:root:root:root:root:root .kv-n small { font-size: 1.05rem; margin-left: -6px; align-self: flex-end; padding-bottom: 4px; margin-right: auto }
+:root:root:root:root:root:root:root:root:root .kv .kv-n .spark.serie { width: 78px; height: 42px; margin-left: auto; flex: none }
+:root:root:root:root:root:root:root:root:root .kv-t { margin: 0; font-size: .8rem; line-height: 1.25; white-space: normal }
+:root:root:root:root:root:root:root:root:root .kv-t:has(.up), :root:root:root:root:root:root:root:root:root .kv-t:has(.down) { justify-self: start; padding: 4px 11px; font-size: .78rem }
+
+/* --- Backlog / Roteirizador (.kpis.bk) e técnico (.kpis.k6): ícone + nome em cima, número, detalhe --- */
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi,
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) {
+  display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto 1fr auto;
+  grid-template-areas: "ic lb" "num num" "sub sub"; align-items: center; justify-items: start;
+  column-gap: 10px; row-gap: 8px; padding: 14px 14px 12px; min-height: 120px; text-align: left
+}
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > .i:first-child,
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child { grid-area: ic; width: 34px; height: 34px; padding: 7px; margin: 0; align-self: center }
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > span,
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span {
+  grid-area: lb; align-self: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: normal; text-overflow: clip; max-width: none; font-size: .72rem; letter-spacing: .04em; line-height: 1.2;
+  border-left: 2px solid rgba(var(--cn-a), .55); padding-left: 9px; margin: 0
+}
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > b,
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > b { grid-area: num; align-self: end; font-size: 2.3rem; line-height: .95; letter-spacing: -.02em; margin: 0 }
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > small,
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > small { grid-area: sub; margin: 0; font-size: .76rem; white-space: normal; overflow: visible }
+:root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > .kbg { display: none }
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .spark.serie { position: absolute; top: auto; bottom: 12px; right: 12px; width: 70px; height: 34px }
+/* técnico: Gap com o número e o texto de baixo bem separados */
+:root:root:root:root:root:root:root:root:root .kpis.k6 .kpi.gap > small { font-weight: 700 }
+
+/* --- celular --- */
+@media (max-width: 700px) {
+  /* Produção (gestor): 2 colunas, nomes inteiros */
+  :root:root:root:root:root:root:root:root:root .kpis.kv5#kpisV { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px }
+  :root:root:root:root:root:root:root:root:root .kpis.kv5#kpisV.sem-prio .kv[data-q="remarc"] { grid-column: 1 / -1 }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv { min-height: 0; padding: 12px 12px 11px; row-gap: 8px; border-radius: 16px }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-ic { display: grid; width: 28px; height: 28px; border-radius: 9px }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-ic .i { width: 15px; height: 15px }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-h { font-size: .66rem; gap: 8px; letter-spacing: .03em }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-tt { padding-left: 8px }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-n b { font-size: 2rem }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-n small { font-size: .95rem }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-t { font-size: .72rem; white-space: normal; overflow: visible }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv-t:has(.up), :root:root:root:root:root:root:root:root:root #kpisV .kv-t:has(.down) { padding: 3px 9px; font-size: .7rem }
+  :root:root:root:root:root:root:root:root:root #kpisV .kv .spark { display: none }
+  /* Backlog / Roteirizador: 2 colunas; o último card ímpar ocupa a linha inteira */
+  :root:root:root:root:root:root:root:root:root .kpis.bk#bKpis.k7, :root:root:root:root:root:root:root:root:root .kpis.bk#bKpis,
+  :root:root:root:root:root:root:root:root:root .kpis.bk.rt-kpis, :root:root:root:root:root:root:root:root:root body .kpis.bk { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk > .kpi, :root:root:root:root:root:root:root:root:root body #bKpis.kpis > .kpi { grid-column: auto }
+  :root:root:root:root:root:root:root:root:root body #bKpis.kpis { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  :root:root:root:root:root:root:root:root:root body #bKpis.kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1 }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1 }
+  :root:root:root:root:root:root:root:root:root #bKpis.k7 .kpi.rmc { grid-column: auto }
+  :root:root:root:root:root:root:root:root:root #bKpis.k7 .kpi.rmc:last-child:nth-child(odd) { grid-column: 1 / -1 }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk .kpi, :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) { min-height: 0; padding: 12px 12px 11px; row-gap: 6px; column-gap: 8px }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > .i:first-child, :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child { width: 28px; height: 28px; padding: 6px }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > span, :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span { font-size: .66rem; padding-left: 7px }
+  :root:root:root:root:root:root:root:root:root body .kpis.bk .kpi > b, :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > b { font-size: 1.9rem }
+  :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .spark.serie { display: none }
+  /* técnico: Pendências / Instalações / Play em 3 colunas, nomes inteiros */
+  :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero):not(.gap) { grid-template-columns: minmax(0,1fr); grid-template-areas: "ic" "lb" "num"; row-gap: 6px; padding: 11px 10px }
+  :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero):not(.gap) > span { border-left: 0; padding-left: 0; font-size: .62rem; letter-spacing: .02em; -webkit-line-clamp: 2 }
+  :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero):not(.gap) > b { font-size: 1.7rem }
+  :root:root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero):not(.gap) > small { display: none }
+  /* cards de empresa: nome inteiro */
+  :root:root:root:root:root:root:root:root:root .ecard .en { white-space: normal; overflow: visible; font-size: .76rem }
+}

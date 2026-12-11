@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.6 (10/12/2026): nova disposição dos cards
+**Mesma anatomia em todos os cards**: (1) ícone em bloco + nome inteiro (quebra em até 2 linhas, sem "…"); (2) número em destaque, com as barras dos últimos 7 dias à direita no computador; (3) detalhe ou variação em pílula embaixo.
+**Celular**: Produção (gestor), Backlog e Roteirizador com 2 cards por linha (o card que sobra ocupa a linha inteira); técnico com Pendências / Instalações / Play em 3 colunas com ícone, nome inteiro e número; cards de empresa com o nome inteiro.
+**Servidor**: não mudou (não precisa colar o Codigo.gs).
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 7.5 (10/12/2026): estilo "painel neon" em toda a aplicação
 **Cards** (Produção, Backlog, Roteirizador, Detalhes, técnico): borda neon com brilho, filetes diagonais nos cantos, ícone em bloco com degradê, título em maiúsculas com divisória vertical, número grande, variação em "pílula" (verde = alta, vermelha = queda) e barras dos últimos 7 dias onde há dado real. Cards de alerta mantêm a cor da situação (vermelho, âmbar, verde); empresas mantêm a cor delas.
 **Restante da aplicação**: painéis (Técnicos, blocos do Backlog, Roteirizador, Carga da equipe, Curva do dia, Próxima OS, Detalhes), menu lateral, janelas, login, cartões de OS (moldura mais leve), abas selecionadas em degradê neon, campos com borda neon ao focar e barra inferior do celular no mesmo padrão. Tema claro: mesma moldura, sem o brilho escuro.

@@ -32,8 +32,10 @@ with sync_playwright() as p:
                 t(tag + ': curva do dia na aba Detalhes', pg.locator('#curvaBox polyline.chj').count() == 1)
                 pg.evaluate("document.querySelector('[data-tab=geral]').click()")
                 if w < 700:
-                    top_kpi = pg.evaluate("document.querySelector('#kpisV').getBoundingClientRect().bottom")
-                    t(tag + ': cards compactos (técnicos na 1ª tela)', top_kpi < 330, top_kpi)
+                    top_tec = pg.evaluate("document.getElementById('tecPanel').getBoundingClientRect().top")
+                    t(tag + ': lista de técnicos começa na 1ª tela', top_tec < 600, top_tec)
+                    cortados = pg.evaluate("[...document.querySelectorAll('#kpisV .kv-tt')].filter(e => e.scrollWidth > e.clientWidth + 1).length")
+                    t(tag + ': nomes dos cards inteiros (sem corte lateral)', cortados == 0, cortados)
             if login != 'ta1':
                 pg.evaluate("abrirEscala()"); pg.wait_for_timeout(500)
                 t(tag + ': Escala abre como página (sem janela por cima)', pg.evaluate("document.body.classList.contains('v-pg') && !document.querySelector('dialog:modal') && telaAtual() === 'esc'"))
