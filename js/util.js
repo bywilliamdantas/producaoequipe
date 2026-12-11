@@ -134,18 +134,23 @@ async function postar(q, ms) {
   try {
     const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo), signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
     const j = await r.json();
-    checarApi(j);
+    checarApi(j, corpo.acao);
     return j;
   } finally { clearTimeout(t); }
 }
 /* 7.1: confere se app e servidor estão na mesma versão do contrato. Durante a publicação (servidor novo e app antigo, ou o
    contrário) aparece um aviso claro em vez de "erro de login". */
-function checarApi(j) {
+// 7.8: o aviso "servidor sendo atualizado" só aparece quando falha algo ESSENCIAL (login, Produção, Backlog);
+// funções extras (Curva do dia, minigráficos, histórico...) apenas ficam ocultas com o servidor antigo.
+const ACOES_ESSENCIAIS = { login: 1, montar: 1, backlog: 1 };
+let apiAvisoFechadoEm = 0;
+function checarApi(j, acao) {
   if (!j || typeof j !== 'object') return;
   const sv = Number(j.api) || 1;
   if (sv === API_VER) { avisoApi(''); return; }
-  if (sv > API_VER) avisoApi('app');
-  else if (!j.ok) avisoApi('servidor');
+  if (sv > API_VER) { avisoApi('app'); return; }
+  const essencial = ACOES_ESSENCIAIS[String(acao || 'montar')] === 1;
+  if (!j.ok && essencial && Date.now() - apiAvisoFechadoEm > 5 * 60000) avisoApi('servidor');
 }
 function avisoApi(tipo) {
   let b = $('apiBar');
@@ -160,7 +165,9 @@ function avisoApi(tipo) {
     b.appendChild(bt);
   } else {
     b.appendChild(el('span', '', 'O servidor está sendo atualizado. Tente de novo em alguns minutos.'));
-    const bt = el('button', 'btn', 'OK'); bt.type = 'button'; bt.onclick = () => b.remove(); b.appendChild(bt);
+    const fechar = () => { apiAvisoFechadoEm = Date.now(); if (b.parentNode) b.remove(); };
+    const bt = el('button', 'btn', 'OK'); bt.type = 'button'; bt.onclick = fechar; b.appendChild(bt);
+    clearTimeout(b._t); b._t = setTimeout(fechar, 10000);                 // some sozinho em 10 s
   }
 }
 // respostas especiais do servidor: sessão vencida volta ao login; troca de senha obrigatória abre o diálogo. Devolve true se tratou.

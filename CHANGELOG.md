@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.8 (10/12/2026): aviso de servidor só quando importa
+**Aviso "O servidor está sendo atualizado"**: só aparece quando falha algo essencial (login, Produção ou Backlog) com um servidor de versão anterior, e some sozinho em 10 s (depois de fechado, não volta por 5 min). Funções extras que o servidor antigo não tem (Curva do dia, minigráficos, histórico) ficam apenas ocultas, sem aviso. Antes o aviso aparecia a cada função extra e ficava preso na tela.
+**Lembrete**: para ter tudo da 7.1 em diante (Curva do dia, senhas mais fortes, resumo do fim do dia), a implantação usada pelo app precisa estar com o `gs/Codigo.gs` atual: Implantar › Gerenciar implantações › Editar › Nova versão.
+**Servidor**: não mudou.
+**Arquivos**: `js/util.js`, `sw.js`, `CHANGELOG.md`.
+
 ## 7.7 (10/12/2026): card selecionado bem visível
 **Card selecionado** (1º toque filtra, 2º toque volta): borda neon mais grossa, brilho forte, fundo levemente aceso, card um pouco elevado e selo ✓ no canto. A cor acompanha o card (vermelho em Em atraso, verde em Em play / Concluídos hoje, âmbar em Pendências, cor da empresa nos cards de empresa). Enquanto um card está selecionado, os outros do mesmo grupo ficam apagados (continuam clicáveis). Vale para os cards da Produção, Backlog, Roteirizador, empresas e blocos do Detalhes.
 **Roteirizador**: "Sem técnico" (visão padrão) deixou de aparecer como selecionado sem ninguém ter tocado.
