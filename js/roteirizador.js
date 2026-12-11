@@ -421,7 +421,8 @@ function rtCard(x) {
   if (p) s2.value = p.k;
   s2.onchange = () => { if (s2.value) rt.escolha[x.pk] = s2.value; else delete rt.escolha[x.pk]; rtRender(); };
   row.appendChild(s2);
-  const bt = el('button', 'btn pri rt-agb'); bt.type = 'button'; bt.innerHTML = ic('calcheck'); bt.appendChild(document.createTextNode('Agendar'));
+  // 7.3: contorno (o azul cheio fica só para "Agendar sugestões")
+  const bt = el('button', 'btn rt-agb'); bt.type = 'button'; bt.innerHTML = ic('calcheck'); bt.appendChild(document.createTextNode('Agendar'));
   bt.disabled = !p || rt.enviando.has(x.pk);
   bt.title = 'Grava o agendamento e copia o protocolo';
   bt.onclick = () => { const k = p && p.k; if (k) rtAgendar([{ prot: x.id, tec: rt.tecMap.get(k).nome }], bt); };

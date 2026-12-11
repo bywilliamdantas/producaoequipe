@@ -2,6 +2,15 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.3 (10/12/2026): design mais limpo
+**Menu lateral à esquerda** (computador), recolhível pela seta. **[removido]** a coruja antes do título das telas no computador (a marca já está no menu); com o menu recolhido e no celular ela continua no topo.
+**Menos azul cheio**: no Roteirizador o azul cheio fica só em "Agendar sugestões"; os "Agendar" dos cartões têm contorno.
+**Roteirizador**: a coluna principal (empresas, filtros e OS) fica num painel, como o painel Técnicos da Produção; os grupos por cidade/bairro ficam mais leves dentro dele.
+**Cartões dos blocos** (Detalhes da Produção, Remarcações, Em atraso, Prioridades, Vencendo em 4h): fundo neutro; a cor fica no ícone, no número e na barra.
+**Rótulos sem caixa alta** nos cards ("Técnicos Ativos" em vez de "TÉCNICOS ATIVOS"), um pouco maiores. Nomes das empresas continuam em maiúsculas.
+**Servidor**: não mudou (não precisa colar o Codigo.gs).
+**Arquivos**: `styles.css`, `sw.js`, `js/roteirizador.js`, `CHANGELOG.md`.
+
 ## 7.2 (10/12/2026): telas no mesmo padrão e Roteirizador ajustado
 **Escala, Buscar protocolo e Tipos de OS abrem como página**, igual a Produção, Backlog e Roteirizador: ocupam a área da tela, o menu lateral continua ativo e marca a tela atual, sem fundo escurecido e sem o X. Topo com a coruja e o título no mesmo tamanho das outras telas. Para sair, escolha outra tela no menu (ou na barra inferior, no celular). **[removido]** o modo "janela por cima" dessas três telas.
 **Roteirizador**: cards de resumo mais baixos; card com valor 0 sem cor de alerta; "Definir regiões" sem a moldura tracejada (faixa âmbar no topo); cartão da OS com borda neutra e a cor só na faixa da esquerda (situação do prazo); Prioridade indicada só pela etiqueta ★ (saiu o contorno roxo); "Carga da equipe" com o título numa linha e a dica embaixo.
