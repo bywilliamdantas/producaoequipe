@@ -39,6 +39,36 @@ if (window.visualViewport) {                                         // teclado 
   const vv = () => document.documentElement.style.setProperty('--vh', window.visualViewport.height + 'px');
   window.visualViewport.addEventListener('resize', vv); vv();
 }
+/* 7.2: Escala, Buscar protocolo e Tipos de OS abrem como PÁGINA (igual a Produção, Backlog e Roteirizador):
+   ocupam a área da tela, o menu lateral continua ativo e sem fundo escurecido. Sair = escolher outra tela no menu
+   ou na barra inferior. */
+const PAGINAS = { dlgEscala: 'esc', dlgRastreio: 'busca', dlgTipos: 'tipos' };
+const paginaAtual = () => document.body.classList.contains('v-pg') ? (PAGINAS[document.body.dataset.pg] || '') : '';
+function abrirPagina(d) {
+  document.querySelectorAll('dialog[open]').forEach(x => { if (x !== d) x.close(); });
+  if (!d.querySelector('.pg-logo')) {                                    // mesma marca do topo das outras telas
+    const top = d.querySelector('.esc-top'), im = document.createElement('img');
+    im.className = 'pg-logo'; im.src = 'icons/curujito-96.webp'; im.alt = ''; im.setAttribute('aria-hidden', 'true');
+    if (top) top.insertBefore(im, top.firstChild);
+  }
+  document.body.classList.add('v-pg'); document.body.dataset.pg = d.id;
+  if (!d.open) d.show();
+  window.scrollTo(0, 0); d.scrollTop = 0;
+  if (typeof sideAtualizar === 'function') sideAtualizar();
+  if (typeof bnavAtualizar === 'function') bnavAtualizar();
+  if (typeof tituloAba === 'function') tituloAba();
+  const t = d.querySelector('h2, h1'); if (t) { t.tabIndex = -1; try { t.focus({ preventScroll: true }); } catch (_) {} }
+}
+function sairPagina() {
+  if (!document.body.classList.contains('v-pg')) return;
+  document.body.classList.remove('v-pg'); delete document.body.dataset.pg;
+  document.querySelectorAll('dialog.dlg-esc[open]').forEach(x => x.close());
+}
+document.querySelectorAll('dialog.dlg-esc').forEach(d => d.addEventListener('close', () => {
+  if (document.body.dataset.pg === d.id) { document.body.classList.remove('v-pg'); delete document.body.dataset.pg; }
+  if (typeof sideAtualizar === 'function') sideAtualizar();
+  if (typeof bnavAtualizar === 'function') bnavAtualizar();
+}));
 function abrirDlg(d, opener) {
   const de = opener || document.activeElement;
   d._opener = de && de !== document.body && de !== document.documentElement ? de : null;

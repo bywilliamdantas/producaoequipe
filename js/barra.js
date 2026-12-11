@@ -11,7 +11,7 @@ const blEquipesAtivas = () => Array.isArray(bl.f.sup) ? bl.f.sup.length : (bl.f.
 function bnavAtualizar() {
   const b = emBacklog();
   document.querySelectorAll('#bnav button').forEach(x => {
-    const on = !emRot() && (x.dataset.a === 'blk') === b && x.dataset.a !== 'filtro' && x.dataset.a !== 'busca';
+    const on = !emRot() && !paginaAtual() && (x.dataset.a === 'blk') === b && x.dataset.a !== 'filtro' && x.dataset.a !== 'busca';
     x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
   });
   // "Filtros" (período, ordem, escala) na Produção e "Equipes" (supervisores) no Backlog, cada um com o contador de filtros ativos

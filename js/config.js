@@ -1,6 +1,6 @@
 /* ============ CONFIGURAÇÃO ============ */
 // URL do app da web (termina em /exec), gerada ao implantar o Apps Script
-const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbxLn0hCnr4cwDWMT9Fn-G2YtV3W7teLCAz8u4d5hXZr9gy5cuE4cB8lAiCMjMaMHeBU/exec';
+const URL_PADRAO = 'https://script.google.com/macros/s/AKfycbwGeXxUydx_gydp9npTibMZ9R2MHUNjcHzBzbEzJRIZ34WvfZ1qy3gUzAqzgvKbkUhu/exec';
 // Opcional: link CSV da aba "URL" publicada na web (assim você troca a URL só na planilha). Vazio = usa URL_PADRAO.
 const URL_CSV = '';
 // Atualização automática (minutos)

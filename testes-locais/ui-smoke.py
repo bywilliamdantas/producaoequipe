@@ -34,6 +34,9 @@ with sync_playwright() as p:
                 if w < 700:
                     top_kpi = pg.evaluate("document.querySelector('#kpisV').getBoundingClientRect().bottom")
                     t(tag + ': cards compactos (técnicos na 1ª tela)', top_kpi < 330, top_kpi)
+            if login != 'ta1':
+                pg.evaluate("abrirEscala()"); pg.wait_for_timeout(500)
+                t(tag + ': Escala abre como página (sem janela por cima)', pg.evaluate("document.body.classList.contains('v-pg') && !document.querySelector('dialog:modal') && telaAtual() === 'esc'"))
             pg.evaluate("abrirBacklog()"); pg.wait_for_selector('#bOs .os', timeout=10000); pg.wait_for_timeout(500)
             if w < 700 and login != 'ta1':
                 yl = pg.evaluate("document.getElementById('bLista').getBoundingClientRect().top"); ya = pg.evaluate("document.getElementById('bAnTog').getBoundingClientRect().top")

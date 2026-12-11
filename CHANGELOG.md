@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.2 (10/12/2026): telas no mesmo padrão e Roteirizador ajustado
+**Escala, Buscar protocolo e Tipos de OS abrem como página**, igual a Produção, Backlog e Roteirizador: ocupam a área da tela, o menu lateral continua ativo e marca a tela atual, sem fundo escurecido e sem o X. Topo com a coruja e o título no mesmo tamanho das outras telas. Para sair, escolha outra tela no menu (ou na barra inferior, no celular). **[removido]** o modo "janela por cima" dessas três telas.
+**Roteirizador**: cards de resumo mais baixos; card com valor 0 sem cor de alerta; "Definir regiões" sem a moldura tracejada (faixa âmbar no topo); cartão da OS com borda neutra e a cor só na faixa da esquerda (situação do prazo); Prioridade indicada só pela etiqueta ★ (saiu o contorno roxo); "Carga da equipe" com o título numa linha e a dica embaixo.
+**Servidor**: não mudou (não precisa colar o Codigo.gs). **Publicar**: suba `styles.css`, `sw.js` e `js/` (util, escala, rastreio, navegacao, roteirizador, visual, barra, api).
+**Arquivos**: `styles.css`, `sw.js`, `js/util.js`, `js/escala.js`, `js/rastreio.js`, `js/navegacao.js`, `js/roteirizador.js`, `js/visual.js`, `js/barra.js`, `js/api.js`, `testes-locais/ui-smoke.py`, `CHANGELOG.md`.
+
 ## 7.1 (10/12/2026): análise aplicada (design, desempenho, segurança e novidades)
 **Minigráficos reais**: os gráficos dos cards eram desenhados com números aleatórios (sempre subindo, até em "Remarcações 0" e "Gap −2,5"). **[removido]** o desenho inventado. **[substituído]** por barras dos **últimos 7 dias de verdade** (mesma ação do Histórico, no escopo do usuário; a última barra é hoje, parcial) em **OS Concluídas**, **Técnicos Ativos** e **Produtividade** (média por técnico) e no card **Gap** do técnico. Passar o mouse no card mostra os valores. Os outros cards ficaram sem gráfico.
 **Cards com cor só quando significa algo**: fundo neutro, sem degradê nem brilho, ícone no azul de destaque. Vermelho, âmbar e verde só em Em atraso, Gap, Pendências, Em play e Concluídos hoje; com valor **0** o card volta ao neutro. Empresas do Backlog mantêm a cor da empresa (só no ícone e na faixa).

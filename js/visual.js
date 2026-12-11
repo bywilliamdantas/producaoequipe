@@ -2,7 +2,7 @@
    Menu lateral (computador), status "Atualizado em" no topo, sino (OS que vencem em 4 h) e lua (tema claro/escuro).
    Não muda a lógica das telas: só chama as mesmas funções dos menus. */
 const PAPEL_LONGO = { tecnico: 'Técnico', supervisor: 'Supervisor de Operações', controlador: 'Controlador', coordenador: 'Coordenador' };
-function telaAtual() { return emRot() ? 'rot' : emBacklog() ? 'blk' : 'prod'; }
+function telaAtual() { return paginaAtual() || (emRot() ? 'rot' : emBacklog() ? 'blk' : 'prod'); }
 
 /* ----- menu lateral ----- */
 function sideAtualizar() {

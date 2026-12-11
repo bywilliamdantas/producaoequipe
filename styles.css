@@ -5297,3 +5297,49 @@ body.tv .prox-os { display: none }
 .curva-svg .cmeta { stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 2 4 }
 .curva-cap { margin: 6px 0 0; font-size: .84rem; color: var(--muted) }
 .curva-skel { height: 200px; border-radius: 10px }
+
+/* =====================================================================
+   7.2 · Escala, Buscar protocolo e Tipos de OS abrem como PÁGINA
+   (mesmo jeito de Produção, Backlog e Roteirizador: sem fundo escurecido, sem X, menu lateral ativo)
+   ===================================================================== */
+body.v-pg .wrap, body.v-pg #blk, body.v-pg #rot { display: none !important }
+:root:root:root:root:root body.v-pg dialog.dlg-esc[open] {
+  position: fixed; inset: 0; margin: 0; width: auto; height: auto; max-width: none; max-height: none;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; z-index: 30; color: var(--ink)
+}
+:root:root:root:root:root body.v-pg.m-desk:not(.sd-off):not(.tv) dialog.dlg-esc[open] { right: 260px }
+:root:not([data-theme="light"]) body.v-pg dialog.dlg-esc[open] { background: transparent }
+body.v-pg dialog.dlg-esc::backdrop { display: none }
+.pg-logo { display: none }
+body.v-pg .pg-logo { display: block; width: 44px; height: 44px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(47,123,255,.35)) }
+:root:root:root:root body.v-pg .esc-top { background: transparent; border-bottom: 1px solid var(--line); padding: 12px clamp(14px,2.4vw,40px); min-height: 66px }
+:root:root:root:root body.v-pg .esc-top .tp-ic { display: none }
+:root:root:root:root body.v-pg .esc-top .tp-tt h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 0 }
+:root:root:root:root body.v-pg .esc-top .tp-tt p { font-size: .86rem; color: var(--muted); margin: 2px 0 0 }
+:root:root:root:root body.v-pg .esc-x { display: none }
+:root:root:root:root body.v-pg .esc-corpo { padding: 18px clamp(14px,2.4vw,40px) 32px }
+@media (max-width: 899px) {
+  :root:root:root:root:root body.v-pg dialog.dlg-esc[open] { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) }
+  :root:root:root:root body.v-pg .esc-top { padding: 10px 12px; min-height: 0 }
+  body.v-pg .pg-logo { width: 38px; height: 38px }
+  :root:root:root:root body.v-pg .esc-corpo { padding: 12px 12px 20px }
+}
+
+/* =====================================================================
+   7.2 · Roteirizador no padrão das outras telas
+   ===================================================================== */
+/* cards de resumo mais baixos (número ao lado do ícone, como no Backlog) */
+:root:root:root:root:root body .kpis.bk.rt-kpis .kpi { min-height: 0; padding: 12px 14px; row-gap: 4px }
+:root:root:root:root:root body .kpis.bk.rt-kpis .kpi > b { font-size: 1.9rem; line-height: 1 }
+:root:root:root:root:root:root .kpis.bk .kpi.warn.zero, :root:root:root:root:root:root .kpis.bk .kpi.ok.zero, :root:root:root:root:root:root .kpis.bk .kpi.pur.zero { --k: 59,130,246 }
+:root:root:root:root:root:root .kpis.bk .kpi.warn.zero::before { display: none }
+/* "Definir regiões": aviso, mas sem moldura tracejada */
+:root:root:root:root:root .kpi.rt-defreg { outline: 0 }
+:root:root:root:root:root .kpis .kpi.rt-defreg::before { content: ""; display: block; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: rgb(var(--k)); z-index: 2 }
+/* cartão da OS: borda neutra; a cor fica só na faixa da esquerda (situação do prazo). Prioridade = etiqueta ★ */
+.rt-os.prio { box-shadow: none }
+:root:root:root .rt-os { border-color: var(--line-strong); border-left-width: 4px }
+:root[data-theme="light"] .rt-os { background: #fff }
+/* "Carga da equipe": título numa linha, dica embaixo */
+:root:root:root .rt-carga h2 { flex-wrap: wrap; row-gap: 2px }
+:root:root:root .rt-carga h2 small { flex-basis: 100%; order: 3; margin-left: 34px; text-align: left; white-space: normal; font-weight: 500 }

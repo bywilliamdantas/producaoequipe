@@ -22,6 +22,7 @@ const RT_POR_GRUPO = 8;
 /* ----- navegação ----- */
 function abrirRot() {
   if (ehTec()) return;
+  sairPagina();
   document.body.classList.remove('v-blk'); document.body.classList.add('v-rot'); store.set(K.view, 'rot');
   window.scrollTo(0, 0);
   if (rt.dados) rtRender();
@@ -222,7 +223,7 @@ function rtAgendarTela(box) {
   // KPIs
   const k = el('section', 'kpis bk rt-kpis'); k.setAttribute('aria-label', 'Resumo');
   const kp = (cls, i, v, n, s) => {
-    const d = el('button', 'kpi clk ' + cls + (rt.sit === s ? ' on' : '')); d.type = 'button'; d.setAttribute('aria-pressed', String(rt.sit === s));
+    const d = el('button', 'kpi clk ' + cls + (rt.sit === s ? ' on' : '') + (!v ? ' zero' : '')); d.type = 'button'; d.setAttribute('aria-pressed', String(rt.sit === s));   // 7.2: zero = sem cor de alerta
     d.innerHTML = ic(i); d.appendChild(el('b', '', String(v))); d.appendChild(el('span', '', n));
     d.onclick = () => { rt.sit = rt.sit === s ? '' : s; rtSalvar(); rtRender(); };
     k.appendChild(d);

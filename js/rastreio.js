@@ -9,7 +9,7 @@ function abrirRastreio(opener) {
   if (!state.cred) return;
   if (!ra.data) ra.data = dataHoje();
   if (ehTec()) ra.tec = (state.user && state.user.nome) || '';
-  abrirDlg($('dlgRastreio'), opener);
+  abrirPagina($('dlgRastreio'));                       // 7.2: página
   raDesenhar();
   raCarregarTecs();
 }
@@ -171,7 +171,7 @@ document.querySelectorAll('.rastreiobtn').forEach(b => b.addEventListener('click
 const ti = { dados: null, busca: '', regra: '', carregando: false };
 function abrirTipos(opener) {
   if (ehTec() || !state.cred) return;
-  abrirDlg($('dlgTipos'), opener);
+  abrirPagina($('dlgTipos'));                          // 7.2: página
   if (ti.dados) tiDesenhar(); else tiCarregar();
 }
 async function tiCarregar() {

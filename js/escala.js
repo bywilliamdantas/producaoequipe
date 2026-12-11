@@ -29,8 +29,7 @@ const escKeyLocal = () => LC + lcUser() + ':esc:' + hash36(JSON.stringify([esc.s
 function abrirEscala(opener) {
   if (ehTec() || !state.cred) return;
   if (!esc.vis) esc.vis = window.matchMedia('(max-width: 700px)').matches ? 'cal' : 'grade';
-  abrirDlg($('dlgEscala'), opener);
-  document.querySelectorAll('#side [data-sd]').forEach(b => { const on = b.dataset.sd === 'esc'; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  abrirPagina($('dlgEscala'));                         // 7.2: página, como as outras telas
   const sig = (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0);   // outro usuário ou "Ver outras equipes" mudou: recarrega
   if (esc.sig !== sig) { esc.sig = sig; esc.dados = null; esc.dia = ''; esc.pessoa = ''; esc.so = ''; esc.ultima = 0; if (!veOutras()) esc.sup = ''; }
   if (!esc.dados) {                                     // 7.0: mostra na hora a última escala guardada e atualiza por trás

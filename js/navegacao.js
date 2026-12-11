@@ -1,5 +1,6 @@
 /* ----- navegação entre as telas ----- */
 function abrirBacklog() {
+  sairPagina();
   document.body.classList.remove('v-rot'); document.body.classList.add('v-blk'); store.set(K.view, 'blk');
   window.scrollTo(0, 0);
   if (bl.dados) blRender();
@@ -7,6 +8,7 @@ function abrirBacklog() {
   bnavAtualizar();
 }
 function fecharBacklog() {
+  sairPagina();
   document.body.classList.remove('v-blk', 'v-rot'); store.set(K.view, '');
   window.scrollTo(0, 0);
   if (state.dados) { render(); if (!state.ultimaCarga) carregar(); }   // 7.0: marcada pelo "Atualizar" de outra tela: recarrega já
