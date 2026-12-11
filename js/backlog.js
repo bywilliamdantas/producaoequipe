@@ -1,7 +1,7 @@
 /* ============ BACKLOG (aba Base_Abertos) ============ */
 const BL_K = 'dp_blk_v1';
 const EMP_H = { GERAL: 265, INFOLINK: 215, DNET: 28, GIGANET: 160, JEBNET: 330, EMX: 190 };
-const EMP_IC = { GERAL: 'grid', INFOLINK: 'signal', DNET: 'wifi', GIGANET: 'route', JEBNET: 'stack', EMX: 'power' };   // 5.0: ícone de cada empresa no card
+const EMP_IC = { GERAL: 'grid' };   // 7.4: todas as empresas com o mesmo ícone (o do DNET); Geral mantém a grade
 const EMP_BASE = ['GERAL', 'INFOLINK', 'DNET', 'GIGANET', 'JEBNET'];
 const CATS = [
   { k: 'pend',   n: 'Pendências',        s: 'Pend.',   i: 'clock',  h: 35 },
@@ -282,7 +282,7 @@ function blEmps() {
     b.style.setProperty('--h', empH(e));
     b.setAttribute('aria-pressed', String(bl.emp === e));
     b.setAttribute('aria-label', empNome(e) + ': ' + tot + ' OS, ' + at + ' em atraso');
-    const en = el('span', 'en'); const ei = el('i', 'eic'); ei.innerHTML = ic(EMP_IC[e] || 'stack'); en.appendChild(ei); en.appendChild(document.createTextNode(empNome(e))); b.appendChild(en);
+    const en = el('span', 'en'); const ei = el('i', 'eic'); ei.innerHTML = ic(EMP_IC[e] || 'wifi'); en.appendChild(ei); en.appendChild(document.createTextNode(empNome(e))); b.appendChild(en);
     b.appendChild(el('b', 'ev', String(tot)));
     const ea = el('span', 'ea' + (at ? '' : ' zero')); ea.innerHTML = at ? ic('alert') : ''; ea.appendChild(document.createTextNode(at ? at + ' em atraso · ' + pct1(pc) : (tot ? 'nenhuma em atraso' : 'sem OS abertas'))); b.appendChild(ea);   // 7.1: sem seta (não é tendência); vermelho só quando há atraso
     const eb = el('i', 'eb'), u = el('u'); u.style.width = pc.toFixed(1) + '%'; eb.appendChild(u); b.appendChild(eb);

@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.4 (10/12/2026): paleta Neon Cyber Blue
+**Nova paleta** (futurista, digital, vibrante): fundo #05080F com grade digital sutil, superfícies #0B1220, linhas #142B48, destaque em degradê #008CFF → #00C8FF e neon #00C8FF em ícones, links, minigráficos e Curva do dia. Login com cartão de borda neon e botão Entrar em degradê. Tema claro: só o azul de destaque mudou. Vermelho, verde, âmbar e as cores das empresas continuam com o mesmo significado. Cor do app instalado (barra do navegador) #05080F.
+**Empresas do Backlog com o mesmo ícone** (o que era do DNET); o card Geral mantém a grade.
+**Servidor**: não mudou (não precisa colar o Codigo.gs).
+**Arquivos**: `styles.css`, `index.html`, `manifest.webmanifest`, `sw.js`, `js/backlog.js`, `CHANGELOG.md`.
+
 ## 7.3 (10/12/2026): design mais limpo
 **Menu lateral à esquerda** (computador), recolhível pela seta. **[removido]** a coruja antes do título das telas no computador (a marca já está no menu); com o menu recolhido e no celular ela continua no topo.
 **Menos azul cheio**: no Roteirizador o azul cheio fica só em "Agendar sugestões"; os "Agendar" dos cartões têm contorno.
