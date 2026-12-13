@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.2 (13/12/2026): faixa de situação no padrão do site
+**Faixa "Escala de ... · em escala · extra" / "Produção de hoje" / "Filtro: ..."** (Produção, Backlog e Roteirizador): saiu o cartão verde chapado e entrou o painel neon igual ao resto do site: fundo escuro com moldura e cantos neon, ícone em bloco azul, divisória ao lado do título, "Atualizado em" com bolinha de situação e o tempo da última sincronização numa pílula (verde até 30 min, âmbar de 31 a 60 min, vermelha acima de 60). "Voltar para hoje" em botão contornado. Tema claro acompanha.
+**Servidor**: não mudou.
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.1 (13/12/2026): colunas da Produção, linha do técnico e filtro de dias na Escala
 **Produção · Colunas** (só gestores e controlador): botão **Colunas** ao lado de Visão Geral / Detalhes / Ranking para ocultar ou mostrar Status, OS Hoje (ou GPS), Concluídas, Em Aberto, Produtividade, Remarcações e Ações. O Técnico fica sempre. A escolha fica guardada neste aparelho; o número no botão mostra quantas estão ocultas e "Mostrar todas" volta ao padrão. As colunas que sobram ocupam a largura toda.
 **Produção · embaixo do nome**: a função fica numa linha (com o selo Escala / Extra ao lado) e os alertas vão para a linha de baixo, com texto: "1 atraso", "2 prioridades" (antes eram só ícone e número, misturados com a função).

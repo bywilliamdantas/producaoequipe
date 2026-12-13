@@ -5858,3 +5858,47 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 .tp-nb .tp-tipo .tp-selo { padding: 1px 7px; font-size: .68rem }
 .tp-selos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px }
 .tp-selos .tp-selo { padding: 2px 8px; font-size: .7rem; font-weight: 700; line-height: 1.3; white-space: nowrap }
+
+/* =====================================================================
+   8.2 · faixa de situação (Escala do dia / Produção de hoje / filtro / Atualizado em) no padrão painel neon
+   vale para Produção, Backlog e Roteirizador (todos usam .modo)
+   ===================================================================== */
+:root:root:root:root:root:root:root:root:root .modo:not(:empty) {
+  --md: 0,200,255; --md-tx: #7CE3FF;
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 16px;
+  border: 1px solid rgba(0,200,255,.30); border-radius: 16px; color: var(--ink, #E6F1FF);
+  background: var(--cn-frame), radial-gradient(70% 120% at 0% 50%, rgba(var(--md),.10), transparent 60%), linear-gradient(180deg, #0B1220, #080E1A);
+  box-shadow: var(--cn-glow)
+}
+:root:root:root:root:root:root:root:root:root .modo.sync-warn { --md: 251,191,36; --md-tx: #FCD34D }
+:root:root:root:root:root:root:root:root:root .modo.sync-bad { --md: 248,113,113; --md-tx: #FCA5A5 }
+:root:root:root:root:root:root:root:root:root .modo .dot { display: none }
+:root:root:root:root:root:root:root:root:root .modo .mi { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
+  background: linear-gradient(140deg, rgb(var(--cn-a)), #0052CC); box-shadow: 0 0 16px rgba(var(--cn-b),.45), inset 0 1px 0 rgba(255,255,255,.25) }
+:root:root:root:root:root:root:root:root:root .modo .mi .i { width: 22px; height: 22px; color: #fff }
+:root:root:root:root:root:root:root:root:root .modo .mt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 2px solid rgba(var(--cn-a),.55) }
+:root:root:root:root:root:root:root:root:root .modo .mt b { font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #fff; overflow-wrap: anywhere }
+:root:root:root:root:root:root:root:root:root .modo .mt .up { margin: 0; display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 500; color: var(--muted, #8FA3BF); opacity: 1 }
+:root:root:root:root:root:root:root:root:root .modo .mt .up::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--md)); box-shadow: 0 0 8px rgba(var(--md),.8) }
+:root:root:root:root:root:root:root:root:root .modo.hoje:not(.sync-warn):not(.sync-bad) .mt .up::before { background: #34d399; box-shadow: 0 0 8px rgba(52,211,153,.8); animation: pulso 1.8s ease-out infinite }
+:root:root:root:root:root:root:root:root:root .modo .mt .up em { color: #fff; font-weight: 700 }
+:root:root:root:root:root:root:root:root:root .modo .live { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 99px;
+  border: 1px solid rgba(var(--md),.45); background: rgba(var(--md),.10); color: var(--md-tx); font-size: .82rem; font-weight: 700; box-shadow: none; white-space: nowrap }
+:root:root:root:root:root:root:root:root:root .modo.hoje:not(.sync-warn):not(.sync-bad) .live { --md: 52,211,153; --md-tx: #6EE7B7 }
+:root:root:root:root:root:root:root:root:root .modo .live .i { width: 16px; height: 16px; color: currentColor }
+:root:root:root:root:root:root:root:root:root .modo button { flex: none; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(0,200,255,.45); background: rgba(0,140,255,.10); color: #7CE3FF; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap }
+:root:root:root:root:root:root:root:root:root .modo button:hover { background: rgba(0,140,255,.20) }
+:root:root:root:root:root:root:root:root:root .modo .stale { flex: none }
+@media (max-width: 700px) {
+  :root:root:root:root:root:root:root:root:root .modo:not(:empty) { flex-wrap: wrap; gap: 10px 12px; padding: 12px }
+  :root:root:root:root:root:root:root:root:root .modo .mi { width: 36px; height: 36px } :root:root:root:root:root:root:root:root:root .modo .mi .i { width: 19px; height: 19px }
+  :root:root:root:root:root:root:root:root:root .modo .mt { padding-left: 10px } :root:root:root:root:root:root:root:root:root .modo .mt b { font-size: .95rem }
+  :root:root:root:root:root:root:root:root:root .modo .live { height: 30px; padding: 0 10px; font-size: .76rem }
+}
+/* tema claro: mesmo desenho, cores claras */
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo:not(:empty) { background: linear-gradient(180deg, #fff, #F3F8FF); border-color: rgba(0,119,219,.28); box-shadow: 0 6px 18px rgba(0,60,140,.08); color: #0B1B33 }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt b, :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt .up em { color: #0B1B33 }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .live { color: #047857 }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo.sync-warn .live { color: #92400E }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo.sync-bad .live { color: #B91C1C }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo button { color: #0063B8 }
