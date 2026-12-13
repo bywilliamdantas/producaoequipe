@@ -87,7 +87,7 @@
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
-<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M3.5 12.2h17v4.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="14.8" r="1.1"/><circle cx="16.5" cy="14.8" r="1.1"/><path d="M6 17.5v1.6M18 17.5v1.6"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.7"/></symbol>
 </defs></svg>
 <div id="tvbar" class="tvbar" aria-hidden="true"><b id="tvTela"></b><span id="tvAtual"></span><span id="tvPausa" class="tv-pausa" hidden>⏸ Pausado</span><span id="tvProx" class="tv-prox"></span><span id="tvRelogio"></span></div>
 <div id="tvDica" class="tv-dica" role="status" hidden>Sair: <b>Esc</b>, voltar do controle ou toque longo no canto superior direito · Pausar/retomar: <b>Espaço</b>, <b>OK/Enter</b> ou toque</div>
@@ -99,6 +99,7 @@
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
     <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
+    <button type="button" data-sd="gps" class="gpsbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
     <button type="button" data-sd="busca" class="buscabtn-sd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-grp" data-g="rel">
@@ -236,6 +237,7 @@
       <button class="mi wabtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="nt-tx">WhatsApp do Encaminhar<small>Perguntar no próximo envio</small></span></button>
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+      <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
       <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
@@ -373,6 +375,7 @@
       <button class="mi bfiltbtn" id="bFiltBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtrar por supervisor</span></button>
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+      <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
       <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
@@ -733,6 +736,19 @@
 
 
 <!-- 5.9: Escala (calendário completo) — supervisor, controlador e coordenador -->
+<!-- 8.0: GPS Frota (API ZUQ) · página como Escala/Roteirizador · só gestores -->
+<dialog id="dlgGps" class="dlg-esc dlg-gps" aria-labelledby="gTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg></span>
+    <div class="tp-tt"><h2 id="gTit">GPS Frota</h2><p id="gSub">Onde está cada técnico agora e a que horas saiu</p></div>
+    <div class="esc-acts">
+      <span class="g-hora" id="gHora" aria-live="polite"></span>
+      <button type="button" class="esc-nav esc-ref" id="gRef" aria-label="Atualizar as posições" title="Atualizar as posições"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    </div>
+    <button type="button" class="icon-btn esc-x" id="gFechar" aria-label="Fechar o GPS Frota" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="gCorpo" aria-live="polite"></div>
+</div></dialog>
 <dialog id="dlgEscala" class="dlg-esc" aria-labelledby="eTit"><div class="esc-tela">
   <div class="esc-top">
     <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-calcheck"/></svg></span>
@@ -796,6 +812,7 @@
 <script src="js/gestao.js" defer></script>
 <script src="js/backlog.js" defer></script>
 <script src="js/roteirizador.js" defer></script>
+<script src="js/gps.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

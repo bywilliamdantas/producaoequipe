@@ -48,7 +48,7 @@ function ambiente() {
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (a, s) => Array.from(crypto.createHash('sha256').update(s, 'utf8').digest()).map(b => b > 127 ? b - 256 : b),
-      getUuid: () => crypto.randomUUID(), formatDate: (dt, tz, f) => { const p = n => String(n).padStart(2, '0'); return f === 'yyyyMMdd' ? dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) : f === 'dd/MM/yyyy' ? p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + '/' + dt.getFullYear() : p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes()); }
+      getUuid: () => crypto.randomUUID(), formatDate: (dt, tz, f) => { const p = n => String(n).padStart(2, '0'); const ymd = dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()); if (f === 'yyyy-MM-dd') return ymd; if (f === "yyyy-MM-dd'T'HH:mm:ss") return ymd + 'T' + p(dt.getHours()) + ':' + p(dt.getMinutes()) + ':' + p(dt.getSeconds()); return f === 'yyyyMMdd' ? dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) : f === 'dd/MM/yyyy' ? p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + '/' + dt.getFullYear() : p(dt.getDate()) + '/' + p(dt.getMonth() + 1) + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes()); }
     },
     CacheService: { getScriptCache: () => cache }, PropertiesService: { getScriptProperties: () => props },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },

@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.0 (13/12/2026): GPS Frota (rastreio ZUQ)
+**GPS Frota** (só gestores: coordenador, supervisor e controlador): novo item no menu lateral e no menu ☰. Página com o resumo da frota (Veículos, Em movimento, Parados ligados, Desligados, Saíram hoje, Sem sinal; cada card filtra a lista), busca por técnico, placa, bairro ou cidade e, para cada técnico: placa, situação do veículo, bairro · cidade, "posição há X min", **hora em que saiu de casa** (1ª vez que o carro ligou ou andou no dia) e botão para ver no Google Maps. Atualiza sozinha a cada 1 min enquanto está aberta.
+**Produção**: para gestores, a coluna **OS Hoje virou GPS**: bairro em cima e, embaixo, "Saiu 07:30 · cidade", com bolinha de situação (verde andando, âmbar parado ligado, cinza desligado, vazada sem sinal). No celular a linha fica discreta logo abaixo do nome e do status. Tocar na célula abre o local no mapa. O técnico continua vendo OS Hoje.
+**Sem o token da ZUQ** o app fica exatamente como na 7.9 (coluna OS Hoje), e a página GPS Frota mostra como configurar.
+**Servidor (`gs/Codigo.gs`) mudou**: nova ação `gps` (lê a API ZUQ Performance com cache de 1 min, bairro/cidade pelo Google Maps com cache de 6 h, saída do dia com cache), coluna **Placa** lida na aba Técnicos e a função de editor `testarZuq()`. Contrato app × servidor continua `API_VER = 2` (com o servidor antigo o GPS só não aparece).
+**Configuração (uma vez)**: (1) aba Técnicos: coluna **Placa** (ex.: ABC-1D23; traço, espaço e minúsculas não importam); (2) Apps Script › Configurações do projeto › Propriedades do script › `ZUQ_TOKEN` = token da API ZUQ (nunca no GitHub); (3) cole o Codigo.gs, salve e rode `testarZuq()` (autorize o acesso a serviço externo quando o Google pedir); (4) Implantar › Gerenciar implantações › Editar › Nova versão. Não precisa rodar `instalarGatilhos()`.
+**Arquivos**: `gs/Codigo.gs`, `js/gps.js` (novo), `js/painel.js`, `js/visual.js`, `js/util.js`, `js/api.js`, `index.html`, `styles.css`, `sw.js`, `testes-locais/run.js`, `testes-locais/v80.js` (novo), `.github/workflows/testes.yml`, `README.md`, `CHANGELOG.md`.
+
 ## 7.9 (13/12/2026): "Aplicar filtros" confiável em todos os aparelhos
 **Aplicar filtros / Equipes**: o envio das janelas de filtro agora é tratado pelo próprio app em todos os navegadores. Em alguns aparelhos (apps instalados em certos Android e navegadores antigos) o "Aplicar" recarregava a página e o filtro se perdia.
 **Retorno visível**: ao aplicar aparece um aviso rápido no rodapé ("Filtros aplicados · Dezembro de 2026 · Minha equipe"; ou "Nada mudou nos filtros").

@@ -66,6 +66,9 @@ Linha ausente ou vazia = valor padrão. O cache de configuração dura até 5 mi
 - Sem credenciais no código: `LOGIN_TESTE` foi removido; os testes usam usuário simulado em memória (ou as propriedades `teste_login`/`teste_senha` do script, que não vão para o repositório).
 - Não há senha ou segredo no repositório; a URL do Web App é pública, mas sem token não entrega dados.
 
+## GPS Frota (8.0, API ZUQ)
+Só gestores. Aba Técnicos com a coluna **Placa**; token da ZUQ na propriedade do script **`ZUQ_TOKEN`** (Apps Script › Configurações do projeto › Propriedades do script; nunca no repositório). Rode `testarZuq()` no editor para conferir quantos veículos vieram, técnicos sem placa e placas não encontradas. Na Produção a coluna OS Hoje vira GPS (bairro, cidade e hora de saída); a página GPS Frota mostra todos os veículos. Sem o token, nada muda.
+
 ## Novidades da 7.1 (resumo)
 Minigráficos com dados reais (7 dias), cards neutros, celular com a lista primeiro, Curva do dia (Detalhes), aviso de OS vencendo em 1 h, resumo do fim do dia por e-mail, Próxima OS do técnico, contrato de versão app × servidor. Detalhes no `CHANGELOG.md`.
 

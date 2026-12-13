@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 7.1
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.0
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '7.1 (minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.0 (GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -372,6 +372,7 @@ function lerUsuariosRaw(ss, aba) {
   const iLog = ix(['login', 'usuario'], 2), iSen = ix(['senha'], 3), iAti = ix(['ativo', 'ativa'], 4);
   const iTip = ix(['tipo'], -1), iHash = ix(['senhahash', 'senha hash'], -1), iSal = ix(['sal'], -1), iTr = ix(['trocarsenha', 'trocar senha'], -1);
   const iCon = ix(['contato'], -1);     // aba Técnicos, coluna F (Contato): usada pelo botão Encaminhar (WhatsApp)
+  const iPla = ix(['placa', 'placa do veiculo', 'placa veiculo', 'veiculo'], -1);   // 8.0: aba Técnicos, coluna Placa (GPS Frota / ZUQ)
   const out = [];
   v.slice(1).forEach(r => {
     const nome = corrigeTexto(r[iNom]).trim();
@@ -386,12 +387,15 @@ function lerUsuariosRaw(ss, aba) {
       sal: iSal >= 0 ? String(r[iSal] == null ? '' : r[iSal]).trim() : '',
       trocar: iTr >= 0 && nomeKey(r[iTr]) === 'SIM',
       ativo: ehAtivo(r[iAti]),
-      contato: iCon >= 0 ? digitosOS(r[iCon]) : ''
+      contato: iCon >= 0 ? digitosOS(r[iCon]) : '',
+      placa: iPla >= 0 ? placaKey(r[iPla]) : ''
     });
   });
   return out;
 }
 function temSenha(u) { return !!(u.hash || u.senha); }
+/** 8.0: placa sem traço/espaço, maiúscula (ABC-1D23 = ABC1D23) */
+function placaKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
 // Supervisores para o filtro: aba Supervisor (ativos) + supervisores citados na aba Técnicos que não estejam lá
 function listaSupervisores(ss) {
@@ -2142,6 +2146,133 @@ function acaoCurvaDia(p, a) {
   return { ok: true, hoje: acum(porDia[isoHj] || new Array(24).fill(0)), media: media, diasMedia: ant.length, hora: agora.getHours(), ini: a.cfg.expedIni, fim: a.cfg.expedFim, util: tipoHj };
 }
 
+/* ---------- 8.0: GPS Frota (API ZUQ Performance) ----------
+ * Configuração (uma vez):
+ *   1) Aba Técnicos: coluna "Placa" com a placa do carro de cada técnico.
+ *   2) Apps Script › Configurações do projeto › Propriedades do script › adicionar: ZUQ_TOKEN = (token da API da ZUQ).
+ *   3) Rode testarZuq() no editor e autorize o acesso externo (o app chama https://app.zuq.com.br).
+ * acao=gps (só gestores e controlador, no escopo do perfil) ->
+ *   { ok, configurado, itens: [{ tec, sup, placa, lat, lng, gpsTime, ignicao, kmh, bairro, cidade, saida }], semPlaca: [...], semSinal: [...] }
+ * "saida" = 1ª vez no dia em que o veículo ligou/andou (histórico p2p do rastreador). Guardada no cache do dia.
+ * Bairro/cidade: geocodificação reversa do Google (Maps) com cache por ~500 m, para economizar a cota diária. */
+const ZUQ_BASE = 'https://app.zuq.com.br';
+const GPS_CACHE_S = 60;              // posição em tempo real: 1 consulta à ZUQ por minuto para todo mundo
+const GPS_P2P_MAX = 6;               // no máximo 6 consultas de histórico (saída do dia) por pedido; o resto vem nos próximos
+const GPS_GEO_MAX = 15;              // no máximo 15 endereços novos por pedido (cota do Google)
+function zuqToken() { return String(PropertiesService.getScriptProperties().getProperty('ZUQ_TOKEN') || '').trim(); }
+/** GET na ZUQ. A documentação diz "token no cabeçalho Authorization": tenta o token puro e, se recusar, "Bearer <token>";
+ *  o formato que funcionou fica guardado. */
+function zuqGet(caminho, params) {
+  const tok = zuqToken(); if (!tok) throw new Error('ZUQ sem token');
+  const qs = Object.keys(params || {}).filter(k => params[k] != null && params[k] !== '').map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+  const url = ZUQ_BASE + caminho + (qs ? '?' + qs : '');
+  const props = PropertiesService.getScriptProperties(), pref = props.getProperty('ZUQ_AUTH_MODO');
+  const modos = pref === 'bearer' ? ['bearer', 'puro'] : ['puro', 'bearer'];
+  let ult = null;
+  for (let i = 0; i < modos.length; i++) {
+    const r = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true, headers: { Authorization: (modos[i] === 'bearer' ? 'Bearer ' : '') + tok, Accept: 'application/json' } });
+    const c = r.getResponseCode(); ult = r;
+    if (c === 401 || c === 403) continue;
+    if (c === 429) throw new Error('ZUQ: limite de consultas (429), tente em instantes');
+    if (c >= 300) throw new Error('ZUQ respondeu ' + c);
+    if (pref !== modos[i]) props.setProperty('ZUQ_AUTH_MODO', modos[i]);
+    const t = r.getContentText(); return t ? JSON.parse(t) : null;
+  }
+  throw new Error('ZUQ recusou o token (' + (ult ? ult.getResponseCode() : '?') + ')');
+}
+/** posições em tempo real de toda a frota (cache de 1 min compartilhado) */
+function zuqTempoReal() {
+  const c = CacheService.getScriptCache(), k = 'zuq:rt';
+  const em = c.get(k); if (em) { try { return JSON.parse(em); } catch (e) {} }
+  const lista = zuqGet('/api/realtime/vehicles', {}) || [];
+  const out = (Array.isArray(lista) ? lista : (lista.content || [])).map(x => {
+    const v = x.vehicle || {}, d = x.driver || {};
+    return {
+      placa: placaKey(v.licensePlate || v.plate || v.placa || x.licensePlate || ''),
+      placaTxt: String(v.licensePlate || v.plate || v.placa || x.licensePlate || ''),
+      codigo: String(v.code || v.vehicleCode || ''),
+      motorista: String(d.name || ''),
+      lat: x.latitude == null ? null : Number(x.latitude), lng: x.longitude == null ? null : Number(x.longitude),
+      gpsTime: x.gpsTime == null ? null : Number(x.gpsTime),
+      ignicao: x.ignition == null ? null : !!x.ignition,
+      kmh: x.speedKMH == null ? (x.speed == null ? null : Math.round(Number(x.speed) * 3.6)) : Math.round(Number(x.speedKMH))
+    };
+  }).filter(x => x.placa);
+  try { c.put(k, JSON.stringify(out), GPS_CACHE_S); } catch (e) {}
+  return out;
+}
+/** 1ª ignição/movimento do dia (ms) pelo histórico p2p; null = ainda não saiu hoje. Fica no cache do dia. */
+function zuqSaidaHoje(placaTxt, placa, orcamento) {
+  const c = CacheService.getScriptCache(), hoje = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), k = 'zuq:sai:' + hoje + ':' + placa;
+  const em = c.get(k);
+  if (em) return em === '-' ? null : Number(em);
+  if (orcamento.p2p <= 0) return undefined;                       // fica para o próximo pedido
+  orcamento.p2p--;
+  const agora = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss");
+  const pts = zuqGet('/api/realtime/vehicle/p2p', { vehicle: placaTxt, start: hoje + 'T00:00:00', end: agora }) || [];
+  let saida = null;
+  (Array.isArray(pts) ? pts : []).forEach(p => {
+    const t = Number(p.gpsTime); if (!t) return;
+    const andou = p.ignition === true || Number(p.speedKMH || 0) > 3 || Number(p.speed || 0) > 1;
+    if (andou && (saida == null || t < saida)) saida = t;
+  });
+  // achou: guarda até o fim do dia; ainda não saiu: pergunta de novo em 10 min
+  try { c.put(k, saida == null ? '-' : String(saida), saida == null ? 600 : 21600); } catch (e) {}
+  return saida;
+}
+/** bairro e cidade pela posição (cache por ~500 m durante 6 h) */
+function gpsLugar(lat, lng, orcamento) {
+  if (lat == null || lng == null) return null;
+  const c = CacheService.getScriptCache(), k = 'geo:' + (Math.round(lat * 200) / 200).toFixed(3) + ',' + (Math.round(lng * 200) / 200).toFixed(3);
+  const em = c.get(k); if (em) { try { return JSON.parse(em); } catch (e) {} }
+  if (orcamento.geo <= 0) return undefined;
+  orcamento.geo--;
+  let out = { bairro: '', cidade: '' };
+  try {
+    const r = Maps.newGeocoder().setLanguage('pt-BR').reverseGeocode(lat, lng);
+    const comps = (r && r.results && r.results[0] && r.results[0].address_components) || [];
+    const pega = tipos => { for (let i = 0; i < comps.length; i++) if (tipos.some(t => comps[i].types.indexOf(t) >= 0)) return comps[i].long_name; return ''; };
+    out = { bairro: pega(['sublocality_level_1', 'sublocality', 'neighborhood']), cidade: pega(['administrative_area_level_2', 'locality']) };
+  } catch (e) { return undefined; }
+  try { c.put(k, JSON.stringify(out), 21600); } catch (e) {}
+  return out;
+}
+function acaoGps(p, a) {
+  const ss = a.ss, usr = a.usr;
+  if (usr.papel === 'tecnico') return { ok: false, error: 'Sem permissão.' };
+  if (!zuqToken()) return { ok: true, configurado: false, itens: [], semPlaca: [] };
+  const esc = escopoEquipes(usr, p.sups, ss);
+  const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
+  let rt;
+  try { rt = zuqTempoReal(); } catch (e) { registrarErro('gps', e.message, usr.nome); return { ok: true, configurado: true, erro: e.message, itens: [], semPlaca: [] }; }
+  const porPlaca = {}; rt.forEach(v => { porPlaca[v.placa] = v; });
+  const orc = { p2p: GPS_P2P_MAX, geo: GPS_GEO_MAX }, itens = [], semPlaca = [];
+  tecs.forEach(u => {
+    if (!u.placa) { semPlaca.push(u.nome); return; }
+    const v = porPlaca[u.placa];
+    const it = { tec: u.nome, sup: u.ref, placa: v ? v.placaTxt : u.placa, achou: !!v, lat: null, lng: null, gpsTime: null, ignicao: null, kmh: null, bairro: '', cidade: '', saida: null, pendente: false };
+    if (v) {
+      it.lat = v.lat; it.lng = v.lng; it.gpsTime = v.gpsTime; it.ignicao = v.ignicao; it.kmh = v.kmh;
+      const l = gpsLugar(v.lat, v.lng, orc); if (l) { it.bairro = l.bairro; it.cidade = l.cidade; } else if (l === undefined) it.pendente = true;
+      try { const s = zuqSaidaHoje(v.placaTxt, v.placa, orc); if (s === undefined) it.pendente = true; else it.saida = s; } catch (e) { it.pendente = true; }
+    }
+    itens.push(it);
+  });
+  return { ok: true, configurado: true, agora: Date.now(), itens: itens, semPlaca: usr.papel === 'tecnico' ? [] : semPlaca };
+}
+/** Rode no editor depois de colocar o ZUQ_TOKEN: mostra quantos veículos vieram e quais técnicos estão sem placa ou sem veículo. */
+function testarZuq() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!zuqToken()) { Logger.log('Falta a propriedade ZUQ_TOKEN (Configurações do projeto › Propriedades do script).'); return; }
+  CacheService.getScriptCache().remove('zuq:rt');
+  const rt = zuqTempoReal(), placas = {}; rt.forEach(v => { placas[v.placa] = v; });
+  Logger.log('ZUQ OK: ' + rt.length + ' veículos (autenticação: ' + PropertiesService.getScriptProperties().getProperty('ZUQ_AUTH_MODO') + ').');
+  const tecs = lerUsuariosRaw(ss, ABA_TEC).filter(u => u.ativo);
+  const sem = tecs.filter(u => !u.placa).map(u => u.nome), naoAchou = tecs.filter(u => u.placa && !placas[u.placa]).map(u => u.nome + ' (' + u.placa + ')');
+  Logger.log('Técnicos sem placa na aba Técnicos: ' + (sem.length ? sem.join(', ') : 'nenhum'));
+  Logger.log('Placa não encontrada na ZUQ: ' + (naoAchou.length ? naoAchou.join(', ') : 'nenhuma'));
+}
+
 /* ---------- tendência / histórico / ranking ---------- */
 /**
  * acao=tendencia&dias=30 -> série diária (concluídos, reaberturas, técnicos ativos), por equipe, dentro do escopo do perfil.
@@ -2908,7 +3039,8 @@ function rotear(p) {
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
     case 'tiposOS': return acaoTiposOS(p, a);
-    case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)               // 6.1: mapa dos tipos de OS (gestores)
+    case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)
+    case 'gps': return acaoGps(p, a);                      // 8.0: GPS Frota (ZUQ)               // 6.1: mapa dos tipos de OS (gestores)
     default: return { ok: false, error: 'Ação desconhecida.' };
   }
 }

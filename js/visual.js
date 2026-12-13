@@ -15,6 +15,8 @@ function sideAtualizar() {
   document.querySelectorAll('.lbl-blk').forEach(s => { s.textContent = tec ? 'Minhas OS' : 'Backlog'; });
   $('side').querySelector('[data-sd="rot"]').hidden = !pp || tec;
   $('side').querySelector('[data-sd="esc"]').hidden = !pp || tec;                                   // 5.9: Escala só para gestores
+  $('side').querySelector('[data-sd="gps"]').hidden = !pp || tec;                                   // 8.0: GPS Frota só para gestores
+  document.querySelectorAll('.gpsbtn').forEach(b => { b.hidden = !pp || tec; });
   document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp || tec; });
   document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
@@ -38,6 +40,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'blk') { if (telaAtual() !== 'blk') abrirBacklog(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (k === 'rot') abrirRot();
   else if (k === 'esc') { abrirEscala(b); return; }
+  else if (k === 'gps') { abrirGps(); return; }                                // 8.0
   else if (k === 'busca') { abrirRastreio(b); return; }
   else if (k === 'equipe') $('acessBtn').click();
   else if (k === 'rel') $('gestBtn').click();

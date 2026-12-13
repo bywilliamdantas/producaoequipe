@@ -40,9 +40,13 @@ const TP_COLS = [
 ];
 const TP_VAL = { nome: t => t.nome, play: t => ({ play: 0, parado: 1, fim: 2, vazio: 3, na: 4 }[t.play] ?? 5), oshoje: tpOsHoje, concl: t => Number(t.concl) || 0, agenda: t => tpAberto(t) ?? -1, prod: t => tpProd(t) ?? -1, tm: t => t.tmMed ?? 1e9, remarc: t => t.remarc ?? -1 };
 if (tp.ord === 'tm') tp.ord = '';   // 6.3: a coluna Tempo Médio saiu do computador
+// 8.0: para gestores com o GPS (ZUQ) configurado, a coluna OS Hoje dá lugar à coluna GPS
+const tpCols = () => (typeof gpsAtivo === 'function' && gpsAtivo()) ? TP_COLS.map(c => c[0] === 'oshoje' ? ['gps', 'GPS'] : c) : TP_COLS;
+TP_VAL.gps = t => { const g = typeof gpsDe === 'function' ? gpsDe(t) : null; return g && (g.bairro || g.cidade) ? (g.bairro || '') + ' ' + (g.cidade || '') : '~'; };
 function tpCabecalho() {
   const h = $('tpHead'); h.innerHTML = '';
-  TP_COLS.forEach(([k, n]) => {
+  document.body.classList.toggle('gps-on', typeof gpsAtivo === 'function' && gpsAtivo());
+  tpCols().forEach(([k, n]) => {
     const c = el('div', 'tp-c tp-c-' + (k || 'acoes')); c.setAttribute('role', 'columnheader');
     if (!k) { c.appendChild(el('span', '', n)); h.appendChild(c); return; }
     const b = el('button', 'tp-th' + (tp.ord === k ? ' on' : ''), k === 'oshoje' && state.periodo !== 'hoje' ? 'OS no período' : n); b.type = 'button';
@@ -87,6 +91,8 @@ function tpLinha(t) {
   sb.setAttribute('aria-label', 'Status: ' + stN + '. Ver as OS');
   sb.onclick = e => { e.stopPropagation(); abrirPlay(t); };
   c2.appendChild(sb); r.appendChild(c2);
+  // 8.0: GPS (gestores com a ZUQ configurada) no lugar de OS hoje
+  if (typeof gpsAtivo === 'function' && gpsAtivo()) r.appendChild(gpsCelula(t)); else {
   // OS hoje
   const c3 = el('div', 'tp-c tp-c-oshoje'); c3.setAttribute('role', 'cell');
   c3.appendChild(el('b', 'tp-num', String(tpOsHoje(t))));
@@ -94,6 +100,7 @@ function tpLinha(t) {
   if (td != null) { const tv = el('small', 'tp-tend ' + (td > 0 ? 'up' : td < 0 ? 'down' : ''), (td < 0 ? '↓ ' : td > 0 ? '↑ +' : '= ') + Math.abs(td)); tv.appendChild(el('span', 'vs', ' vs ontem')); tv.title = 'Concluídas hoje comparado com ontem até a mesma hora'; c3.appendChild(tv); }
   c3.appendChild(el('span', 'tp-ml', state.periodo === 'hoje' ? 'OS hoje' : 'OS'));
   r.appendChild(c3);
+  }
   // concluídas
   const c4 = el('div', 'tp-c tp-c-concl'); c4.setAttribute('role', 'cell');
   const cb = el('button', 'tp-num tp-lk', String(t.concl)); cb.type = 'button'; cb.title = 'Ver as OS concluídas'; cb.onclick = e => { e.stopPropagation(); abrirConcluidos(t, cb); };
@@ -206,6 +213,7 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   const pn = $('tecPanel'); if (!pn) return;
   const tec = ehTec();
   setTimeout(serieCarregar, 0);                    // 7.1: minigráficos reais (com cache de 15 min)
+  if (typeof gpsCarregar === 'function') setTimeout(gpsCarregar, 0);     // 8.0: posições da frota (ZUQ), cache de 1 min
   if (typeof proxDesenhar === 'function') setTimeout(proxDesenhar, 0);   // 7.1: Próxima OS (técnico)
   pn.hidden = tec; $('kpisV').hidden = tec;
   const det = $('detalhes'), mais = $('maisBtn');
