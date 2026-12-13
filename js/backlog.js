@@ -270,7 +270,9 @@ $('bfBox').addEventListener('click', () => setTimeout(bfResumo, 0));
 $('bfForm').addEventListener('submit', () => {
   const antes = JSON.stringify(bl.f.sup || []);
   bl.f.sup = bfSel.size ? Array.from(bfSel) : ''; bl.limite = 30;
-  setTimeout(() => { if (antes !== JSON.stringify(bl.f.sup || [])) carregarBacklog(); else blRender(); }, 0);   // o filtro é aplicado no servidor
+  const mudou = antes !== JSON.stringify(bl.f.sup || []);
+  setTimeout(() => { if (mudou) carregarBacklog(); else blRender(); }, 0);   // o filtro é aplicado no servidor
+  toastRapido(mudou ? 'Equipes aplicadas' + ($('bfResumo').textContent ? ' · ' + $('bfResumo').textContent : '') : 'Nada mudou nas equipes');   // 7.9
 });
 
 function blEmps() {

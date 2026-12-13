@@ -16,6 +16,25 @@
     if (d) { const c = new Event('cancel', { cancelable: true }); d.dispatchEvent(c); if (!c.defaultPrevented) d.close(); }
   });
 })();
+/* 7.9: formulários "method=dialog" (Filtros, Equipes, Período...) fecham sempre do mesmo jeito em todos os aparelhos.
+   Alguns navegadores (WebViews antigos, apps instalados em certos Android) não suportam method=dialog e RECARREGAVAM a
+   página ao tocar em "Aplicar", perdendo o filtro. Aqui o envio é sempre interceptado: as ações de cada formulário rodam
+   (são ouvidas antes, no próprio form) e depois o diálogo é fechado por código, sem navegar. */
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f || !f.getAttribute || f.getAttribute('method') !== 'dialog') return;
+  e.preventDefault();
+  const d = f.closest('dialog');
+  const v = e.submitter && e.submitter.value != null ? e.submitter.value : '';
+  if (d && d.open) { try { d.close(v); } catch (_) { d.close(); } }
+});
+/* 7.9: aviso rápido no rodapé ("Filtros aplicados..."), some sozinho */
+function toastRapido(msg) {
+  let t = $('toastRap');
+  if (!t) { t = el('div', 'toast-rap'); t.id = 'toastRap'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
 let travaY = 0;
 function travarFundo() {
   if (document.body.classList.contains('dlg-trava')) return;

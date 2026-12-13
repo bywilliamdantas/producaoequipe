@@ -315,7 +315,9 @@ $('fForm').addEventListener('submit', () => {
   if (state.ordem !== $('fOrd').value) state.dir = '';
   state.ordem = $('fOrd').value;
   salvarFiltros();
-  if (antes !== sig()) setTimeout(carregar, 0); else render();
+  const mudou = antes !== sig();
+  if (mudou) setTimeout(carregar, 0); else render();
+  toastRapido((mudou ? 'Filtros aplicados' : 'Nada mudou nos filtros') + ($('fResumo').textContent ? ' · ' + $('fResumo').textContent : ''));   // 7.9: retorno visível
 });
 
 /* ----- mais detalhes e atualizar ----- */

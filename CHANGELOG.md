@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 7.9 (13/12/2026): "Aplicar filtros" confiável em todos os aparelhos
+**Aplicar filtros / Equipes**: o envio das janelas de filtro agora é tratado pelo próprio app em todos os navegadores. Em alguns aparelhos (apps instalados em certos Android e navegadores antigos) o "Aplicar" recarregava a página e o filtro se perdia.
+**Retorno visível**: ao aplicar aparece um aviso rápido no rodapé ("Filtros aplicados · Dezembro de 2026 · Minha equipe"; ou "Nada mudou nos filtros").
+**Codigo.gs**: só o comentário do cabeçalho corrigido para "versão 7.1" (o código não mudou; não precisa republicar).
+**Arquivos**: `js/util.js`, `js/filtros.js`, `js/backlog.js`, `styles.css`, `sw.js`, `gs/Codigo.gs` (comentário), `CHANGELOG.md`.
+
 ## 7.8 (10/12/2026): aviso de servidor só quando importa
 **Aviso "O servidor está sendo atualizado"**: só aparece quando falha algo essencial (login, Produção ou Backlog) com um servidor de versão anterior, e some sozinho em 10 s (depois de fechado, não volta por 5 min). Funções extras que o servidor antigo não tem (Curva do dia, minigráficos, histórico) ficam apenas ocultas, sem aviso. Antes o aviso aparecia a cada função extra e ficava preso na tela.
 **Lembrete**: para ter tudo da 7.1 em diante (Curva do dia, senhas mais fortes, resumo do fim do dia), a implantação usada pelo app precisa estar com o `gs/Codigo.gs` atual: Implantar › Gerenciar implantações › Editar › Nova versão.

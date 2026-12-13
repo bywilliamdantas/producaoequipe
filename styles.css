@@ -5753,3 +5753,12 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:root:root:root:root:root:root:root:root:root .emps:has(> .ecard.on:not(.geral)) > .ecard:not(.on):hover,
 :root:root:root:root:root:root:root:root:root:root .rm-tiles:has(> .rm-tile.on) > .rm-tile:not(.on):hover { opacity: .85; filter: none }
 @media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root .kv.on, :root:root:root:root:root:root:root:root:root:root .kpis .kpi.on, :root:root:root:root:root:root:root:root:root:root .kpis .kpi[aria-pressed="true"] { transform: none } }
+
+/* 7.9 · aviso rápido ao aplicar filtros */
+.toast-rap { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translate(-50%, 20px); z-index: 2147483000;
+  max-width: min(92vw, 560px); padding: 11px 18px; border-radius: 14px; font-size: .88rem; font-weight: 600; text-align: center;
+  color: #E9F4FF; background: rgba(11,18,32,.97); border: 1px solid rgba(0,200,255,.45); box-shadow: 0 0 22px rgba(0,200,255,.28), 0 12px 30px rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s }
+.toast-rap.on { opacity: 1; transform: translate(-50%, 0) }
+:root[data-theme="light"] .toast-rap { color: #0f172a; background: #fff; box-shadow: 0 10px 28px rgba(0,90,200,.18) }
+@media (max-width: 899px) { .toast-rap { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) } }
