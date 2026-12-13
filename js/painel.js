@@ -3,8 +3,8 @@
    com as abas Visão Geral · Detalhes · Ranking. O técnico continua com a tela dele (cards + Demais informações).
    A tabela antiga segue no HTML (escondida) só para a impressão. */
 const TP_K = 'dp_tp';
-const tp = Object.assign({ tab: 'geral', ord: '', dir: -1 }, (() => { try { return JSON.parse(localStorage.getItem(TP_K) || '{}'); } catch (_) { return {}; } })());
-const tpSalvar = () => { try { localStorage.setItem(TP_K, JSON.stringify({ tab: tp.tab, ord: tp.ord, dir: tp.dir })); } catch (_) {} };
+const tp = Object.assign({ tab: 'geral', ord: '', dir: -1, oc: [] }, (() => { try { return JSON.parse(localStorage.getItem(TP_K) || '{}'); } catch (_) { return {}; } })());
+const tpSalvar = () => { try { localStorage.setItem(TP_K, JSON.stringify({ tab: tp.tab, ord: tp.ord, dir: tp.dir, oc: tp.oc })); } catch (_) {} };
 
 // 6.5: status = Em Play (iniciou alguma OS) · Ocioso (tem OS na caixa, mas não está executando nenhuma) · Sem OS (nada agendado).
 // Folga, day off, férias e afastado continuam vindo da escala do dia. "Sem base" não aparece mais.
@@ -43,6 +43,46 @@ if (tp.ord === 'tm') tp.ord = '';   // 6.3: a coluna Tempo Médio saiu do comput
 // 8.0: para gestores com o GPS (ZUQ) configurado, a coluna OS Hoje dá lugar à coluna GPS
 const tpCols = () => (typeof gpsAtivo === 'function' && gpsAtivo()) ? TP_COLS.map(c => c[0] === 'oshoje' ? ['gps', 'GPS'] : c) : TP_COLS;
 TP_VAL.gps = t => { const g = typeof gpsDe === 'function' ? gpsDe(t) : null; return g && (g.bairro || g.cidade) ? (g.bairro || '') + ' ' + (g.cidade || '') : '~'; };
+/* 8.1: ocultar colunas da Visão Geral (só gestores e controlador; o Técnico fica sempre). Guardado neste aparelho. */
+const TP_LARG = { nome: 'minmax(220px,2.6fr)', play: 'minmax(130px,1.3fr)', oshoje: 'minmax(80px,.9fr)', gps: 'minmax(100px,1.5fr)', concl: 'minmax(90px,.9fr)', agenda: 'minmax(90px,.9fr)', prod: 'minmax(110px,1.1fr)', remarc: 'minmax(110px,1.1fr)', acoes: 'minmax(90px,.8fr)' };
+const tpChave = k => k || 'acoes';
+function tpColunasAplicar() {
+  const gest = !!state.cred && !ehTec();
+  const cols = tpCols().map(c => tpChave(c[0]));
+  const oc = gest ? (tp.oc || []).filter(k => k !== 'nome' && cols.includes(k)) : [];
+  let st = $('tpColCss'); if (!st) { st = document.createElement('style'); st.id = 'tpColCss'; document.head.appendChild(st); }
+  st.textContent = oc.length ? oc.map(k => '#tecPanel .tp-c-' + k + '{display:none!important}').join('') +
+    '@media (min-width:1081px){#tecPanel .tp-grid{grid-template-columns:' + cols.filter(k => !oc.includes(k)).map(k => k === 'nome' && document.body.classList.contains('gps-on') ? 'minmax(200px,2.4fr)' : TP_LARG[k]).join(' ') + '!important}}' : '';
+  $('tpColW').hidden = !gest || tp.tab !== 'geral';
+  $('tpColN').hidden = !oc.length; $('tpColN').textContent = oc.length ? String(oc.length) : '';
+  $('tpColBtn').title = oc.length ? oc.length + (oc.length === 1 ? ' coluna oculta' : ' colunas ocultas') + ' · mostrar ou ocultar colunas' : 'Mostrar ou ocultar colunas';
+  if (!$('tpColPop').hidden) tpColPintar();
+}
+function tpColPintar() {
+  const pop = $('tpColPop'); pop.innerHTML = '';
+  pop.appendChild(el('p', 'tp-colt', 'Colunas visíveis'));
+  tpCols().forEach(([k, n]) => {
+    const key = tpChave(k), fixo = key === 'nome';
+    const lb = el('label', 'tp-colop' + (fixo ? ' fixo' : ''));
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = fixo || !(tp.oc || []).includes(key); cb.disabled = fixo;
+    cb.onchange = () => { const s = new Set(tp.oc || []); if (cb.checked) s.delete(key); else s.add(key); tp.oc = Array.from(s); tpSalvar(); tpColunasAplicar(); };
+    lb.appendChild(cb); lb.appendChild(el('span', '', n + (fixo ? ' (sempre)' : '')));
+    pop.appendChild(lb);
+  });
+  const todas = el('button', 'tp-coltodas', 'Mostrar todas'); todas.type = 'button'; todas.disabled = !(tp.oc || []).length;
+  todas.onclick = () => { tp.oc = []; tpSalvar(); tpColunasAplicar(); };
+  pop.appendChild(todas);
+}
+function tpColFechar() { const pop = $('tpColPop'); if (pop.hidden) return; pop.hidden = true; $('tpColBtn').setAttribute('aria-expanded', 'false'); }
+$('tpColBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const pop = $('tpColPop'), abrir = pop.hidden;
+  if (abrir) { tpColPintar(); pop.hidden = false; $('tpColBtn').setAttribute('aria-expanded', 'true'); const f = pop.querySelector('input:not([disabled])'); if (f) f.focus(); }
+  else tpColFechar();
+});
+$('tpColPop').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', tpColFechar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tpColPop').hidden) { tpColFechar(); $('tpColBtn').focus(); } });
 function tpCabecalho() {
   const h = $('tpHead'); h.innerHTML = '';
   document.body.classList.toggle('gps-on', typeof gpsAtivo === 'function' && gpsAtivo());
@@ -61,6 +101,7 @@ function tpCabecalho() {
     };
     c.appendChild(b); h.appendChild(c);
   });
+  tpColunasAplicar();                              // 8.1: a coluna GPS pode ter entrado ou saído
 }
 function tpOrdenar(l) {
   if (!tp.ord || !TP_VAL[tp.ord]) return l;
@@ -77,12 +118,16 @@ function tpLinha(t) {
   const nm = el('button', 'tp-nm', tc(t.nome)); nm.type = 'button'; nm.title = 'Abrir detalhes de ' + tc(t.nome);
   nm.onclick = e => { e.stopPropagation(); abrirTecnico(t, nm); };
   nb.appendChild(nm);
-  const sub = el('small', 'tp-tipo', t.tipo ? tc(t.tipo) : (t.supervisor ? 'Equipe ' + tc(t.supervisor) : ''));
+  // 8.1: embaixo do nome: função (com o selo Escala/Extra ao lado) e, na linha de baixo, os alertas com texto (atraso, prioridade)
+  const tipo = el('small', 'tp-tipo'); tipo.appendChild(el('span', '', t.tipo ? tc(t.tipo) : (t.supervisor ? 'Equipe ' + tc(t.supervisor) : '')));
+  if (t.escTipo) { const e = el('span', 'tp-selo esc', t.escTipo === 'extra' ? 'Extra' : 'Escala'); e.title = t.escTipo === 'extra' ? 'Trabalhando como extra hoje' : 'Na escala de hoje'; tipo.appendChild(e); }
+  nb.appendChild(tipo);
+  const selos = el('span', 'tp-selos');
   const nAtr = (t.playAtr || 0) + (t.agendaAtr || 0);
-  if (nAtr) { const a = el('span', 'tp-selo bad'); a.innerHTML = ic('alert'); a.appendChild(document.createTextNode(String(nAtr))); a.title = nAtr + ' OS em atraso na agenda'; sub.appendChild(a); }
-  if (t.prioPend) { const p = el('span', 'tp-selo pr'); p.innerHTML = ic('star'); p.appendChild(document.createTextNode(String(t.prioPend))); p.title = t.prioPend + ' prioridade(s) na agenda'; sub.appendChild(p); }
-  if (t.escTipo) sub.appendChild(el('span', 'tp-selo esc', t.escTipo === 'extra' ? 'EXTRA' : 'ESCALA'));
-  nb.appendChild(sub); c1.appendChild(nb); r.appendChild(c1);
+  if (nAtr) { const a = el('span', 'tp-selo bad'); a.innerHTML = ic('alert'); a.appendChild(document.createTextNode(nAtr + (nAtr === 1 ? ' atraso' : ' atrasos'))); a.title = nAtr + ' OS em atraso na agenda'; selos.appendChild(a); }
+  if (t.prioPend) { const p = el('span', 'tp-selo pr'); p.innerHTML = ic('star'); p.appendChild(document.createTextNode(t.prioPend + (t.prioPend === 1 ? ' prioridade' : ' prioridades'))); p.title = t.prioPend + ' prioridade(s) na agenda'; selos.appendChild(p); }
+  if (selos.childNodes.length) nb.appendChild(selos);
+  c1.appendChild(nb); r.appendChild(c1);
   // status
   const [stN, stC, stT] = tpStatus(t);
   const c2 = el('div', 'tp-c tp-c-play'); c2.setAttribute('role', 'cell');
@@ -228,6 +273,7 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   // abas
   pn.querySelectorAll('.tp-tabs [data-tab]').forEach(x => { const on = x.dataset.tab === tp.tab; x.setAttribute('aria-selected', String(on)); x.classList.toggle('on', on); x.tabIndex = on ? 0 : -1; });
   pn.dataset.aba = tp.tab;
+  tpColunasAplicar();                              // 8.1: colunas ocultas
   const nAtv = lista.filter(t => t.ativo !== false).length;
   $('tpSub').textContent = tp.tab === 'rank' ? 'Quem mais concluiu ' + (state.periodo === 'hoje' ? 'hoje' : 'no período') : tp.tab === 'det' ? 'Números da equipe ' + (state.periodo === 'hoje' ? 'de hoje' : 'do período') : 'Acompanhamento individual da equipe · ' + nAtv + (nAtv === 1 ? ' ativo' : ' ativos');
   const rows = $('tpRows'); rows.innerHTML = '';

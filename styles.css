@@ -5817,3 +5817,44 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
   .g-loc { flex-direction: row; gap: 8px; align-items: baseline } .g-loc small::before { content: '· ' }
   .dlg-gps .g-hora { display: none }
 }
+
+/* ===================== 8.1: Escala · filtro de dias e nomes sem corte ===================== */
+.esc-cg.n5 { grid-template-columns: repeat(5, minmax(0,1fr)) }
+.esc-cg.n2 { grid-template-columns: repeat(2, minmax(0,1fr)) }
+.esc-dias button { white-space: nowrap }
+@media (max-width: 700px) {
+  /* cards do dia: 2 por linha (o último inteiro), nome completo */
+  :root:root:root:root:root:root:root:root:root:root .kpis.kv5.esc-kv { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  :root:root:root:root:root:root:root:root:root:root .kpis.kv5.esc-kv .kv { grid-column: auto }
+  :root:root:root:root:root:root:root:root:root:root .kpis.kv5.esc-kv .kv:nth-child(5) { grid-column: 1 / -1 }
+  :root:root:root:root:root:root:root:root:root:root .esc-kv .kv-tt { -webkit-line-clamp: 2; overflow: visible; display: block; letter-spacing: .02em; overflow-wrap: normal; border-left: 0; padding-left: 0 }
+  :root:root:root:root:root:root:root:root:root:root .esc-kv .kv-ic { display: none }
+  :root:root:root:root:root:root:root:root:root:root .kpis.kv5.esc-kv .kv { min-height: 0 }
+  :root:root:root:root:root:root:root:root:root:root .esc-kv .kv-h { white-space: normal }
+  /* equipe e ordenar: um por linha, texto inteiro */
+  :root:root:root .esc-bar .esc-ord, :root:root:root .esc-bar .esc-eq { flex: 1 1 100% }
+  .esc-dias { width: 100% } .esc-dias button { flex: 1 1 0; padding-left: 6px; padding-right: 6px }
+}
+
+/* ===================== 8.1: Produção · colunas ocultáveis e linha do técnico organizada ===================== */
+.tp-colw { position: relative; flex: none }
+.tp-colbtn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer }
+.tp-colbtn .i { width: 18px; height: 18px; color: var(--accent) }
+.tp-colbtn[aria-expanded="true"] { border-color: rgba(0,200,255,.6) }
+.tp-coln { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; font-size: .72rem; background: linear-gradient(140deg, #008CFF, #0070E0); color: #fff }
+.tp-colpop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px; padding: 10px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface, #0B1220); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 2px }
+.tp-colt { margin: 2px 6px 6px; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.tp-colop { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 9px; cursor: pointer; font-size: .9rem }
+.tp-colop:hover { background: rgba(0,140,255,.08) }
+.tp-colop input { width: 18px; height: 18px; accent-color: #008CFF; margin: 0 }
+.tp-colop.fixo { cursor: default; color: var(--muted) }
+.tp-coltodas { margin-top: 6px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer }
+.tp-coltodas:disabled { opacity: .45; cursor: default }
+@media (max-width: 1080px) { .tp-colw { margin-left: auto } .tp-colpop { right: 0 } }
+
+/* embaixo do nome: função numa linha, selos com texto na linha de baixo */
+.tp-nb { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0 }
+.tp-nb .tp-tipo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.2 }
+.tp-nb .tp-tipo .tp-selo { padding: 1px 7px; font-size: .68rem }
+.tp-selos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px }
+.tp-selos .tp-selo { padding: 2px 8px; font-size: .7rem; font-weight: 700; line-height: 1.3; white-space: nowrap }

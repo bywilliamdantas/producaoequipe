@@ -6,9 +6,9 @@
    "Trabalhando" no rodapé da grade; ficha do técnico (mês dele, sequência, próxima folga, fins de semana);
    ordenar; copiar / compartilhar o dia; exportar o mês (CSV); setas do teclado trocam o dia (PageUp/PageDown, o mês). */
 const ESC_K = 'dp_esc';
-const esc = Object.assign({ vis: '', tipo: '', busca: '', sup: '', ord: '' }, (() => { try { return JSON.parse(localStorage.getItem(ESC_K) || '{}'); } catch (_) { return {}; } })(),
+const esc = Object.assign({ vis: '', tipo: '', busca: '', sup: '', ord: '', diasF: '' }, (() => { try { return JSON.parse(localStorage.getItem(ESC_K) || '{}'); } catch (_) { return {}; } })(),
   { mes: '', dados: null, dia: '', carregando: false, ultima: 0, pessoa: '', so: '', tipo: '', busca: '' });
-const escSalvar = () => { try { localStorage.setItem(ESC_K, JSON.stringify({ vis: esc.vis, sup: esc.sup, ord: esc.ord })); } catch (_) {} };
+const escSalvar = () => { try { localStorage.setItem(ESC_K, JSON.stringify({ vis: esc.vis, sup: esc.sup, ord: esc.ord, diasF: esc.diasF })); } catch (_) {} };
 const ESC_TIPOS = [
   ['trab', 'Trabalho', 'T'], ['extra', 'Extra', 'EX'], ['folga', 'Folga', 'F'], ['dayoff', 'Day off', 'D.O.'],
   ['ferias', 'Férias', 'FÉR'], ['afast', 'Afastado', 'AF'], ['outro', 'Outros', '?'], ['vazio', 'Sem escala', '–']
@@ -24,6 +24,18 @@ const escDiaBR = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
 const escAtivo = t => t === 'trab' || t === 'extra';
 const escGrupo = t => t === 'afast' ? 'ferias' : t;            // card "Férias / afastados"
 const escDiaTx = x => ESC_SEM[x.sem] + ' ' + escDiaBR(x.iso);
+// 8.1: filtro de dias · '' todos · 'util' segunda a sexta · 'fim' sábado e domingo
+const ESC_DIAS = [['', 'Todos os dias'], ['util', 'Seg a sex'], ['fim', 'Fim de semana']];
+const escDiaOk = x => !esc.diasF || (esc.diasF === 'fim' ? x.sem === 0 || x.sem === 6 : x.sem >= 1 && x.sem <= 5);
+const escNT = p => esc.diasF === 'util' ? p.nTu : esc.diasF === 'fim' ? p.nTf : p.nT;   // dias de trabalho nos dias da tela
+const escNF = p => esc.diasF === 'util' ? p.nFu : esc.diasF === 'fim' ? p.nFf : p.nF;   // folgas e day off nos dias da tela
+// dia escolhido fora do filtro: vai para o 1º dia visível a partir de hoje (ou o 1º do mês)
+function escAjustarDia() {
+  const d = esc.dados; if (!d || !esc.diasF) return;
+  const x = d.dias.find(y => y.iso === esc.dia); if (x && escDiaOk(x)) return;
+  const v = d.dias.filter(escDiaOk); if (!v.length) return;
+  esc.dia = (v.find(y => y.iso >= d.hoje) || v[0]).iso;
+}
 const escKeyLocal = () => LC + lcUser() + ':esc:' + hash36(JSON.stringify([esc.sup || '', papel() === 'supervisor' && state.outras ? 1 : 0]));
 
 function abrirEscala(opener) {
@@ -82,16 +94,17 @@ async function escCarregar(mes, silencioso) {
 function escAnalisar() {
   const d = esc.dados; if (!d) return;
   d.pessoas.forEach(p => {
-    let run = p.seqAnt || 0, ini = run ? -run : 0, max = 0, maxIni = 0, maxFim = -1, nT = 0, nF = 0, fds = 0;
+    let run = p.seqAnt || 0, ini = run ? -run : 0, max = 0, maxIni = 0, maxFim = -1, nT = 0, nF = 0, fds = 0, nTf = 0, nFf = 0;
     p.seq = [];                                         // p.seq[i] = dias seguidos de trabalho até o dia i (0 = não trabalha)
     d.dias.forEach((x, i) => {
       const t = p.t[i] || 'vazio';
       if (escAtivo(t)) { if (!run) ini = i; run++; nT++; if (x.sem === 0 || x.sem === 6) fds++; if (run > max) { max = run; maxIni = ini; maxFim = i; } }
       else run = 0;
-      if (t === 'folga' || t === 'dayoff') nF++;
+      if (t === 'folga' || t === 'dayoff') { nF++; if (x.sem === 0 || x.sem === 6) nFf++; }
+      if (escAtivo(t) && (x.sem === 0 || x.sem === 6)) nTf++;
       p.seq[i] = run;
     });
-    Object.assign(p, { nT: nT, nF: nF, fds: fds, seqMax: max, seqIni: maxIni, seqFim: maxFim });
+    Object.assign(p, { nT: nT, nF: nF, fds: fds, nTf: nTf, nFf: nFf, nTu: nT - nTf, nFu: nF - nFf, seqMax: max, seqIni: maxIni, seqFim: maxFim });
   });
   const tot = d.pessoas.length;
   const at = d.dias.map((x, i) => d.pessoas.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0));
@@ -107,8 +120,8 @@ function escPessoas() {
     && (esc.so !== 'seq' || p.seqMax >= ESC_SEQ) && (esc.so !== 'semesc' || p.semEscala));
   const nome = (x, y) => x.nome.localeCompare(y.nome);
   if (esc.ord === 'nome') l.sort(nome);
-  else if (esc.ord === 'trab') l.sort((x, y) => y.nT - x.nT || nome(x, y));
-  else if (esc.ord === 'folga') l.sort((x, y) => y.nF - x.nF || nome(x, y));
+  else if (esc.ord === 'trab') l.sort((x, y) => escNT(y) - escNT(x) || nome(x, y));
+  else if (esc.ord === 'folga') l.sort((x, y) => escNF(y) - escNF(x) || nome(x, y));
   else if (esc.ord === 'seq') l.sort((x, y) => y.seqMax - x.seqMax || nome(x, y));
   return l;
 }
@@ -132,6 +145,7 @@ function escNome(p, extra) {
 
 function escDesenhar() {
   const d = esc.dados, box = $('eCorpo'); if (!d) return;
+  escAjustarDia();
   const rolagem = box.scrollTop;
   box.innerHTML = '';
   const meses = d.meses || [], mi = meses.indexOf(esc.mes);
@@ -188,6 +202,14 @@ function escDesenhar() {
     tabs.appendChild(b);
   });
   bar.appendChild(tabs);
+  // 8.1: filtro de dias (todos · seg a sex · fim de semana); vale para a grade e o calendário
+  const dt = el('div', 'tp-tabs esc-tabs esc-dias'); dt.setAttribute('role', 'tablist'); dt.setAttribute('aria-label', 'Dias');
+  ESC_DIAS.forEach(([k, n]) => {
+    const b = el('button', esc.diasF === k ? 'on' : '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(esc.diasF === k));
+    b.onclick = () => { esc.diasF = k; escSalvar(); escDesenhar(); };
+    dt.appendChild(b);
+  });
+  bar.appendChild(dt);
   box.appendChild(bar);
   const leg = el('div', 'esc-leg'); leg.setAttribute('aria-label', 'Legenda');
   ESC_TIPOS.filter(x => x[0] !== 'vazio').forEach(([k, n]) => { const x = el('span', 'esc-lg'); x.appendChild(el('i', 'esc-cor t-' + k)); x.appendChild(document.createTextNode(n)); leg.appendChild(x); });
@@ -249,34 +271,36 @@ function escGrade(box) {
   const th = el('thead'), tr = el('tr');
   const c0 = el('th', 'esc-nm'); c0.scope = 'col'; c0.textContent = 'Técnico'; tr.appendChild(c0);
   const clsDia = x => (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '');
-  d.dias.forEach(x => {
+  const vis = d.dias.map((x, i) => i).filter(i => escDiaOk(d.dias[i]));      // 8.1: só os dias do filtro
+  vis.map(i => d.dias[i]).forEach(x => {
     const c = el('th', 'esc-dh' + clsDia(x) + (x.baixa ? ' baixa' : '')); c.scope = 'col';
     const b = el('button', ''); b.type = 'button'; b.title = (x.feriado ? 'Feriado · ' : '') + escDiaTx(x) + (x.baixa ? ' · cobertura baixa' : '') + ' · ver o dia';
     b.appendChild(el('small', '', ESC_SEM[x.sem].slice(0, 3))); b.appendChild(el('b', '', String(+x.iso.slice(8, 10))));
     b.onclick = () => escIrDia(x.iso);
     c.appendChild(b); tr.appendChild(c);
   });
-  const cT = el('th', 'esc-tot'); cT.scope = 'col'; cT.textContent = 'Trab.'; cT.title = 'Dias de trabalho (inclui extra) no mês'; tr.appendChild(cT);
-  const cF = el('th', 'esc-tot'); cF.scope = 'col'; cF.textContent = 'Folgas'; cF.title = 'Folgas e day off no mês'; tr.appendChild(cF);
+  const cT = el('th', 'esc-tot'); cT.scope = 'col'; cT.textContent = 'Trab.'; cT.title = 'Dias de trabalho (inclui extra) no mês' + (esc.diasF === 'fim' ? ', só sábados e domingos' : esc.diasF === 'util' ? ', só de segunda a sexta' : ''); tr.appendChild(cT);
+  const cF = el('th', 'esc-tot'); cF.scope = 'col'; cF.textContent = 'Folgas'; cF.title = 'Folgas e day off no mês' + (esc.diasF === 'fim' ? ', só sábados e domingos' : esc.diasF === 'util' ? ', só de segunda a sexta' : ''); tr.appendChild(cF);
   const cS = el('th', 'esc-tot'); cS.scope = 'col'; cS.textContent = 'Seq.'; cS.title = 'Maior sequência de dias seguidos de trabalho (sem folga), contando o fim do mês anterior'; tr.appendChild(cS);
   th.appendChild(tr); tb.appendChild(th);
   const bd = el('tbody');
   const agrupar = !esc.ord && new Set(l.map(p => p.sup)).size > 1;
   let g = null;
   l.forEach(p => {
-    if (agrupar && p.sup !== g) { g = p.sup; const r = el('tr', 'esc-grp'); const c = el('th', ''); c.colSpan = d.dias.length + 4; c.scope = 'colgroup'; c.textContent = p.sup ? 'Equipe ' + tc(p.sup) : 'Sem equipe'; r.appendChild(c); bd.appendChild(r); }
+    if (agrupar && p.sup !== g) { g = p.sup; const r = el('tr', 'esc-grp'); const c = el('th', ''); c.colSpan = vis.length + 4; c.scope = 'colgroup'; c.textContent = p.sup ? 'Equipe ' + tc(p.sup) : 'Sem equipe'; r.appendChild(c); bd.appendChild(r); }
     const r = el('tr', p.nome === esc.pessoa ? 'on' : '');
     const n = el('th', 'esc-nm'); n.scope = 'row';
     const av = el('span', 'tp-av', iniciais(p.nome)); av.style.setProperty('--h', tpHue(p.nome)); av.setAttribute('aria-hidden', 'true'); n.appendChild(av);
     n.appendChild(escNome(p, p.semEscala ? 'não está na aba Escala' : [p.tipo ? tc(p.tipo) : '', esc.ord || !agrupar ? (p.sup ? tc(p.sup) : '') : ''].filter(Boolean).join(' · ')));
     r.appendChild(n);
-    d.dias.forEach((x, i) => {
+    vis.forEach(i => {
+      const x = d.dias[i];
       const t = p.t[i] || 'vazio', cod = p.c[i] || '', sq = p.seq[i] >= ESC_SEQ;
       const c = el('td', 'esc-c' + clsDia(x));
       if (t !== 'vazio') { const s = el('span', 'esc-b t-' + t + (sq ? ' seq' : ''), cod.length > 5 ? cod.slice(0, 4) + '…' : cod); s.title = tc(p.nome) + ' · ' + escDiaTx(x) + ': ' + cod + ' (' + ESC_TN[t] + ')' + (sq ? ' · ' + p.seq[i] + 'º dia seguido sem folga' : ''); c.appendChild(s); }
       r.appendChild(c);
     });
-    r.appendChild(el('td', 'esc-tot ok', String(p.nT))); r.appendChild(el('td', 'esc-tot', String(p.nF)));
+    r.appendChild(el('td', 'esc-tot ok', String(escNT(p)))); r.appendChild(el('td', 'esc-tot', String(escNF(p))));
     const cs = el('td', 'esc-tot' + (p.seqMax >= ESC_SEQ ? ' mal' : ''), String(p.seqMax)); cs.title = p.seqMax ? 'Maior sequência: ' + p.seqMax + ' dias (' + escSeqTx(p) + ')' : 'Sem dias de trabalho no mês'; r.appendChild(cs);
     bd.appendChild(r);
   });
@@ -284,7 +308,8 @@ function escGrade(box) {
   // rodapé: quantos trabalham em cada dia (da lista na tela) e o alerta de cobertura baixa
   const tf = el('tfoot'), fr = el('tr');
   const f0 = el('th', 'esc-nm'); f0.scope = 'row'; f0.appendChild(el('b', '', 'Trabalhando')); f0.appendChild(el('small', '', 'T + extra no dia')); fr.appendChild(f0);
-  d.dias.forEach((x, i) => {
+  vis.forEach(i => {
+    const x = d.dias[i];
     const n = l.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0);
     const c = el('td', 'esc-ft' + clsDia(x) + (x.baixa ? ' baixa' : ''), String(n));
     c.title = escDiaTx(x) + ': ' + n + ' de ' + l.length + ' trabalhando' + (x.baixa ? ' · cobertura baixa (média ' + Math.round(x.med) + ')' : '');
@@ -304,11 +329,18 @@ const escSeqTx = p => {
 function escCalendario(box) {
   const d = esc.dados, l = escPessoas();
   const pn = el('section', 'tpanel esc-cal'); pn.setAttribute('aria-label', 'Calendário da escala');
-  const g = el('div', 'esc-cg');
-  ESC_SEM.forEach((n, i) => g.appendChild(el('div', 'esc-cw' + (i === 0 || i === 6 ? ' fim' : ''), n)));
-  const pri = d.dias[0];
-  if (pri) for (let i = 0; i < pri.sem; i++) g.appendChild(el('div', 'esc-cd vazio'));
+  // 8.1: colunas conforme o filtro de dias (fim de semana: sábado e o domingo seguinte na mesma linha)
+  const cols = esc.diasF === 'util' ? [1, 2, 3, 4, 5] : esc.diasF === 'fim' ? [6, 0] : [0, 1, 2, 3, 4, 5, 6];
+  const g = el('div', 'esc-cg' + (esc.diasF ? ' n' + cols.length : ''));
+  cols.forEach(i => g.appendChild(el('div', 'esc-cw' + (i === 0 || i === 6 ? ' fim' : ''), ESC_SEM[i])));
+  let ult = -1;
   d.dias.forEach((x, i) => {
+    if (!escDiaOk(x)) return;
+    const pos = cols.indexOf(x.sem);
+    if (ult < 0) { for (let k = 0; k < pos; k++) g.appendChild(el('div', 'esc-cd vazio')); }
+    else if (pos <= ult) { for (let k = ult + 1; k < cols.length; k++) g.appendChild(el('div', 'esc-cd vazio')); for (let k = 0; k < pos; k++) g.appendChild(el('div', 'esc-cd vazio')); }
+    else for (let k = ult + 1; k < pos; k++) g.appendChild(el('div', 'esc-cd vazio'));
+    ult = pos;
     const c = escContar(i, l);
     const b = el('button', 'esc-cd' + (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '') + (x.baixa ? ' baixa' : '')); b.type = 'button';
     const top = el('span', 'esc-cn'); top.appendChild(el('b', '', String(+x.iso.slice(8, 10))));

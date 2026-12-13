@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.1 (13/12/2026): colunas da Produção, linha do técnico e filtro de dias na Escala
+**Produção · Colunas** (só gestores e controlador): botão **Colunas** ao lado de Visão Geral / Detalhes / Ranking para ocultar ou mostrar Status, OS Hoje (ou GPS), Concluídas, Em Aberto, Produtividade, Remarcações e Ações. O Técnico fica sempre. A escolha fica guardada neste aparelho; o número no botão mostra quantas estão ocultas e "Mostrar todas" volta ao padrão. As colunas que sobram ocupam a largura toda.
+**Produção · embaixo do nome**: a função fica numa linha (com o selo Escala / Extra ao lado) e os alertas vão para a linha de baixo, com texto: "1 atraso", "2 prioridades" (antes eram só ícone e número, misturados com a função).
+**Escala · nomes sem corte**: no celular os cards do dia ficam 2 por linha (o último inteiro) e mostram o nome completo (Trabalhando, Extras, Folga, Day off, Férias / afastados); Equipe e Ordenar ficam um por linha, com o texto inteiro.
+**Escala · filtro de dias**: Todos os dias · Seg a sex · Fim de semana. Vale para a Grade (só as colunas desses dias; Trab. e Folgas contam só esses dias) e para o Calendário (no fim de semana, sábado e domingo lado a lado). O dia escolhido pula para o 1º dia visível. A escolha fica guardada.
+**Servidor**: não mudou (não precisa colar o Codigo.gs).
+**Arquivos**: `index.html`, `js/painel.js`, `js/escala.js`, `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.0 (13/12/2026): GPS Frota (rastreio ZUQ)
 **GPS Frota** (só gestores: coordenador, supervisor e controlador): novo item no menu lateral e no menu ☰. Página com o resumo da frota (Veículos, Em movimento, Parados ligados, Desligados, Saíram hoje, Sem sinal; cada card filtra a lista), busca por técnico, placa, bairro ou cidade e, para cada técnico: placa, situação do veículo, bairro · cidade, "posição há X min", **hora em que saiu de casa** (1ª vez que o carro ligou ou andou no dia) e botão para ver no Google Maps. Atualiza sozinha a cada 1 min enquanto está aberta.
 **Produção**: para gestores, a coluna **OS Hoje virou GPS**: bairro em cima e, embaixo, "Saiu 07:30 · cidade", com bolinha de situação (verde andando, âmbar parado ligado, cinza desligado, vazada sem sinal). No celular a linha fica discreta logo abaixo do nome e do status. Tocar na célula abre o local no mapa. O técnico continua vendo OS Hoje.

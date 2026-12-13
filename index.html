@@ -318,6 +318,11 @@
         <button type="button" role="tab" data-tab="det" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Detalhes</span></button>
         <button type="button" role="tab" data-tab="rank" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></button>
       </div>
+      <!-- 8.1: gestores escolhem quais colunas da Visão Geral aparecem -->
+      <div class="tp-colw" id="tpColW" hidden>
+        <button type="button" class="tp-colbtn" id="tpColBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tpColPop" title="Mostrar ou ocultar colunas"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Colunas</span><b class="tp-coln" id="tpColN" hidden></b></button>
+        <div class="tp-colpop" id="tpColPop" role="group" aria-label="Colunas da tabela" hidden></div>
+      </div>
     </div>
     <div class="tp-grid tp-head" id="tpHead" role="row"></div>
     <div class="tp-rows" id="tpRows" role="rowgroup" aria-live="polite"></div>
