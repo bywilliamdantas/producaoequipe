@@ -333,7 +333,7 @@ function serieDesenhar() {
     if (!ok) { sp.hidden = true; return; }
     const f = sp.dataset.serie;
     const vals = serie.dias.map(x => f === 'n' ? (Number(x.n) || 0) : f === 'p' ? (x.n ? (Number(x.c) || 0) / x.n : 0) : (Number(x.c) || 0));
-    sp.innerHTML = serieSvg(vals); sp.hidden = false;
+    sp.innerHTML = serieSvg(vals) + serieCurvaSvg(vals); sp.hidden = false;   // 8.4: barras (visual claro) + curva (visual novo)
     const rot = f === 'n' ? 'técnicos com conclusão' : f === 'p' ? 'média por técnico' : 'concluídas';
     const card = sp.closest('.kv, .kpi');
     if (card) card.dataset.serieTit = 'Últimos ' + vals.length + ' dias (' + rot + '): ' + serie.dias.map((x, i) => x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + ' ' + fmtN2(Math.round(vals[i] * 10) / 10)).join(' · ') + ' (hoje parcial)';

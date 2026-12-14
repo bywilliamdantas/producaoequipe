@@ -35,6 +35,25 @@ function aplicarCor() {
   });
 }
 aplicarCor();
+/* ----- 8.4: estilo de fundo (só no tema escuro) ----- */
+const FUNDO_K = 'dp_fundo';
+const FUNDOS = [['navy', 'Midnight Navy', '#071426', '#102344'], ['grafite', 'Graphite Dark', '#101318', '#252D39'], ['ametista', 'Black Amethyst', '#090711', '#251344'], ['oceano', 'Deep Ocean', '#071719', '#103640']];
+function fundoEscolhido() { try { const v = localStorage.getItem(FUNDO_K); return FUNDOS.some(f => f[0] === v) ? v : 'navy'; } catch (_) { return 'navy'; } }
+function aplicarFundo() {
+  const f = fundoEscolhido();
+  if (f === 'navy') document.documentElement.removeAttribute('data-fundo'); else document.documentElement.setAttribute('data-fundo', f);
+  document.querySelectorAll('.sd-fundos').forEach(box => {
+    if (!box.childElementCount) FUNDOS.forEach(([k, n, c0, c2]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fundo-op'; b.dataset.fundo = k;
+      b.setAttribute('role', 'radio'); b.title = n; b.style.setProperty('--c0', c0); b.style.setProperty('--c2', c2);
+      b.innerHTML = '<i aria-hidden="true"></i><span></span>'; b.querySelector('span').textContent = n;
+      b.addEventListener('click', e => { e.stopPropagation(); try { localStorage.setItem(FUNDO_K, k); } catch (_) {} aplicarFundo(); });
+      box.appendChild(b);
+    });
+    box.querySelectorAll('.fundo-op').forEach(b => { const on = b.dataset.fundo === f; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  });
+}
+aplicarFundo();
 /* ----- menu do topo (3 barrinhas): mesmos itens, mesma cor e mesma ordem na Produção e no Backlog ----- */
 (function () {
   const fechar = foco => document.querySelectorAll('.hmenu').forEach(m => {

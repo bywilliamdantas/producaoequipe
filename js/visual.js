@@ -66,7 +66,7 @@ const sdVisivel = x => !!x && !x.hidden && getComputedStyle(x).display !== 'none
 function sdSync() {
   document.querySelectorAll('#side [data-px]').forEach(b => {
     const k = b.dataset.px;
-    if (k === 'cor') return;                                               // 8.3: cor de destaque (tema.js cuida)
+    if (k === 'cor' || k === 'fundo') return;                                               // 8.3: cor de destaque (tema.js cuida)
     if (k === 'tema') {
       const e = temaEscolhido();
       b.querySelectorAll('[data-t]').forEach(x => { const on = x.dataset.t === e; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
@@ -81,7 +81,7 @@ function sdSync() {
   document.querySelectorAll('#side .sd-grp').forEach(g => { g.hidden = !Array.from(g.querySelectorAll('[data-px]')).some(b => !b.hidden); });
 }
 document.querySelectorAll('#side [data-px]').forEach(b => {
-  if (b.dataset.px === 'cor') return;                                        // 8.3: os botões de cor se ligam em tema.js
+  if (b.dataset.px === 'cor' || b.dataset.px === 'fundo') return;                                        // 8.3: os botões de cor se ligam em tema.js
   if (b.dataset.px === 'tema') {
     b.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => { try { localStorage.setItem(TEMA_K, x.dataset.t); } catch (_) {} aplicarTema(); topoAtualizar(); sdSync(); }));
     return;

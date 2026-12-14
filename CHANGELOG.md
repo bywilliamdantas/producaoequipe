@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.4 (14/12/2026): visual novo e 4 estilos de fundo
+**Visual novo (padrão, tema escuro)**, seguindo a referência "Painel Corujito em Neon": cards com cor própria (Geral roxo, Infolink azul, DNET laranja, Giganet verde, Jebnet rosa; Em atraso vermelho, Em play e Concluídos verde, Sem técnico e Remarcações azul; na Produção cada card na sua cor), com degradê, borda luminosa e curva no canto. Na Produção a curva é a série real dos últimos 7 dias. Fundo com brilhos e ondas, menu ativo, abas e botões principais em degradê roxo-azul, painéis com borda luminosa e login no mesmo padrão. O Curujito segue a cor de destaque, sem mudar o formato.
+**Estilo de fundo** (Exibição › Estilo de fundo e no menu do Tema): **Midnight Navy** (padrão: #071426 · #0B1930 · #102344), **Graphite Dark** (#101318 · #191F29 · #252D39), **Black Amethyst** (#090711 · #17102B · #251344) e **Deep Ocean** (#071719 · #0B252C · #103640). As cores de destaque continuam e combinam com qualquer fundo. Guardado no aparelho e aplicado antes de a tela aparecer. Tema claro não muda.
+**Servidor**: não mudou.
+**Arquivos**: `index.html`, `styles.css`, `js/tema.js`, `js/visual.js`, `js/util.js`, `js/painel.js`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.3 (14/12/2026): cor de destaque à escolha
 **Cor de destaque**: em Exibição › Cor de destaque (menu lateral) e no menu do Tema (celular), escolha entre **Azul** (padrão), **Roxo**, **Rosa**, **Laranja**, **Verde** e **Grafite** (tudo em cinza neutro, sem brilho colorido; Curujito prateado). Muda o destaque do app inteiro (botões, menu ativo, cards, molduras neon, faixa de situação, login), nos temas escuro e claro. O **Curujito** troca de cor junto (logo, login e ícone da aba). As cores de alerta continuam fixas (vermelho atraso, âmbar atenção, verde ok). A escolha fica guardada no aparelho e é aplicada antes de a tela aparecer.
 **Por dentro**: as cores de destaque do `styles.css` viraram `hsl()` que gira para a matiz escolhida (`--ah0`/`--ahk`); com Azul o visual é idêntico ao da 8.2 (conferido pixel a pixel). Novas imagens `icons/curujito-<cor>-96/192.webp` e `icons/icon-<cor>-192.png` (roxo, rosa, laranja, verde, grafite).

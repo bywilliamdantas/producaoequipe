@@ -431,6 +431,20 @@ function encaminharSelecao(grupos, titulo) {
 
 /* ----- 5.0: gráfico decorativo (linha com área ou barras) para os cards; a cor vem de currentColor ----- */
 /* 7.1: minigráfico com dados REAIS: barras dos últimos dias (a última é hoje, ainda parcial). */
+// 8.4: a mesma série como curva com área (usada no visual novo, canto inferior direito dos cards)
+function serieCurvaSvg(vals) {
+  const n = vals.length, mx = Math.max(1, ...vals), W = 200, H = 100;
+  const pt = vals.map((v, i) => [i * W / (n - 1), H - 12 - (v / mx) * (H - 24)]);
+  const cy = y => Math.min(H - 4, Math.max(4, y)).toFixed(1);
+  let d = 'M' + pt[0][0].toFixed(1) + ' ' + pt[0][1].toFixed(1);
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pt[i - 1] || pt[i], p1 = pt[i], p2 = pt[i + 1], p3 = pt[i + 2] || p2;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + cy(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + cy(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  const id = 'cg' + Math.random().toString(36).slice(2, 8);
+  return '<svg class="scurva" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + d + ' V100 H0 Z" style="fill:url(#' + id + ');stroke:none"/><path d="' + d + '" style="fill:none;stroke:currentColor;stroke-width:2.6px;stroke-linecap:round;opacity:1" vector-effect="non-scaling-stroke"/></svg>';
+}
 function serieSvg(vals) {
   const n = vals.length, max = Math.max(1, ...vals), w = 120 / n;
   let r = '';

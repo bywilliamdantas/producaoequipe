@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>/* aplica o tema antes de pintar a página (sem piscar) */(function(){try{var e=localStorage.getItem("dp_tema")||"auto",c=e==="claro"||(e==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",c?"light":"dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",c?"#f4f6fb":"#05080F");var k=localStorage.getItem("dp_cor");if(/^(roxo|rosa|laranja|verde|grafite)$/.test(k||""))document.documentElement.setAttribute("data-cor",k)}catch(_){document.documentElement.setAttribute("data-theme","dark")}})()</script>
+<script>/* aplica o tema antes de pintar a página (sem piscar) */(function(){try{var e=localStorage.getItem("dp_tema")||"auto",c=e==="claro"||(e==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",c?"light":"dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",c?"#f4f6fb":"#05080F");var k=localStorage.getItem("dp_cor");if(/^(roxo|rosa|laranja|verde|grafite)$/.test(k||""))document.documentElement.setAttribute("data-cor",k);var f=localStorage.getItem("dp_fundo");if(/^(grafite|ametista|oceano)$/.test(f||""))document.documentElement.setAttribute("data-fundo",f)}catch(_){document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <title>Produção</title>
 <meta name="application-name" content="Curujito">
 <meta name="apple-mobile-web-app-title" content="Curujito">
@@ -122,6 +122,10 @@
           <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Tema</span>
           <div class="sd-tops"><button type="button" role="radio" data-t="auto">Auto</button><button type="button" role="radio" data-t="claro">Claro</button><button type="button" role="radio" data-t="escuro">Escuro</button></div>
         </div>
+        <div class="sd-tema sd-cor" data-px="fundo" role="radiogroup" aria-label="Estilo de fundo">
+          <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>Estilo de fundo</span>
+          <div class="sd-fundos"></div>
+        </div>
         <div class="sd-tema sd-cor" data-px="cor" role="radiogroup" aria-label="Cor de destaque">
           <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Cor de destaque</span>
           <div class="sd-cores"></div>
@@ -161,6 +165,7 @@
   <button type="button" role="menuitemradio" data-t="auto"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Automático</button>
   <button type="button" role="menuitemradio" data-t="claro"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Claro</button>
   <button type="button" role="menuitemradio" data-t="escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Escuro</button>
+  <div class="tm-cor" role="radiogroup" aria-label="Estilo de fundo"><span>Estilo de fundo</span><div class="sd-fundos"></div></div>
   <div class="tm-cor" role="radiogroup" aria-label="Cor de destaque"><span>Cor de destaque</span><div class="sd-cores"></div></div>
 </div>
 <div id="ntPanel" class="nt-panel" role="dialog" aria-modal="false" aria-labelledby="ntTit" hidden>
