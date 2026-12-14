@@ -55,6 +55,9 @@ function gpsSit(i) {
   if (!i.achou) return { k: 'fora', t: 'Placa não encontrada' };
   // 8.10: no GPS manual (aba GPS_Frota) o "sem sinal" é medido contra a hora da cópia, não contra agora
   const ref = gps.d && gps.d.manual && gps.d.agora ? gps.d.agora : Date.now();
+  // 8.11: ainda em casa depois do início do expediente (só no GPS manual, com a casa cadastrada na ZUQ)
+  if (i.atrasoCasa) return { k: 'casa-atraso', t: 'Ainda em casa' + (gps.d && gps.d.inicio ? ' após ' + gps.d.inicio : '') };
+  if (i.emCasa) return { k: 'casa', t: 'Em casa' + (i.casaDesde ? ' desde ' + gpsHora(i.casaDesde) : '') };
   if (!i.gpsTime || ref - i.gpsTime > 30 * 60000) return { k: 'sinal', t: 'Sem sinal ' + gpsHa(i.gpsTime) };
   if (i.manual && i.mov) return { k: 'mov', t: 'Em movimento' + ((i.kmh || 0) > 3 ? ' · ' + Math.round(i.kmh) + ' km/h' : '') };
   if (i.ignicao && (i.kmh || 0) > 3) return { k: 'mov', t: 'Em movimento · ' + Math.round(i.kmh) + ' km/h' };
@@ -86,12 +89,14 @@ function gpsCelPintar(c, i, t) {
   lin.appendChild(el('i', 'gp-dot gp-' + s.k));
   // linha 1: bairro (ou a cidade, se não houver bairro) · linha 2: cidade e hora de saída
   const temB = i && i.achou && i.bairro;
-  const loc = el('span', 'gp-loc', i ? (i.achou ? (temB ? i.bairro : gpsLocal(i)) : (i.placa || 'Sem placa')) : 'Sem placa');
+  const casaTxt = i && i.achou && (i.atrasoCasa || i.emCasa) ? s.t : '';     // 8.11: "Ainda em casa após 08:00" / "Em casa desde 07:10"
+  const loc = el('span', 'gp-loc' + (i && i.atrasoCasa ? ' gp-alerta' : ''), casaTxt || (i ? (i.achou ? (temB ? i.bairro : gpsLocal(i)) : (i.placa || 'Sem placa')) : 'Sem placa'));
   lin.appendChild(loc);
   c.appendChild(lin);
   // 8.10: no GPS manual não há hora de saída; mostra a hora da posição
-  const sai = i && i.achou ? (i.manual ? (i.gpsTime ? 'Posição ' + gpsHora(i.gpsTime) : '') : (i.saida ? 'Saiu ' + gpsHora(i.saida) : (i.pendente ? '' : 'Não saiu hoje'))) : '';
-  const sub = el('span', 'gp-sub', [sai, temB ? i.cidade : ''].filter(Boolean).join(' · '));
+  // 8.11: no manual, "Saiu HH:MM" quando a ZUQ registrou a saída de casa hoje; senão a hora da posição
+  const sai = i && i.achou ? (i.manual ? (i.saida ? 'Saiu ' + gpsHora(i.saida) : (i.gpsTime ? 'Posição ' + gpsHora(i.gpsTime) : '')) : (i.saida ? 'Saiu ' + gpsHora(i.saida) : (i.pendente ? '' : 'Não saiu hoje'))) : '';
+  const sub = el('span', 'gp-sub', [sai, casaTxt ? (i.bairro || i.cidade) : (temB ? i.cidade : '')].filter(Boolean).join(' · '));
   if (sub.textContent) c.appendChild(sub);
   c.title = (t ? tc(t.nome) + ' · ' : '') + (i ? (i.placa ? i.placa + ' · ' : '') + (i.achou ? gpsLocal(i) + ' · ' : '') + s.t + (i.gpsTime ? ' · posição ' + gpsHa(i.gpsTime) : '') : 'Sem placa na aba Técnicos');
   c.classList.toggle('gp-link', !!gpsMapa(i));
@@ -132,12 +137,13 @@ function gpsDesenhar() {
   if (d.erro) b.appendChild(el('div', 'g-aviso', 'A ZUQ não respondeu: ' + d.erro));
   if (d.manual) b.appendChild(el('div', 'g-aviso g-manual', 'Posições copiadas da ZUQ ' + (d.agora ? gpsHa(d.agora) + ' (' + gpsHoraDia(d.agora) + ')' : '') + '. Não é tempo real: só muda quando a aba GPS_Frota é atualizada.'));
   const itens = (d.itens || []).slice();
-  const cont = { mov: 0, lig: 0, desl: 0, sinal: 0, fora: 0 }; let saiu = 0;
+  const cont = { mov: 0, lig: 0, desl: 0, sinal: 0, fora: 0, casa: 0, 'casa-atraso': 0 }; let saiu = 0;
   itens.forEach(i => { i._s = gpsSit(i); cont[i._s.k] = (cont[i._s.k] || 0) + 1; if (i.saida) saiu++; });
   // resumo
   const k = el('section', 'kpis bk g-kpis'); k.setAttribute('aria-label', 'Resumo da frota');
-  [['', '', 'Veículos', itens.length, 'pin'], ['ok', 'mov', 'Em movimento', cont.mov, 'route'], ['warn', 'lig', 'Parados ligados', cont.lig, 'power'],
-   ['', 'desl', 'Desligados', cont.desl, 'stop'], ['pur', 'saiu', 'Saíram hoje', saiu, 'home'], ['bad', 'sinal', 'Sem sinal', cont.sinal + cont.fora, 'signal']].filter(x => !(d.manual && x[1] === 'saiu')).forEach(([cls, f, n, v, i]) => {
+  const kAtraso = d.manual ? [['bad', 'casa-atraso', 'Em casa após ' + (d.inicio || '08:00'), cont['casa-atraso'], 'home'], ['', 'casa', 'Em casa', cont.casa, 'home']] : [];   // 8.11
+  [['', '', 'Veículos', itens.length, 'pin'], ...kAtraso, ['ok', 'mov', 'Em movimento', cont.mov, 'route'], ['warn', 'lig', 'Parados ligados', cont.lig, 'power'],
+   ['', 'desl', 'Desligados', cont.desl, 'stop'], ['pur', 'saiu', 'Saíram hoje', saiu, 'home'], ['bad', 'sinal', 'Sem sinal', cont.sinal + cont.fora, 'signal']].filter(x => !(d.manual && x[1] === 'saiu' && !itens.some(i => i.saida))).forEach(([cls, f, n, v, i]) => {
     const sel = !!f && gps.filtro === f;
     const c = el('button', 'kpi clk ' + cls + (sel ? ' on' : '') + (!v ? ' zero' : '')); c.type = 'button'; c.setAttribute('aria-pressed', String(sel));
     c.innerHTML = ic(i); c.appendChild(el('b', '', String(v))); c.appendChild(el('span', '', n));
@@ -155,7 +161,7 @@ function gpsDesenhar() {
   gpsLista();
   if (d.semPlaca && d.semPlaca.length) b.appendChild(el('p', 'g-nota', 'Sem placa na aba Técnicos: ' + d.semPlaca.map(tc).join(', ') + '.'));
 }
-const GPS_ORD = { mov: 0, lig: 1, desl: 2, sinal: 3, fora: 4 };
+const GPS_ORD = { 'casa-atraso': -1, mov: 0, lig: 1, desl: 2, casa: 2.5, sinal: 3, fora: 4 };
 function gpsLista() {
   const l = $('gLista'); if (!l || !gps.d) return;
   const q = semAcento(gps.busca).trim();
@@ -177,8 +183,10 @@ function gpsLista() {
     lo.appendChild(el('span', '', i.achou ? gpsLocal(i) : '—'));
     lo.appendChild(el('small', '', i.manual ? (i.rua && i.rua !== i.bairro ? i.rua : '') : (i.gpsTime ? 'Posição ' + gpsHa(i.gpsTime) : '')));
     const sa = el('div', 'g-sai');
-    sa.appendChild(el('small', '', i.manual ? 'Posição às' : 'Saiu de casa'));   // 8.10: manual não tem hora de saída
-    sa.appendChild(el('b', '', i.manual ? (i.gpsTime ? gpsHora(i.gpsTime) : '—') : (i.saida ? gpsHora(i.saida) : (i.pendente ? '…' : '—'))));
+    // 8.11: saída de casa também no manual (relatório de pontos de referência da ZUQ); sem casa cadastrada, hora da posição
+    const mSai = i.manual && !i.saida && !i.emCasa && !i.casa;
+    sa.appendChild(el('small', '', mSai ? 'Posição às' : 'Saiu de casa'));
+    sa.appendChild(el('b', i.atrasoCasa ? 'gp-alerta' : '', mSai ? (i.gpsTime ? gpsHora(i.gpsTime) : '—') : (i.saida ? gpsHora(i.saida) : (i.emCasa ? 'Não saiu' : (i.pendente ? '…' : '—')))));
     r.append(a, st, lo, sa);
     const u = gpsMapa(i);
     if (u) {

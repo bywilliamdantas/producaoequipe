@@ -6078,3 +6078,7 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 
 /* 8.10: aviso do GPS manual (cópia da ZUQ) */
 .g-aviso.g-manual { border-color: color-mix(in srgb, var(--cn-a, #4aa3ff) 45%, transparent); background: color-mix(in srgb, var(--cn-a, #4aa3ff) 10%, transparent) }
+/* 8.11: técnico em casa / ainda em casa após o início do expediente */
+.gp-dot.gp-casa { background: #8b7bff; box-shadow: 0 0 0 3px rgba(139,123,255,.18) }
+.gp-dot.gp-casa-atraso { background: #ff5d6c; box-shadow: 0 0 0 3px rgba(255,93,108,.22) }
+.gp-alerta { color: #ff6b78 !important; font-weight: 700 }

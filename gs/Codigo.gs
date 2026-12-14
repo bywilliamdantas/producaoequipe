@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.10
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.11
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.10 (GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.11 (técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -373,6 +373,7 @@ function lerUsuariosRaw(ss, aba) {
   const iTip = ix(['tipo'], -1), iHash = ix(['senhahash', 'senha hash'], -1), iSal = ix(['sal'], -1), iTr = ix(['trocarsenha', 'trocar senha'], -1);
   const iCon = ix(['contato'], -1);     // aba Técnicos, coluna F (Contato): usada pelo botão Encaminhar (WhatsApp)
   const iPla = ix(['placa', 'placa do veiculo', 'placa veiculo', 'veiculo'], -1);   // 8.0: aba Técnicos, coluna Placa (GPS Frota / ZUQ)
+  const iCasa = ix(['residencia zuq', 'residencia', 'casa zuq', 'casa'], -1);    // 8.11: nome do ponto de referência da casa do técnico na ZUQ
   const out = [];
   v.slice(1).forEach(r => {
     const nome = corrigeTexto(r[iNom]).trim();
@@ -388,7 +389,8 @@ function lerUsuariosRaw(ss, aba) {
       trocar: iTr >= 0 && nomeKey(r[iTr]) === 'SIM',
       ativo: ehAtivo(r[iAti]),
       contato: iCon >= 0 ? digitosOS(r[iCon]) : '',
-      placa: iPla >= 0 ? placaKey(r[iPla]) : ''
+      placa: iPla >= 0 ? placaKey(r[iPla]) : '',
+      casa: iCasa >= 0 ? String(r[iCasa] == null ? '' : r[iCasa]).trim() : ''
     });
   });
   return out;
@@ -2296,7 +2298,7 @@ function gpsLugar(lat, lng, orcamento) {
 function acaoGps(p, a) {
   const ss = a.ss, usr = a.usr;
   if (usr.papel === 'tecnico') return { ok: false, error: 'Sem permissão.' };
-  if (!zuqToken()) return gpsManual(ss, usr, p);                 // 8.10: sem token, usa a aba GPS_Frota (copiada da ZUQ)
+  if (!zuqToken()) return gpsManual(ss, usr, p, a.cfg);                 // 8.10: sem token, usa a aba GPS_Frota (copiada da ZUQ)
   const esc = escopoEquipes(usr, p.sups, ss);
   const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
   let rt;
@@ -2319,7 +2321,10 @@ function acaoGps(p, a) {
 /* ---------- 8.10: GPS manual (aba GPS_Frota) ----------
  * Enquanto não há ZUQ_TOKEN, a posição vem da aba GPS_Frota, preenchida com uma cópia do mapa ao vivo da ZUQ.
  * Colunas (pelo nome do cabeçalho): Placa · Motorista · Posição · Latitude · Longitude · Ignição · Em movimento ·
- * Velocidade · Rua · Bairro · Cidade · Posição (ms) · Capturado (ms). Os dados só mudam quando a aba é atualizada. */
+ * Velocidade · Rua · Bairro · Cidade · Posição (ms) · Capturado (ms). Os dados só mudam quando a aba é atualizada.
+ * 8.11: + Residência · Ponto próximo · Distância (m) · Em casa · Em casa desde (ms) · Saiu de casa (ms) (relatório 5130 da ZUQ).
+ *       Aba Técnicos, coluna "Residência ZUQ": nome do ponto de referência da casa do técnico. Em casa depois do início do
+ *       expediente (Config › Inicio expediente, padrão 08:00) sem ter saído antes = atrasoCasa. */
 const ABA_GPS = 'GPS_Frota';
 function gpsLerAba(ss) {
   const sh = ss.getSheetByName(ABA_GPS); if (!sh || sh.getLastRow() < 2) return null;
@@ -2327,7 +2332,8 @@ function gpsLerAba(ss) {
   const ix = nomes => { for (let i = 0; i < nomes.length; i++) { const j = cab.indexOf(nomes[i]); if (j >= 0) return j; } return -1; };
   const iP = ix(['placa']), iLa = ix(['latitude', 'lat']), iLo = ix(['longitude', 'lng']), iIg = ix(['ignicao']), iMv = ix(['em movimento', 'movimento']),
         iV = ix(['velocidade', 'velocidade (km/h)']), iR = ix(['rua', 'endereco']), iB = ix(['bairro']), iC = ix(['cidade']),
-        iMs = ix(['posicao (ms)']), iPos = ix(['posicao', 'data e hora']), iCap = ix(['capturado (ms)']), iMot = ix(['motorista']);
+        iMs = ix(['posicao (ms)']), iPos = ix(['posicao', 'data e hora']), iCap = ix(['capturado (ms)']), iMot = ix(['motorista']),
+        iEc = ix(['em casa']), iEcd = ix(['em casa desde (ms)']), iSai = ix(['saiu de casa (ms)']), iPoi = ix(['ponto proximo']), iDist = ix(['distancia (m)']), iRes = ix(['residencia']);
   if (iP < 0) return null;
   const sim = x => /^(sim|s|true|1|ligad)/i.test(String(x).trim());
   const num = x => { const n = Number(String(x).replace(',', '.')); return isFinite(n) && String(x).trim() !== '' ? n : null; };
@@ -2338,32 +2344,42 @@ function gpsLerAba(ss) {
     return { placa: placaKey(r[iP]), placaTxt: String(r[iP] || '').trim(), motorista: iMot >= 0 ? String(r[iMot] || '') : '',
       lat: iLa >= 0 ? num(r[iLa]) : null, lng: iLo >= 0 ? num(r[iLo]) : null, gpsTime: hora(r),
       ignicao: iIg >= 0 ? sim(r[iIg]) : null, mov: iMv >= 0 ? sim(r[iMv]) : null, kmh: iV >= 0 ? num(r[iV]) : null,
-      rua: iR >= 0 ? String(r[iR] || '').trim() : '', bairro: iB >= 0 ? String(r[iB] || '').trim() : '', cidade: iC >= 0 ? String(r[iC] || '').trim() : '' };
+      rua: iR >= 0 ? String(r[iR] || '').trim() : '', bairro: iB >= 0 ? String(r[iB] || '').trim() : '', cidade: iC >= 0 ? String(r[iC] || '').trim() : '',
+      emCasa: iEc >= 0 ? sim(r[iEc]) : null, casaDesde: iEcd >= 0 ? num(r[iEcd]) : null, saida: iSai >= 0 ? num(r[iSai]) : null,
+      poi: iPoi >= 0 ? String(r[iPoi] || '').trim() : '', dist: iDist >= 0 ? num(r[iDist]) : null, casa: iRes >= 0 ? String(r[iRes] || '').trim() : '' };
   }).filter(x => x.placa);
   if (!cap) lista.forEach(x => { if (x.gpsTime && x.gpsTime > cap) cap = x.gpsTime; });
   return { lista: lista, capturado: cap || null };
 }
 function semAcentoGs(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-function gpsManual(ss, usr, p) {
+/** 8.11: hora (ms) do início do expediente no dia da cópia (Config › Inicio expediente, padrão 08:00) */
+function gpsInicioDia(ms, cfg) {
+  const d = new Date(ms || Date.now()), m = String((cfg && cfg.expedIni) || '08:00').match(/^(\d{1,2}):(\d{2})/);
+  d.setHours(m ? +m[1] : 8, m ? +m[2] : 0, 0, 0); return d.getTime();
+}
+function gpsManual(ss, usr, p, cfg) {
   const aba = gpsLerAba(ss);
   if (!aba) return { ok: true, configurado: false, itens: [], semPlaca: [] };
   const esc = escopoEquipes(usr, p.sups, ss);
   const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
   const porPlaca = {}; aba.lista.forEach(v => { porPlaca[v.placa] = v; });
-  const itens = [], semPlaca = [];
+  const itens = [], semPlaca = [], ini = gpsInicioDia(aba.capturado, cfg);
   tecs.forEach(u => {
     if (!u.placa) { semPlaca.push(u.nome); return; }
     const v = porPlaca[u.placa];
     const it = { tec: u.nome, sup: u.ref, placa: v ? v.placaTxt : u.placa, achou: !!v, lat: null, lng: null, gpsTime: null, ignicao: null, kmh: null,
-      bairro: '', cidade: '', rua: '', saida: null, pendente: false, manual: true };
+      bairro: '', cidade: '', rua: '', saida: null, pendente: false, manual: true, emCasa: null, casaDesde: null, casa: u.casa || '', atrasoCasa: false };
     if (v) {
       it.lat = v.lat; it.lng = v.lng; it.gpsTime = v.gpsTime; it.ignicao = v.ignicao; it.cidade = v.cidade; it.rua = v.rua;
       it.kmh = v.kmh; it.mov = v.mov;
       it.bairro = v.bairro || v.rua;
+      // 8.11: casa do técnico (ponto de referência da ZUQ): em casa agora, desde quando e hora em que saiu hoje
+      it.emCasa = v.emCasa; it.casaDesde = v.casaDesde; it.saida = v.saida; if (!it.casa) it.casa = v.casa;
+      it.atrasoCasa = !!(v.emCasa && aba.capturado && aba.capturado >= ini && (!v.casaDesde || v.casaDesde < ini));
     }
     itens.push(it);
   });
-  return { ok: true, configurado: true, manual: true, agora: aba.capturado, itens: itens, semPlaca: semPlaca };
+  return { ok: true, configurado: true, manual: true, agora: aba.capturado, inicio: (cfg && cfg.expedIni) || '08:00', itens: itens, semPlaca: semPlaca };
 }
 /** Rode no editor depois de colocar o ZUQ_TOKEN: mostra quantos veículos vieram e quais técnicos estão sem placa ou sem veículo. */
 function testarZuq() {

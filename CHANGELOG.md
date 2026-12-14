@@ -2,6 +2,13 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.11 (14/12/2026): técnico ainda em casa no início do expediente
+**Casa do técnico**: nova coluna **Residência ZUQ (L)** na aba Técnicos, com o nome do ponto de referência da casa do técnico na ZUQ (preenchida a partir de onde cada carro passou as noites nos últimos 7 dias). A aba **GPS_Frota** ganhou Residência, Ponto próximo, Distância (m), Em casa, Em casa desde e Saiu de casa (do relatório de pontos de referência da ZUQ).
+**Na Produção (coluna GPS)**: quem está em casa depois do início do expediente (Config › Inicio expediente, padrão 08:00) sem ter saído no dia aparece em vermelho como **"Ainda em casa após 08:00"**; quem saiu mostra **"Saiu 07:41"**. **GPS Frota**: novos resumos **Em casa após 08:00** e **Em casa** (clicáveis), quem está em atraso aparece primeiro e a coluna "Saiu de casa" volta a ter a hora.
+Vale para o GPS pela aba GPS_Frota (cópia da ZUQ): o retrato é o da hora da cópia.
+**Servidor (`gs/Codigo.gs`) mudou**: colar o Codigo.gs, salvar e Implantar › Gerenciar implantações › Editar › Nova versão. Não precisa rodar `instalarGatilhos()`.
+**Arquivos**: `gs/Codigo.gs`, `js/gps.js`, `styles.css`, `sw.js`, `testes-locais/v811.js` (novo), `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 8.10 (14/12/2026): GPS pela aba GPS_Frota (sem a API da ZUQ)
 Enquanto o token da API da ZUQ não chega, a coluna **GPS** da Produção e a página **GPS Frota** usam a aba nova **GPS_Frota**: uma cópia do mapa ao vivo da ZUQ (placa, posição, ignição, em movimento, velocidade, rua, bairro, cidade e hora da posição). O cruzamento com o técnico é pela coluna **Placa (K)** da aba Técnicos.
 Não é tempo real: a posição só muda quando a aba GPS_Frota é atualizada. A célula mostra "Posição HH:MM" no lugar de "Saiu HH:MM", a página GPS Frota avisa a hora da cópia e o "Sem sinal" é contado a partir dela. Quando o `ZUQ_TOKEN` for gravado, o sistema volta sozinho para a API em tempo real (a aba deixa de ser lida).
