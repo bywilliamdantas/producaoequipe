@@ -6059,9 +6059,19 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 :root:not([data-theme="light"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:not(.tv):not(.sem-login) .wrap > .top::before, :root:not([data-theme="light"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:not(.tv):not(.sem-login) .bwrap > .top::before {
   background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; transition: background .2s, border-color .2s }
 :root:not([data-theme="light"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.rolou:not(.tv):not(.sem-login) .wrap > .top::before, :root:not([data-theme="light"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.rolou:not(.tv):not(.sem-login) .bwrap > .top::before {
-  background: color-mix(in srgb, var(--f0) 45%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border-bottom-color: hsl(var(--fw1) var(--fws) 70% / .12) }
+  background: color-mix(in srgb, var(--f0) 90%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border-bottom-color: hsl(var(--fw1) var(--fws) 70% / .12) }
 @media (min-width: 900px) {
   :root:not([data-theme="light"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-desk .top .brand h1 { border-left: 2px solid hsl(var(--ah0) calc(95% * var(--asm)) 60%); padding-left: 12px }
 }
 /* 8.8: sem a legenda embaixo do nome da tela (Escala, Produção, Backlog, Roteirizador, GPS Frota, Buscar protocolo, Tipos de OS) */
 :root:root:root:root:root:root:root:root:root:root:root:root .top .brand h1 + p, :root:root:root:root:root:root:root:root:root:root:root:root .esc-top .tp-tt p { display: none }
+/* 8.9: data/hora da remarcação nos cartões de OS (verde quando foi hoje) */
+.tag.rdt { color: var(--muted) }
+.tag.rdt.hoje { color: #34d399; border-color: rgba(52,211,153,.45); background: rgba(52,211,153,.10) }
+.pf.pf-rem.hoje b { color: #34d399 }
+/* 8.9: colunas da Produção: Técnico, GPS, Status, Concluídas, Em Aberto, Remarcações, Produtividade (sem Ações) */
+@media (min-width: 1081px) { :root:root:root:root:root:root:root:root:root:root body.gps-on .tp-grid { grid-template-columns: minmax(210px,2.4fr) minmax(130px,1.5fr) minmax(130px,1.3fr) minmax(90px,.9fr) minmax(90px,.9fr) minmax(110px,1fr) minmax(110px,1fr) } }
+@media (max-width: 1080px) {
+  :root:root:root:root:root:root:root:root:root:root body.gps-on .tp-grid.tp-row { grid-template-areas: "nome nome nome nome st st" "gps gps gps gps gps gps" "co co ab ab pr pr" "tm tm tm tm tm tm" }
+}
+.tp-c-acoes { display: none }

@@ -266,6 +266,14 @@ function osTexto(o) {
 const SEP_OS = '\n\n――――――――――\n\n';
 /* 8.5: mensagem de várias OS (Encaminhar / Enviar prioridades): saudação no topo, o que é igual em todas vai uma vez só
    no cabeçalho (técnico, tipo, status, aviso de atraso) e cada OS leva só o que muda. Uma OS sozinha usa o mesmo formato. */
+// 8.9: quando a OS foi remarcada: "hoje às 09:40" ou "12/12 às 16:05" (horário de Fortaleza)
+function fmtRemarc(ms) {
+  if (!ms) return '';
+  const fmt = (d, o) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Fortaleza' }, o)).format(d);
+  const D = { day: '2-digit', month: '2-digit', year: 'numeric' }, dia = fmt(new Date(ms), D);
+  return (dia === fmt(new Date(), D) ? 'hoje' : dia.slice(0, 5)) + ' às ' + fmt(new Date(ms), { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+const remarcHoje = ms => !!ms && fmtRemarc(ms).indexOf('hoje') === 0;
 function saudacao(d) { const h = (d || new Date()).getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 function listaTexto(arr, titulo, parte, total) {
   const n = arr.length, igual = f => n > 1 && arr.every(o => (o[f] || '') === (arr[0][f] || '')) && !!arr[0][f];
@@ -408,11 +416,24 @@ function gruposPorTec(itens) {
 function botaoEncaminhar(cls, fn) {
   const b = el('button', cls); b.type = 'button'; b.innerHTML = ic('chat'); b.appendChild(document.createTextNode('Encaminhar'));
   b.title = 'Encaminhar pelo WhatsApp do técnico responsável';
-  b.onclick = () => { const r = fn(); if (r) encaminhar(r.grupos, r.titulo); };
+  b.onclick = () => { const r = fn(); if (!r) return; if (r.opcoes) encaminharOpcoes(r.grupos, r.titulo); else encaminhar(r.grupos, r.titulo); };
   return b;
 }
 $('encFechar').onclick = () => $('dlgEnc').close();
 // botão Encaminhar na barra superior de um diálogo (fn = null remove)
+/* 8.9: Encaminhar com as mesmas opções do Backlog (Todas, Prioridades, Em atraso, Vencendo 1h–4h) a partir de grupos prontos.
+   grupos = [{ nome, tel, itens: [o] }] com o = osTexto (atr, pz em ms, pr). */
+function encaminharOpcoes(grupos, titulo) {
+  const agora = Date.now();
+  const filtra = f => grupos.map(g => Object.assign({}, g, { itens: g.itens.filter(f) })).filter(g => g.itens.length);
+  const qt = gs => gs.reduce((a, g) => a + g.itens.length, 0);
+  const op = (k, n, t, f) => { const gs = f ? filtra(f) : grupos; return { k, n, titulo: t, grupos: gs, qt: qt(gs) }; };
+  const ops = [op('todas', 'Todas', titulo)];
+  if (state.dados && state.dados.prioOk) ops.push(op('prio', 'Prioridades', 'Prioridades pendentes', o => !!o.pr));
+  ops.push(op('atr', 'Em atraso', 'OS em atraso', o => !!o.atr));
+  [1, 2, 3, 4].forEach(h => ops.push(op('v' + h, 'Vencendo ' + h + 'h', 'OS vencendo em até ' + h + 'h', o => !o.atr && o.pz && o.pz > agora && o.pz - agora <= h * 3600e3)));
+  encaminharSelecao(ops[0].grupos, ops[0].titulo, ops, 'todas');
+}
 function barraEnc(d, fn) {
   const bar = d.querySelector('.dlg-bar'); if (!bar) return;
   const v = bar.querySelector('.dlg-enc'); if (v) v.remove();

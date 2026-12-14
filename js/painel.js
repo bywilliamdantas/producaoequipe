@@ -35,16 +35,16 @@ function tpAvatar(t) {
   const a = el('span', 'tp-av', iniciais(t.nome)); a.style.setProperty('--h', tpHue(t.nome)); a.setAttribute('aria-hidden', 'true');
   return a;
 }
-const TP_COLS = [
-  ['nome', 'Técnico'], ['play', 'Status'], ['oshoje', 'OS Hoje'], ['concl', 'Concluídas'], ['agenda', 'Em Aberto'], ['prod', 'Produtividade'], ['remarc', 'Remarcações'], ['', 'Ações']   // 6.3: Remarcações no lugar de Tempo Médio (computador)
+const TP_COLS = [   // 8.9: ordem nova; sai Ações e OS Hoje (vira GPS, localização atual do carro do técnico)
+  ['nome', 'Técnico'], ['gps', 'GPS'], ['play', 'Status'], ['concl', 'Concluídas'], ['agenda', 'Em Aberto'], ['remarc', 'Remarcações'], ['prod', 'Produtividade']
 ];
 const TP_VAL = { nome: t => t.nome, play: t => ({ play: 0, parado: 1, fim: 2, vazio: 3, na: 4 }[t.play] ?? 5), oshoje: tpOsHoje, concl: t => Number(t.concl) || 0, agenda: t => tpAberto(t) ?? -1, prod: t => tpProd(t) ?? -1, tm: t => t.tmMed ?? 1e9, remarc: t => t.remarc ?? -1 };
 if (tp.ord === 'tm') tp.ord = '';   // 6.3: a coluna Tempo Médio saiu do computador
 // 8.0: para gestores com o GPS (ZUQ) configurado, a coluna OS Hoje dá lugar à coluna GPS
-const tpCols = () => (typeof gpsAtivo === 'function' && gpsAtivo()) ? TP_COLS.map(c => c[0] === 'oshoje' ? ['gps', 'GPS'] : c) : TP_COLS;
+const tpCols = () => TP_COLS;
 TP_VAL.gps = t => { const g = typeof gpsDe === 'function' ? gpsDe(t) : null; return g && (g.bairro || g.cidade) ? (g.bairro || '') + ' ' + (g.cidade || '') : '~'; };
 /* 8.1: ocultar colunas da Visão Geral (só gestores e controlador; o Técnico fica sempre). Guardado neste aparelho. */
-const TP_LARG = { nome: 'minmax(220px,2.6fr)', play: 'minmax(130px,1.3fr)', oshoje: 'minmax(80px,.9fr)', gps: 'minmax(100px,1.5fr)', concl: 'minmax(90px,.9fr)', agenda: 'minmax(90px,.9fr)', prod: 'minmax(110px,1.1fr)', remarc: 'minmax(110px,1.1fr)', acoes: 'minmax(90px,.8fr)' };
+const TP_LARG = { nome: 'minmax(210px,2.4fr)', play: 'minmax(130px,1.3fr)', oshoje: 'minmax(80px,.9fr)', gps: 'minmax(130px,1.5fr)', concl: 'minmax(90px,.9fr)', agenda: 'minmax(90px,.9fr)', prod: 'minmax(110px,1fr)', remarc: 'minmax(110px,1fr)', acoes: 'minmax(90px,.8fr)' };
 const tpChave = k => k || 'acoes';
 function tpColunasAplicar() {
   const gest = !!state.cred && !ehTec();
@@ -52,7 +52,7 @@ function tpColunasAplicar() {
   const oc = gest ? (tp.oc || []).filter(k => k !== 'nome' && cols.includes(k)) : [];
   let st = $('tpColCss'); if (!st) { st = document.createElement('style'); st.id = 'tpColCss'; document.head.appendChild(st); }
   st.textContent = oc.length ? oc.map(k => '#tecPanel .tp-c-' + k + '{display:none!important}').join('') +
-    '@media (min-width:1081px){#tecPanel .tp-grid{grid-template-columns:' + cols.filter(k => !oc.includes(k)).map(k => k === 'nome' && document.body.classList.contains('gps-on') ? 'minmax(200px,2.4fr)' : TP_LARG[k]).join(' ') + '!important}}' : '';
+    '@media (min-width:1081px){#tecPanel .tp-grid{grid-template-columns:' + cols.filter(k => !oc.includes(k)).map(k => TP_LARG[k]).join(' ') + '!important}}' : '';
   $('tpColW').hidden = !gest || tp.tab !== 'geral';
   $('tpColN').hidden = !oc.length; $('tpColN').textContent = oc.length ? String(oc.length) : '';
   $('tpColBtn').title = oc.length ? oc.length + (oc.length === 1 ? ' coluna oculta' : ' colunas ocultas') + ' · mostrar ou ocultar colunas' : 'Mostrar ou ocultar colunas';
@@ -85,7 +85,7 @@ document.addEventListener('click', tpColFechar);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tpColPop').hidden) { tpColFechar(); $('tpColBtn').focus(); } });
 function tpCabecalho() {
   const h = $('tpHead'); h.innerHTML = '';
-  document.body.classList.toggle('gps-on', typeof gpsAtivo === 'function' && gpsAtivo());
+  document.body.classList.toggle('gps-on', !!state.cred && !ehTec());
   tpCols().forEach(([k, n]) => {
     const c = el('div', 'tp-c tp-c-' + (k || 'acoes')); c.setAttribute('role', 'columnheader');
     if (!k) { c.appendChild(el('span', '', n)); h.appendChild(c); return; }
@@ -137,7 +137,7 @@ function tpLinha(t) {
   sb.onclick = e => { e.stopPropagation(); abrirPlay(t); };
   c2.appendChild(sb); r.appendChild(c2);
   // 8.0: GPS (gestores com a ZUQ configurada) no lugar de OS hoje
-  if (typeof gpsAtivo === 'function' && gpsAtivo()) r.appendChild(gpsCelula(t)); else {
+  if (typeof gpsCelula === 'function' && !ehTec()) r.appendChild(gpsCelula(t)); else {
   // OS hoje
   const c3 = el('div', 'tp-c tp-c-oshoje'); c3.setAttribute('role', 'cell');
   c3.appendChild(el('b', 'tp-num', String(tpOsHoje(t))));
@@ -171,13 +171,8 @@ function tpLinha(t) {
   if (t.remarc === undefined || t.play === 'na') c7r.appendChild(el('b', 'tp-num', '–'));
   else { const rb = el('button', 'tp-num tp-lk', String(t.remarc)); rb.type = 'button'; rb.title = 'Ver as OS com status Remarcação'; rb.onclick = e => { e.stopPropagation(); abrirListaTec(t, 'remarc', rb); }; c7r.appendChild(rb); }
   c7r.appendChild(el('span', 'tp-ml', 'Remarcações')); r.appendChild(c7r);
-  // ações
-  const c8 = el('div', 'tp-c tp-c-acoes'); c8.setAttribute('role', 'cell');
-  const a1 = el('button', 'tp-ac'); a1.type = 'button'; a1.innerHTML = ic('bars'); a1.title = 'Desempenho de ' + tc(t.nome); a1.setAttribute('aria-label', a1.title);
-  a1.onclick = e => { e.stopPropagation(); abrirTecnico(t, a1); };
-  const a2 = el('button', 'tp-go'); a2.type = 'button'; a2.innerHTML = ic('chev'); a2.title = 'OS de ' + tc(t.nome) + ' (play e agenda)'; a2.setAttribute('aria-label', a2.title);
-  a2.onclick = e => { e.stopPropagation(); abrirPlay(t); };
-  c8.appendChild(a1); c8.appendChild(a2); r.appendChild(c8);
+  // 8.9: sem a coluna Ações; células na ordem Técnico, GPS, Status, Concluídas, Em Aberto, Remarcações, Produtividade
+  ['nome', 'gps', 'oshoje', 'play', 'concl', 'agenda', 'remarc', 'prod', 'tm'].forEach(k => { const c = r.querySelector(':scope > .tp-c-' + k); if (c) r.appendChild(c); });
   r.addEventListener('click', () => abrirTecnico(t));
   return r;
 }

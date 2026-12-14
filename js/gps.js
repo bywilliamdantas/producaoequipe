@@ -35,7 +35,7 @@ async function gpsCarregar(forcar) {
   }
   gps.busy = false;
   // a coluna só troca quando o GPS liga/desliga; senão só atualiza o conteúdo das células
-  if (antes !== gpsAtivo() && typeof render === 'function' && state.dados) render(); else gpsPintar();
+  gpsPintar();                                       // 8.9: a coluna GPS é fixa; só atualiza o conteúdo
   if (gps.d && gps.d.pendentes) { clearTimeout(gps.re); gps.re = setTimeout(() => gpsCarregar(true), 20000); }   // bairros/saídas que faltaram
 }
 
@@ -68,6 +68,14 @@ function gpsCelula(t) {
 }
 function gpsCelPintar(c, i, t) {
   c.innerHTML = '';
+  // 8.9: a coluna GPS fica sempre; sem dados ainda ou sem a ZUQ configurada, mostra isso de forma discreta
+  if (!gps.d || !gps.d.configurado) {
+    const lin = el('div', 'gp-l'); lin.appendChild(el('i', 'gp-dot gp-nada'));
+    lin.appendChild(el('span', 'gp-loc', !gps.d ? (gps.erro ? 'GPS indisponível' : 'Localizando…') : 'GPS não configurado'));
+    c.appendChild(lin); c.classList.remove('gp-link'); c.onclick = null;
+    c.title = !gps.d ? (gps.erro || 'Buscando a posição dos veículos') : 'Falta o token da ZUQ (ZUQ_TOKEN) no Apps Script';
+    return;
+  }
   const s = gpsSit(i);
   const lin = el('div', 'gp-l');
   lin.appendChild(el('i', 'gp-dot gp-' + s.k));
@@ -84,7 +92,7 @@ function gpsCelPintar(c, i, t) {
   c.onclick = gpsMapa(i) ? () => window.open(gpsMapa(i), '_blank', 'noopener') : null;
 }
 function gpsPintar() {
-  if (gpsAtivo()) document.querySelectorAll('.tp-c-gps[data-gps]').forEach(c => gpsCelPintar(c, gps.mapa ? gps.mapa[c.dataset.gps] : gpsDe({ nome: c.dataset.gps }), null));
+  if (state.cred && !ehTec()) document.querySelectorAll('.tp-c-gps[data-gps]').forEach(c => gpsCelPintar(c, gps.mapa ? gps.mapa[c.dataset.gps] : gpsDe({ nome: c.dataset.gps }), null));
   if ($('dlgGps') && $('dlgGps').open) gpsDesenhar();
 }
 

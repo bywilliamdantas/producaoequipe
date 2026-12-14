@@ -2,6 +2,14 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.9 (14/12/2026): protocolo real, data da remarcação, Encaminhar da Produção e colunas
+**Protocolo real nas OS concluídas** (Produção, listas de Concluídos/Reaberturas, Concluídos de hoje do Backlog, Buscar protocolo): o servidor agora confere se a coluna de protocolo tem mesmo cara de protocolo (ano + 7 dígitos, ex.: 20263995769). Se a coluna "Protocolo" trouxer o código interno, ele procura sozinho a coluna certa (Protocolo Novo, protocolo_novo, Nº Protocolo… ou a que tiver esses números).
+**Data e hora da remarcação**: as OS em Remarcação mostram "Remarcada hoje às 09:40" (verde quando foi hoje) ou "Remarcada 12/12 às 16:05", no cartão do Backlog e nas listas da Produção. Vem da coluna de data da remarcação da Base_Abertos, se existir; senão o sistema anota sozinho, na aba nova **Remarcacoes_Registro**, a primeira vez que viu a OS remarcada (a precisão depende da frequência de atualização da base).
+**Encaminhar das OS em aberto na Produção**: mesma janela do Backlog, com Todas, Prioridades, Em atraso e Vencendo 1h–4h e a seleção das OS.
+**Colunas da Produção**: Técnico, GPS, Status, Concluídas, Em Aberto, Remarcações e Produtividade (última). Sai a coluna Ações (o nome do técnico continua abrindo os detalhes e o Status abre as OS). A coluna GPS fica fixa no lugar de OS Hoje; sem a ZUQ configurada mostra "GPS não configurado".
+**Servidor (`gs/Codigo.gs`) mudou**: colar o Codigo.gs, salvar e Implantar › Gerenciar implantações › Editar › Nova versão. Não precisa rodar `instalarGatilhos()`.
+**Arquivos**: `gs/Codigo.gs`, `js/painel.js`, `js/gps.js`, `js/producao.js`, `js/backlog.js`, `js/util.js`, `styles.css`, `sw.js`, `testes-locais/v89.js` (novo), `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 8.8 (14/12/2026): topo transparente nas telas principais
 **Backlog, Produção e Roteirizador**: o topo (título, Atualizado em e botões) ficou transparente, igual ao da Escala, GPS Frota e Buscar protocolo, mostrando o fundo com as ondas; o título ganhou o traço de destaque ao lado (computador) e saiu a legenda embaixo do nome da tela (Escala, Produção, Backlog, Roteirizador, GPS Frota, Buscar protocolo, Tipos de OS). Ao rolar a página, o topo ganha um vidro fosco leve para o conteúdo não passar por baixo dos botões.
 **Arquivos**: `styles.css`, `js/tema.js`, `sw.js`, `CHANGELOG.md`.

@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.0
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.9
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.0 (GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.9 (protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -946,6 +946,19 @@ function marcarReabMesmoDia(ss, rows, ehHoje) {
     if (r && r.dt) { x.rdOrig = r.dt; x.rd = isoDia(dia(new Date(r.dt))) === dFim; x.rdFonte = 'registro'; }
   });
 }
+/** 8.9: acha a coluna do protocolo REAL da OS (ex.: 20263995769 = ano + 7 dígitos) nas abas de encerramentos.
+ *  Tenta os nomes conhecidos; se a coluna achada não tiver cara de protocolo (ex.: é o Código interno 4407948),
+ *  procura a coluna cujos valores mais parecem protocolo (amostra de até 80 linhas). -1 = não achou. */
+function colProtocolo(cab, dados, col) {
+  const amostra = dados.slice(1, 81);
+  const nota = j => { let n = 0, t = 0; amostra.forEach(r => { const v = digitosOS(r[j]); if (!v) return; t++; if (/^20\d{9}$/.test(v)) n++; }); return t ? n / t : 0; };
+  const nomes = ['Protocolo', 'Protocolo Novo', 'protocolo_novo', 'Nº Protocolo', 'N° Protocolo', 'Numero Protocolo', 'Número do Protocolo', 'Protocolo OS', 'Protocolo da OS'];
+  for (let i = 0; i < nomes.length; i++) { const k = col(nomes[i]); if (k >= 0 && nota(k) >= 0.5) return k; }
+  let melhor = -1, mNota = 0.5;
+  cab.forEach((c, j) => { const n = nota(j) + (String(c).indexOf('protoc') >= 0 ? 0.01 : 0); if (n > mNota) { mNota = n; melhor = j; } });
+  if (melhor >= 0) return melhor;
+  return col('Protocolo');           // sem amostra (aba vazia) ou formato diferente: mantém o comportamento anterior
+}
 // id para achar a OS na aba Prioridades: o Protocolo (quando a aba de encerramentos tem a coluna) ou o Código
 function idPrio(x, pm) { return x.prot && pm && pm.mapa && pm.mapa[digitosOS(x.prot)] ? x.prot : x.cod; }
 function lerAba(ss, nome) {
@@ -957,7 +970,7 @@ function lerAba(ss, nome) {
   const col = n => cab.indexOf(chave(n));
   const iAt = col('Atendente'), iSt = col('Status'), iTp = col('Tipo Solicitação'),
         iRe = col('Reabertura'), iDt = col('DT conclusão'), iAtr = col('Em atraso'), iCod = col('Código');
-  const iProt = col('Protocolo'), iDtr = col('Data última reabertura');      // 6.2: protocolo do cliente e data da reabertura
+  const iProt = colProtocolo(cab, dados, col), iDtr = col('Data última reabertura');      // 6.2 / 8.9: protocolo real (ex.: 20263995769) e data da reabertura
   // cliente / cidade / bairro: tenta os nomes mais comuns e, se não achar, qualquer cabeçalho que contenha a palavra
   const acha = (nomes, contem) => {
     for (let i = 0; i < nomes.length; i++) { const k = col(nomes[i]); if (k >= 0) return k; }
@@ -998,6 +1011,44 @@ function lerAba(ss, nome) {
 function nomeKey(s) { return sa(up(s)).replace(/\s+/g, ' '); }
 function chaveH(s) { return chave(s).replace(/[_\s]+/g, ' '); }
 
+
+/* 8.9: quando a OS foi remarcada.
+ *  1) Se a Base_Abertos tiver uma coluna de data da remarcação (cabeçalho com "remarc" e "data"/"dt"/"hora"), usa ela.
+ *  2) Senão, o sistema anota na aba Remarcacoes_Registro (criada sozinha) a 1ª vez que viu a OS com status de remarcação;
+ *     quando a OS sai desse status, a linha sai junto (se for remarcada de novo, vale a nova data). */
+const ABA_REM = 'Remarcacoes_Registro';
+let REM_MEMO = null;
+const ehStRemarc = st => /remarc|reagend|tratamento infra/i.test(sa(String(st || '')));
+function colDataRemarc(cab) { return cab.findIndex(h => h.indexOf('remarc') >= 0 && /(^|\s)(data|dt|hora|quando)(\s|$)/.test(h)); }
+function remarcRegistro(ss, dados, iSt, iProt) {
+  if (REM_MEMO) return REM_MEMO;
+  const atual = {};
+  try {
+    const agora = Date.now(), m = {};
+    let sh = ss.getSheetByName(ABA_REM);
+    const ult = sh ? sh.getLastRow() : 0;
+    if (ult > 1) sh.getRange(2, 1, ult - 1, 2).getValues().forEach(r => { const p = digitosOS(r[0]), d = lerData(r[1]); if (p && d) m[p] = d.getTime(); });
+    let mud = false;
+    if (iSt >= 0 && iProt >= 0) dados.slice(1).forEach(r => {
+      if (!ehStRemarc(r[iSt])) return;
+      const p = digitosOS(r[iProt]); if (!p || atual[p]) return;
+      if (m[p]) atual[p] = m[p]; else { atual[p] = agora; mud = true; }
+    });
+    if (Object.keys(m).some(p => !atual[p])) mud = true;
+    if (mud) {
+      if (!sh) { sh = ss.insertSheet(ABA_REM); sh.getRange(1, 1, 1, 2).setValues([['Protocolo', 'Remarcada em (visto pelo sistema)']]); }
+      const ult2 = sh.getLastRow(); if (ult2 > 1) sh.getRange(2, 1, ult2 - 1, 2).clearContent();
+      const rows = Object.keys(atual).map(p => [p, new Date(atual[p])]);
+      if (rows.length) sh.getRange(2, 1, rows.length, 2).setValues(rows);
+    }
+  } catch (e) { try { registrarErro('remarcRegistro', e); } catch (e2) {} }
+  REM_MEMO = atual;
+  return atual;
+}
+function remarcDt(r, iDtRem, reg, prot) {
+  if (iDtRem >= 0) { const v = msDataHora(r[iDtRem]); if (v) return v; }
+  return reg[digitosOS(prot)] || null;
+}
 function lerAbertos(ss) { return viaCache('abertos', CACHE_TTL_DADOS, sincMemo(ss).abertos, () => lerAbertosRaw(ss)); }
 function lerAbertosRaw(ss) {
   const sh = ss.getSheetByName(ABA_ABERTOS);
@@ -1012,6 +1063,7 @@ function lerAbertosRaw(ss) {
         iAtr = col('em_atraso'), iPz = col('data_prazo');
   const iMot = cab.findIndex(h => h.indexOf('motivo') >= 0);      // 6.4: coluna de motivo (ex.: motivo_remarcacao), se existir
   if (iResp < 0 || iPlay < 0) return { ok: false, mapa: {} };
+  const iDtRem = colDataRemarc(cab), regRem = remarcRegistro(ss, dados, iSt, iProt);      // 8.9: quando foi remarcada
 
   const txt = (r, i) => i < 0 ? '' : corrigeTexto(r[i]).trim();
   const mapa = {};
@@ -1032,7 +1084,8 @@ function lerAbertosRaw(ss) {
       mot: txt(r, iMot),                                         // 6.4: motivo (quando a Base_Abertos tem a coluna)
       emp: empresaDe(tipoOS, txt(r, iEq), txt(r, iC1)),          // mesma regra do Backlog
       atr: iAtr >= 0 && nomeKey(r[iAtr]) === 'SIM' ? 1 : 0,        // 1 = OS em atraso (coluna em_atraso = Sim)
-      pz: iPz < 0 ? null : msDataHora(r[iPz])                      // data_prazo em milissegundos (ou null)
+      pz: iPz < 0 ? null : msDataHora(r[iPz]),                     // data_prazo em milissegundos (ou null)
+      remDt: ehStRemarc(r[iSt]) ? remarcDt(r, iDtRem, regRem, r[iProt]) : null    // 8.9: data/hora da remarcação
     };
     if (nomeKey(r[iPlay]) === 'SIM') m.play.push(item);
     else m.agenda.push(item);   // agendado, ainda não iniciou
@@ -1519,8 +1572,10 @@ function lerBacklogRaw(ss) {
     ab: col('data_abertura'), pz: col('data_prazo'), atr: col('em_atraso'), resp: col('responsavel'), play: col('em_play'),
     c1: col('cat_1'), c2: col('cat_2'), c3: col('cat_3'), c4: col('cat_4'), c5: col('cat_5'),
     at: col('atendente_origem'), desc: col('descricao_abertura'), orig: col('protocolo_os_original'), eq: col('equipe_solicitacao'),
-    mot: cab.findIndex(h => h.indexOf('motivo') >= 0)          // 6.4: motivo da remarcação (ex.: motivo_remarcacao), se a aba tiver
+    mot: cab.findIndex(h => h.indexOf('motivo') >= 0),         // 6.4: motivo da remarcação (ex.: motivo_remarcacao), se a aba tiver
+    dtRem: colDataRemarc(cab)                                  // 8.9: data da remarcação (se a aba tiver)
   };
+  const regRem = remarcRegistro(ss, dados, I.st, I.prot);
   if (I.tipo < 0 || I.atr < 0) {
     return { ok: false, motivo: 'Cabeçalho da aba ' + ABA_ABERTOS + ' não reconhecido (precisa de tipo_solicitacao e em_atraso).', itens: [] };
   }
@@ -1551,7 +1606,8 @@ function lerBacklogRaw(ss) {
       sup: supT.mapa[nomeKey(resp)] || '',
       play: I.play >= 0 && nomeKey(r[I.play]) === 'SIM' ? 1 : 0,
       emp: emp, cat: categoriaDe(tipo),
-      cats: cats, at: txt(r, I.at), desc: desc, orig: txt(r, I.orig), eq: txt(r, I.eq), mot: txt(r, I.mot)
+      cats: cats, at: txt(r, I.at), desc: desc, orig: txt(r, I.orig), eq: txt(r, I.eq), mot: txt(r, I.mot),
+      remDt: ehStRemarc(r[I.st]) ? remarcDt(r, I.dtRem, regRem, prot) : null       // 8.9: data/hora da remarcação
     });
   });
   return { ok: true, itens: itens };

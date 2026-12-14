@@ -724,6 +724,7 @@ function osCard(x) {
   bot.appendChild(realceVarios(el('span', 'tag st'), x.stN, bt.status.concat(bt.livre)));
   if (x.atr && s !== 'bad') bot.appendChild(seloAtraso('tag'));        // quando o prazo já diz "Atrasada há ...", não repete
   if (x.prio) bot.appendChild(seloPrio('tag'));
+  if (x.rem && x.remDt) { const rd = el('span', 'tag rdt' + (remarcHoje(x.remDt) ? ' hoje' : '')); rd.innerHTML = ic('redo'); rd.appendChild(document.createTextNode('Remarcada ' + fmtRemarc(x.remDt))); rd.title = 'Data e hora em que a OS foi remarcada'; bot.appendChild(rd); }   // 8.9
   if (x.rem && x.mot) { const mt = el('span', 'tag rmt'); mt.innerHTML = ic('redo'); mt.appendChild(document.createTextNode('Motivo: ' + tc(x.mot))); bot.appendChild(mt); }   // 6.4
   r.appendChild(bot);
   const abrir = () => abrirOS(x);

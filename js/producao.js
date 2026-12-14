@@ -251,6 +251,7 @@ function cartaoOS(p, rotulo, extra) {
   [['Tipo', p.tipo], ['Protocolo', p.protocolo], ['Cliente', p.cliente], ['Cidade', p.cidade], ['Bairro', p.bairro]].concat(p.tecnico ? [['Técnico', tc(p.tecnico)]] : []).forEach(([k, v]) => {
     const f = el('div', 'pf'), vb = el('b', '', v || '—'); f.appendChild(el('span', '', k)); f.appendChild(k === 'Protocolo' ? protoCopiavel(vb, v) : vb); card.appendChild(f);
   });
+  if (p.remDt) { const f = el('div', 'pf pf-rem' + (remarcHoje(p.remDt) ? ' hoje' : '')); f.appendChild(el('span', '', 'Remarcada')); f.appendChild(el('b', '', fmtRemarc(p.remDt))); card.appendChild(f); }   // 8.9
   if (p.prio && p.pr) { const f = el('div', 'pf'); f.appendChild(el('span', '', 'Prioridade')); f.appendChild(el('b', '', prioResumo(p.pr) || 'Pedido de prioridade')); card.appendChild(f); }
   return card;
 }
@@ -264,7 +265,7 @@ function abrirPlay(t) {
   const desenhar = (pl, ag) => {
     box.innerHTML = '';
     const todas = pl.concat(ag);
-    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto' }) : null);
+    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto', opcoes: true }) : null);   // 8.9: mesmo Encaminhar do Backlog
     const nPr = pl.concat(ag).filter(x => x.prio).length, txtPr = nPr ? ' · Prioridades: ' + nPr : '';
     if (t.play === 'play') {
       $('pSub').textContent = sup + 'Em execução: ' + pl.length + ' · Agendadas: ' + ag.length + txtPr;
@@ -331,7 +332,7 @@ function abrirCaixa(t, opener) {
   const desenhar = (pl, ag) => {
     box.innerHTML = '';
     const todas = pl.concat(ag);
-    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto' }) : null);
+    barraEnc($('dlgPlay'), todas.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: todas.map(p => osObjPlay(p, t)) }], titulo: 'OS em aberto', opcoes: true }) : null);   // 8.9: mesmo Encaminhar do Backlog
     const nPr = todas.filter(x => x.prio).length;
     $('pSub').textContent = sup + 'Em caixa: ' + todas.length + (pl.length ? ' · Em execução: ' + pl.length : '') + ' · Agendadas: ' + ag.length + (nPr ? ' · Prioridades: ' + nPr : '');
     if (!todas.length) {
@@ -386,7 +387,7 @@ function abrirListaTec(t, tipo, opener) {
     box.innerHTML = '';
     const nPr = l.filter(x => x.prio).length;
     $('pSub').textContent = cf.tit + ': ' + l.length + (tipo !== 'prio' && nPr ? ' · Prioridades: ' + nPr : '');
-    if (cf.fonte === 'aberta') barraEnc($('dlgPlay'), l.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: l.map(p => osObjPlay(p, t)) }], titulo: cf.tit }) : null);
+    if (cf.fonte === 'aberta') barraEnc($('dlgPlay'), l.length ? () => ({ grupos: [{ nome: t.nome, tel: t.tel, itens: l.map(p => osObjPlay(p, t)) }], titulo: cf.tit, opcoes: true }) : null);
     if (!l.length) {
       const v = el('div', 'pvazio'); v.innerHTML = ic(cf.ic);
       v.appendChild(el('b', '', cf.vz)); v.appendChild(el('p', '', cf.vzp)); box.appendChild(v); return;
