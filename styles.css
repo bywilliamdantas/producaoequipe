@@ -6075,3 +6075,6 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
   :root:root:root:root:root:root:root:root:root:root body.gps-on .tp-grid.tp-row { grid-template-areas: "nome nome nome nome st st" "gps gps gps gps gps gps" "co co ab ab pr pr" "tm tm tm tm tm tm" }
 }
 .tp-c-acoes { display: none }
+
+/* 8.10: aviso do GPS manual (cópia da ZUQ) */
+.g-aviso.g-manual { border-color: color-mix(in srgb, var(--cn-a, #4aa3ff) 45%, transparent); background: color-mix(in srgb, var(--cn-a, #4aa3ff) 10%, transparent) }

@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.9
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.10
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.9 (protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.10 (GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -2296,7 +2296,7 @@ function gpsLugar(lat, lng, orcamento) {
 function acaoGps(p, a) {
   const ss = a.ss, usr = a.usr;
   if (usr.papel === 'tecnico') return { ok: false, error: 'Sem permissão.' };
-  if (!zuqToken()) return { ok: true, configurado: false, itens: [], semPlaca: [] };
+  if (!zuqToken()) return gpsManual(ss, usr, p);                 // 8.10: sem token, usa a aba GPS_Frota (copiada da ZUQ)
   const esc = escopoEquipes(usr, p.sups, ss);
   const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
   let rt;
@@ -2315,6 +2315,55 @@ function acaoGps(p, a) {
     itens.push(it);
   });
   return { ok: true, configurado: true, agora: Date.now(), itens: itens, semPlaca: usr.papel === 'tecnico' ? [] : semPlaca };
+}
+/* ---------- 8.10: GPS manual (aba GPS_Frota) ----------
+ * Enquanto não há ZUQ_TOKEN, a posição vem da aba GPS_Frota, preenchida com uma cópia do mapa ao vivo da ZUQ.
+ * Colunas (pelo nome do cabeçalho): Placa · Motorista · Posição · Latitude · Longitude · Ignição · Em movimento ·
+ * Velocidade · Rua · Bairro · Cidade · Posição (ms) · Capturado (ms). Os dados só mudam quando a aba é atualizada. */
+const ABA_GPS = 'GPS_Frota';
+function gpsLerAba(ss) {
+  const sh = ss.getSheetByName(ABA_GPS); if (!sh || sh.getLastRow() < 2) return null;
+  const v = sh.getDataRange().getValues(), cab = v[0].map(x => semAcentoGs(String(x)).toLowerCase().trim());
+  const ix = nomes => { for (let i = 0; i < nomes.length; i++) { const j = cab.indexOf(nomes[i]); if (j >= 0) return j; } return -1; };
+  const iP = ix(['placa']), iLa = ix(['latitude', 'lat']), iLo = ix(['longitude', 'lng']), iIg = ix(['ignicao']), iMv = ix(['em movimento', 'movimento']),
+        iV = ix(['velocidade', 'velocidade (km/h)']), iR = ix(['rua', 'endereco']), iB = ix(['bairro']), iC = ix(['cidade']),
+        iMs = ix(['posicao (ms)']), iPos = ix(['posicao', 'data e hora']), iCap = ix(['capturado (ms)']), iMot = ix(['motorista']);
+  if (iP < 0) return null;
+  const sim = x => /^(sim|s|true|1|ligad)/i.test(String(x).trim());
+  const num = x => { const n = Number(String(x).replace(',', '.')); return isFinite(n) && String(x).trim() !== '' ? n : null; };
+  const hora = r => { const n = iMs >= 0 ? num(r[iMs]) : null; if (n) return n; const d = iPos >= 0 ? r[iPos] : ''; return d instanceof Date ? d.getTime() : null; };
+  let cap = 0;
+  const lista = v.slice(1).map(r => {
+    if (iCap >= 0) { const c = num(r[iCap]); if (c && c > cap) cap = c; }
+    return { placa: placaKey(r[iP]), placaTxt: String(r[iP] || '').trim(), motorista: iMot >= 0 ? String(r[iMot] || '') : '',
+      lat: iLa >= 0 ? num(r[iLa]) : null, lng: iLo >= 0 ? num(r[iLo]) : null, gpsTime: hora(r),
+      ignicao: iIg >= 0 ? sim(r[iIg]) : null, mov: iMv >= 0 ? sim(r[iMv]) : null, kmh: iV >= 0 ? num(r[iV]) : null,
+      rua: iR >= 0 ? String(r[iR] || '').trim() : '', bairro: iB >= 0 ? String(r[iB] || '').trim() : '', cidade: iC >= 0 ? String(r[iC] || '').trim() : '' };
+  }).filter(x => x.placa);
+  if (!cap) lista.forEach(x => { if (x.gpsTime && x.gpsTime > cap) cap = x.gpsTime; });
+  return { lista: lista, capturado: cap || null };
+}
+function semAcentoGs(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function gpsManual(ss, usr, p) {
+  const aba = gpsLerAba(ss);
+  if (!aba) return { ok: true, configurado: false, itens: [], semPlaca: [] };
+  const esc = escopoEquipes(usr, p.sups, ss);
+  const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
+  const porPlaca = {}; aba.lista.forEach(v => { porPlaca[v.placa] = v; });
+  const itens = [], semPlaca = [];
+  tecs.forEach(u => {
+    if (!u.placa) { semPlaca.push(u.nome); return; }
+    const v = porPlaca[u.placa];
+    const it = { tec: u.nome, sup: u.ref, placa: v ? v.placaTxt : u.placa, achou: !!v, lat: null, lng: null, gpsTime: null, ignicao: null, kmh: null,
+      bairro: '', cidade: '', rua: '', saida: null, pendente: false, manual: true };
+    if (v) {
+      it.lat = v.lat; it.lng = v.lng; it.gpsTime = v.gpsTime; it.ignicao = v.ignicao; it.cidade = v.cidade; it.rua = v.rua;
+      it.kmh = v.kmh; it.mov = v.mov;
+      it.bairro = v.bairro || v.rua;
+    }
+    itens.push(it);
+  });
+  return { ok: true, configurado: true, manual: true, agora: aba.capturado, itens: itens, semPlaca: semPlaca };
 }
 /** Rode no editor depois de colocar o ZUQ_TOKEN: mostra quantos veículos vieram e quais técnicos estão sem placa ou sem veículo. */
 function testarZuq() {

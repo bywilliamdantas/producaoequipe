@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.10 (14/12/2026): GPS pela aba GPS_Frota (sem a API da ZUQ)
+Enquanto o token da API da ZUQ não chega, a coluna **GPS** da Produção e a página **GPS Frota** usam a aba nova **GPS_Frota**: uma cópia do mapa ao vivo da ZUQ (placa, posição, ignição, em movimento, velocidade, rua, bairro, cidade e hora da posição). O cruzamento com o técnico é pela coluna **Placa (K)** da aba Técnicos.
+Não é tempo real: a posição só muda quando a aba GPS_Frota é atualizada. A célula mostra "Posição HH:MM" no lugar de "Saiu HH:MM", a página GPS Frota avisa a hora da cópia e o "Sem sinal" é contado a partir dela. Quando o `ZUQ_TOKEN` for gravado, o sistema volta sozinho para a API em tempo real (a aba deixa de ser lida).
+**Servidor (`gs/Codigo.gs`) mudou**: colar o Codigo.gs, salvar e Implantar › Gerenciar implantações › Editar › Nova versão. Não precisa rodar `instalarGatilhos()`.
+**Arquivos**: `gs/Codigo.gs`, `js/gps.js`, `styles.css`, `sw.js`, `testes-locais/v810.js` (novo), `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 8.9.1 (14/12/2026): URL do servidor sempre atualizada
 O app guardava o `js/config.js` no cache: quando a URL do servidor era trocada no GitHub, o app continuava chamando a implantação antiga (com o código antigo) até sair uma versão nova do app. Agora o `config.js` vem sempre da rede quando há internet (sem internet, usa o guardado).
 **Arquivos**: `sw.js`, `CHANGELOG.md`.

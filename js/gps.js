@@ -3,7 +3,8 @@
    o bairro/cidade (Google Maps) e a hora em que o carro ligou ou andou pela 1ª vez no dia ("saiu às").
    - Produção: a coluna "OS Hoje" vira "GPS" (bairro · cidade, situação do veículo e hora de saída).
    - Menu lateral: página "GPS Frota" com o resumo e a lista de todos os veículos, atualizando a cada 1 min.
-   Sem o token da ZUQ no Apps Script (configurado:false) nada muda: a coluna OS Hoje continua no lugar. */
+   Sem o token da ZUQ no Apps Script (configurado:false) nada muda: a coluna OS Hoje continua no lugar.
+   8.10: sem token, o servidor usa a aba GPS_Frota (cópia do mapa da ZUQ) e responde manual:true; a tela avisa que não é tempo real. */
 const gps = { d: null, t: 0, k: '', busy: false, timer: 0, filtro: '', busca: '' };
 const GPS_TTL = 60000;
 
@@ -40,6 +41,7 @@ async function gpsCarregar(forcar) {
 }
 
 /* ----- textos ----- */
+const gpsHoraDia = ms => { if (!ms) return ''; const d = new Date(ms), h = new Date(); const hh = gpsHora(ms); return d.toDateString() === h.toDateString() ? 'hoje às ' + hh : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' às ' + hh; };
 const gpsHora = ms => { if (!ms) return ''; const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 function gpsHa(ms) {
   if (!ms) return '';
@@ -51,7 +53,10 @@ function gpsHa(ms) {
 function gpsSit(i) {
   if (!i) return { k: 'nada', t: 'Sem GPS' };
   if (!i.achou) return { k: 'fora', t: 'Placa não encontrada' };
-  if (!i.gpsTime || Date.now() - i.gpsTime > 30 * 60000) return { k: 'sinal', t: 'Sem sinal ' + gpsHa(i.gpsTime) };
+  // 8.10: no GPS manual (aba GPS_Frota) o "sem sinal" é medido contra a hora da cópia, não contra agora
+  const ref = gps.d && gps.d.manual && gps.d.agora ? gps.d.agora : Date.now();
+  if (!i.gpsTime || ref - i.gpsTime > 30 * 60000) return { k: 'sinal', t: 'Sem sinal ' + gpsHa(i.gpsTime) };
+  if (i.manual && i.mov) return { k: 'mov', t: 'Em movimento' + ((i.kmh || 0) > 3 ? ' · ' + Math.round(i.kmh) + ' km/h' : '') };
   if (i.ignicao && (i.kmh || 0) > 3) return { k: 'mov', t: 'Em movimento · ' + Math.round(i.kmh) + ' km/h' };
   if (i.ignicao) return { k: 'lig', t: 'Parado ligado' };
   return { k: 'desl', t: 'Desligado' };
@@ -84,7 +89,8 @@ function gpsCelPintar(c, i, t) {
   const loc = el('span', 'gp-loc', i ? (i.achou ? (temB ? i.bairro : gpsLocal(i)) : (i.placa || 'Sem placa')) : 'Sem placa');
   lin.appendChild(loc);
   c.appendChild(lin);
-  const sai = i && i.achou ? (i.saida ? 'Saiu ' + gpsHora(i.saida) : (i.pendente ? '' : 'Não saiu hoje')) : '';
+  // 8.10: no GPS manual não há hora de saída; mostra a hora da posição
+  const sai = i && i.achou ? (i.manual ? (i.gpsTime ? 'Posição ' + gpsHora(i.gpsTime) : '') : (i.saida ? 'Saiu ' + gpsHora(i.saida) : (i.pendente ? '' : 'Não saiu hoje'))) : '';
   const sub = el('span', 'gp-sub', [sai, temB ? i.cidade : ''].filter(Boolean).join(' · '));
   if (sub.textContent) c.appendChild(sub);
   c.title = (t ? tc(t.nome) + ' · ' : '') + (i ? (i.placa ? i.placa + ' · ' : '') + (i.achou ? gpsLocal(i) + ' · ' : '') + s.t + (i.gpsTime ? ' · posição ' + gpsHa(i.gpsTime) : '') : 'Sem placa na aba Técnicos');
@@ -112,7 +118,7 @@ $('gRef').onclick = () => { $('gRef').classList.add('girando'); gpsCarregar(true
 function gpsDesenhar() {
   const b = $('gCorpo'); if (!b) return;
   const d = gps.d;
-  $('gHora').textContent = d && d.agora ? 'Atualizado às ' + gpsHora(d.agora) : '';
+  $('gHora').textContent = d && d.agora ? (d.manual ? 'Cópia da ZUQ de ' + gpsHoraDia(d.agora) : 'Atualizado às ' + gpsHora(d.agora)) : '';
   b.innerHTML = '';
   if (!d) {
     b.appendChild(el('div', 'g-vazio', gps.busy || !gps.erro ? 'Carregando as posições…' : gps.erro));
@@ -124,13 +130,14 @@ function gpsDesenhar() {
     b.appendChild(v); return;
   }
   if (d.erro) b.appendChild(el('div', 'g-aviso', 'A ZUQ não respondeu: ' + d.erro));
+  if (d.manual) b.appendChild(el('div', 'g-aviso g-manual', 'Posições copiadas da ZUQ ' + (d.agora ? gpsHa(d.agora) + ' (' + gpsHoraDia(d.agora) + ')' : '') + '. Não é tempo real: só muda quando a aba GPS_Frota é atualizada.'));
   const itens = (d.itens || []).slice();
   const cont = { mov: 0, lig: 0, desl: 0, sinal: 0, fora: 0 }; let saiu = 0;
   itens.forEach(i => { i._s = gpsSit(i); cont[i._s.k] = (cont[i._s.k] || 0) + 1; if (i.saida) saiu++; });
   // resumo
   const k = el('section', 'kpis bk g-kpis'); k.setAttribute('aria-label', 'Resumo da frota');
   [['', '', 'Veículos', itens.length, 'pin'], ['ok', 'mov', 'Em movimento', cont.mov, 'route'], ['warn', 'lig', 'Parados ligados', cont.lig, 'power'],
-   ['', 'desl', 'Desligados', cont.desl, 'stop'], ['pur', 'saiu', 'Saíram hoje', saiu, 'home'], ['bad', 'sinal', 'Sem sinal', cont.sinal + cont.fora, 'signal']].forEach(([cls, f, n, v, i]) => {
+   ['', 'desl', 'Desligados', cont.desl, 'stop'], ['pur', 'saiu', 'Saíram hoje', saiu, 'home'], ['bad', 'sinal', 'Sem sinal', cont.sinal + cont.fora, 'signal']].filter(x => !(d.manual && x[1] === 'saiu')).forEach(([cls, f, n, v, i]) => {
     const sel = !!f && gps.filtro === f;
     const c = el('button', 'kpi clk ' + cls + (sel ? ' on' : '') + (!v ? ' zero' : '')); c.type = 'button'; c.setAttribute('aria-pressed', String(sel));
     c.innerHTML = ic(i); c.appendChild(el('b', '', String(v))); c.appendChild(el('span', '', n));
@@ -168,10 +175,10 @@ function gpsLista() {
     const st = el('div', 'g-st'); st.appendChild(el('i', 'gp-dot gp-' + s.k)); st.appendChild(el('span', '', s.t));
     const lo = el('div', 'g-loc');
     lo.appendChild(el('span', '', i.achou ? gpsLocal(i) : '—'));
-    lo.appendChild(el('small', '', i.gpsTime ? 'Posição ' + gpsHa(i.gpsTime) : ''));
+    lo.appendChild(el('small', '', i.manual ? (i.rua && i.rua !== i.bairro ? i.rua : '') : (i.gpsTime ? 'Posição ' + gpsHa(i.gpsTime) : '')));
     const sa = el('div', 'g-sai');
-    sa.appendChild(el('small', '', 'Saiu de casa'));
-    sa.appendChild(el('b', '', i.saida ? gpsHora(i.saida) : (i.pendente ? '…' : '—')));
+    sa.appendChild(el('small', '', i.manual ? 'Posição às' : 'Saiu de casa'));   // 8.10: manual não tem hora de saída
+    sa.appendChild(el('b', '', i.manual ? (i.gpsTime ? gpsHora(i.gpsTime) : '—') : (i.saida ? gpsHora(i.saida) : (i.pendente ? '…' : '—'))));
     r.append(a, st, lo, sa);
     const u = gpsMapa(i);
     if (u) {
