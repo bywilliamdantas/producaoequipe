@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.7 (14/12/2026): todos os cards no padrão novo
+Revisão das telas no visual novo (tema escuro): os blocos de números da **Produção › Detalhes** (Resultado da equipe, Técnicos por meta, Situação do dia, Quem precisa de atenção, Play e agenda, Produção por tipo) e do **Backlog** (Prioridades, Vencendo em 4h, Remarcações) ganharam cor própria, degradê e borda luminosa; os **cartões de OS** (Backlog, Produção e Roteirizador), as **janelas** (detalhes do técnico, filtros etc.), as abas do **Roteirizador** e a **Carga da equipe** perderam os cantos antigos e seguem o novo padrão.
+**Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.6 (14/12/2026): saudação com Dr e Encaminhar com opções
 **Encaminhar** (Backlog): sai o botão Enviar prioridades; fica só **Encaminhar**, e dentro dele as opções **Todas** (padrão), **Prioridades**, **Em atraso** e **Vencendo 1h · 2h · 3h · 4h** (OS que vencem em até essas horas), cada uma com a quantidade. Tudo a partir do filtro atual da tela, por técnico, marcando as OS que vão.
 A saudação das mensagens do Encaminhar / Enviar prioridades agora vem com **Dr** antes do primeiro nome do técnico: "Bom dia, Dr Wellison!".
