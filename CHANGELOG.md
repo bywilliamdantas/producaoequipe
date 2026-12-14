@@ -2,6 +2,11 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.6 (14/12/2026): saudação com Dr e Encaminhar com opções
+**Encaminhar** (Backlog): sai o botão Enviar prioridades; fica só **Encaminhar**, e dentro dele as opções **Todas** (padrão), **Prioridades**, **Em atraso** e **Vencendo 1h · 2h · 3h · 4h** (OS que vencem em até essas horas), cada uma com a quantidade. Tudo a partir do filtro atual da tela, por técnico, marcando as OS que vão.
+A saudação das mensagens do Encaminhar / Enviar prioridades agora vem com **Dr** antes do primeiro nome do técnico: "Bom dia, Dr Wellison!".
+**Arquivos**: `index.html`, `styles.css`, `js/util.js`, `js/backlog.js`, `js/manual-dados.js`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.5 (14/12/2026): mensagem do WhatsApp mais enxuta
 **Encaminhar / Enviar prioridades**: a mensagem começa com a saudação pela hora (**Bom dia / Boa tarde / Boa noite**) e o primeiro nome do técnico. O que é igual em todas as OS vai uma vez só no topo: técnico, tipo e status (quando iguais) e o aviso de atraso ("⚠️ Todas em atraso, priorizar!" ou "⚠️ 1 em atraso, priorizar!"). Cada OS vem numerada só com o que muda (tipo e status se forem diferentes, prazo, cliente, endereço, justificativa da prioridade). Sai a linha repetida "*PRIORIDADE*" em Enviar prioridades e "Atraso: Sim/Não". Quando a mensagem é dividida, as partes seguintes dizem "parte 2 de 3" sem repetir a saudação. O **Copiar** de uma OS continua igual.
 **Arquivos**: `js/util.js`, `js/manual-dados.js`, `sw.js`, `CHANGELOG.md`.

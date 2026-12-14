@@ -272,7 +272,7 @@ function listaTexto(arr, titulo, parte, total) {
   const umTec = arr.every(o => (o.tec || '') === (arr[0].tec || '')), tec = umTec ? arr[0].tec : '';
   const tipoC = igual('tipo'), stC = igual('st'), ehPrio = /prioridade/i.test(titulo || '');
   const nAtr = arr.filter(o => o.atr).length, L = [];
-  if (!parte || parte === 1) L.push(saudacao() + (tec ? ', ' + tc(String(tec).trim().split(/\s+/)[0]) : '') + '!', '');
+  if (!parte || parte === 1) L.push(saudacao() + (tec ? ', Dr ' + tc(String(tec).trim().split(/\s+/)[0]) : '') + '!', '');
   L.push('*' + titulo + '* (' + n + ' OS' + ')' + (total > 1 ? ' · parte ' + parte + ' de ' + total : ''));
   if (nAtr) L.push('*⚠️ ' + (nAtr === n ? (n === 1 ? 'OS em atraso' : 'Todas em atraso') : nAtr + (nAtr === 1 ? ' em atraso' : ' em atraso')) + ', priorizar!*');
   const cab = [];
@@ -421,13 +421,23 @@ function barraEnc(d, fn) {
 
 /* ----- Encaminhar com seleção: por técnico, escolhe todas as OS ou só algumas (ex.: prioridades) -----
    grupos = [{ nome, tel, itens: [o] }]. 6.7: cartão por técnico com "Todas", lista que abre e fecha, Enviar e Copiar texto. */
-function encaminharSelecao(grupos, titulo) {
+// 8.6: ops = [{ k, n, titulo, grupos, qt }] (Todas, Prioridades, Em atraso, Vencendo 1h–4h): botões no topo para trocar o que vai ser enviado
+function encaminharSelecao(grupos, titulo, ops, ativo) {
   grupos = grupos.filter(g => g.itens.length);
-  if (!grupos.length) return;
+  const ob = $('encOps'); ob.innerHTML = ''; ob.hidden = !ops;
+  if (ops) ops.forEach(o => {
+    const b = el('button', 'enc-op' + (o.k === ativo ? ' on' : '')); b.type = 'button'; b.disabled = !o.qt;
+    b.setAttribute('aria-pressed', String(o.k === ativo));
+    b.appendChild(document.createTextNode(o.n)); b.appendChild(el('b', '', String(o.qt)));
+    b.onclick = () => encaminharSelecao(o.grupos, o.titulo, ops, o.k);
+    ob.appendChild(b);
+  });
+  if (!grupos.length && !ops) return;
   const box = $('encLista'); box.innerHTML = '';
-  $('encTit').textContent = /prioridade/i.test(titulo || '') ? 'Enviar prioridades' : 'Encaminhar';
+  $('encTit').textContent = !ops && /prioridade/i.test(titulo || '') ? 'Enviar prioridades' : 'Encaminhar';
   $('encSub').textContent = 'Marque as OS de cada técnico e envie pelo WhatsApp.';
   encResumo(grupos);
+  if (!grupos.length) box.appendChild(el('div', 'bempty', 'Nenhuma OS nesta opção.'));
   grupos.slice().sort((a, b) => (!telWa(a.tel)) - (!telWa(b.tel)) || b.itens.length - a.itens.length).forEach(g => {
     const tel = telWa(g.tel), sel = g.itens.map(() => true);
     const card = el('div', 'enc-card enc-sel' + (tel ? '' : ' sem'));
@@ -456,7 +466,7 @@ function encaminharSelecao(grupos, titulo) {
     }
     atualiza(); box.appendChild(card);
   });
-  abrirDlg($('dlgEnc'));
+  if (!$('dlgEnc').open) abrirDlg($('dlgEnc'));
 }
 
 /* ----- 5.0: gráfico decorativo (linha com área ou barras) para os cards; a cor vem de currentColor ----- */

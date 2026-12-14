@@ -404,8 +404,7 @@ function blStrip() {
     box.appendChild(c);
   });
   const lp = el('button', 'fbtn', 'Limpar'); lp.type = 'button'; lp.onclick = limparTudo; box.appendChild(lp);
-  if (blPodeEncPrio()) box.appendChild(botaoEncPrio('fbtn enc'));
-  if (blPodeEnc()) box.appendChild(botaoEncaminhar('fbtn enc', blEncLista));
+  if (blPodeEnc()) box.appendChild(botaoEnc('fbtn enc'));                           // 8.6: um botão só (as opções ficam dentro)
   const go = el('button', 'fbtn go', 'Ver lista'); go.type = 'button'; go.onclick = () => $('bLista').scrollIntoView({ behavior: 'smooth', block: 'start' }); box.appendChild(go);
 }
 
@@ -757,7 +756,6 @@ function blLista() {
   });
   const ol = $('bOrdemL'); if (ol) ol.value = bl.ordem;
   $('bEnc').hidden = !blPodeEnc() || !l.length;
-  $('bEncP').hidden = !blPodeEncPrio();
   const m = $('bMais'); m.hidden = l.length <= n;
   m.textContent = 'Mostrar mais ' + Math.min(30, l.length - n) + ' (restam ' + (l.length - n) + ')';
 }
@@ -804,9 +802,23 @@ function blEncPrio() {
   const itens = blPrioEnc().sort(SORTS.atraso).map(x => ({ o: osObj(x), tec: x.resp, tel: blContato(x.resp) }));
   if (itens.length) encaminharSelecao(gruposPorTec(itens), 'Prioridades pendentes');
 }
-const botaoEncPrio = cls => { const b = botaoEncaminhar(cls, () => { blEncPrio(); return null; }); b.lastChild.nodeValue = 'Prioridades'; b.innerHTML = ic('star') + 'Enviar prioridades'; b.title = 'Encaminhar só as prioridades, por técnico (todas ou escolhendo)'; return b; };
-{ const be = botaoEncaminhar('fbtn enc', blEncLista); be.id = 'bEnc'; $('bCsv').parentNode.insertBefore(be, $('bCsv')); }
-{ const bp = botaoEncPrio('fbtn enc'); bp.id = 'bEncP'; $('bEnc').parentNode.insertBefore(bp, $('bEnc')); }
+/* 8.6: um botão só, Encaminhar, com as opções Todas (padrão) · Prioridades · Em atraso · Vencendo em até 1h, 2h, 3h e 4h.
+   Tudo sai do filtro atual da tela, agrupado por técnico, com seleção das OS. */
+function blEncAbrir() {
+  const base = blFiltrar().slice().sort(SORTS[bl.ordem] || SORTS.atraso).filter(x => x.id && x._rot !== 'Sem registro');
+  const item = x => ({ o: osObj(x), tec: x.fila ? '' : x.resp, tel: x.fila ? '' : blContato(x.resp) });
+  const tTodas = bl.modo === 'prio' ? (bl.prAba === 'atend' ? 'Prioridades atendidas' : 'Prioridades pendentes') : 'OS em aberto';
+  const op = (k, n, titulo, l) => ({ k, n, titulo, qt: l.length, grupos: gruposPorTec(l.map(item)) });
+  const ops = [op('todas', 'Todas', tTodas, base)];
+  if (bl.dados && bl.dados.prioOk && !(bl.modo === 'prio' && bl.prAba === 'atend'))
+    ops.push(op('prio', 'Prioridades', 'Prioridades pendentes', base.filter(x => x.prio && !x.concl && !x.fila && x.resp).sort(SORTS.atraso)));
+  ops.push(op('atr', 'Em atraso', 'OS em atraso', base.filter(x => x.atr).sort(SORTS.atraso)));
+  [1, 2, 3, 4].forEach(h => ops.push(op('v' + h, 'Vencendo ' + h + 'h', 'OS vencendo em até ' + h + 'h',
+    base.filter(x => !x.atr && !x.concl && x.pz && x.pz > bl.now && x.pz - bl.now <= h * 3600e3).sort((a, b) => a.pz - b.pz))));
+  encaminharSelecao(ops[0].grupos, ops[0].titulo, ops, 'todas');
+}
+function botaoEnc(cls) { const b = botaoEncaminhar(cls, () => null); b.onclick = blEncAbrir; b.title = 'Encaminhar pelo WhatsApp: todas, prioridades, em atraso ou vencendo'; return b; }
+{ const be = botaoEnc('fbtn enc'); be.id = 'bEnc'; $('bCsv').parentNode.insertBefore(be, $('bCsv')); }
 async function copiarTexto(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
   try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;left:-999px'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (_) { return false; }
@@ -981,8 +993,7 @@ function blPrioBar() {
   txt.appendChild(document.createTextNode(': as informações abaixo são dos pedidos de prioridade' + (bl.prAba === 'atend' && sp.atendCortado ? ' (lista cortada: faltam ' + sp.atendCortado + ')' : '') +
     (bl.prAba === 'semreg' ? ' · ' + (sp.cancel || 0) + ' canceladas (não entram nas contas)' : '')));
   const bt = $('bPrioBtns'); bt.innerHTML = '';
-  if (blPodeEncPrio()) bt.appendChild(botaoEncPrio('btn enc'));
-  if (blPodeEnc()) bt.appendChild(botaoEncaminhar('btn enc', blEncLista));
+  if (blPodeEnc()) bt.appendChild(botaoEnc('btn enc'));
   const v = el('button', 'btn', 'Voltar às abertas'); v.type = 'button'; v.onclick = () => blModoConcl(false); bt.appendChild(v);
   ch.innerHTML = '';
   const abas = [['pend', 'Pendentes', nPend], ['atend', 'Atendidas', nAt]];

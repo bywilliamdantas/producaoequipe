@@ -501,7 +501,7 @@ const MANUAL = {
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
-    "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
+    "**Encaminhar**: um botão só, com as opções **Todas** (padrão), **Prioridades**, **Em atraso** e **Vencendo 1h, 2h, 3h ou 4h**.",
     "**Exportar CSV** da lista.",
     "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
     "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
@@ -560,7 +560,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico (ex.: Bom dia, Dr Wellison!). O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "co-bprio": {
    "grupo": "Backlog",
@@ -574,13 +574,13 @@ const MANUAL = {
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
-    "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
+    "**Encaminhar › Prioridades**: envia as OS prioritárias aos técnicos.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
   "co-bencp": {
    "grupo": "Backlog",
-   "t": "Enviar prioridades por técnico",
+   "t": "Encaminhar prioridades por técnico",
    "intro": "Se o técnico tem mais de uma prioridade, escolha todas ou só algumas.",
    "imgs": [
     {
@@ -1060,7 +1060,7 @@ const MANUAL = {
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
-    "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
+    "**Encaminhar**: um botão só, com as opções **Todas** (padrão), **Prioridades**, **Em atraso** e **Vencendo 1h, 2h, 3h ou 4h**.",
     "**Exportar CSV** da lista.",
     "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
     "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
@@ -1119,7 +1119,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico (ex.: Bom dia, Dr Wellison!). O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "su-bprio": {
    "grupo": "Backlog",
@@ -1133,13 +1133,13 @@ const MANUAL = {
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
-    "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
+    "**Encaminhar › Prioridades**: envia as OS prioritárias aos técnicos.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
   "su-bencp": {
    "grupo": "Backlog",
-   "t": "Enviar prioridades por técnico",
+   "t": "Encaminhar prioridades por técnico",
    "intro": "Se o técnico tem mais de uma prioridade, escolha todas ou só algumas.",
    "imgs": [
     {
@@ -1603,7 +1603,7 @@ const MANUAL = {
    ],
    "passos": [
     "**Encaminhar**: envia, pelo WhatsApp de cada técnico, todas as OS que estão com ele na lista.",
-    "**Enviar prioridades**: envia só as OS prioritárias, por técnico.",
+    "**Encaminhar**: um botão só, com as opções **Todas** (padrão), **Prioridades**, **Em atraso** e **Vencendo 1h, 2h, 3h ou 4h**.",
     "**Exportar CSV** da lista.",
     "Cada cartão é uma **OS**: protocolo, tipo, cliente, cidade, prazo e a cor da empresa. Toque nele para abrir o detalhe.",
     "**Copiar**: copia o texto padrão da OS (se ela estiver em atraso, o texto leva o aviso OS EM ATRASO, PRIORIZAR!).",
@@ -1662,7 +1662,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico (ex.: Bom dia, Dr Wellison!). O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "ct-bprio": {
    "grupo": "Backlog",
@@ -1676,13 +1676,13 @@ const MANUAL = {
    ],
    "passos": [
     "Faixa que mostra que você está vendo **só as prioridades**.",
-    "**Enviar prioridades**: envia as OS prioritárias aos técnicos.",
+    "**Encaminhar › Prioridades**: envia as OS prioritárias aos técnicos.",
     "**Pendentes**, **Atendidas** e **Sem registro**: a situação de cada pedido de prioridade."
    ]
   },
   "ct-bencp": {
    "grupo": "Backlog",
-   "t": "Enviar prioridades por técnico",
+   "t": "Encaminhar prioridades por técnico",
    "intro": "Se o técnico tem mais de uma prioridade, escolha todas ou só algumas.",
    "imgs": [
     {
