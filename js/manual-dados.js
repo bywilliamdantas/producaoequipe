@@ -560,7 +560,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "co-bprio": {
    "grupo": "Backlog",
@@ -1119,7 +1119,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "su-bprio": {
    "grupo": "Backlog",
@@ -1662,7 +1662,7 @@ const MANUAL = {
     "**WhatsApp**: abre a conversa com o técnico com o texto pronto.",
     "**Fechar**."
    ],
-   "dica": "A OS em atraso vai com a linha **OS EM ATRASO, PRIORIZAR!** logo abaixo do número."
+   "dica": "A mensagem começa com **Bom dia / Boa tarde / Boa noite** e o nome do técnico. O que é igual em todas as OS (técnico, tipo, status e o aviso **priorizar!** das atrasadas) vai uma vez só no topo; cada OS traz só prazo, cliente e endereço."
   },
   "ct-bprio": {
    "grupo": "Backlog",

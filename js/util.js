@@ -264,8 +264,38 @@ function osTexto(o) {
   return L.join('\n');
 }
 const SEP_OS = '\n\n――――――――――\n\n';
-function listaTexto(arr, titulo) {
-  return '*' + titulo + '* (' + arr.length + (arr.length === 1 ? ' OS' : ' OS') + ')' + SEP_OS + arr.map(osTexto).join(SEP_OS);
+/* 8.5: mensagem de várias OS (Encaminhar / Enviar prioridades): saudação no topo, o que é igual em todas vai uma vez só
+   no cabeçalho (técnico, tipo, status, aviso de atraso) e cada OS leva só o que muda. Uma OS sozinha usa o mesmo formato. */
+function saudacao(d) { const h = (d || new Date()).getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+function listaTexto(arr, titulo, parte, total) {
+  const n = arr.length, igual = f => n > 1 && arr.every(o => (o[f] || '') === (arr[0][f] || '')) && !!arr[0][f];
+  const umTec = arr.every(o => (o.tec || '') === (arr[0].tec || '')), tec = umTec ? arr[0].tec : '';
+  const tipoC = igual('tipo'), stC = igual('st'), ehPrio = /prioridade/i.test(titulo || '');
+  const nAtr = arr.filter(o => o.atr).length, L = [];
+  if (!parte || parte === 1) L.push(saudacao() + (tec ? ', ' + tc(String(tec).trim().split(/\s+/)[0]) : '') + '!', '');
+  L.push('*' + titulo + '* (' + n + ' OS' + ')' + (total > 1 ? ' · parte ' + parte + ' de ' + total : ''));
+  if (nAtr) L.push('*⚠️ ' + (nAtr === n ? (n === 1 ? 'OS em atraso' : 'Todas em atraso') : nAtr + (nAtr === 1 ? ' em atraso' : ' em atraso')) + ', priorizar!*');
+  const cab = [];
+  if (umTec) cab.push('Técnico: ' + (tec ? tc(tec) : 'Sem responsável'));
+  if (tipoC) cab.push('Tipo: ' + arr[0].tipo);
+  if (stC) cab.push('Status: ' + arr[0].st);
+  if (cab.length) L.push('', ...cab);
+  const blocos = arr.map((o, i) => {
+    const end = [o.end, o.bai ? tc(o.bai) : '', o.cid ? tc(o.cid) : ''].filter(Boolean).join(', ');
+    const B = ['*' + (n > 1 ? (i + 1) + '. ' : '') + 'OS ' + o.id + '*' + (o.atr && nAtr < n ? ' · ⚠️ *Em atraso*' : '')];
+    if (!tipoC) B.push('Tipo: ' + (o.tipo || '-'));
+    if (!stC) B.push('Status: ' + (o.st || '-'));
+    B.push('Prazo: ' + (fmtDH(o.pz) || '-'), 'Cliente: ' + (o.cli ? tc(o.cli) : '-'), 'Endereço: ' + (end || '-'));
+    if (!umTec) B.push('Técnico: ' + (o.tec ? tc(o.tec) : 'Sem responsável'));
+    if (o.pr) {
+      if (!ehPrio) B.push('⭐ *Prioridade*');
+      if (o.pr.jus) B.push('Justificativa: ' + o.pr.jus);
+      if (o.pr.sol) B.push('Pedido por: ' + o.pr.sol + (o.pr.set ? ' (' + o.pr.set + ')' : ''));
+      else if (o.pr.set) B.push('Setor: ' + o.pr.set);
+    }
+    return B.join('\n');
+  });
+  return L.join('\n') + SEP_OS + blocos.join(SEP_OS);
 }
 function telWa(v) { const d = String(v || '').replace(/\D/g, ''); return d.length < 10 ? '' : d.length <= 11 ? '55' + d : d; }
 /* ----- 4.9: como abrir o WhatsApp (pergunta só na primeira vez; depois abre direto na conversa do técnico) -----
@@ -316,7 +346,7 @@ function dividirOS(arr, titulo) {
   const partes = []; let cur = [], tam = 0;
   arr.forEach(o => { const n = osTexto(o).length + SEP_OS.length; if (cur.length && tam + n > WA_MAX) { partes.push(cur); cur = []; tam = 0; } cur.push(o); tam += n; });
   if (cur.length) partes.push(cur);
-  return partes.map(p => listaTexto(p, titulo));
+  return partes.map((p, i) => listaTexto(p, titulo, i + 1, partes.length));
 }
 /* grupos = [{ nome, tel, itens: [o] }] (um grupo por técnico). Um técnico só e com contato: abre o WhatsApp direto; senão mostra a lista para escolher.
    6.7: tela nova: resumo (OS, técnicos, sem contato) e um cartão por técnico com iniciais, quantidade, situação do contato,

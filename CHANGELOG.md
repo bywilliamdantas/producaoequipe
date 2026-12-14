@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.5 (14/12/2026): mensagem do WhatsApp mais enxuta
+**Encaminhar / Enviar prioridades**: a mensagem começa com a saudação pela hora (**Bom dia / Boa tarde / Boa noite**) e o primeiro nome do técnico. O que é igual em todas as OS vai uma vez só no topo: técnico, tipo e status (quando iguais) e o aviso de atraso ("⚠️ Todas em atraso, priorizar!" ou "⚠️ 1 em atraso, priorizar!"). Cada OS vem numerada só com o que muda (tipo e status se forem diferentes, prazo, cliente, endereço, justificativa da prioridade). Sai a linha repetida "*PRIORIDADE*" em Enviar prioridades e "Atraso: Sim/Não". Quando a mensagem é dividida, as partes seguintes dizem "parte 2 de 3" sem repetir a saudação. O **Copiar** de uma OS continua igual.
+**Arquivos**: `js/util.js`, `js/manual-dados.js`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.4 (14/12/2026): visual novo e 4 estilos de fundo
 **Visual novo (padrão, tema escuro)**, seguindo a referência "Painel Corujito em Neon": cards com cor própria (Geral roxo, Infolink azul, DNET laranja, Giganet verde, Jebnet rosa; Em atraso vermelho, Em play e Concluídos verde, Sem técnico e Remarcações azul; na Produção cada card na sua cor), com degradê, borda luminosa e curva no canto. Na Produção a curva é a série real dos últimos 7 dias. Fundo com brilhos e ondas, menu ativo, abas e botões principais em degradê roxo-azul, painéis com borda luminosa e login no mesmo padrão. O Curujito segue a cor de destaque, sem mudar o formato.
 **Estilo de fundo** (Exibição › Estilo de fundo e no menu do Tema): **Midnight Navy** (padrão: #071426 · #0B1930 · #102344), **Graphite Dark** (#101318 · #191F29 · #252D39), **Black Amethyst** (#090711 · #17102B · #251344) e **Deep Ocean** (#071719 · #0B252C · #103640). As cores de destaque continuam e combinam com qualquer fundo. Guardado no aparelho e aplicado antes de a tela aparecer. Tema claro não muda.
