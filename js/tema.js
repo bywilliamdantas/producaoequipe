@@ -114,3 +114,10 @@ aplicarFundo();
   });
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) fechar(); });
 })();
+
+/* 8.8: topo transparente; ao rolar a página ganha vidro fosco (classe body.rolou) */
+(function () {
+  let at = null;
+  const ver = () => { const r = (window.scrollY || document.documentElement.scrollTop) > 6; if (r !== at) { at = r; document.body.classList.toggle('rolou', r); } };
+  window.addEventListener('scroll', ver, { passive: true }); ver();
+})();

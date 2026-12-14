@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.8 (14/12/2026): topo transparente nas telas principais
+**Backlog, Produção e Roteirizador**: o topo (título, Atualizado em e botões) ficou transparente, igual ao da Escala, GPS Frota e Buscar protocolo, mostrando o fundo com as ondas; o título ganhou o traço de destaque ao lado (computador) e saiu a legenda embaixo do nome da tela (Escala, Produção, Backlog, Roteirizador, GPS Frota, Buscar protocolo, Tipos de OS). Ao rolar a página, o topo ganha um vidro fosco leve para o conteúdo não passar por baixo dos botões.
+**Arquivos**: `styles.css`, `js/tema.js`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.7 (14/12/2026): todos os cards no padrão novo
 Revisão das telas no visual novo (tema escuro): os blocos de números da **Produção › Detalhes** (Resultado da equipe, Técnicos por meta, Situação do dia, Quem precisa de atenção, Play e agenda, Produção por tipo) e do **Backlog** (Prioridades, Vencendo em 4h, Remarcações) ganharam cor própria, degradê e borda luminosa; os **cartões de OS** (Backlog, Produção e Roteirizador), as **janelas** (detalhes do técnico, filtros etc.), as abas do **Roteirizador** e a **Carga da equipe** perderam os cantos antigos e seguem o novo padrão.
 **Arquivos**: `styles.css`, `sw.js`, `CHANGELOG.md`.
