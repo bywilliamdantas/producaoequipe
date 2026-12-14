@@ -10,9 +10,31 @@ function aplicarTema() {
     b.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-' + (claro ? 'sun' : 'moon') + '"/></svg><span>Tema</span>';
     b.setAttribute('aria-label', 'Tema: ' + (e === 'auto' ? 'automático' : e) + '. Escolher');
   });
-  document.querySelectorAll('#temaMenu button').forEach(b => { const on = b.dataset.t === e; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); });
+  document.querySelectorAll('#temaMenu button[data-t]').forEach(b => { const on = b.dataset.t === e; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); });
 }
 if (mqClaro.addEventListener) mqClaro.addEventListener('change', aplicarTema); else mqClaro.addListener(aplicarTema);
+/* ----- 8.3: cor de destaque (azul, roxo, rosa, laranja, verde) · o Curujito muda junto ----- */
+const COR_K = 'dp_cor';
+const CORES = [['azul', 'Azul', '#008CFF'], ['roxo', 'Roxo', '#8B3DF5'], ['rosa', 'Rosa', '#F21D86'], ['laranja', 'Laranja', '#FF7A00'], ['verde', 'Verde', '#1FD68A'], ['grafite', 'Grafite', '#8A8F98']];
+function corEscolhida() { try { const v = localStorage.getItem(COR_K); return CORES.some(c => c[0] === v) ? v : 'azul'; } catch (_) { return 'azul'; } }
+function aplicarCor() {
+  const c = corEscolhida(), suf = c === 'azul' ? '' : c + '-';
+  if (c === 'azul') document.documentElement.removeAttribute('data-cor'); else document.documentElement.setAttribute('data-cor', c);
+  document.querySelectorAll('img[src*="curujito-"]').forEach(im => {
+    const m = im.getAttribute('src').match(/curujito-(?:[a-z]+-)?(\d+)\.webp/); if (m) im.setAttribute('src', 'icons/curujito-' + suf + m[1] + '.webp');
+  });
+  const fav = document.querySelector('link[rel=icon]'); if (fav) fav.setAttribute('href', 'icons/icon-' + suf + '192.png');
+  document.querySelectorAll('.sd-cores').forEach(box => {
+    if (!box.childElementCount) CORES.forEach(([k, n, hex]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cor-sw'; b.dataset.cor = k;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-label', n); b.title = n; b.style.setProperty('--sw', hex);
+      b.addEventListener('click', e => { e.stopPropagation(); try { localStorage.setItem(COR_K, k); } catch (_) {} aplicarCor(); });
+      box.appendChild(b);
+    });
+    box.querySelectorAll('.cor-sw').forEach(b => { const on = b.dataset.cor === c; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  });
+}
+aplicarCor();
 /* ----- menu do topo (3 barrinhas): mesmos itens, mesma cor e mesma ordem na Produção e no Backlog ----- */
 (function () {
   const fechar = foco => document.querySelectorAll('.hmenu').forEach(m => {
@@ -58,9 +80,9 @@ if (mqClaro.addEventListener) mqClaro.addEventListener('change', aplicarTema); e
     const mw = menu.offsetWidth || 190, vw = document.documentElement.clientWidth || window.innerWidth;
     let x = Math.round(r.right - mw); x = Math.min(Math.max(8, x), vw - mw - 8);
     menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.left = Math.max(8, x) + 'px'; menu.style.right = 'auto';
-    const on = menu.querySelector('button.on') || menu.querySelector('button'); on.focus();
+    const on = menu.querySelector('button[data-t].on') || menu.querySelector('button'); on.focus();
   }));
-  menu.querySelectorAll('button').forEach(x => x.addEventListener('click', () => {
+  menu.querySelectorAll('button[data-t]').forEach(x => x.addEventListener('click', () => {
     try { localStorage.setItem(TEMA_K, x.dataset.t); } catch (_) {}
     aplicarTema(); const b = aberto; fechar(); if (b) anc(b).focus();
   }));

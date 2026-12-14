@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.3 (14/12/2026): cor de destaque à escolha
+**Cor de destaque**: em Exibição › Cor de destaque (menu lateral) e no menu do Tema (celular), escolha entre **Azul** (padrão), **Roxo**, **Rosa**, **Laranja**, **Verde** e **Grafite** (tudo em cinza neutro, sem brilho colorido; Curujito prateado). Muda o destaque do app inteiro (botões, menu ativo, cards, molduras neon, faixa de situação, login), nos temas escuro e claro. O **Curujito** troca de cor junto (logo, login e ícone da aba). As cores de alerta continuam fixas (vermelho atraso, âmbar atenção, verde ok). A escolha fica guardada no aparelho e é aplicada antes de a tela aparecer.
+**Por dentro**: as cores de destaque do `styles.css` viraram `hsl()` que gira para a matiz escolhida (`--ah0`/`--ahk`); com Azul o visual é idêntico ao da 8.2 (conferido pixel a pixel). Novas imagens `icons/curujito-<cor>-96/192.webp` e `icons/icon-<cor>-192.png` (roxo, rosa, laranja, verde, grafite).
+**Servidor**: não mudou.
+**Arquivos**: `index.html`, `styles.css`, `js/tema.js`, `js/visual.js`, `sw.js`, `icons/` (15 imagens novas), `CHANGELOG.md`.
+
 ## 8.2 (13/12/2026): faixa de situação no padrão do site
 **Faixa "Escala de ... · em escala · extra" / "Produção de hoje" / "Filtro: ..."** (Produção, Backlog e Roteirizador): saiu o cartão verde chapado e entrou o painel neon igual ao resto do site: fundo escuro com moldura e cantos neon, ícone em bloco azul, divisória ao lado do título, "Atualizado em" com bolinha de situação e o tempo da última sincronização numa pílula (verde até 30 min, âmbar de 31 a 60 min, vermelha acima de 60). "Voltar para hoje" em botão contornado. Tema claro acompanha.
 **Servidor**: não mudou.

@@ -1,3 +1,10 @@
+/* 8.3: cor de destaque escolhida pelo usuário (Exibição › Cor). As cores de destaque abaixo giram para a matiz --ah0 (azul = 207deg). */
+:root { --ah0: 207deg; --ahk: 1; --asm: 1; --tA: 0,200,255; --tB: 0,140,255; --tL: 0,119,219; --tC: 37,99,235 }
+:root[data-cor="roxo"] { --ah0: 268deg; --ahk: 0.6; --asm: 0.92; --tA: 87,10,245; --tB: 120,10,245; --tL: 104,9,210; --tC: 156,45,227 }
+:root[data-cor="rosa"] { --ah0: 330deg; --ahk: 0.6; --asm: 0.9; --tA: 242,13,160; --tB: 242,13,127; --tL: 208,11,109; --tC: 225,47,111 }
+:root[data-cor="laranja"] { --ah0: 26deg; --ahk: -0.4; --asm: 1; --tA: 255,134,0; --tB: 255,110,0; --tL: 219,94,0; --tC: 235,104,37 }
+:root[data-cor="verde"] { --ah0: 152deg; --ahk: 0.6; --asm: 0.8; --tA: 25,230,106; --tB: 25,230,134; --tL: 22,197,116; --tC: 57,215,164 }
+:root[data-cor="grafite"] { --ah0: 220deg; --ahk: 0; --asm: .07; --tA: 153,157,166; --tB: 153,157,166; --tL: 129,134,145; --tC: 165,168,175 }
 /* =====================================================================
    Produção Parcial: estilos (consolidado)
    Seções: 1. VARIÁVEIS E ANIMAÇÕES · 2. BASE · 3. TOPO, BUSCA E FAIXA DE CONTEXTO · 4. LOGIN · 5. KPIs (RESUMO) · 6. TABELA DE PRODUÇÃO · 7. PLAY E DIÁLOGOS · 8. BACKLOG · 9. PERFIS DE USUÁRIO · 10. MODO DESKTOP E TELAS GRANDES · 11. ACESSIBILIDADE E MOVIMENTO REDUZIDO
@@ -10,51 +17,51 @@
 /* --- cores como variáveis (Etapa 18): o tema escuro usa os valores originais; :root[data-theme="light"] troca todos --- */
 :root {
   /* cores do tema escuro (as originais); o tema claro troca estes valores */
-  --cor-bd-1: #8db8ff;
-  --cor-bd-2: #07102a;
+  --cor-bd-1: hsl(calc(var(--ah0) + (217.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 77.6%);
+  --cor-bd-2: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(71.4% * var(--asm)) 9.6%);
   --cor-bd-3: #19d46b;
-  --cor-bd-4: #008CFF;
+  --cor-bd-4: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%);
   --cor-bd-5: #ff9f1c;
   --cor-bd-6: #ff5a63;
-  --cor-bd-7: rgba(79,140,255,.55);
+  --cor-bd-7: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .55);
   --cor-bd-8: #ff8a92;
-  --cor-bd-9: #4f8cff;
+  --cor-bd-9: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bd-10: #ffd2a0;
-  --cor-bd-11: rgba(90,140,255,.14);
+  --cor-bd-11: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / .14);
   --cor-bd-12: rgba(43,227,124,.6);
   --cor-bd-13: rgba(255,176,32,.65);
   --cor-bd-14: rgba(255,74,85,.65);
   --cor-bd-15: #ff8a1f;
-  --cor-bd-16: rgba(59,155,255,.7);
-  --cor-bd-17: rgba(111,184,255,.5);
+  --cor-bd-16: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / .7);
+  --cor-bd-17: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / .5);
   --cor-bd-18: rgba(255,176,32,.6);
-  --cor-bd-19: rgba(79,140,255,.5);
-  --cor-bd-20: #4f9bff;
+  --cor-bd-19: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .5);
+  --cor-bd-20: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bd-21: #ffc27d;
   --cor-bd-22: rgba(255,176,32,.5);
-  --cor-bd-23: rgba(90,140,255,.12);
+  --cor-bd-23: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / .12);
   --cor-bd-24: #fff;
   --cor-bd-25: rgba(255,255,255,.2);
-  --cor-bd-26: rgba(90,140,255,.24);
-  --cor-bd-27: rgba(79,140,255,.4);
-  --cor-bd-28: #1f63e6;
-  --cor-bg-1: #12306e;
+  --cor-bd-26: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / .24);
+  --cor-bd-27: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .4);
+  --cor-bd-28: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(79.9% * var(--asm)) 51.2%);
+  --cor-bg-1: hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(71.9% * var(--asm)) 25.1%);
   --cor-bg-2: rgba(255,120,20,.16);
-  --cor-bg-3: #07102a;
-  --cor-bg-4: #244487;
-  --cor-bg-5: #2f5bb8;
-  --cor-bg-6: #14306a;
-  --cor-bg-7: #0a1631;
-  --cor-bg-8: #0f1f45;
-  --cor-bg-9: #091329;
+  --cor-bg-3: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(71.4% * var(--asm)) 9.6%);
+  --cor-bg-4: hsl(calc(var(--ah0) + (220.6deg - 207deg) * var(--ahk)) calc(57.9% * var(--asm)) 33.5%);
+  --cor-bg-5: hsl(calc(var(--ah0) + (220.7deg - 207deg) * var(--ahk)) calc(59.3% * var(--asm)) 45.3%);
+  --cor-bg-6: hsl(calc(var(--ah0) + (220.5deg - 207deg) * var(--ahk)) calc(68.3% * var(--asm)) 24.7%);
+  --cor-bg-7: hsl(calc(var(--ah0) + (221.5deg - 207deg) * var(--ahk)) calc(66.1% * var(--asm)) 11.6%);
+  --cor-bg-8: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(64.3% * var(--asm)) 16.5%);
+  --cor-bg-9: hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(64.0% * var(--asm)) 9.8%);
   --cor-bg-10: #0b6a3c;
   --cor-bg-11: #0a3f2e;
   --cor-bg-12: #07261f;
-  --cor-bg-13: #0f47ad;
-  --cor-bg-14: #0b2a63;
-  --cor-bg-15: #08183a;
+  --cor-bg-13: hsl(calc(var(--ah0) + (218.7deg - 207deg) * var(--ahk)) calc(84.0% * var(--asm)) 36.9%);
+  --cor-bg-14: hsl(calc(var(--ah0) + (218.9deg - 207deg) * var(--ahk)) calc(80.0% * var(--asm)) 21.6%);
+  --cor-bg-15: hsl(calc(var(--ah0) + (220.8deg - 207deg) * var(--ahk)) calc(75.8% * var(--asm)) 12.9%);
   --cor-bg-16: #22ff7a;
-  --cor-bg-17: #4f9bff;
+  --cor-bg-17: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bg-18: #a85a00;
   --cor-bg-19: #6b3a05;
   --cor-bg-20: #3d2203;
@@ -64,56 +71,56 @@
   --cor-bg-24: #3d080d;
   --cor-bg-25: #ff6b73;
   --cor-bg-26: rgba(255,120,20,.2);
-  --cor-bg-27: rgba(0,140,255,.18);
-  --cor-bg-28: rgba(20,48,106,.92);
-  --cor-bg-29: rgba(10,22,49,.96);
-  --cor-bg-30: rgba(8,16,36,.98);
+  --cor-bg-27: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .18);
+  --cor-bg-28: hsl(calc(var(--ah0) + (220.5deg - 207deg) * var(--ahk)) calc(68.3% * var(--asm)) 24.7% / .92);
+  --cor-bg-29: hsl(calc(var(--ah0) + (221.5deg - 207deg) * var(--ahk)) calc(66.1% * var(--asm)) 11.6% / .96);
+  --cor-bg-30: hsl(calc(var(--ah0) + (222.9deg - 207deg) * var(--ahk)) calc(63.6% * var(--asm)) 8.6% / .98);
   --cor-bg-31: #ff4d57;
   --cor-bg-32: #c4121f;
-  --cor-bg-33: rgba(79,140,255,.07);
-  --cor-bg-34: #0a1530;
-  --cor-bg-35: #112456;
-  --cor-bg-36: #0a1634;
+  --cor-bg-33: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .07);
+  --cor-bg-34: hsl(calc(var(--ah0) + (222.6deg - 207deg) * var(--ahk)) calc(65.5% * var(--asm)) 11.4%);
+  --cor-bg-35: hsl(calc(var(--ah0) + (223.5deg - 207deg) * var(--ahk)) calc(67.0% * var(--asm)) 20.2%);
+  --cor-bg-36: hsl(calc(var(--ah0) + (222.9deg - 207deg) * var(--ahk)) calc(67.7% * var(--asm)) 12.2%);
   --cor-bg-37: rgba(43,227,124,.28);
   --cor-bg-38: rgba(8,90,45,.65);
   --cor-bg-39: rgba(255,176,32,.3);
   --cor-bg-40: rgba(110,70,5,.7);
   --cor-bg-41: rgba(255,74,85,.3);
   --cor-bg-42: rgba(110,10,25,.7);
-  --cor-bg-43: rgba(59,155,255,.3);
-  --cor-bg-44: rgba(10,50,120,.7);
-  --cor-bg-45: rgba(4,8,18,.72);
+  --cor-bg-43: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / .3);
+  --cor-bg-44: hsl(calc(var(--ah0) + (218.2deg - 207deg) * var(--ahk)) calc(84.6% * var(--asm)) 25.5% / .7);
+  --cor-bg-45: hsl(calc(var(--ah0) + (222.9deg - 207deg) * var(--ahk)) calc(63.6% * var(--asm)) 4.3% / .72);
   --cor-bg-46: rgba(59,155,255,.18);
-  --cor-bg-47: rgba(111,184,255,.12);
-  --cor-bg-48: rgba(111,184,255,.03);
+  --cor-bg-47: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / .12);
+  --cor-bg-48: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / .03);
   --cor-bg-49: rgba(255,176,32,.12);
   --cor-bg-50: rgba(255,176,32,.03);
   --cor-bg-51: #ffb020;
   --cor-bg-52: rgba(43,227,124,.12);
   --cor-bg-53: rgba(43,227,124,.03);
   --cor-bg-54: #2be37c;
-  --cor-bg-55: #6fb8ff;
-  --cor-bg-56: rgba(0,140,255,.06);
-  --cor-bg-57: rgba(140,165,215,.08);
+  --cor-bg-55: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%);
+  --cor-bg-56: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .06);
+  --cor-bg-57: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.4% * var(--asm)) 69.6% / .08);
   --cor-bg-58: rgba(255,255,255,.04);
-  --cor-bg-59: rgba(79,140,255,.1);
-  --cor-bg-60: rgba(0,140,255,.16);
-  --cor-bg-61: #2362e0;
+  --cor-bg-59: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .1);
+  --cor-bg-60: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .16);
+  --cor-bg-61: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(75.3% * var(--asm)) 50.8%);
   --cor-bg-62: #ff9a2e;
   --cor-bg-63: #c4560a;
-  --cor-bg-64: #0b1630;
+  --cor-bg-64: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(62.7% * var(--asm)) 11.6%);
   --cor-bg-65: rgba(255,255,255,.1);
   --cor-bg-66: rgba(255,255,255,.22);
   --cor-bg-67: rgba(255,176,32,.16);
   --cor-bg-68: rgba(255,176,32,.04);
   --cor-bg-69: rgba(255,176,32,.18);
-  --cor-bg-70: rgba(79,140,255,.08);
+  --cor-bg-70: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .08);
   --cor-bg-71: rgba(255,255,255,.07);
   --cor-bg-72: rgba(255,255,255,.06);
-  --cor-bg-73: #0d1b3c;
-  --cor-bg-74: rgba(79,140,255,.14);
-  --cor-bg-75: #0b1530;
-  --cor-bg-76: rgba(0,140,255,.1);
+  --cor-bg-73: hsl(calc(var(--ah0) + (222.1deg - 207deg) * var(--ahk)) calc(64.4% * var(--asm)) 14.3%);
+  --cor-bg-74: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .14);
+  --cor-bg-75: hsl(calc(var(--ah0) + (223.8deg - 207deg) * var(--ahk)) calc(62.7% * var(--asm)) 11.6%);
+  --cor-bg-76: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .1);
   --cor-bg-77: rgba(255,221,87,.38);
   --cor-bgf-1: #26e47e;
   --cor-bgf-2: #0fa85a;
@@ -121,8 +128,8 @@
   --cor-bgf-4: #f08a00;
   --cor-bgf-5: #ff6b73;
   --cor-bgf-6: #d93a44;
-  --cor-bgf-7: #4f9bff;
-  --cor-bgf-8: #2362e0;
+  --cor-bgf-7: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
+  --cor-bgf-8: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(75.3% * var(--asm)) 50.8%);
   --cor-bgf-9: #ff9a2e;
   --cor-bgf-10: #d9620b;
   --cor-bgf-11: rgba(20,200,120,.95);
@@ -142,23 +149,23 @@
   --cor-bgf-25: rgba(0,0,0,.28);
   --cor-bgf-26: #e4434d;
   --cor-bgf-27: #b12834;
-  --cor-bgf-28: #1f63e6;
-  --cor-bgf-29: #2f6fe8;
-  --cor-bgf-30: #1b56d0;
+  --cor-bgf-28: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(79.9% * var(--asm)) 51.2%);
+  --cor-bgf-29: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(80.1% * var(--asm)) 54.7%);
+  --cor-bgf-30: hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(77.0% * var(--asm)) 46.1%);
   --cor-bgf-31: #bd5f0f;
   --cor-bgf-32: #9a4506;
-  --cor-other-1: #2c4f9e;
-  --cor-other-2: #07102a;
-  --cor-other-3: #5aa2ff;
+  --cor-other-1: hsl(calc(var(--ah0) + (221.6deg - 207deg) * var(--ahk)) calc(56.4% * var(--asm)) 39.6%);
+  --cor-other-2: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(71.4% * var(--asm)) 9.6%);
+  --cor-other-3: hsl(calc(var(--ah0) + (213.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6%);
   --cor-sh-1: rgba(61,220,151,.5);
   --cor-sh-2: rgba(61,220,151,0);
   --cor-sh-3: rgba(43,227,124,.95);
-  --cor-sh-4: rgba(0,140,255,.2);
-  --cor-sh-5: rgba(0,140,255,.12);
+  --cor-sh-4: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .2);
+  --cor-sh-5: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .12);
   --cor-sh-6: rgba(25,212,107,.3);
-  --cor-sh-7: rgba(0,140,255,.3);
+  --cor-sh-7: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .3);
   --cor-sh-8: #22ff7a;
-  --cor-sh-9: #4f9bff;
+  --cor-sh-9: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-sh-10: rgba(34,224,122,.5);
   --cor-sh-11: rgba(255,159,28,.3);
   --cor-sh-12: rgba(255,159,28,.5);
@@ -166,13 +173,13 @@
   --cor-sh-14: rgba(255,90,99,.3);
   --cor-sh-15: rgba(255,80,90,.5);
   --cor-sh-16: #ff6b73;
-  --cor-sh-17: rgba(0,140,255,.28);
+  --cor-sh-17: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .28);
   --cor-sh-18: rgba(0,0,0,.45);
-  --cor-sh-19: rgba(0,140,255,.35);
-  --cor-sh-20: rgba(0,140,255,.5);
+  --cor-sh-19: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35);
+  --cor-sh-20: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .5);
   --cor-sh-21: rgba(255,60,75,.55);
-  --cor-sh-22: rgba(0,140,255,.15);
-  --cor-sh-23: rgba(79,140,255,.25);
+  --cor-sh-22: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .15);
+  --cor-sh-23: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .25);
   --cor-sh-24: rgba(255,138,31,.5);
   --cor-sh-25: rgba(80,25,0,.45);
   --cor-sh-26: rgba(255,214,170,.9);
@@ -180,22 +187,22 @@
   --cor-sh-28: rgba(255,255,255,.2);
   --cor-sh-29: rgba(255,194,51,.7);
   --cor-sh-30: rgba(0,0,0,.35);
-  --cor-sh-31: rgba(0,140,255,.14);
+  --cor-sh-31: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .14);
   --cor-sh-32: rgba(43,227,124,.2);
   --cor-sh-33: rgba(255,176,32,.2);
-  --cor-sh-34: rgba(59,155,255,.25);
+  --cor-sh-34: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / .25);
   --cor-sh-35: rgba(43,227,124,.65);
-  --cor-sh-36: rgba(111,184,255,.55);
+  --cor-sh-36: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / .55);
   --cor-sh-37: #ffb020;
   --cor-sh-38: #2be37c;
-  --cor-sh-39: #6fb8ff;
+  --cor-sh-39: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%);
   --cor-sh-40: rgba(255,255,255,.14);
   --cor-sh-41: #fff;
   --cor-sh-42: rgba(0,0,0,.4);
   --cor-sh-43: rgba(255,74,85,.75);
   --cor-sh-44: rgba(255,255,255,.5);
   --cor-sh-45: rgba(43,227,124,.7);
-  --cor-tx-1: #9cc0ff;
+  --cor-tx-1: hsl(calc(var(--ah0) + (218.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 80.6%);
   --cor-tx-2: #fff;
   --cor-tx-3: #b6c6e6;
   --cor-tx-4: #d6f5e4;
@@ -204,12 +211,12 @@
   --cor-tx-7: #ffd9dc;
   --cor-tx-8: #ff8f96;
   --cor-tx-9: #8fa2c8;
-  --cor-tx-10: #6f84b3;
+  --cor-tx-10: hsl(calc(var(--ah0) + (221.5deg - 207deg) * var(--ahk)) calc(30.9% * var(--asm)) 56.9%);
   --cor-tx-11: #ffb35c;
   --cor-tx-12: #7be6a6;
   --cor-tx-13: #d0dcf5;
   --cor-tx-14: #cfe0ff;
-  --cor-tx-15: #6b7da3;
+  --cor-tx-15: hsl(calc(var(--ah0) + (220.7deg - 207deg) * var(--ahk)) calc(23.3% * var(--asm)) 52.9%);
   --cor-tx-16: #35ff8a;
   --cor-tx-17: #ffb62e;
   --cor-tx-18: #ff6068;
@@ -219,25 +226,25 @@
   --cor-tx-22: #ffa31a;
   --cor-tx-23: #6fb8ff;
   --cor-tx-24: #cfdcf5;
-  --cor-tx-25: #7fb0ff;
+  --cor-tx-25: hsl(calc(var(--ah0) + (217.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 74.9%);
   --cor-tx-26: #ffc65c;
   --cor-tx-27: #ffe6b8;
   --cor-tx-28: #ff9aa0;
-  --cor-tx-29: #5d6c8c;
+  --cor-tx-29: hsl(calc(var(--ah0) + (220.9deg - 207deg) * var(--ahk)) calc(20.2% * var(--asm)) 45.7%);
   --cor-tx-30: #2be37c;
-  --cor-tx-31: #6f82a8;
+  --cor-tx-31: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(24.7% * var(--asm)) 54.7%);
   --cor-tx-32: #5ff0a4;
-  --cor-tx-33: #a9c8ff;
-  --cor-tx-34: #7fd8f0;
-  --cor-tx-35: #4fc4e6;
-  --cor-tx-36: #7f93b8;
+  --cor-tx-33: hsl(calc(var(--ah0) + (218.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 83.1%);
+  --cor-tx-34: hsl(calc(var(--ah0) + (192.7deg - 207deg) * var(--ahk)) calc(79.0% * var(--asm)) 72.0%);
+  --cor-tx-35: hsl(calc(var(--ah0) + (193.5deg - 207deg) * var(--ahk)) calc(75.1% * var(--asm)) 60.6%);
+  --cor-tx-36: hsl(calc(var(--ah0) + (218.9deg - 207deg) * var(--ahk)) calc(28.6% * var(--asm)) 61.0%);
   --cor-tx-37: #8396ba;
   --cor-tx-38: #ff7a84;
   --cor-txf-1: #fff;
   --cor-txf-2: #ffc233;
   --cor-txf-3: #2be37c;
   --cor-txf-4: #ffb020;
-  --cor-txf-5: #6fb8ff;
+  --cor-txf-5: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%);
   --cor-txf-6: #8fa2c8;
   --cor-txf-7: #ffd5d8;
   --cor-txf-8: #ff7a82;
@@ -252,39 +259,39 @@
   --ok-bg: rgba(15,150,85,.12);
   --warn-bg: rgba(200,120,0,.13);
   --bad-bg: rgba(198,40,40,.1);
-  --cor-bd-1: #8db8ff;
+  --cor-bd-1: hsl(calc(var(--ah0) + (217.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 77.6%);
   --cor-bd-2: #ccd3e7;
   --cor-bd-3: #19d46b;
-  --cor-bd-4: #008CFF;
+  --cor-bd-4: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%);
   --cor-bd-5: #ff9f1c;
   --cor-bd-6: #ff5a63;
-  --cor-bd-7: rgba(79,140,255,0.55);
+  --cor-bd-7: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.55);
   --cor-bd-8: #ff8a92;
-  --cor-bd-9: #4f8cff;
+  --cor-bd-9: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bd-10: #ffd2a0;
-  --cor-bd-11: rgba(90,140,255,0.14);
+  --cor-bd-11: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / 0.14);
   --cor-bd-12: rgba(43,227,124,0.6);
   --cor-bd-13: rgba(255,176,32,0.65);
   --cor-bd-14: rgba(255,74,85,0.65);
   --cor-bd-15: #ff8a1f;
-  --cor-bd-16: rgba(59,155,255,0.7);
-  --cor-bd-17: rgba(111,184,255,0.5);
+  --cor-bd-16: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / 0.7);
+  --cor-bd-17: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / 0.5);
   --cor-bd-18: rgba(255,176,32,0.6);
-  --cor-bd-19: rgba(79,140,255,0.5);
-  --cor-bd-20: #4f9bff;
+  --cor-bd-19: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.5);
+  --cor-bd-20: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bd-21: #ffc27d;
   --cor-bd-22: rgba(255,176,32,0.5);
-  --cor-bd-23: rgba(90,140,255,0.12);
+  --cor-bd-23: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / 0.12);
   --cor-bd-24: #ffffff;
   --cor-bd-25: rgba(107,46,46,0.2);
-  --cor-bd-26: rgba(90,140,255,0.24);
-  --cor-bd-27: rgba(79,140,255,0.4);
-  --cor-bd-28: #1f63e6;
+  --cor-bd-26: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / 0.24);
+  --cor-bd-27: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.4);
+  --cor-bd-28: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(79.9% * var(--asm)) 51.2%);
   --cor-bg-1: #dbe1ee;
   --cor-bg-2: rgba(255,120,20,0.16);
   --cor-bg-3: #eef0f7;
   --cor-bg-4: #d1d9e9;
-  --cor-bg-5: #2f5bb8;
+  --cor-bg-5: hsl(calc(var(--ah0) + (220.7deg - 207deg) * var(--ahk)) calc(59.3% * var(--asm)) 45.3%);
   --cor-bg-6: #dce2ee;
   --cor-bg-7: #eceff6;
   --cor-bg-8: #e6eaf3;
@@ -292,11 +299,11 @@
   --cor-bg-10: #deefe7;
   --cor-bg-11: #e8f4f1;
   --cor-bg-12: #eff8f6;
-  --cor-bg-13: #0f47ad;
+  --cor-bg-13: hsl(calc(var(--ah0) + (218.7deg - 207deg) * var(--ahk)) calc(84.0% * var(--asm)) 36.9%);
   --cor-bg-14: #e0e5f0;
   --cor-bg-15: #eaeef5;
   --cor-bg-16: #22ff7a;
-  --cor-bg-17: #4f9bff;
+  --cor-bg-17: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
   --cor-bg-18: #eadfd2;
   --cor-bg-19: #f0e8df;
   --cor-bg-20: #f5f0eb;
@@ -306,13 +313,13 @@
   --cor-bg-24: #f5e9ea;
   --cor-bg-25: #ff6b73;
   --cor-bg-26: rgba(255,120,20,0.2);
-  --cor-bg-27: rgba(0,140,255,0.18);
+  --cor-bg-27: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.18);
   --cor-bg-28: rgba(220,226,238,0.92);
   --cor-bg-29: rgba(236,239,246,0.96);
   --cor-bg-30: rgba(239,242,248,0.98);
   --cor-bg-31: #ff4d57;
   --cor-bg-32: #c4121f;
-  --cor-bg-33: rgba(79,140,255,0.07);
+  --cor-bg-33: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.07);
   --cor-bg-34: #eceff6;
   --cor-bg-35: #e1e6f1;
   --cor-bg-36: #ebeef6;
@@ -322,25 +329,25 @@
   --cor-bg-40: rgba(240,233,222,0.7);
   --cor-bg-41: rgba(255,74,85,0.3);
   --cor-bg-42: rgba(239,221,224,0.7);
-  --cor-bg-43: rgba(59,155,255,0.3);
+  --cor-bg-43: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / 0.3);
   --cor-bg-44: rgba(219,226,238,0.7);
   --cor-bg-45: rgba(245,246,250,0.72);
   --cor-bg-46: rgba(59,155,255,0.18);
-  --cor-bg-47: rgba(111,184,255,0.12);
-  --cor-bg-48: rgba(111,184,255,0.03);
+  --cor-bg-47: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / 0.12);
+  --cor-bg-48: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / 0.03);
   --cor-bg-49: rgba(255,176,32,0.12);
   --cor-bg-50: rgba(255,176,32,0.03);
   --cor-bg-51: #ffb020;
   --cor-bg-52: rgba(43,227,124,0.12);
   --cor-bg-53: rgba(43,227,124,0.03);
   --cor-bg-54: #2be37c;
-  --cor-bg-55: #6fb8ff;
-  --cor-bg-56: rgba(0,140,255,0.06);
-  --cor-bg-57: rgba(32,53,96,0.06);
+  --cor-bg-55: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%);
+  --cor-bg-56: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.06);
+  --cor-bg-57: hsl(calc(var(--ah0) + (220.3deg - 207deg) * var(--ahk)) calc(50.0% * var(--asm)) 25.1% / 0.06);
   --cor-bg-58: rgba(96,32,32,0.03);
-  --cor-bg-59: rgba(79,140,255,0.1);
-  --cor-bg-60: rgba(0,140,255,0.16);
-  --cor-bg-61: #2362e0;
+  --cor-bg-59: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.1);
+  --cor-bg-60: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.16);
+  --cor-bg-61: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(75.3% * var(--asm)) 50.8%);
   --cor-bg-62: #ff9a2e;
   --cor-bg-63: #c4560a;
   --cor-bg-64: #eceff6;
@@ -349,13 +356,13 @@
   --cor-bg-67: rgba(255,176,32,0.16);
   --cor-bg-68: rgba(255,176,32,0.04);
   --cor-bg-69: rgba(255,176,32,0.18);
-  --cor-bg-70: rgba(79,140,255,0.08);
+  --cor-bg-70: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.08);
   --cor-bg-71: rgba(96,32,32,0.05);
   --cor-bg-72: rgba(96,32,32,0.04);
   --cor-bg-73: #e8ecf4;
-  --cor-bg-74: rgba(79,140,255,0.14);
+  --cor-bg-74: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.14);
   --cor-bg-75: #eceff6;
-  --cor-bg-76: rgba(0,140,255,0.1);
+  --cor-bg-76: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.1);
   --cor-bg-77: rgba(255,221,87,0.38);
   --cor-bgf-1: #26e47e;
   --cor-bgf-2: #0fa85a;
@@ -363,8 +370,8 @@
   --cor-bgf-4: #f08a00;
   --cor-bgf-5: #ff6b73;
   --cor-bgf-6: #d93a44;
-  --cor-bgf-7: #4f9bff;
-  --cor-bgf-8: #2362e0;
+  --cor-bgf-7: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5%);
+  --cor-bgf-8: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(75.3% * var(--asm)) 50.8%);
   --cor-bgf-9: #ff9a2e;
   --cor-bgf-10: #d9620b;
   --cor-bgf-11: rgba(20,200,120,.95);
@@ -384,23 +391,23 @@
   --cor-bgf-25: rgba(0,0,0,.28);
   --cor-bgf-26: #e4434d;
   --cor-bgf-27: #b12834;
-  --cor-bgf-28: #1f63e6;
-  --cor-bgf-29: #2f6fe8;
-  --cor-bgf-30: #1b56d0;
+  --cor-bgf-28: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(79.9% * var(--asm)) 51.2%);
+  --cor-bgf-29: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(80.1% * var(--asm)) 54.7%);
+  --cor-bgf-30: hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(77.0% * var(--asm)) 46.1%);
   --cor-bgf-31: #bd5f0f;
   --cor-bgf-32: #9a4506;
-  --cor-other-1: #2c4f9e;
-  --cor-other-2: #07102a;
-  --cor-other-3: #004cad;
+  --cor-other-1: hsl(calc(var(--ah0) + (221.6deg - 207deg) * var(--ahk)) calc(56.4% * var(--asm)) 39.6%);
+  --cor-other-2: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(71.4% * var(--asm)) 9.6%);
+  --cor-other-3: hsl(calc(var(--ah0) + (213.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
   --cor-sh-1: rgba(61,220,151,0.15);
   --cor-sh-2: rgba(61,220,151,0);
   --cor-sh-3: rgba(43,227,124,0.28);
-  --cor-sh-4: rgba(0,140,255,0.06);
-  --cor-sh-5: rgba(0,140,255,0.04);
+  --cor-sh-4: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.06);
+  --cor-sh-5: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.04);
   --cor-sh-6: rgba(25,212,107,0.09);
-  --cor-sh-7: rgba(0,140,255,0.09);
+  --cor-sh-7: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.09);
   --cor-sh-8: rgba(34,255,122,0.3);
-  --cor-sh-9: rgba(79,155,255,0.3);
+  --cor-sh-9: hsl(calc(var(--ah0) + (214.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.3);
   --cor-sh-10: rgba(34,224,122,0.15);
   --cor-sh-11: rgba(255,159,28,0.09);
   --cor-sh-12: rgba(255,159,28,0.15);
@@ -408,13 +415,13 @@
   --cor-sh-14: rgba(255,90,99,0.09);
   --cor-sh-15: rgba(255,80,90,0.15);
   --cor-sh-16: rgba(255,107,115,0.3);
-  --cor-sh-17: rgba(0,140,255,0.08);
+  --cor-sh-17: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.08);
   --cor-sh-18: rgba(0,0,0,0.27);
-  --cor-sh-19: rgba(0,140,255,0.1);
-  --cor-sh-20: rgba(0,140,255,0.15);
+  --cor-sh-19: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.1);
+  --cor-sh-20: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.15);
   --cor-sh-21: rgba(255,60,75,0.17);
-  --cor-sh-22: rgba(0,140,255,0.04);
-  --cor-sh-23: rgba(79,140,255,0.07);
+  --cor-sh-22: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.04);
+  --cor-sh-23: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / 0.07);
   --cor-sh-24: rgba(255,138,31,0.15);
   --cor-sh-25: rgba(80,25,0,0.14);
   --cor-sh-26: rgba(255,214,170,0.27);
@@ -422,64 +429,64 @@
   --cor-sh-28: rgba(255,255,255,0.06);
   --cor-sh-29: rgba(255,194,51,0.21);
   --cor-sh-30: rgba(0,0,0,0.21);
-  --cor-sh-31: rgba(0,140,255,0.04);
+  --cor-sh-31: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / 0.04);
   --cor-sh-32: rgba(43,227,124,0.06);
   --cor-sh-33: rgba(255,176,32,0.06);
-  --cor-sh-34: rgba(59,155,255,0.07);
+  --cor-sh-34: hsl(calc(var(--ah0) + (210.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6% / 0.07);
   --cor-sh-35: rgba(43,227,124,0.2);
-  --cor-sh-36: rgba(111,184,255,0.17);
+  --cor-sh-36: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / 0.17);
   --cor-sh-37: rgba(255,176,32,0.3);
   --cor-sh-38: rgba(43,227,124,0.3);
-  --cor-sh-39: rgba(111,184,255,0.3);
+  --cor-sh-39: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8% / 0.3);
   --cor-sh-40: rgba(255,255,255,0.04);
   --cor-sh-41: rgba(255,255,255,0.3);
   --cor-sh-42: rgba(0,0,0,0.24);
   --cor-sh-43: rgba(255,74,85,0.22);
   --cor-sh-44: rgba(255,255,255,0.15);
   --cor-sh-45: rgba(43,227,124,0.21);
-  --cor-tx-1: #003fad;
+  --cor-tx-1: hsl(calc(var(--ah0) + (218.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
   --cor-tx-2: #301717;
-  --cor-tx-3: #2c4981;
+  --cor-tx-3: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(49.1% * var(--asm)) 33.9%);
   --cor-tx-4: #228b52;
-  --cor-tx-5: #003bad;
+  --cor-tx-5: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
   --cor-tx-6: #ad6700;
   --cor-tx-7: #ad000e;
   --cor-tx-8: #ad000b;
-  --cor-tx-9: #394d74;
-  --cor-tx-10: #3c4c71;
+  --cor-tx-9: hsl(calc(var(--ah0) + (219.7deg - 207deg) * var(--ahk)) calc(34.1% * var(--asm)) 33.9%);
+  --cor-tx-10: hsl(calc(var(--ah0) + (221.9deg - 207deg) * var(--ahk)) calc(30.6% * var(--asm)) 33.9%);
   --cor-tx-11: #ad5d00;
   --cor-tx-12: #1c924b;
-  --cor-tx-13: #1e438f;
-  --cor-tx-14: #003dad;
-  --cor-tx-15: #6b7da3;
+  --cor-tx-13: hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(65.3% * var(--asm)) 33.9%);
+  --cor-tx-14: hsl(calc(var(--ah0) + (218.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
+  --cor-tx-15: hsl(calc(var(--ah0) + (220.7deg - 207deg) * var(--ahk)) calc(23.3% * var(--asm)) 52.9%);
   --cor-tx-16: #00ad49;
   --cor-tx-17: #ad7100;
   --cor-tx-18: #ad0009;
-  --cor-tx-19: #0032ad;
-  --cor-tx-20: #24458a;
-  --cor-tx-21: #0035ad;
+  --cor-tx-19: hsl(calc(var(--ah0) + (222.7deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
+  --cor-tx-20: hsl(calc(var(--ah0) + (220.6deg - 207deg) * var(--ahk)) calc(58.6% * var(--asm)) 34.1%);
+  --cor-tx-21: hsl(calc(var(--ah0) + (221.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
   --cor-tx-22: #ad6800;
   --cor-tx-23: #0058ad;
-  --cor-tx-24: #1e4590;
-  --cor-tx-25: #0042ad;
+  --cor-tx-24: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(65.5% * var(--asm)) 34.1%);
+  --cor-tx-25: hsl(calc(var(--ah0) + (217.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
   --cor-tx-26: #ad7100;
   --cor-tx-27: #ad7000;
   --cor-tx-28: #ad000a;
-  --cor-tx-29: #5d6c8c;
+  --cor-tx-29: hsl(calc(var(--ah0) + (220.9deg - 207deg) * var(--ahk)) calc(20.2% * var(--asm)) 45.7%);
   --cor-tx-30: #2be37c;
-  --cor-tx-31: #6f82a8;
+  --cor-tx-31: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(24.7% * var(--asm)) 54.7%);
   --cor-tx-32: #0f9f53;
-  --cor-tx-33: #003fad;
-  --cor-tx-34: #127e9b;
-  --cor-tx-35: #167b98;
-  --cor-tx-36: #172030;
-  --cor-tx-37: #172030;
+  --cor-tx-33: hsl(calc(var(--ah0) + (218.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 33.9%);
+  --cor-tx-34: hsl(calc(var(--ah0) + (192.7deg - 207deg) * var(--ahk)) calc(79.2% * var(--asm)) 33.9%);
+  --cor-tx-35: hsl(calc(var(--ah0) + (193.4deg - 207deg) * var(--ahk)) calc(74.7% * var(--asm)) 34.1%);
+  --cor-tx-36: hsl(calc(var(--ah0) + (218.4deg - 207deg) * var(--ahk)) calc(35.2% * var(--asm)) 13.9%);
+  --cor-tx-37: hsl(calc(var(--ah0) + (218.4deg - 207deg) * var(--ahk)) calc(35.2% * var(--asm)) 13.9%);
   --cor-tx-38: #ad000d;
   --cor-txf-1: #fff;
   --cor-txf-2: #ffc233;
   --cor-txf-3: #2be37c;
   --cor-txf-4: #ffb020;
-  --cor-txf-5: #6fb8ff;
+  --cor-txf-5: hsl(calc(var(--ah0) + (209.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%);
   --cor-txf-6: #8fa2c8;
   --cor-txf-7: #ffd5d8;
   --cor-txf-8: #ff7a82;
@@ -742,7 +749,7 @@ body { min-height: 100vh; min-height: 100dvh }
 .kpis { background: none; border: 0; border-radius: 0 }
 
 .kpi {
-  --k: 0,140,255;
+  --k: var(--tB);
   border: 1.5px solid rgba(var(--k),.8);
   background: linear-gradient(160deg,rgba(var(--k),.95),rgba(var(--k),.3) 85%,rgba(var(--k),.14));
   box-shadow: 0 0 16px rgba(var(--k),.4),inset 0 1px 0 var(--cor-sh-28);
@@ -1436,7 +1443,7 @@ dialog { max-height: calc(100vh - 24px) }
 .chips::-webkit-scrollbar { display: none }
 
 .chp {
-  --c: 0,140,255;
+  --c: var(--tB);
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -2426,7 +2433,7 @@ body.sem-vivo .modo .dot, body.sem-vivo .pl-btn.play { animation: none !importan
 .tema-menu { position: fixed; z-index: 90; min-width: 190px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface2); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .tema-menu[hidden] { display: none; }
 .tema-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
-.tema-menu button:hover, .tema-menu button:focus-visible { background: rgba(90,140,255,.16); outline: none; }
+.tema-menu button:hover, .tema-menu button:focus-visible { background: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / .16); outline: none; }
 .tema-menu button.on { font-weight: 700; color: var(--accent); }
 .tema-menu button.on::after { content: "✓"; margin-left: auto; }
 .tema-menu .i { width: 18px; height: 18px; }
@@ -2443,7 +2450,7 @@ body.sem-vivo .modo .dot, body.sem-vivo .pl-btn.play { animation: none !importan
   body:not(.sem-login):not(.dlg-aberto):not(.kb):not(.tv) .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--surface2); border-top: 1px solid var(--line-strong); box-shadow: 0 -6px 20px rgba(0,0,0,.25); }
   .bnav button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; font-weight: 600; cursor: pointer; }
   .bnav button .i { width: 22px; height: 22px; }
-  .bnav button.on { color: var(--accent); background: rgba(0,140,255,.14); }
+  .bnav button.on { color: var(--accent); background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .14); }
   .bnav button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   body:not(.sem-login) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .blkbtn, .homebtn { display: none; }
@@ -2470,8 +2477,8 @@ body.tv { overflow-x: hidden; }
     }
 
 /* contraste final (Etapa 17/18): ajustes finos dos dois temas */
-.bnav button.on { color: #9cc0ff; }
-:root[data-theme="light"] .bnav button.on { color: #1450c8; }
+.bnav button.on { color: hsl(calc(var(--ah0) + (218.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 80.6%); }
+:root[data-theme="light"] .bnav button.on { color: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(81.8% * var(--asm)) 43.1%); }
 :root[data-theme="light"] .foot b { color: #7a4400; }
 :root[data-theme="light"] .pcard .live { color: #0a6a3a; }
 :root[data-theme="light"] .pcard.ag .live { color: #7a4500; }
@@ -2479,18 +2486,18 @@ body.tv { overflow-x: hidden; }
 :root[data-theme="light"] .modo .up, :root[data-theme="light"] .modo span.up { color: #0a6a3a; }
 :root[data-theme="light"] .modo.sync-warn .up { color: #7a4500; }
 :root[data-theme="light"] .modo.sync-bad .up { color: #a31515; }
-:root[data-theme="light"] .os-tipo { color: #4f6288; }
+:root[data-theme="light"] .os-tipo { color: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(26.5% * var(--asm)) 42.2%); }
 :root[data-theme="light"] .oact.mp { color: #7a4500; }
-:root[data-theme="light"] .os-tec .sem, :root[data-theme="light"] .os-tec.fila { color: #0c5f77; }
+:root[data-theme="light"] .os-tec .sem, :root[data-theme="light"] .os-tec.fila { color: hsl(calc(var(--ah0) + (193.5deg - 207deg) * var(--ahk)) calc(81.7% * var(--asm)) 25.7%); }
 :root[data-theme="light"] .oact.wa { color: #0a6a3a; }
 /* KPIs do resumo: no tema claro o texto continua branco, então o fundo ganha uma base escura da própria cor */
 /* KPIs do tema claro: cor sólida equivalente primeiro (navegadores sem color-mix, anteriores a 2023) e color-mix só onde há suporte.
    Cada sólida = a cor do KPI a 55% sobre preto; contraste do texto branco: 5,5:1 ou mais em todas. */
-:root[data-theme="light"] .kpi { background-color: #123068; }
+:root[data-theme="light"] .kpi { background-color: hsl(calc(var(--ah0) + (219.1deg - 207deg) * var(--ahk)) calc(70.5% * var(--asm)) 23.9%); }
 :root[data-theme="light"] .kpi.ok { background-color: #0b6e42; }
 :root[data-theme="light"] .kpi.warn { background-color: #8c6112; }
 :root[data-theme="light"] .kpi.bad { background-color: #8c2129; }
-:root[data-theme="light"] .kpi.inst { background-color: #005e76; }
+:root[data-theme="light"] .kpi.inst { background-color: hsl(calc(var(--ah0) + (192.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 23.1%); }
 :root[data-theme="light"] .kpi.plk { background-color: #006952; }
 :root[data-theme="light"] .kpi.pur { background-color: #522c8c; }
 @supports (color: color-mix(in srgb, red, blue)) {
@@ -2548,9 +2555,9 @@ body.tv { overflow-x: hidden; }
 
 /* ===== escala / extra e acessos (novo) ===== */
 .esc-bdg { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: .66rem; font-weight: 700; letter-spacing: .04em; vertical-align: middle; border: 1px solid; }
-.esc-bdg.escala { background: rgba(0,140,255,.2); border-color: rgba(0,140,255,.6) }
+.esc-bdg.escala { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .2); border-color: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .6) }
 .esc-bdg.extra { background: rgba(43,212,192,.18); border-color: rgba(43,212,192,.6); color: var(--sem-extra) }
-:root[data-theme="light"] .esc-bdg.escala { color: #123a8f } :root[data-theme="light"] .esc-bdg.extra { color: var(--sem-extra) }
+:root[data-theme="light"] .esc-bdg.escala { color: hsl(calc(var(--ah0) + (220.8deg - 207deg) * var(--ahk)) calc(77.6% * var(--asm)) 31.6%) } :root[data-theme="light"] .esc-bdg.extra { color: var(--sem-extra) }
 #dlgAcess { width: min(520px,calc(100% - 24px)) }
 #acBox { max-height: calc(100dvh - 32px); overflow-y: auto }
 #acBox .chips { margin: 6px -2px 8px }
@@ -2598,7 +2605,7 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 .dx-chip.f0 { border-color: var(--bad); color: var(--bad) } .dx-chip.f1 { border-color: var(--warn); color: var(--warn) } .dx-chip.f2, .dx-chip.f3 { border-color: var(--ok); color: var(--ok) } .dx-chip.f4 { border-color: var(--accent); color: var(--accent) }
 .dx-stack { display: flex; height: 14px; margin: 2px 0 10px; border-radius: 99px; overflow: hidden; background: var(--line); gap: 2px }
 .dx-stack i { display: block; flex-basis: 0; min-width: 6px }
-.dx-stack .f0 { background: var(--bad) } .dx-stack .f1 { background: var(--warn) } .dx-stack .f2 { background: var(--ok) } .dx-stack .f3 { background: var(--accent) } .dx-stack .f4 { background: #8b5cf6 }
+.dx-stack .f0 { background: var(--bad) } .dx-stack .f1 { background: var(--warn) } .dx-stack .f2 { background: var(--ok) } .dx-stack .f3 { background: var(--accent) } .dx-stack .f4 { background: hsl(calc(var(--ah0) + (258.3deg - 207deg) * var(--ahk)) calc(89.5% * var(--asm)) 66.3%) }
 .dx-list { display: flex; flex-direction: column; margin-bottom: 6px }
 .dx-li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: .88rem; text-align: left; cursor: pointer }
 .dx-li:last-child { border-bottom: 0 }
@@ -2648,7 +2655,7 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 }
 .hmenu .mi[hidden] { display: none }
 .hmenu .mi .i { width: 20px; height: 20px; flex: none; color: var(--accent) }
-.hmenu .mi:hover, .hmenu .mi:focus-visible { background: rgba(90,140,255,.16); outline: none }
+.hmenu .mi:hover, .hmenu .mi:focus-visible { background: hsl(calc(var(--ah0) + (221.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6% / .16); outline: none }
 .hmenu .mi.bfiltbtn.on::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--warn) }
 
 /* ===================================================================
@@ -2671,17 +2678,17 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
   border: 1.5px solid transparent;
   border-radius: 28px;
   background:
-    linear-gradient(165deg,rgba(18,40,92,.96),rgba(8,20,50,.97)) padding-box,
-    linear-gradient(140deg,#008CFF,#27478f 55%,#ff9a1f) border-box;
-  box-shadow: 0 0 40px rgba(0,140,255,.28), 0 24px 60px rgba(0,0,0,.45);
+    linear-gradient(165deg,hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(67.3% * var(--asm)) 21.6% / .96),hsl(calc(var(--ah0) + (222.9deg - 207deg) * var(--ahk)) calc(72.4% * var(--asm)) 11.4% / .97)) padding-box,
+    linear-gradient(140deg,hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%),hsl(calc(var(--ah0) + (221.5deg - 207deg) * var(--ahk)) calc(57.1% * var(--asm)) 35.7%) 55%,#ff9a1f) border-box;
+  box-shadow: 0 0 40px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .28), 0 24px 60px rgba(0,0,0,.45);
   text-align: center;
   animation: sobe .35s ease-out;
 }
 .ln-logo {
   width: 84px; height: 84px; margin: 0 auto 16px; display: grid; place-items: center;
   border-radius: 22%; border: 2px solid transparent;
-  background: linear-gradient(160deg,#0d2a66,#06122e) padding-box, linear-gradient(150deg,#008CFF,#ff9a1f) border-box;
-  box-shadow: 0 0 26px rgba(0,140,255,.5);
+  background: linear-gradient(160deg,hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(77.4% * var(--asm)) 22.5%),hsl(calc(var(--ah0) + (222.0deg - 207deg) * var(--ahk)) calc(76.9% * var(--asm)) 10.2%)) padding-box, linear-gradient(150deg,hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%),#ff9a1f) border-box;
+  box-shadow: 0 0 26px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .5);
 }
 .ln-logo svg { width: 44px; height: 44px }
 .ln-h { margin: 0; font-size: clamp(1.6rem,6vw,2.1rem); font-weight: 700; line-height: 1.1; color: #fff }
@@ -2690,23 +2697,23 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 .ln-field {
   display: flex; align-items: center; gap: 14px; text-align: left;
   min-height: 68px; padding: 8px 14px 8px 18px;
-  border: 1.5px solid #2c5fd6; border-radius: 20px;
-  background: rgba(20,45,105,.45);
+  border: 1.5px solid hsl(calc(var(--ah0) + (222.0deg - 207deg) * var(--ahk)) calc(67.5% * var(--asm)) 50.6%); border-radius: 20px;
+  background: hsl(calc(var(--ah0) + (222.4deg - 207deg) * var(--ahk)) calc(68.0% * var(--asm)) 24.5% / .45);
   transition: border-color .15s, box-shadow .15s;
 }
 .ln-field + .ln-field { margin-top: 14px }
 .ln-field:focus-within { border-color: #ff9a1f; box-shadow: 0 0 0 3px rgba(255,154,31,.22) }
-.ln-ic { width: 24px; height: 24px; flex: none; color: #8db4ff }
+.ln-ic { width: 24px; height: 24px; flex: none; color: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 77.6%) }
 .ln-in { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
 .ln-in label { font-size: .8rem; font-weight: 600; color: #dbe7ff; line-height: 1.2 }
 .ln-in input {
   width: 100%; min-width: 0; height: 30px; padding: 0; border: 0; outline: 0;
   background: transparent; color: #fff; font: inherit; font-size: max(16px,1.08rem); font-weight: 600;
 }
-.ln-in input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 40px #12295f inset; caret-color: #fff }
+.ln-in input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 40px hsl(calc(var(--ah0) + (222.1deg - 207deg) * var(--ahk)) calc(68.1% * var(--asm)) 22.2%) inset; caret-color: #fff }
 .ln-eye {
   flex: none; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; border-radius: 12px; background: transparent; color: #8db4ff; cursor: pointer;
+  border: 0; border-radius: 12px; background: transparent; color: hsl(calc(var(--ah0) + (219.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 77.6%); cursor: pointer;
 }
 .ln-eye .i { width: 24px; height: 24px }
 .ln-eye.on { color: #ff9a1f }
@@ -2716,15 +2723,15 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 .ln-keep { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .92rem; color: #eaf1ff; cursor: pointer }
 .ln-keep input {
   appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0;
-  border: 1.5px solid #008CFF; border-radius: 7px; background: rgba(20,45,105,.55); cursor: pointer;
+  border: 1.5px solid hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); border-radius: 7px; background: hsl(calc(var(--ah0) + (222.4deg - 207deg) * var(--ahk)) calc(68.0% * var(--asm)) 24.5% / .55); cursor: pointer;
 }
 .ln-keep input:checked {
   background: #008CFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/80% no-repeat;
 }
 .ln-keep input:focus-visible { outline: 2px solid #ff9a1f; outline-offset: 2px }
-.ln-forgot { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: .92rem; font-weight: 700; color: #3fa9ff; cursor: pointer }
+.ln-forgot { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: .92rem; font-weight: 700; color: hsl(calc(var(--ah0) + (206.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 62.4%); cursor: pointer }
 .ln-forgot:hover { text-decoration: underline }
-.ln-help { margin: 4px 0 0; padding: 12px 14px; border: 1px solid rgba(79,140,255,.55); border-radius: 14px; background: rgba(79,140,255,.12); font-size: .9rem; line-height: 1.4; text-align: left; color: #d6e4ff }
+.ln-help { margin: 4px 0 0; padding: 12px 14px; border: 1px solid hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .55); border-radius: 14px; background: hsl(calc(var(--ah0) + (219.2deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.5% / .12); font-size: .9rem; line-height: 1.4; text-align: left; color: #d6e4ff }
 .ln-help[hidden] { display: none }
 
 .ln-btn {
@@ -2742,7 +2749,7 @@ body.m-desk #dlgAcess { width: min(640px,calc(100% - 48px)) }
 .ln-msg { min-height: 1.2em; margin: 12px 0 0; font-size: .88rem; line-height: 1.35; color: #b9c9ec }
 .ln-msg.erro { color: #ff8a93 }
 .ln-msg.ok { color: #6fe3a6 }
-.ln-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(80,140,255,.4); font-size: .9rem; color: #b9c9ec }
+.ln-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid hsl(calc(var(--ah0) + (219.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 65.7% / .4); font-size: .9rem; color: #b9c9ec }
 
 @media (hover: hover) { .ln-btn:hover:not(:disabled) { filter: brightness(1.12) } }
 
@@ -2856,7 +2863,7 @@ body.m-desk .kpis.bk { grid-template-columns: minmax(0,1.7fr) minmax(0,1.7fr) re
 .beq b { margin-left: 6px }
 
 /* --- Modo TV: dica, pausa e tempo até a próxima tela --- */
-.tv-dica { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 90; max-width: 90vw; padding: 14px 22px; border-radius: 16px; background: rgba(5,10,25,.92); border: 1px solid var(--line-strong); color: #fff; font-size: clamp(1rem,1.6vw,1.6rem); text-align: center; line-height: 1.4 }
+.tv-dica { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 90; max-width: 90vw; padding: 14px 22px; border-radius: 16px; background: hsl(calc(var(--ah0) + (225.0deg - 207deg) * var(--ahk)) calc(66.7% * var(--asm)) 5.9% / .92); border: 1px solid var(--line-strong); color: #fff; font-size: clamp(1rem,1.6vw,1.6rem); text-align: center; line-height: 1.4 }
 .tv-dica[hidden], .tv-pausa[hidden] { display: none }
 .tv-pausa { font-weight: 700; color: var(--sem-atencao) }
 .tv-prox { opacity: .75; font-size: .85em }
@@ -3006,7 +3013,7 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
   --nv-warn-bg: #3a290b; --nv-warn-fg: #fbbf5a; --nv-warn-solid: #fbbf5a; --nv-warn-on: #2b1a00;
   --nv-bad-bg: #4a1820;  --nv-bad-fg: #ff9aa2;  --nv-bad-solid: #ff8a93;  --nv-bad-on: #3b0509;
   --nv-info-bg: #162a5c; --nv-info-fg: #9cbcff; --nv-info-solid: #8db4ff; --nv-info-on: #0a1a40;
-  --nv-play-bg: #0f3a40; --nv-play-fg: #6fdbe8;
+  --nv-play-bg: hsl(calc(var(--ah0) + (187.3deg - 207deg) * var(--ahk)) calc(62.0% * var(--asm)) 15.5%); --nv-play-fg: hsl(calc(var(--ah0) + (186.4deg - 207deg) * var(--ahk)) calc(72.5% * var(--asm)) 67.3%);
   --ok: var(--nv-ok-fg); --warn: var(--nv-warn-fg); --bad: var(--nv-bad-fg);
   --ok-bg: var(--nv-ok-bg); --warn-bg: var(--nv-warn-bg); --bad-bg: var(--nv-bad-bg);
   --ok-line: rgba(110,231,164,.4); --warn-line: rgba(251,191,90,.45); --bad-line: rgba(255,154,162,.45);
@@ -3018,19 +3025,19 @@ body.m-desk:not(.tv) .kpis.bk .kpi b { font-size: 2.3rem }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f4f6fb; --surface: #ffffff; --surface2: #eef2f9;
-  --ink: #0f1b33; --muted: #46577a; --dim: #566888;
-  --line: #dbe2ef; --line-strong: #b9c5db; --nv-border: #7487ab; --nv-on-accent: #ffffff;
+  --ink: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9%); --muted: hsl(calc(var(--ah0) + (220.4deg - 207deg) * var(--ahk)) calc(27.1% * var(--asm)) 37.6%); --dim: hsl(calc(var(--ah0) + (218.4deg - 207deg) * var(--ahk)) calc(22.5% * var(--asm)) 43.5%);
+  --line: #dbe2ef; --line-strong: #b9c5db; --nv-border: hsl(calc(var(--ah0) + (219.3deg - 207deg) * var(--ahk)) calc(24.7% * var(--asm)) 56.3%); --nv-on-accent: #ffffff;
   --nv-ok-bg: #dcf3e4;   --nv-ok-fg: #0a5c30;   --nv-ok-solid: #0a5c30;   --nv-ok-on: #ffffff;
   --nv-warn-bg: #fdebc6; --nv-warn-fg: #7a4300; --nv-warn-solid: #7a4300; --nv-warn-on: #ffffff;
   --nv-bad-bg: #fde1e1;  --nv-bad-fg: #a01616;  --nv-bad-solid: #a01616;  --nv-bad-on: #ffffff;
   --nv-info-bg: #e0eafd; --nv-info-fg: #1a46b5; --nv-info-solid: #1a46b5; --nv-info-on: #ffffff;
-  --nv-play-bg: #d8f0f3; --nv-play-fg: #0b5967;
+  --nv-play-bg: #d8f0f3; --nv-play-fg: hsl(calc(var(--ah0) + (189.1deg - 207deg) * var(--ahk)) calc(80.7% * var(--asm)) 22.4%);
   --ok: var(--nv-ok-fg); --warn: var(--nv-warn-fg); --bad: var(--nv-bad-fg);
   --ok-line: rgba(10,92,48,.4); --warn-line: rgba(122,67,0,.42); --bad-line: rgba(160,22,22,.42);
   --sem-sucesso: var(--nv-ok-fg); --sem-atencao: var(--nv-warn-fg); --sem-critico: var(--nv-bad-fg);
   --sem-escala: var(--nv-info-fg); --sem-extra: var(--nv-play-fg);
   --ic-reab-i: var(--nv-bad-fg); --ic-reab-p: var(--nv-warn-fg); --ic-inst: var(--nv-info-fg); --ic-pend: var(--nv-warn-fg); --ic-concl: var(--nv-ok-fg); --ic-play: var(--nv-ok-fg);
-  --nv-shadow: 0 10px 30px rgba(15,27,51,.08);
+  --nv-shadow: 0 10px 30px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .08);
 }
 
 /* --- base: fundo liso, rolagem discreta --- */
@@ -3162,7 +3169,7 @@ html { scrollbar-color: var(--line-strong) var(--bg) }
 :root:root .pcard.cc .live i { background: var(--nv-info-solid) }
 :root:root .os::before { box-shadow: none }
 :root:root dialog { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--nv-shadow) }
-:root:root dialog::backdrop { background: rgba(5,9,20,.6) }
+:root:root dialog::backdrop { background: hsl(calc(var(--ah0) + (224.0deg - 207deg) * var(--ahk)) calc(60.0% * var(--asm)) 4.9% / .6) }
 :root:root .tema-menu, :root:root .hmenu { background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--nv-shadow) }
 
 /* --- login: segue o tema claro/escuro, rótulo acima do campo, erro junto ao campo --- */
@@ -3229,7 +3236,7 @@ html { scrollbar-color: var(--line-strong) var(--bg) }
    cores por empresa no Backlog. Mesma paleta e mesmos tokens do NOVO VISUAL (v2.3); fonte Inter.
    =================================================================== */
 :root { --font: "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-:root[data-theme="light"] { --nv-raise: 0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06) }
+:root[data-theme="light"] { --nv-raise: 0 1px 2px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .05),0 8px 24px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .06) }
 body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
 :root:root .brand h1 { letter-spacing: -.02em; font-weight: 700 }
 :root:root .logo { box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) }
@@ -3266,7 +3273,7 @@ body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -.005em }
 .seg::-webkit-scrollbar { display: none }
 .seg button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; cursor: pointer }
 .seg button b { margin-left: 4px; font-weight: 700; color: var(--ink) }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15,27,51,.16) }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .16) }
 :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--accent); color: var(--nv-on-accent); box-shadow: none }
 :root[data-theme="dark"] .seg button[aria-pressed="true"] b { color: var(--nv-on-accent) }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
@@ -3432,7 +3439,7 @@ body.dens-comp .row { padding-block: 3px }
 
 .gsg { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; width: max-content; max-width: 100%; overflow-x: auto; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line) }
 .gsg button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 600; white-space: nowrap; cursor: pointer }
-.gsg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15,27,51,.16) }
+.gsg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .16) }
 .gsg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
 #gsCsv { white-space: nowrap }
 
@@ -3520,8 +3527,8 @@ body.m-desk .tools .fbtn.beq { height: 52px; padding: 0 18px }
 }
 
 /* ===== 4.5/4.6: Filtros da Produção e Equipes do Backlog (classe .fsheet) (cabeçalho com X, seções numeradas, rodapé fixo) ===== */
-:root { --f-sel: #008CFF; --f-sel-on: #ffffff; --f-ok: #22c55e }
-:root[data-theme="light"] { --f-sel: #0070E0; --f-ok: #15803d }
+:root { --f-sel: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --f-sel-on: #ffffff; --f-ok: #22c55e }
+:root[data-theme="light"] { --f-sel: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --f-ok: #15803d }
 :root:root dialog.fsheet { width: min(520px, calc(100% - 24px)); overflow: hidden; border-radius: 24px; padding: 0 }
 .fsheet .fdlg { display: flex; flex-direction: column; max-height: calc(var(--vh, 100dvh) - 24px); padding: 0; overflow: hidden }
 .fsheet .fhead { position: relative; display: flex; align-items: center; gap: 12px; padding: 22px 20px 16px; border-bottom: 1px solid var(--line); flex: none }
@@ -3795,21 +3802,21 @@ body.tv #rot { display: none!important }
    cor própria de cada empresa, menu lateral no computador e login novo. Vem por último de propósito (cascata).
    ===================================================================== */
 :root {
-  --bg: #050b1d; --surface: #0b1531; --surface2: #0f1c3d;
-  --ink: #eaf0ff; --muted: #9aaad0; --dim: #7f90b8;
-  --line: #182a55; --line-strong: #233a70; --nv-border: #3a5394;
-  --accent: #008CFF; --nv-on-accent: #ffffff; --nv-link: #5c9dff;
-  --mb-eletrico: #008CFF; --mb-eletrico2: #0070E0; --mb-glow: rgba(0,140,255,.45);
-  --mb-card: linear-gradient(180deg, rgba(20,38,84,.55), rgba(9,18,42,.9));
+  --bg: hsl(calc(var(--ah0) + (225.0deg - 207deg) * var(--ahk)) calc(70.6% * var(--asm)) 6.7%); --surface: hsl(calc(var(--ah0) + (224.2deg - 207deg) * var(--ahk)) calc(63.3% * var(--asm)) 11.8%); --surface2: hsl(calc(var(--ah0) + (223.0deg - 207deg) * var(--ahk)) calc(60.5% * var(--asm)) 14.9%);
+  --ink: #eaf0ff; --muted: #9aaad0; --dim: hsl(calc(var(--ah0) + (222.1deg - 207deg) * var(--ahk)) calc(28.6% * var(--asm)) 61.0%);
+  --line: hsl(calc(var(--ah0) + (222.3deg - 207deg) * var(--ahk)) calc(56.0% * var(--asm)) 21.4%); --line-strong: hsl(calc(var(--ah0) + (222.1deg - 207deg) * var(--ahk)) calc(52.4% * var(--asm)) 28.8%); --nv-border: hsl(calc(var(--ah0) + (223.3deg - 207deg) * var(--ahk)) calc(43.7% * var(--asm)) 40.4%);
+  --accent: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --nv-on-accent: #ffffff; --nv-link: hsl(calc(var(--ah0) + (216.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 68.0%);
+  --mb-eletrico: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --mb-eletrico2: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --mb-glow: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45);
+  --mb-card: linear-gradient(180deg, hsl(calc(var(--ah0) + (223.1deg - 207deg) * var(--ahk)) calc(61.5% * var(--asm)) 20.4% / .55), hsl(calc(var(--ah0) + (223.6deg - 207deg) * var(--ahk)) calc(64.7% * var(--asm)) 10.0% / .9));
   --nv-raise: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 28px rgba(0,0,0,.45);
-  --nv-hero: linear-gradient(140deg,#1c4fd6 0%,#123a9e 55%,#0d2a72 100%);
+  --nv-hero: linear-gradient(140deg,hsl(calc(var(--ah0) + (223.5deg - 207deg) * var(--ahk)) calc(76.9% * var(--asm)) 47.5%) 0%,hsl(calc(var(--ah0) + (222.9deg - 207deg) * var(--ahk)) calc(79.5% * var(--asm)) 34.5%) 55%,hsl(calc(var(--ah0) + (222.8deg - 207deg) * var(--ahk)) calc(79.5% * var(--asm)) 24.9%) 100%);
 }
 :root[data-theme="light"] {
-  --accent: #0070E0; --nv-link: #0070E0; --mb-eletrico: #0070E0; --mb-eletrico2: #1546c4; --mb-glow: rgba(0,140,255,.25);
+  --accent: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --nv-link: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --mb-eletrico: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --mb-eletrico2: hsl(calc(var(--ah0) + (223.2deg - 207deg) * var(--ahk)) calc(80.6% * var(--asm)) 42.5%); --mb-glow: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25);
   --mb-card: linear-gradient(180deg, #ffffff, #f6f8fe);
-  --nv-hero: linear-gradient(140deg,#008CFF 0%,#0070E0 60%,#1e40af 100%);
+  --nv-hero: linear-gradient(140deg,hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) 0%,hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%) 60%,hsl(calc(var(--ah0) + (225.9deg - 207deg) * var(--ahk)) calc(70.7% * var(--asm)) 40.2%) 100%);
 }
-:root:root:root body { background: radial-gradient(1200px 500px at 70% -10%, rgba(0,140,255,.10), transparent 60%), var(--bg) }
+:root:root:root body { background: radial-gradient(1200px 500px at 70% -10%, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10), transparent 60%), var(--bg) }
 :root[data-theme="light"]:root:root body { background: var(--bg) }
 
 /* ---------- menu lateral (só computador) ---------- */
@@ -3819,7 +3826,7 @@ body.m-desk:not(.sem-login):not(.tv) .side {
 }
 :root[data-theme="light"] body.m-desk .side { background: #ffffff }
 .sd-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 26px }
-.sd-logo { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 10px rgba(0,140,255,.45)) }
+.sd-logo { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 10px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45)) }
 .sd-brand div { display: flex; flex-direction: column; line-height: 1 }
 .sd-brand b { font-size: 1.22rem; font-weight: 800; letter-spacing: .01em; color: var(--ink) }
 .sd-brand small { margin-top: 3px; font-size: .64rem; font-weight: 700; letter-spacing: .22em; color: var(--mb-eletrico) }
@@ -3827,7 +3834,7 @@ body.m-desk:not(.sem-login):not(.tv) .side {
 .sd-nav button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s }
 .sd-nav button[hidden] { display: none }
 .sd-nav button .i { width: 21px; height: 21px; flex: none; color: var(--muted) }
-.sd-nav button:hover { background: rgba(0,140,255,.12) }
+.sd-nav button:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .12) }
 .sd-nav button.on { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); color: #fff; box-shadow: 0 6px 18px var(--mb-glow) }
 .sd-nav button.on .i { color: #fff }
 .sd-nav button:focus-visible { outline: 2px solid var(--mb-eletrico); outline-offset: 2px }
@@ -3844,12 +3851,12 @@ body.m-desk:not(.sem-login):not(.tv) .side {
 :root:root:root .top .brand { order: -1 }
 :root:root:root .top .ref-top { order: 1 } :root:root:root .top .bell-btn { order: 2 } :root:root:root .top .moon-btn { order: 3 }
 :root:root:root .top .icon-btn { border: 0; background: transparent; box-shadow: none; color: var(--ink) }
-:root:root:root .top .icon-btn:hover { background: rgba(0,140,255,.14) }
+:root:root:root .top .icon-btn:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .14) }
 :root:root:root .top .icon-btn .i { width: 24px; height: 24px }
 :root:root:root .top .logo { width: 44px; height: 44px; border-radius: 12px; background: transparent; box-shadow: none; border: 0 }
 :root:root:root .top .logo svg { width: 38px; height: 38px; filter: drop-shadow(0 0 8px var(--mb-glow)) }
 :root:root:root .top .logo svg path { stroke: var(--mb-eletrico) }
-:root:root:root #blk .top .logo svg path:first-child { stroke: #5aa2ff }
+:root:root:root #blk .top .logo svg path:first-child { stroke: hsl(calc(var(--ah0) + (213.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.6%) }
 :root:root:root .top .brand h1 { font-size: clamp(1.25rem,2.2vw,1.7rem); font-weight: 800; color: var(--ink) }
 :root:root:root .top .brand p { color: var(--muted); font-size: .8rem }
 .top-st { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 4px; height: 36px; border-right: 1px solid var(--line-strong); font-size: .84rem; font-weight: 600; color: var(--ink); white-space: nowrap }
@@ -3865,7 +3872,7 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 
 /* ---------- faixa "Dados do sistema" e faixa de atualização ---------- */
 :root:root:root .ofic { margin: 0 0 8px; padding: 0 }
-:root:root:root .ofic-b { width: 100%; justify-content: flex-start; padding: 6px 12px; border-radius: 10px 10px 0 0; border: 1px solid var(--line); border-bottom: 0; background: rgba(15,28,61,.6); color: var(--ink); font-size: .8rem }
+:root:root:root .ofic-b { width: 100%; justify-content: flex-start; padding: 6px 12px; border-radius: 10px 10px 0 0; border: 1px solid var(--line); border-bottom: 0; background: hsl(calc(var(--ah0) + (223.0deg - 207deg) * var(--ahk)) calc(60.5% * var(--asm)) 14.9% / .6); color: var(--ink); font-size: .8rem }
 :root[data-theme="light"]:root:root .ofic-b { background: #eef3ff }
 :root:root:root .ofic-b .i { color: var(--mb-eletrico) }
 :root:root:root .modo.hoje { border-radius: 0 0 14px 14px; border: 1px solid rgba(34,197,94,.45); background: linear-gradient(90deg, rgba(16,120,70,.55), rgba(8,60,42,.55) 60%, rgba(8,40,36,.4)); box-shadow: 0 0 24px rgba(34,197,94,.12) inset }
@@ -3879,7 +3886,7 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 :root:root:root .ecard {
   overflow: hidden; padding: 14px 16px 16px; gap: 2px; border-radius: 14px;
   border: 1.5px solid hsl(var(--h) 85% 60% / .75);
-  background: linear-gradient(160deg, hsl(var(--h) 70% 35% / .55), hsl(var(--h) 60% 18% / .35) 55%, rgba(6,12,30,.6)), var(--surface);
+  background: linear-gradient(160deg, hsl(var(--h) 70% 35% / .55), hsl(var(--h) 60% 18% / .35) 55%, hsl(calc(var(--ah0) + (225.0deg - 207deg) * var(--ahk)) calc(66.7% * var(--asm)) 7.1% / .6)), var(--surface);
   box-shadow: 0 0 18px hsl(var(--h) 90% 55% / .22), 0 10px 26px rgba(0,0,0,.4)
 }
 :root[data-theme="light"]:root:root .ecard { background: linear-gradient(160deg, hsl(var(--h) 85% 94%), #fff 70%); box-shadow: 0 6px 18px hsl(var(--h) 60% 40% / .14) }
@@ -3904,13 +3911,13 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 @media (min-width: 1100px) { :root:root:root #bEmps { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) } :root:root:root #bEmps .ecard.geral, :root:root:root #bEmps .ecard:last-child:nth-child(even) { grid-column: auto } }
 
 /* ---------- KPIs (Backlog e Produção): cor por significado, fundo em degradê e gráfico sutil ---------- */
-:root:root:root .kpi { --k: 0,140,255; position: relative; overflow: hidden }
+:root:root:root .kpi { --k: var(--tB); position: relative; overflow: hidden }
 :root:root:root .kpis .kpi:not(.hero) {
   border: 1px solid rgba(var(--k),.55); border-radius: 14px; color: var(--ink);
   background: linear-gradient(150deg, rgba(var(--k),.38), rgba(var(--k),.10) 60%, rgba(var(--k),.04)), var(--surface);
   box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05)
 }
-:root[data-theme="light"]:root:root .kpis .kpi:not(.hero) { background: linear-gradient(150deg, rgba(var(--k),.16), #fff 70%); box-shadow: 0 6px 18px rgba(15,27,51,.08) }
+:root[data-theme="light"]:root:root .kpis .kpi:not(.hero) { background: linear-gradient(150deg, rgba(var(--k),.16), #fff 70%); box-shadow: 0 6px 18px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .08) }
 :root:root:root .kpi.bad, :root:root:root .kpi.gap { --k: 239,55,80 }
 :root:root:root .kpi.warn { --k: 245,158,11 }
 :root:root:root .kpi.ok, :root:root:root .kpi.plk { --k: 20,190,150 }
@@ -3940,8 +3947,8 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 .kpis.k6 .kpi .spark { position: absolute; right: 0; bottom: 0; width: 62%; height: 74%; color: rgb(var(--k)); pointer-events: none }
 :root:root:root .kpi.gap:not(.trofeu) { background: linear-gradient(150deg, rgba(190,30,55,.75), rgba(120,18,40,.55) 60%, rgba(60,10,24,.6)), var(--surface) }
 :root[data-theme="light"]:root:root .kpi.gap:not(.trofeu) { background: linear-gradient(150deg, #fde2e6, #fff 75%) }
-:root:root:root .kpi.hero { border: 1px solid rgba(91,146,255,.55); box-shadow: 0 0 22px rgba(0,140,255,.28), 0 10px 26px rgba(0,0,0,.4); border-radius: 14px }
-:root:root:root .kpi.hero .hbar { background: rgba(255,255,255,.18) } :root:root:root .kpi.hero .hbar i { background: #6fb1ff }
+:root:root:root .kpi.hero { border: 1px solid hsl(calc(var(--ah0) + (219.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 67.8% / .55); box-shadow: 0 0 22px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .28), 0 10px 26px rgba(0,0,0,.4); border-radius: 14px }
+:root:root:root .kpi.hero .hbar { background: rgba(255,255,255,.18) } :root:root:root .kpi.hero .hbar i { background: hsl(calc(var(--ah0) + (212.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 71.8%) }
 /* faixa "Produção de hoje" */
 :root:root:root .wrap .modo.hoje { border-radius: 14px }
 
@@ -3953,7 +3960,7 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 :root:root:root .chp.on b { background: rgba(255,255,255,.22); color: #fff }
 :root:root:root .seg button[aria-pressed="true"] { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); color: #fff }
 :root:root:root .table { border-radius: 14px; border: 1px solid var(--line-strong); background: var(--mb-card); box-shadow: var(--nv-raise) }
-:root:root:root .table .thead { background: rgba(15,28,61,.75) }
+:root:root:root .table .thead { background: hsl(calc(var(--ah0) + (223.0deg - 207deg) * var(--ahk)) calc(60.5% * var(--asm)) 14.9% / .75) }
 :root[data-theme="light"]:root:root .table .thead { background: #eef3ff }
 :root:root:root .bsec { border-radius: 14px; border-color: var(--line-strong); background: var(--mb-card) }
 :root:root:root .btn.pri, :root:root:root .fapl { background: linear-gradient(90deg, var(--mb-eletrico), var(--mb-eletrico2)); border-color: var(--mb-eletrico); color: #fff }
@@ -3968,27 +3975,27 @@ body.tv .top-st, body.tv .bell-btn, body.tv .moon-btn { display: none!important 
 }
 :root:root:root #login { -webkit-mask: none }
 :root:root:root #login .ln-card {
-  position: relative; border-radius: 22px; border: 1.5px solid rgba(0,140,255,.85);
-  background: linear-gradient(180deg, rgba(14,30,72,.92), rgba(7,16,42,.95));
-  box-shadow: 0 0 0 1px rgba(0,140,255,.25), 0 0 40px rgba(0,140,255,.45), 0 30px 60px rgba(0,0,0,.55); color: #eaf0ff
+  position: relative; border-radius: 22px; border: 1.5px solid hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .85);
+  background: linear-gradient(180deg, hsl(calc(var(--ah0) + (223.4deg - 207deg) * var(--ahk)) calc(67.4% * var(--asm)) 16.9% / .92), hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(71.4% * var(--asm)) 9.6% / .95));
+  box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25), 0 0 40px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45), 0 30px 60px rgba(0,0,0,.55); color: #eaf0ff
 }
 :root:root:root #login .ln-logo { display: none }
 :root:root:root #login .ln-h { display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 800 }
-.ln-tic { width: 30px; height: 30px; flex: none; color: #008CFF }
+.ln-tic { width: 30px; height: 30px; flex: none; color: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) }
 :root:root:root #login .ln-sub { color: #b3c3ea }
 :root:root:root #login .ln-grp label { display: flex; align-items: center; gap: 8px; color: #fff; font-size: .95rem }
 :root:root:root #login .ln-grp label .i { width: 18px; height: 18px; color: #c9d6f5 }
-:root:root:root #login .ln-field { border-radius: 12px; border: 1px solid #2a3f78; background: rgba(4,10,30,.6); min-height: 56px }
-:root:root:root #login .ln-field:focus-within { border-color: #3b8bff; box-shadow: 0 0 0 3px rgba(0,140,255,.25) }
+:root:root:root #login .ln-field { border-radius: 12px; border: 1px solid hsl(calc(var(--ah0) + (223.8deg - 207deg) * var(--ahk)) calc(48.1% * var(--asm)) 31.8%); background: hsl(calc(var(--ah0) + (226.2deg - 207deg) * var(--ahk)) calc(76.5% * var(--asm)) 6.7% / .6); min-height: 56px }
+:root:root:root #login .ln-field:focus-within { border-color: hsl(calc(var(--ah0) + (215.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6%); box-shadow: 0 0 0 3px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25) }
 :root:root:root #login .ln-field input { color: #fff }
-:root:root:root #login .ln-field input::placeholder { color: #7d8db6; opacity: 1 }
+:root:root:root #login .ln-field input::placeholder { color: hsl(calc(var(--ah0) + (223.2deg - 207deg) * var(--ahk)) calc(28.1% * var(--asm)) 60.2%); opacity: 1 }
 :root:root:root #login .ln-ic { color: #c9d6f5 }
 :root:root:root #login .ln-eye { color: #c9d6f5 }
 :root:root:root #login .ln-keep { color: #eaf0ff }
-:root:root:root #login .ln-forgot { color: #3b8bff; font-weight: 700 }
-:root:root:root #login .ln-btn { min-height: 56px; border-radius: 12px; border: 0; background: linear-gradient(90deg, #008CFF, #0070E0); color: #fff; font-size: 1.12rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,140,255,.5) }
+:root:root:root #login .ln-forgot { color: hsl(calc(var(--ah0) + (215.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6%); font-weight: 700 }
+:root:root:root #login .ln-btn { min-height: 56px; border-radius: 12px; border: 0; background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); color: #fff; font-size: 1.12rem; font-weight: 700; box-shadow: 0 8px 24px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .5) }
 :root:root:root #login .ln-btn:hover { filter: brightness(1.1) }
-:root:root:root #login .ln-foot { display: flex; align-items: center; justify-content: center; gap: 8px; border-top-color: #22386c; color: #c9d6f5 }
+:root:root:root #login .ln-foot { display: flex; align-items: center; justify-content: center; gap: 8px; border-top-color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(52.1% * var(--asm)) 27.8%); color: #c9d6f5 }
 :root:root:root #login .ln-foot .i { width: 18px; height: 18px }
 :root:root:root #login .ln-msg { color: #ff8a97 }
 :root:root:root #login .ln-ferr { color: #ff8a97 }
@@ -3998,18 +4005,18 @@ body.p-tec .msec-dados, body.p-tec .mi-dados, body.p-tec .hmenu .wabtn, body.p-t
 body.p-tec .hmenu .msec-exib { margin-top: 0; border-top: 0 }
 
 /* ===== 5.1: mascote CURUJITO (marca em todas as telas, no login e no ícone do app) ===== */
-:root:root:root .sd-logo { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,140,255,.35)) }
+:root:root:root .sd-logo { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 10px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35)) }
 :root:root:root .sd-brand b { font-size: 1.12rem; font-weight: 800; letter-spacing: .03em }
 :root:root:root .sd-brand { gap: 8px; padding-left: 2px; padding-right: 0 }
 :root:root:root .sd-brand small { margin-top: 4px; font-size: .66rem; font-weight: 600; letter-spacing: .01em; white-space: nowrap; text-transform: none; color: var(--mb-eletrico) }
-:root:root:root .top .logo img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,140,255,.35)) }
+:root:root:root .top .logo img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 8px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35)) }
 .ln-brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 14px }
-.ln-brand img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,140,255,.45)) }
+.ln-brand img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 16px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45)) }
 .ln-brand div { display: flex; flex-direction: column; align-items: flex-start; line-height: 1 }
 .ln-brand b { font-size: 2rem; font-weight: 800; letter-spacing: .04em; color: #fff }
-.ln-brand small { margin-top: 6px; font-size: .95rem; font-weight: 600; letter-spacing: .06em; color: #3b8bff }
-.ln-div { display: block; height: 1px; margin: 0 0 18px; background: linear-gradient(90deg, transparent, #22386c 20%, #22386c 80%, transparent); position: relative }
-.ln-div::after { content: ""; position: absolute; left: 50%; top: -1px; width: 86px; height: 3px; margin-left: -43px; border-radius: 3px; background: #008CFF; box-shadow: 0 0 10px #008CFF }
+.ln-brand small { margin-top: 6px; font-size: .95rem; font-weight: 600; letter-spacing: .06em; color: hsl(calc(var(--ah0) + (215.5deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 61.6%) }
+.ln-div { display: block; height: 1px; margin: 0 0 18px; background: linear-gradient(90deg, transparent, hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(52.1% * var(--asm)) 27.8%) 20%, hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(52.1% * var(--asm)) 27.8%) 80%, transparent); position: relative }
+.ln-div::after { content: ""; position: absolute; left: 50%; top: -1px; width: 86px; height: 3px; margin-left: -43px; border-radius: 3px; background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); box-shadow: 0 0 10px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) }
 :root:root:root #login .ln-h { font-size: clamp(1.35rem,4.4vw,1.7rem) }
 @media (max-width: 420px) { .ln-brand img { width: 62px; height: 62px } .ln-brand b { font-size: 1.6rem } }
 @media (max-height: 560px) and (max-width: 900px) { .ln-brand, .ln-div { display: none } }
@@ -4103,7 +4110,7 @@ body.m-desk .thead .th .l { display: inline } body.m-desk .thead .th .s { displa
 .nt-vazio { margin: 0; padding: 22px 12px; text-align: center; font-size: .86rem; color: var(--muted) }
 .nt-it { display: flex; align-items: stretch; gap: 2px; border-radius: 12px }
 .nt-it + .nt-it { margin-top: 2px }
-.nt-it:hover { background: rgba(0,140,255,.08) }
+.nt-it:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .08) }
 .nt-ab { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px 10px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px }
 .nt-ab:focus-visible, .nt-rm:focus-visible, .nt-a:focus-visible, .nt-x:focus-visible, .nt-onoff:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
 .nt-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(245,158,11,.18); color: #f59e0b }
@@ -4144,7 +4151,7 @@ body.m-desk:not(.tv) .top .menu-btn, body.m-desk .top .hmenu { display: none !im
 .sd-grp[hidden], .sd-it[hidden], .sd-sub[hidden] { display: none !important }
 :root:root:root .sd-nav .sd-gb .sd-cv { width: 16px; height: 16px; margin-left: auto; transition: transform .18s }
 .sd-grp.aberto > .sd-gb .sd-cv { transform: rotate(180deg) }
-.sd-grp.aberto > .sd-gb { background: rgba(0,140,255,.10) }
+.sd-grp.aberto > .sd-gb { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10) }
 .sd-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; border-left: 1px solid var(--line) }
 :root:root:root .sd-nav .sd-it { min-height: 36px; gap: 10px; padding: 4px 8px; font-size: .84rem }
 :root:root:root .sd-nav .sd-it .i { width: 17px; height: 17px }
@@ -4298,22 +4305,22 @@ html, body { overflow-x: clip }
    no computador e no celular. Esta seção vem por último de propósito.
    =================================================================== */
 :root:not([data-theme="light"]) {
-  --bg: #05080F; --surface: #0a1431; --surface2: #0f1d44;
-  --line: rgba(74,118,214,.26); --line-strong: rgba(90,140,240,.42);
-  --muted: #9fb0d6; --accent: var(--nc-fg); --nv-link: #7fb0ff;
-  --v8-panel: linear-gradient(180deg, rgba(14,28,66,.92), rgba(9,19,48,.92));
-  --v8-head: rgba(20,38,86,.55);
+  --bg: #05080F; --surface: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(66.1% * var(--asm)) 11.6%); --surface2: hsl(calc(var(--ah0) + (224.2deg - 207deg) * var(--ahk)) calc(63.9% * var(--asm)) 16.3%);
+  --line: hsl(calc(var(--ah0) + (221.1deg - 207deg) * var(--ahk)) calc(63.1% * var(--asm)) 56.5% / .26); --line-strong: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(83.3% * var(--asm)) 64.7% / .42);
+  --muted: #9fb0d6; --accent: var(--nc-fg); --nv-link: hsl(calc(var(--ah0) + (217.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 74.9%);
+  --v8-panel: linear-gradient(180deg, hsl(calc(var(--ah0) + (223.8deg - 207deg) * var(--ahk)) calc(65.0% * var(--asm)) 15.7% / .92), hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(68.4% * var(--asm)) 11.2% / .92));
+  --v8-head: hsl(calc(var(--ah0) + (223.6deg - 207deg) * var(--ahk)) calc(62.3% * var(--asm)) 20.8% / .55);
   --v8-row: rgba(255,255,255,.035);
   --v8-glow: 0 14px 40px rgba(0,0,0,.45);
 }
 :root[data-theme="light"] {
   --v8-panel: linear-gradient(180deg, #ffffff, #f7f9fe);
   --v8-head: #eef3fc;
-  --v8-row: rgba(29,78,216,.04);
-  --v8-glow: 0 10px 28px rgba(15,27,51,.08);
+  --v8-row: hsl(calc(var(--ah0) + (224.3deg - 207deg) * var(--ahk)) calc(76.3% * var(--asm)) 48.0% / .04);
+  --v8-glow: 0 10px 28px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .08);
 }
 :root:not([data-theme="light"]) body {
-  background: radial-gradient(1200px 600px at 100% 100%, rgba(37,99,235,.18), transparent 60%), radial-gradient(900px 500px at 0% 0%, rgba(29,78,216,.10), transparent 55%), var(--bg);
+  background: radial-gradient(1200px 600px at 100% 100%, hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .18), transparent 60%), radial-gradient(900px 500px at 0% 0%, hsl(calc(var(--ah0) + (224.3deg - 207deg) * var(--ahk)) calc(76.3% * var(--asm)) 48.0% / .10), transparent 55%), var(--bg);
   background-attachment: fixed;
 }
 
@@ -4383,7 +4390,7 @@ html, body { overflow-x: clip }
 @media print { .tpanel, .kpis.kv5 { display: none !important } }
 .tpanel { margin: 0 0 18px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--v8-panel); box-shadow: var(--v8-glow); overflow: hidden }
 .tp-h { display: flex; align-items: center; gap: 14px; padding: 16px 20px }
-.tp-ic { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(140deg, var(--nc-fg), #0070E0); box-shadow: 0 8px 20px rgba(37,99,235,.45) }
+.tp-ic { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(140deg, var(--nc-fg), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); box-shadow: 0 8px 20px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .45) }
 .tp-ic .i { width: 28px; height: 28px; color: #fff }
 .tp-tt { flex: 1; min-width: 0 }
 .tp-tt h2 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; color: var(--ink) }
@@ -4391,7 +4398,7 @@ html, body { overflow-x: clip }
 .tp-tabs { display: flex; gap: 8px; flex: none }
 .tp-tabs button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer }
 .tp-tabs button .i { width: 18px; height: 18px; color: var(--accent) }
-.tp-tabs button.on { background: linear-gradient(140deg, #008CFF, #0070E0); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(37,99,235,.4) }
+.tp-tabs button.on { background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .4) }
 .tp-tabs button.on .i { color: #fff }
 .tp-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .tp-grid { display: grid; grid-template-columns: minmax(220px,2.6fr) minmax(130px,1.3fr) minmax(80px,.9fr) minmax(90px,.9fr) minmax(90px,.9fr) minmax(110px,1.1fr) minmax(110px,1.1fr) minmax(90px,.8fr); align-items: center; column-gap: 10px; padding: 0 20px }
@@ -4465,7 +4472,7 @@ html, body { overflow-x: clip }
 .tp-pos .i { width: 20px; height: 20px }
 .tp-rk.top1 .tp-pos { color: #facc15 } .tp-rk.top2 .tp-pos { color: #cbd5e1 } .tp-rk.top3 .tp-pos { color: #f59e0b }
 .tp-bar { display: block; width: 100%; max-width: 360px; height: 6px; margin-top: 4px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 16%, transparent); overflow: hidden }
-.tp-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #008CFF, #22d3ee) }
+.tp-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (187.9deg - 207deg) * var(--ahk)) calc(85.7% * var(--asm)) 53.3%)) }
 .tp-rkv { display: flex; flex-direction: column; align-items: flex-end }
 .tp-rkv b { font-size: 1.35rem; font-weight: 800 } .tp-rkv small { font-size: .74rem; color: var(--muted) }
 
@@ -4501,9 +4508,9 @@ html, body { overflow-x: clip }
 /* ---------- menu lateral (computador) ---------- */
 body.m-desk:not(.sem-login):not(.tv) .side {
   top: 12px; bottom: 12px; right: 12px; width: 236px; border-radius: 18px; border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, rgba(10,22,56,.96), rgba(6,14,38,.98)); box-shadow: -10px 0 40px rgba(0,0,0,.35)
+  background: linear-gradient(180deg, hsl(calc(var(--ah0) + (224.3deg - 207deg) * var(--ahk)) calc(69.7% * var(--asm)) 12.9% / .96), hsl(calc(var(--ah0) + (225.0deg - 207deg) * var(--ahk)) calc(72.7% * var(--asm)) 8.6% / .98)); box-shadow: -10px 0 40px rgba(0,0,0,.35)
 }
-:root[data-theme="light"] body.m-desk:not(.sem-login):not(.tv) .side { background: #ffffff; box-shadow: -6px 0 24px rgba(15,27,51,.08) }
+:root[data-theme="light"] body.m-desk:not(.sem-login):not(.tv) .side { background: #ffffff; box-shadow: -6px 0 24px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .08) }
 body.m-desk:not(.sem-login):not(.tv):not(.sd-off) { padding-right: 260px }
 body.m-desk:not(.sem-login):not(.tv) .sd-tog { right: 248px }
 body.m-desk.sd-off:not(.sem-login):not(.tv) .sd-tog { right: 0 }
@@ -4511,7 +4518,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 :root:root:root:root .sd-brand { padding-bottom: 22px; margin-bottom: 10px; border-bottom: 1px solid var(--line) }
 :root:root:root:root .sd-nav button { min-height: 46px; border-radius: 12px; font-size: 1rem; font-weight: 500 }
 :root:root:root:root .sd-nav button[data-sd][aria-current="page"] {
-  background: linear-gradient(140deg, #008CFF, #0070E0); color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,.4)
+  background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); color: #fff; box-shadow: 0 8px 20px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .4)
 }
 :root:root:root:root .sd-nav button[data-sd][aria-current="page"] .i { color: #fff }
 
@@ -4519,7 +4526,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 :root:root:root:root .kpis.bk { gap: 14px }
 :root:root:root:root .kpis.bk .kpi {
   border: 1px solid rgba(var(--k),.6); border-radius: 14px; color: #fff;
-  background: linear-gradient(140deg, rgba(var(--k),.85), rgba(var(--k),.28) 70%, rgba(4,10,28,.6)), #0a1431;
+  background: linear-gradient(140deg, rgba(var(--k),.85), rgba(var(--k),.28) 70%, hsl(calc(var(--ah0) + (225.0deg - 207deg) * var(--ahk)) calc(75.0% * var(--asm)) 6.3% / .6)), hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(66.1% * var(--asm)) 11.6%);
   box-shadow: 0 12px 28px rgba(var(--k),.22), inset 0 1px 0 rgba(255,255,255,.1)
 }
 :root:root:root:root .kpis.bk .kpi b, :root:root:root:root .kpis.bk .kpi span { color: #fff; opacity: 1 }
@@ -4530,10 +4537,10 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 /* seções (Backlog e Roteirizador) com o mesmo painel */
 :root:root:root:root .bsec, :root:root:root:root .rt-grp { border: 1px solid var(--line-strong); border-radius: 16px; background: var(--v8-panel); box-shadow: var(--v8-glow) }
 :root:root:root:root .bsec h2 { gap: 12px; font-size: 1.12rem; font-weight: 800; color: var(--ink) }
-:root:root:root:root .bsec h2 > .i:first-child { width: 36px; height: 36px; padding: 8px; border-radius: 10px; color: #fff; background: linear-gradient(140deg, var(--nc-fg), #0070E0); box-shadow: 0 6px 14px rgba(37,99,235,.35) }
+:root:root:root:root .bsec h2 > .i:first-child { width: 36px; height: 36px; padding: 8px; border-radius: 10px; color: #fff; background: linear-gradient(140deg, var(--nc-fg), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); box-shadow: 0 6px 14px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .35) }
 /* abas e chips (empresas, seções do Roteirizador) no estilo das abas do painel */
 :root:root:root:root .chp { border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); font-weight: 600 }
-:root:root:root:root .chp.on { background: linear-gradient(140deg, #008CFF, #0070E0); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(37,99,235,.35) }
+:root:root:root:root .chp.on { background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .35) }
 /* cartões de empresa do Backlog */
 :root:root:root:root .ecard { border-radius: 16px; border: 1px solid var(--line-strong); box-shadow: var(--v8-glow) }
 /* painel "Demais informações" e cards do técnico no mesmo acabamento */
@@ -4558,7 +4565,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 
 /* ===== 5.9: tela Escala (calendário completo) ===== */
 :root:root:root:root dialog.dlg-esc { width: auto; max-width: none; max-height: none; height: auto; inset: 12px; margin: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--bg); color: var(--ink); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55) }
-:root:not([data-theme="light"]) dialog.dlg-esc { background: radial-gradient(900px 500px at 100% 100%, rgba(37,99,235,.16), transparent 60%), #05080F }
+:root:not([data-theme="light"]) dialog.dlg-esc { background: radial-gradient(900px 500px at 100% 100%, hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .16), transparent 60%), #05080F }
 :root:root:root:root body.m-desk:not(.sd-off):not(.tv) dialog.dlg-esc { right: 260px }
 @media (max-width: 700px) { :root:root:root:root dialog.dlg-esc { inset: 0; border-radius: 0; border: 0 } }
 .esc-tela { display: flex; flex-direction: column; height: 100%; max-height: 100%; }
@@ -4569,7 +4576,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 .esc-nav, .esc-hoje { display: grid; place-items: center; height: 40px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer }
 .esc-nav { width: 40px } .esc-nav .i { width: 18px; height: 18px }
 .esc-mes .esc-nav:first-of-type .i, .esc-dnav .esc-nav:first-child .i { transform: rotate(180deg) }
-.esc-hoje { padding: 0 16px; background: linear-gradient(140deg, #008CFF, #0070E0); border-color: transparent; color: #fff }
+.esc-hoje { padding: 0 16px; background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); border-color: transparent; color: #fff }
 .esc-nav:disabled, .esc-hoje:disabled { opacity: .45; cursor: default }
 .esc-nav:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent) }
 .esc-x { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink) }
@@ -4600,9 +4607,9 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 .esc-grade { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: .85rem }
 .esc-grade th, .esc-grade td { padding: 0; border-bottom: 1px solid var(--line); text-align: center }
 .esc-grade thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); }
-:root:not([data-theme="light"]) .esc-grade thead th { background: #0d1a3d }
+:root:not([data-theme="light"]) .esc-grade thead th { background: hsl(calc(var(--ah0) + (223.8deg - 207deg) * var(--ahk)) calc(64.9% * var(--asm)) 14.5%) }
 .esc-grade .esc-nm { position: sticky; left: 0; z-index: 1; min-width: 230px; max-width: 260px; padding: 8px 12px; text-align: left; background: var(--surface); border-right: 1px solid var(--line) }
-:root:not([data-theme="light"]) .esc-grade .esc-nm { background: #0a1431 }
+:root:not([data-theme="light"]) .esc-grade .esc-nm { background: hsl(calc(var(--ah0) + (224.6deg - 207deg) * var(--ahk)) calc(66.1% * var(--asm)) 11.6%) }
 .esc-grade thead .esc-nm { z-index: 3; color: var(--muted); font-weight: 600 }
 .esc-grade tbody .esc-nm { display: flex; align-items: center; gap: 10px }
 .esc-grade .tp-av { width: 34px; height: 34px; font-size: .74rem }
@@ -4611,7 +4618,7 @@ body.m-desk.sd-off:not(.sem-login):not(.tv) .side { transform: translateX(calc(1
 .esc-dh button { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 46px; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer }
 .esc-dh button small { font-size: .68rem; text-transform: uppercase } .esc-dh button b { font-size: .98rem; color: var(--ink) }
 .esc-dh.fim button, .esc-c.fim { background: color-mix(in srgb, var(--accent) 9%, transparent) }
-.esc-dh.hoje button b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, #008CFF, #0070E0); color: #fff }
+.esc-dh.hoje button b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); color: #fff }
 .esc-dh.sel button { box-shadow: inset 0 -3px 0 var(--accent) } .esc-c.sel { background: color-mix(in srgb, var(--accent) 14%, transparent) }
 .esc-c { height: 48px; padding: 0 3px !important }
 .esc-tot { min-width: 64px; padding: 0 10px !important; font-weight: 800; color: var(--muted) } .esc-tot.ok { color: #22c55e }
@@ -4630,7 +4637,7 @@ thead .esc-tot { font-size: .78rem; font-weight: 600 }
 .esc-cd.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent) }
 .esc-cn { display: flex; align-items: center; justify-content: space-between; gap: 4px }
 .esc-cn b { font-size: 1.05rem } .esc-cn em { font-style: normal; font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent) }
-.esc-cd.hoje .esc-cn b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, #008CFF, #0070E0); color: #fff }
+.esc-cd.hoje .esc-cn b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); color: #fff }
 .esc-cc { display: flex; flex-wrap: wrap; gap: 4px }
 .esc-cc .esc-b { height: 22px; min-width: 0; font-size: .7rem } .esc-cc .esc-b i { font-style: normal; opacity: .75 }
 .esc-cbar { margin-top: auto; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); overflow: hidden }
@@ -4700,7 +4707,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
    Azul de destaque em todos os ícones; vermelho, âmbar e verde só nos cards que indicam situação
    (Em atraso, Gap abaixo da meta, Pendências, Em play, Concluídos hoje). Sem degradê, sem brilho. */
 .kv-azul, .kv-verde, .kv-laranja, .kv-roxo, .kv-ciano, .kv-rosa { --k: var(--nc-k) }
-:root[data-theme="light"] .kv-azul, :root[data-theme="light"] .kv-verde, :root[data-theme="light"] .kv-laranja, :root[data-theme="light"] .kv-roxo, :root[data-theme="light"] .kv-ciano, :root[data-theme="light"] .kv-rosa { --k: 37,99,235 }
+:root[data-theme="light"] .kv-azul, :root[data-theme="light"] .kv-verde, :root[data-theme="light"] .kv-laranja, :root[data-theme="light"] .kv-roxo, :root[data-theme="light"] .kv-ciano, :root[data-theme="light"] .kv-rosa { --k: var(--tC) }
 :root:root:root:root:root .kpis.k6 .kpi.hero { --k: var(--nc-k) }
 :root:root:root:root:root .kv, :root:root:root:root:root .kpis.bk .kpi, :root:root:root:root:root .kpis.k6 .kpi, :root:root:root:root:root .ecard {
   position: relative; overflow: hidden; border-radius: 14px; color: var(--ink);
@@ -4709,7 +4716,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
   box-shadow: 0 1px 2px rgba(0,0,0,.18)
 }
 :root[data-theme="light"]:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root .kpis.bk .kpi, :root[data-theme="light"]:root:root:root:root .kpis.k6 .kpi, :root[data-theme="light"]:root:root:root:root .ecard {
-  background: #fff; background-image: none; box-shadow: 0 1px 2px rgba(15,23,42,.06)
+  background: #fff; background-image: none; box-shadow: 0 1px 2px hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2% / .06)
 }
 :root:root:root:root:root .kv::before, :root:root:root:root:root .kpis.bk .kpi::before, :root:root:root:root:root .kpis.k6 .kpi::before { display: none }
 /* faixa no topo só quando o card indica situação */
@@ -4717,7 +4724,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
   content: ""; display: block; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: rgb(var(--k)); box-shadow: none; z-index: 2
 }
 :root:root:root:root:root .ecard::before { box-shadow: none }
-:root[data-theme="light"]:root:root .ecard { background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.06) }
+:root[data-theme="light"]:root:root .ecard { background: #fff; box-shadow: 0 1px 2px hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2% / .06) }
 :root:root:root:root:root .ecard .eic { box-shadow: none }
 :root:root:root:root:root .kpis.k6 .kpi.hero::after { display: none }
 /* ícone em quadrado suave */
@@ -4778,7 +4785,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
 .ra-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 12px }
 .ra-grid .bsel, .ra-grid .ctl { width: 100%; max-width: none; height: 46px; box-sizing: border-box }
 .ra-dica { margin: 0; font-size: .82rem; color: var(--muted) }
-.ra-ir { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; background: linear-gradient(140deg, #008CFF, #0070E0); border-color: transparent; color: #fff }
+.ra-ir { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); border-color: transparent; color: #fff }
 .ra-ir .i { width: 18px; height: 18px }
 .ra-kv { margin-bottom: 16px }
 :root:root:root:root .kpis.kv5.ra-kv:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0,1fr)) }
@@ -4793,7 +4800,7 @@ body:not(.tv):not(.sem-login) .top .hmenu { max-height: calc(100vh - 140px); max
 .ra-badge.ok { background: rgba(34,197,94,.16); color: #22c55e; border: 1px solid rgba(34,197,94,.45) }
 .ra-badge.bad { background: rgba(239,68,68,.14); color: #ff6b7a; border: 1px solid rgba(239,68,68,.45) }
 .ra-badge.warn { background: rgba(249,115,22,.14); color: #fb923c; border: 1px solid rgba(249,115,22,.45) }
-.ra-badge.info { background: rgba(59,130,246,.14); color: #7fb0ff; border: 1px solid rgba(59,130,246,.45) }
+.ra-badge.info { background: hsl(calc(var(--ah0) + (217.2deg - 207deg) * var(--ahk)) calc(91.2% * var(--asm)) 59.8% / .14); color: hsl(calc(var(--ah0) + (217.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 74.9%); border: 1px solid hsl(calc(var(--ah0) + (217.2deg - 207deg) * var(--ahk)) calc(91.2% * var(--asm)) 59.8% / .45) }
 .ra-badge.cinza { background: rgba(148,163,184,.14); color: var(--muted); border: 1px solid rgba(148,163,184,.4) }
 :root[data-theme="light"] .ra-badge { filter: brightness(.75) saturate(1.3) }
 .ra-aba { font-size: .76rem; color: var(--muted); padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line) }
@@ -5003,7 +5010,7 @@ body.tv #bFiltros { display: none !important }
 :root:root .enc-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); border-left: 4px solid #22c55e }
 :root:root .enc-card.sem { border-left-color: #ef4444 }
 .enc-ch { display: flex; align-items: center; gap: 10px; min-width: 0 }
-.enc-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: #fff; background: linear-gradient(140deg, var(--nc-fg), #0070E0) }
+.enc-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: #fff; background: linear-gradient(140deg, var(--nc-fg), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)) }
 .enc-card.sem .enc-av { background: linear-gradient(140deg, #94a3b8, #64748b) }
 .enc-nb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
 .enc-nb > b { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -5145,7 +5152,7 @@ body.tv .outras-bar { display: none !important }
 .esc-dh.baixa button small { color: #f59e0b; font-weight: 800 }
 /* rodapé "Trabalhando" fixo embaixo da grade */
 .esc-grade tfoot th, .esc-grade tfoot td { position: sticky; bottom: 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--line-strong); border-bottom: 0 }
-:root:not([data-theme="light"]) .esc-grade tfoot th, :root:not([data-theme="light"]) .esc-grade tfoot td { background: #0d1a3d }
+:root:not([data-theme="light"]) .esc-grade tfoot th, :root:not([data-theme="light"]) .esc-grade tfoot td { background: hsl(calc(var(--ah0) + (223.8deg - 207deg) * var(--ahk)) calc(64.9% * var(--asm)) 14.5%) }
 .esc-grade tfoot .esc-nm { z-index: 3; display: flex; flex-direction: column; line-height: 1.2 }
 .esc-grade tfoot .esc-nm b { font-size: .86rem } .esc-grade tfoot .esc-nm small { font-size: .7rem; color: var(--muted); font-weight: 500 }
 .esc-ft { height: 40px; font-weight: 800; color: #22c55e }
@@ -5227,24 +5234,24 @@ body.tv .outras-bar { display: none !important }
 
 /* 7.1 · login também no tema claro (segue o tema escolhido / do aparelho) */
 :root[data-theme="light"]:root:root #login {
-  background: radial-gradient(1.4px 1.4px at 50% 50%, rgba(37,99,235,.18) 98%, transparent) 0 0 / 14px 14px, radial-gradient(900px 500px at 50% 40%, rgba(37,99,235,.10), transparent 70%), #f4f6fb
+  background: radial-gradient(1.4px 1.4px at 50% 50%, hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .18) 98%, transparent) 0 0 / 14px 14px, radial-gradient(900px 500px at 50% 40%, hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .10), transparent 70%), #f4f6fb
 }
-:root[data-theme="light"]:root:root #login .ln-card { background: #fff; border: 1px solid #c9d6f2; box-shadow: 0 20px 50px rgba(15,23,42,.12); color: #0f172a }
-:root[data-theme="light"]:root:root #login .ln-sub { color: #475569 }
-:root[data-theme="light"]:root:root #login .ln-grp label { color: #0f172a }
+:root[data-theme="light"]:root:root #login .ln-card { background: #fff; border: 1px solid #c9d6f2; box-shadow: 0 20px 50px hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2% / .12); color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%) }
+:root[data-theme="light"]:root:root #login .ln-sub { color: hsl(calc(var(--ah0) + (215.3deg - 207deg) * var(--ahk)) calc(19.3% * var(--asm)) 34.5%) }
+:root[data-theme="light"]:root:root #login .ln-grp label { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%) }
 :root[data-theme="light"]:root:root #login .ln-grp label .i, :root[data-theme="light"]:root:root #login .ln-ic, :root[data-theme="light"]:root:root #login .ln-eye { color: #64748b }
 :root[data-theme="light"]:root:root #login .ln-field { border-color: #cbd5e1; background: #f8fafc }
-:root[data-theme="light"]:root:root #login .ln-field:focus-within { border-color: #008CFF; box-shadow: 0 0 0 3px rgba(37,99,235,.18) }
-:root[data-theme="light"]:root:root #login .ln-field input { color: #0f172a }
+:root[data-theme="light"]:root:root #login .ln-field:focus-within { border-color: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); box-shadow: 0 0 0 3px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .18) }
+:root[data-theme="light"]:root:root #login .ln-field input { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%) }
 :root[data-theme="light"]:root:root #login .ln-field input::placeholder { color: #94a3b8 }
-:root[data-theme="light"]:root:root #login .ln-keep { color: #334155 }
-:root[data-theme="light"]:root:root #login .ln-forgot { color: #0070E0 }
-:root[data-theme="light"]:root:root #login .ln-btn { box-shadow: 0 8px 20px rgba(37,99,235,.28) }
+:root[data-theme="light"]:root:root #login .ln-keep { color: hsl(calc(var(--ah0) + (215.3deg - 207deg) * var(--ahk)) calc(25.0% * var(--asm)) 26.7%) }
+:root[data-theme="light"]:root:root #login .ln-forgot { color: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%) }
+:root[data-theme="light"]:root:root #login .ln-btn { box-shadow: 0 8px 20px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .28) }
 :root[data-theme="light"]:root:root #login .ln-foot { border-top-color: #e2e8f0; color: #64748b }
 :root[data-theme="light"]:root:root #login .ln-msg, :root[data-theme="light"]:root:root #login .ln-ferr { color: #b3202c }
-:root[data-theme="light"] .ln-brand b { color: #0f172a }
-:root[data-theme="light"] .ln-brand small { color: #0070E0 }
-:root[data-theme="light"] .ln-brand img { filter: drop-shadow(0 6px 14px rgba(37,99,235,.25)) }
+:root[data-theme="light"] .ln-brand b { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%) }
+:root[data-theme="light"] .ln-brand small { color: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%) }
+:root[data-theme="light"] .ln-brand img { filter: drop-shadow(0 6px 14px hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(83.2% * var(--asm)) 53.3% / .25)) }
 :root[data-theme="light"]:root:root #login .ln-div { opacity: .6 }
 :root:root:root:root .ecard .ea.zero { color: var(--muted); font-weight: 600 }
 @media (max-width: 700px) { :root:root:root:root:root #kpisV .kv-h { letter-spacing: 0 } }
@@ -5267,7 +5274,7 @@ body.tv .outras-bar { display: none !important }
 .px-h small { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: .76rem }
 .px-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
 .px-prot { font: inherit; font-size: 1.35rem; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; cursor: copy; border-bottom: 2px dotted var(--line-strong); font-variant-numeric: tabular-nums }
-.px-tag { font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(59,130,246,.14); color: var(--accent) }
+.px-tag { font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: hsl(calc(var(--ah0) + (217.2deg - 207deg) * var(--ahk)) calc(91.2% * var(--asm)) 59.8% / .14); color: var(--accent) }
 .px-tag.bad { background: rgba(239,68,68,.15); color: #ef4444 }
 :root[data-theme="light"] .px-tag.bad { color: #c81e3a }
 .px-cli { margin: 0; font-weight: 700; color: var(--ink) }
@@ -5311,7 +5318,7 @@ body.v-pg .wrap, body.v-pg #blk, body.v-pg #rot { display: none !important }
 :root:not([data-theme="light"]) body.v-pg dialog.dlg-esc[open] { background: transparent }
 body.v-pg dialog.dlg-esc::backdrop { display: none }
 .pg-logo { display: none }
-body.v-pg .pg-logo { display: block; width: 44px; height: 44px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,140,255,.35)) }
+body.v-pg .pg-logo { display: block; width: 44px; height: 44px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 8px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35)) }
 :root:root:root:root body.v-pg .esc-top { background: transparent; border-bottom: 1px solid var(--line); padding: 12px clamp(14px,2.4vw,40px); min-height: 66px }
 :root:root:root:root body.v-pg .esc-top .tp-ic { display: none }
 :root:root:root:root body.v-pg .esc-top .tp-tt h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 0 }
@@ -5350,7 +5357,7 @@ body.v-pg .pg-logo { display: block; width: 44px; height: 44px; flex: none; obje
    ===================================================================== */
 /* 1) menu lateral (computador) à esquerda, recolhível pela seta */
 body.m-desk:not(.sem-login):not(.tv) .side { right: auto; left: 12px; box-shadow: 10px 0 40px rgba(0,0,0,.35) }
-:root[data-theme="light"] body.m-desk:not(.sem-login):not(.tv) .side { box-shadow: 6px 0 24px rgba(15,27,51,.08) }
+:root[data-theme="light"] body.m-desk:not(.sem-login):not(.tv) .side { box-shadow: 6px 0 24px hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(54.5% * var(--asm)) 12.9% / .08) }
 body.m-desk:not(.sem-login):not(.tv) { padding-right: 0 }
 body.m-desk:not(.sem-login):not(.tv):not(.sd-off) { padding-right: 0; padding-left: 260px }
 body.m-desk.sd-off:not(.sem-login):not(.tv) { padding-left: 0; padding-right: 0 }
@@ -5364,8 +5371,8 @@ body.m-desk.sd-off .sd-tog .i { transform: none }
 
 /* 2) menos azul cheio: no Roteirizador o azul fica só em "Agendar sugestões"; os "Agendar" dos cartões têm contorno */
 :root:root:root .rt-agb.btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); box-shadow: none }
-:root:root:root .rt-agb.btn:not(:disabled):hover { background: rgba(59,130,246,.12) }
-:root[data-theme="light"]:root:root .rt-agb.btn { color: #0070E0; border-color: #0070E0 }
+:root:root:root .rt-agb.btn:not(:disabled):hover { background: hsl(calc(var(--ah0) + (217.2deg - 207deg) * var(--ahk)) calc(91.2% * var(--asm)) 59.8% / .12) }
+:root[data-theme="light"]:root:root .rt-agb.btn { color: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); border-color: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%) }
 :root:root:root .fbtn.rt-lote { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700 }
 :root:root:root .fbtn.rt-lote.conf { background: #16a34a; border-color: #16a34a }
 
@@ -5407,60 +5414,60 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
    #05080F fundo · #0B1220 superfície · #142B48 linhas · #008CFF destaque · #00C8FF neon
    ===================================================================== */
 :root {
-  --nc-fg: #00C8FF; --nc-k: 0,200,255;
-  --bg: #05080F; --surface: #0B1220; --surface2: #0F1A2E;
-  --ink: #E9F4FF; --muted: #8EA6C8; --dim: #6F86A8;
-  --line: #142B48; --line-strong: #1B3A62; --nv-border: #22507F;
-  --accent: #008CFF; --nv-on-accent: #ffffff; --nv-link: #00C8FF;
-  --mb-eletrico: #008CFF; --mb-eletrico2: #00C8FF; --mb-glow: rgba(0,200,255,.40);
-  --mb-card: #0B1220;
-  --v8-panel: #0B1220; --v8-head: #0E1A30; --v8-row: rgba(0,200,255,.04); --v8-glow: 0 0 0 1px rgba(0,200,255,.06), 0 12px 32px rgba(0,0,0,.55);
-  --nv-hero: linear-gradient(120deg, #008CFF 0%, #00C8FF 100%);
+  --nc-fg: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --nc-k: var(--tA);
+  --bg: #05080F; --surface: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%); --surface2: hsl(calc(var(--ah0) + (218.7deg - 207deg) * var(--ahk)) calc(50.8% * var(--asm)) 12.0%);
+  --ink: #E9F4FF; --muted: #8EA6C8; --dim: hsl(calc(var(--ah0) + (215.8deg - 207deg) * var(--ahk)) calc(24.7% * var(--asm)) 54.7%);
+  --line: hsl(calc(var(--ah0) + (213.5deg - 207deg) * var(--ahk)) calc(56.5% * var(--asm)) 18.0%); --line-strong: hsl(calc(var(--ah0) + (213.8deg - 207deg) * var(--ahk)) calc(56.8% * var(--asm)) 24.5%); --nv-border: hsl(calc(var(--ah0) + (210.3deg - 207deg) * var(--ahk)) calc(57.8% * var(--asm)) 31.6%);
+  --accent: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --nv-on-accent: #ffffff; --nv-link: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%);
+  --mb-eletrico: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --mb-eletrico2: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --mb-glow: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .40);
+  --mb-card: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%);
+  --v8-panel: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%); --v8-head: hsl(calc(var(--ah0) + (218.8deg - 207deg) * var(--ahk)) calc(54.8% * var(--asm)) 12.2%); --v8-row: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .04); --v8-glow: 0 0 0 1px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .06), 0 12px 32px rgba(0,0,0,.55);
+  --nv-hero: linear-gradient(120deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) 0%, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) 100%);
 }
 :root[data-theme="light"] {
-  --nc-fg: #0077DB; --nc-k: 0,119,219;
-  --accent: #008CFF; --nv-link: #0070E0; --mb-eletrico: #008CFF; --mb-eletrico2: #00A8E8; --mb-glow: rgba(0,140,255,.25);
+  --nc-fg: hsl(calc(var(--ah0) + (207.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 42.9%); --nc-k: var(--tL);
+  --accent: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --nv-link: hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%); --mb-eletrico: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); --mb-eletrico2: hsl(calc(var(--ah0) + (196.6deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 45.5%); --mb-glow: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25);
 }
 /* fundo: preto-azulado com grade digital bem sutil e um brilho neon no alto */
 :root:root:root:root body {
   background:
-    radial-gradient(1000px 460px at 75% -12%, rgba(0,200,255,.12), transparent 60%),
-    linear-gradient(rgba(0,140,255,.035) 1px, transparent 1px) 0 0 / 100% 40px,
-    linear-gradient(90deg, rgba(0,140,255,.035) 1px, transparent 1px) 0 0 / 40px 100%,
+    radial-gradient(1000px 460px at 75% -12%, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .12), transparent 60%),
+    linear-gradient(hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .035) 1px, transparent 1px) 0 0 / 100% 40px,
+    linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .035) 1px, transparent 1px) 0 0 / 40px 100%,
     #05080F
 }
 :root[data-theme="light"]:root:root:root body { background: var(--bg) }
 :root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .wrap > .top::before,
-:root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .bwrap > .top::before { background: rgba(5,8,15,.92); border-bottom-color: #142B48 }
+:root:not([data-theme="light"]) body:not(.tv):not(.sem-login) .bwrap > .top::before { background: rgba(5,8,15,.92); border-bottom-color: hsl(calc(var(--ah0) + (213.5deg - 207deg) * var(--ahk)) calc(56.5% * var(--asm)) 18.0%) }
 /* menu lateral com borda neon */
-:root:not([data-theme="light"]) body.m-desk:not(.sem-login):not(.tv) .side { background: #070C17; border-color: #142B48; box-shadow: 0 0 0 1px rgba(0,200,255,.05), 10px 0 36px rgba(0,0,0,.55) }
-.sd-nav button.on { background: linear-gradient(90deg, #008CFF, #00C8FF); color: #fff; box-shadow: 0 0 18px rgba(0,200,255,.45) }
-:root:root:root .sd-brand small { color: #00C8FF }
+:root:not([data-theme="light"]) body.m-desk:not(.sem-login):not(.tv) .side { background: hsl(calc(var(--ah0) + (221.2deg - 207deg) * var(--ahk)) calc(53.3% * var(--asm)) 5.9%); border-color: hsl(calc(var(--ah0) + (213.5deg - 207deg) * var(--ahk)) calc(56.5% * var(--asm)) 18.0%); box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .05), 10px 0 36px rgba(0,0,0,.55) }
+.sd-nav button.on { background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%)); color: #fff; box-shadow: 0 0 18px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45) }
+:root:root:root .sd-brand small { color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) }
 /* painéis e cartões */
 :root:not([data-theme="light"]):root:root:root:root .kv, :root:not([data-theme="light"]):root:root:root:root .kpis.bk .kpi,
 :root:not([data-theme="light"]):root:root:root:root .kpis.k6 .kpi, :root:not([data-theme="light"]):root:root:root:root .ecard,
 :root:not([data-theme="light"]):root:root .rm-tile, :root:not([data-theme="light"]) .tpanel, :root:not([data-theme="light"]):root:root .bsec,
 :root:not([data-theme="light"]):root:root:root .rt-main, :root:not([data-theme="light"]) .curva, :root:not([data-theme="light"]) .prox-os {
-  background: #0B1220; background-image: none; border-color: #142B48
+  background: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%); background-image: none; border-color: hsl(calc(var(--ah0) + (213.5deg - 207deg) * var(--ahk)) calc(56.5% * var(--asm)) 18.0%)
 }
-:root:not([data-theme="light"]):root:root:root:root:root .kv.on, :root:not([data-theme="light"]):root:root:root:root:root .kpis.bk .kpi.on { box-shadow: 0 0 0 1px #00C8FF, 0 0 22px rgba(0,200,255,.28) }
+:root:not([data-theme="light"]):root:root:root:root:root .kv.on, :root:not([data-theme="light"]):root:root:root:root:root .kpis.bk .kpi.on { box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), 0 0 22px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .28) }
 /* botões principais em degradê neon */
-:root:root:root .btn.pri, :root:root:root .fapl { background: linear-gradient(90deg, #008CFF, #00C8FF); border-color: #008CFF; color: #fff }
-:root:not([data-theme="light"]):root:root .btn.pri { box-shadow: 0 0 16px rgba(0,200,255,.30) }
+:root:root:root .btn.pri, :root:root:root .fapl { background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%)); border-color: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); color: #fff }
+:root:not([data-theme="light"]):root:root .btn.pri { box-shadow: 0 0 16px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30) }
 /* login */
 :root:not([data-theme="light"]):root:root #login {
   background:
-    radial-gradient(900px 520px at 50% 40%, rgba(0,140,255,.20), transparent 70%),
-    linear-gradient(rgba(0,200,255,.05) 1px, transparent 1px) 0 0 / 100% 36px,
-    linear-gradient(90deg, rgba(0,200,255,.05) 1px, transparent 1px) 0 0 / 36px 100%,
+    radial-gradient(900px 520px at 50% 40%, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .20), transparent 70%),
+    linear-gradient(hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .05) 1px, transparent 1px) 0 0 / 100% 36px,
+    linear-gradient(90deg, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .05) 1px, transparent 1px) 0 0 / 36px 100%,
     #05080F
 }
-:root:not([data-theme="light"]):root:root #login .ln-card { background: rgba(11,18,32,.94); border: 1px solid rgba(0,200,255,.45); box-shadow: 0 0 0 1px rgba(0,200,255,.10), 0 0 40px rgba(0,200,255,.18), 0 30px 70px rgba(0,0,0,.65) }
-:root:not([data-theme="light"]):root:root #login .ln-field { background: #070D19; border-color: #1B3A62 }
-:root:root:root #login .ln-field:focus-within { border-color: #00C8FF; box-shadow: 0 0 0 3px rgba(0,200,255,.20), 0 0 14px rgba(0,200,255,.25) }
-:root:root:root #login .ln-btn { background: linear-gradient(90deg, #008CFF, #00C8FF); box-shadow: 0 0 22px rgba(0,200,255,.40) }
-:root:not([data-theme="light"]):root:root #login .ln-forgot, :root:not([data-theme="light"]) .ln-brand small { color: #00C8FF }
-:root:not([data-theme="light"]):root:root #login .ln-foot { border-top-color: #142B48 }
+:root:not([data-theme="light"]):root:root #login .ln-card { background: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4% / .94); border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45); box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10), 0 0 40px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .18), 0 30px 70px rgba(0,0,0,.65) }
+:root:not([data-theme="light"]):root:root #login .ln-field { background: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(56.2% * var(--asm)) 6.3%); border-color: hsl(calc(var(--ah0) + (213.8deg - 207deg) * var(--ahk)) calc(56.8% * var(--asm)) 24.5%) }
+:root:root:root #login .ln-field:focus-within { border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); box-shadow: 0 0 0 3px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .20), 0 0 14px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25) }
+:root:root:root #login .ln-btn { background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%)); box-shadow: 0 0 22px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .40) }
+:root:not([data-theme="light"]):root:root #login .ln-forgot, :root:not([data-theme="light"]) .ln-brand small { color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%) }
+:root:not([data-theme="light"]):root:root #login .ln-foot { border-top-color: hsl(calc(var(--ah0) + (213.5deg - 207deg) * var(--ahk)) calc(56.5% * var(--asm)) 18.0%) }
 .curva-leg .lg-hj { border-color: var(--nc-fg) }
 
 /* =====================================================================
@@ -5468,7 +5475,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
    borda neon com brilho, cantos com filetes diagonais, ícone em bloco com degradê,
    divisória ao lado do título, número grande, variação em "pílula" e barras dos últimos dias
    ===================================================================== */
-:root { --cn-a: 0,200,255; --cn-b: 0,140,255 }
+:root { --cn-a: var(--tA); --cn-b: var(--tB) }
 :root:root:root:root:root:root:root .kv,
 :root:root:root:root:root:root:root body .kpis.bk .kpi,
 :root:root:root:root:root:root:root .kpis.k6 .kpi,
@@ -5480,7 +5487,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
     linear-gradient(135deg, transparent 0 15px, rgba(var(--cn-a), .55) 15px 16.5px, transparent 16.5px 22px, rgba(var(--cn-a), .25) 22px 23px, transparent 23px) top left / 64px 64px no-repeat,
     linear-gradient(315deg, rgba(var(--cn-b), .55) 0 14px, rgba(var(--cn-b), .0) 14px 20px, rgba(var(--cn-a), .45) 20px 21.5px, transparent 21.5px) bottom right / 70px 70px no-repeat,
     radial-gradient(120% 90% at 100% 100%, rgba(var(--cn-b), .14), transparent 55%),
-    linear-gradient(180deg, #0B1220, #070C16);
+    linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(51.7% * var(--asm)) 5.7%));
   box-shadow: 0 0 0 1px rgba(var(--cn-b), .12), 0 0 22px rgba(var(--cn-b), .22), inset 0 0 24px rgba(var(--cn-b), .07);
   overflow: hidden
 }
@@ -5494,7 +5501,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:root:root:root:root:root:root body .kpis.bk .kpi > .i:first-child,
 :root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > .i:first-child,
 :root:root:root:root:root:root:root .kpis.k6 .kpi.hero .hk .i {
-  background: linear-gradient(140deg, rgb(var(--cn-a)), #0052CC); color: #fff; border-radius: 12px;
+  background: linear-gradient(140deg, rgb(var(--cn-a)), hsl(calc(var(--ah0) + (215.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 40.0%)); color: #fff; border-radius: 12px;
   box-shadow: 0 0 16px rgba(var(--cn-b), .45), inset 0 1px 0 rgba(255,255,255,.25)
 }
 :root:root:root:root:root:root:root .kv-ic .i { color: #fff }
@@ -5529,12 +5536,12 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root[data-theme="light"]:root:root:root:root:root:root .kv, :root[data-theme="light"]:root:root:root:root:root:root body .kpis.bk .kpi,
 :root[data-theme="light"]:root:root:root:root:root:root .kpis.k6 .kpi, :root[data-theme="light"]:root:root:root:root:root:root .ecard, :root[data-theme="light"]:root:root:root:root:root:root .rm-tile {
   background:
-    linear-gradient(135deg, transparent 0 15px, rgba(0,140,255,.45) 15px 16.5px, transparent 16.5px) top left / 64px 64px no-repeat,
-    linear-gradient(315deg, rgba(0,140,255,.30) 0 14px, transparent 14px 20px, rgba(0,140,255,.35) 20px 21.5px, transparent 21.5px) bottom right / 70px 70px no-repeat,
+    linear-gradient(135deg, transparent 0 15px, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45) 15px 16.5px, transparent 16.5px) top left / 64px 64px no-repeat,
+    linear-gradient(315deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30) 0 14px, transparent 14px 20px, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35) 20px 21.5px, transparent 21.5px) bottom right / 70px 70px no-repeat,
     #fff;
-  box-shadow: 0 0 0 1px rgba(0,140,255,.10), 0 8px 22px rgba(0,90,200,.10)
+  box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10), 0 8px 22px hsl(calc(var(--ah0) + (213.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 39.2% / .10)
 }
-:root[data-theme="light"]:root:root:root:root:root:root .kv-h, :root[data-theme="light"]:root:root:root:root:root:root .kv-n b, :root[data-theme="light"]:root:root:root:root:root:root .ecard .ev, :root[data-theme="light"]:root:root:root:root:root:root body .kpis.bk .kpi > b { color: #0f172a; text-shadow: none }
+:root[data-theme="light"]:root:root:root:root:root:root .kv-h, :root[data-theme="light"]:root:root:root:root:root:root .kv-n b, :root[data-theme="light"]:root:root:root:root:root:root .ecard .ev, :root[data-theme="light"]:root:root:root:root:root:root body .kpis.bk .kpi > b { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%); text-shadow: none }
 @media (max-width: 700px) {
   :root:root:root:root:root:root:root .kv-h { font-size: .66rem; gap: 6px }
   :root:root:root:root:root:root:root .kv-tt { border-left-width: 2px; padding-left: 6px }
@@ -5548,7 +5555,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:root:root:root:root:root:root:root .kv-n { flex-wrap: nowrap; white-space: nowrap; align-items: flex-end }
 :root:root:root:root:root:root:root:root .kv .kv-n .spark.serie { width: 70px; height: 40px; margin-left: auto }
 :root:root:root:root:root:root:root:root body .kpis.bk .kpi > span { text-transform: uppercase; font-weight: 800; letter-spacing: .03em; font-size: .78rem; color: #fff; border-left: 2px solid rgba(var(--cn-a), .55); padding-left: 10px }
-:root[data-theme="light"]:root:root:root:root:root:root:root body .kpis.bk .kpi > span { color: #0f172a }
+:root[data-theme="light"]:root:root:root:root:root:root:root body .kpis.bk .kpi > span { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%) }
 :root:root:root:root:root:root:root:root .kpis.k6 .kpi:not(.hero) > span, :root:root:root:root:root:root:root:root .kpis.k6 .kpi.hero .hk span { text-transform: uppercase; font-weight: 800; letter-spacing: .03em }
 :root:root:root:root:root:root:root:root .rm-th { text-transform: uppercase; font-weight: 800; letter-spacing: .03em; font-size: .78rem }
 @media (max-width: 700px) {
@@ -5562,9 +5569,9 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
    ===================================================================== */
 :root {
   --cn-frame:
-    linear-gradient(135deg, transparent 0 17px, rgba(0,200,255,.55) 17px 18.5px, transparent 18.5px 25px, rgba(0,200,255,.22) 25px 26px, transparent 26px) top left / 72px 72px no-repeat,
-    linear-gradient(315deg, rgba(0,140,255,.50) 0 16px, transparent 16px 23px, rgba(0,200,255,.40) 23px 24.5px, transparent 24.5px) bottom right / 80px 80px no-repeat;
-  --cn-glow: 0 0 0 1px rgba(0,140,255,.10), 0 0 26px rgba(0,140,255,.18), inset 0 0 30px rgba(0,140,255,.05);
+    linear-gradient(135deg, transparent 0 17px, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .55) 17px 18.5px, transparent 18.5px 25px, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22) 25px 26px, transparent 26px) top left / 72px 72px no-repeat,
+    linear-gradient(315deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .50) 0 16px, transparent 16px 23px, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .40) 23px 24.5px, transparent 24.5px) bottom right / 80px 80px no-repeat;
+  --cn-glow: 0 0 0 1px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10), 0 0 26px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .18), inset 0 0 30px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .05);
 }
 /* painéis grandes: Técnicos, blocos do Backlog, Roteirizador, Carga da equipe, Curva do dia, Próxima OS, Detalhes */
 :root:not([data-theme="light"]):root:root:root:root:root:root .tpanel,
@@ -5574,57 +5581,57 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:not([data-theme="light"]):root:root:root:root:root:root .prox-os,
 :root:not([data-theme="light"]):root:root:root:root:root:root .bfiltros,
 :root:not([data-theme="light"]):root:root:root:root:root:root .dx-blk, :root:not([data-theme="light"]):root:root:root:root:root:root .dx-sec {
-  border: 1px solid rgba(0,200,255,.30); border-radius: 20px;
-  background: var(--cn-frame), radial-gradient(90% 70% at 100% 0%, rgba(0,140,255,.08), transparent 60%), linear-gradient(180deg, #0B1220, #080E1A);
+  border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30); border-radius: 20px;
+  background: var(--cn-frame), radial-gradient(90% 70% at 100% 0%, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .08), transparent 60%), linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(52.9% * var(--asm)) 6.7%));
   box-shadow: var(--cn-glow)
 }
 /* ícone do título das seções em bloco neon */
 :root:root:root:root:root:root .tp-ic, :root:root:root:root:root:root .bsec h2 > .i:first-child, :root:root:root:root:root:root .curva-h > .i, :root:root:root:root:root:root .px-h .i {
-  background: linear-gradient(140deg, #00C8FF, #0052CC); color: #fff; border-radius: 12px; box-shadow: 0 0 16px rgba(0,140,255,.45), inset 0 1px 0 rgba(255,255,255,.25)
+  background: linear-gradient(140deg, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (215.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 40.0%)); color: #fff; border-radius: 12px; box-shadow: 0 0 16px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45), inset 0 1px 0 rgba(255,255,255,.25)
 }
 :root:root:root:root:root:root .curva-h > .i, :root:root:root:root:root:root .px-h .i { width: 30px; height: 30px; padding: 6px }
-:root:root:root:root:root:root .tp-tt h2, :root:root:root:root:root:root .bsec h2 { border-left: 2px solid rgba(0,200,255,.5); padding-left: 12px }
+:root:root:root:root:root:root .tp-tt h2, :root:root:root:root:root:root .bsec h2 { border-left: 2px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .5); padding-left: 12px }
 :root:root:root:root:root:root .bsec h2 { border-left: 0; padding-left: 0 }
 /* cartões de OS (Backlog e Roteirizador): moldura neon mais leve; a faixa da esquerda segue a situação */
 :root:not([data-theme="light"]):root:root:root:root:root .os, :root:not([data-theme="light"]):root:root:root:root:root .rt-os {
-  border-color: rgba(0,200,255,.22); border-radius: 16px;
+  border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22); border-radius: 16px;
   background:
-    linear-gradient(315deg, rgba(0,140,255,.35) 0 10px, transparent 10px 15px, rgba(0,200,255,.30) 15px 16px, transparent 16px) bottom right / 48px 48px no-repeat,
-    linear-gradient(180deg, #0C1424, #09101C);
-  box-shadow: 0 0 0 1px rgba(0,140,255,.06), 0 0 16px rgba(0,140,255,.10)
+    linear-gradient(315deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35) 0 10px, transparent 10px 15px, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30) 15px 16px, transparent 16px) bottom right / 48px 48px no-repeat,
+    linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(50.0% * var(--asm)) 9.4%), hsl(calc(var(--ah0) + (217.9deg - 207deg) * var(--ahk)) calc(51.4% * var(--asm)) 7.3%));
+  box-shadow: 0 0 0 1px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .06), 0 0 16px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10)
 }
 /* linhas da tabela de técnicos (celular: cartões) */
 @media (max-width: 899px) {
-  :root:not([data-theme="light"]):root:root:root:root:root .tp-row { border: 1px solid rgba(0,200,255,.22); border-radius: 16px; background: linear-gradient(315deg, rgba(0,140,255,.32) 0 10px, transparent 10px) bottom right / 40px 40px no-repeat, #0B1220; box-shadow: 0 0 14px rgba(0,140,255,.10) }
+  :root:not([data-theme="light"]):root:root:root:root:root .tp-row { border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22); border-radius: 16px; background: linear-gradient(315deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .32) 0 10px, transparent 10px) bottom right / 40px 40px no-repeat, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%); box-shadow: 0 0 14px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10) }
 }
 /* menu lateral */
 :root:not([data-theme="light"]):root:root:root body.m-desk:not(.sem-login):not(.tv) .side {
-  border: 1px solid rgba(0,200,255,.30); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, #0A111E, #070C16); box-shadow: var(--cn-glow)
+  border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, hsl(calc(var(--ah0) + (219.0deg - 207deg) * var(--ahk)) calc(50.0% * var(--asm)) 7.8%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(51.7% * var(--asm)) 5.7%)); box-shadow: var(--cn-glow)
 }
 /* diálogos (ficha do técnico, OS, filtros, histórico, aparência...) */
 :root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc):not(.fsheet) {
-  border: 1px solid rgba(0,200,255,.35); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, #0B1220, #080E1A); box-shadow: 0 0 40px rgba(0,140,255,.22), 0 30px 70px rgba(0,0,0,.6)
+  border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35); border-radius: 22px; background: var(--cn-frame), linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(52.9% * var(--asm)) 6.7%)); box-shadow: 0 0 40px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22), 0 30px 70px rgba(0,0,0,.6)
 }
-:root:not([data-theme="light"]):root:root:root dialog.fsheet .dlg { background: var(--cn-frame), linear-gradient(180deg, #0B1220, #080E1A) }
+:root:not([data-theme="light"]):root:root:root dialog.fsheet .dlg { background: var(--cn-frame), linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(52.9% * var(--asm)) 6.7%)) }
 /* login: mesma moldura, com filetes nos cantos */
-:root:not([data-theme="light"]):root:root:root #login .ln-card { background: var(--cn-frame), rgba(11,18,32,.95); border-radius: 24px }
+:root:not([data-theme="light"]):root:root:root #login .ln-card { background: var(--cn-frame), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4% / .95); border-radius: 24px }
 /* barra de busca e campos: borda neon ao focar */
-:root:not([data-theme="light"]):root:root:root .search, :root:not([data-theme="light"]):root:root:root .bsel { border-color: rgba(0,200,255,.25) }
-:root:root:root:root .search:focus-within, :root:root:root:root .bsel:focus { border-color: #00C8FF; box-shadow: 0 0 0 3px rgba(0,200,255,.18), 0 0 14px rgba(0,200,255,.22) }
+:root:not([data-theme="light"]):root:root:root .search, :root:not([data-theme="light"]):root:root:root .bsel { border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25) }
+:root:root:root:root .search:focus-within, :root:root:root:root .bsel:focus { border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); box-shadow: 0 0 0 3px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .18), 0 0 14px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22) }
 /* barra inferior (celular) */
-:root:not([data-theme="light"]):root:root:root .bnav { border: 1px solid rgba(0,200,255,.30); background: rgba(9,15,27,.96); box-shadow: 0 0 22px rgba(0,140,255,.22) }
+:root:not([data-theme="light"]):root:root:root .bnav { border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30); background: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(50.0% * var(--asm)) 7.1% / .96); box-shadow: 0 0 22px hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22) }
 /* botões das abas (Visão Geral / Detalhes / Ranking, A agendar...) e chips de empresa */
-:root:not([data-theme="light"]):root:root:root .tp-tabs button:not(.on), :root:not([data-theme="light"]):root:root:root .rt-abas .chp:not(.on) { border-color: rgba(0,200,255,.25) }
-:root:root:root:root .tp-tabs button.on, :root:root:root:root .rt-abas .chp.on { background: linear-gradient(90deg, #008CFF, #00C8FF); border-color: #00C8FF; box-shadow: 0 0 16px rgba(0,200,255,.35) }
+:root:not([data-theme="light"]):root:root:root .tp-tabs button:not(.on), :root:not([data-theme="light"]):root:root:root .rt-abas .chp:not(.on) { border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25) }
+:root:root:root:root .tp-tabs button.on, :root:root:root:root .rt-abas .chp.on { background: linear-gradient(90deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%)); border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); box-shadow: 0 0 16px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .35) }
 /* tema claro: só a moldura e os filetes, sem brilho escuro */
 :root[data-theme="light"]:root:root:root:root:root:root .tpanel, :root[data-theme="light"]:root:root:root:root:root:root .bsec,
 :root[data-theme="light"]:root:root:root:root:root:root .rt-main, :root[data-theme="light"]:root:root:root:root:root:root .curva, :root[data-theme="light"]:root:root:root:root:root:root .prox-os {
-  border: 1px solid rgba(0,140,255,.25); border-radius: 20px;
-  background: linear-gradient(135deg, transparent 0 17px, rgba(0,140,255,.40) 17px 18.5px, transparent 18.5px) top left / 72px 72px no-repeat,
-              linear-gradient(315deg, rgba(0,140,255,.22) 0 16px, transparent 16px) bottom right / 80px 80px no-repeat, #fff;
-  box-shadow: 0 8px 24px rgba(0,90,200,.08)
+  border: 1px solid hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .25); border-radius: 20px;
+  background: linear-gradient(135deg, transparent 0 17px, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .40) 17px 18.5px, transparent 18.5px) top left / 72px 72px no-repeat,
+              linear-gradient(315deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .22) 0 16px, transparent 16px) bottom right / 80px 80px no-repeat, #fff;
+  box-shadow: 0 8px 24px hsl(calc(var(--ah0) + (213.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 39.2% / .08)
 }
-:root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc) .dlg-bar { background: linear-gradient(180deg, #0B1220 70%, rgba(11,18,32,0)) }
+:root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc) .dlg-bar { background: linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%) 70%, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4% / 0)) }
 :root:not([data-theme="light"]):root:root:root dialog:not(.dlg-esc):not(.fsheet) .dlg { background: transparent }
 
 /* =====================================================================
@@ -5718,7 +5725,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 :root:root:root:root:root:root:root:root:root:root .kpis .kpi.on,
 :root:root:root:root:root:root:root:root:root:root .ecard.on:not(.geral),
 :root:root:root:root:root:root:root:root:root:root .rm-tile.on {
-  --sel: 0,200,255;
+  --sel: var(--tA);
   border: 2px solid rgb(var(--sel));
   box-shadow: 0 0 0 3px rgba(var(--sel), .22), 0 0 34px rgba(var(--sel), .45), inset 0 0 0 999px rgba(var(--sel), .07);
   transform: translateY(-2px); filter: none; opacity: 1; position: relative; z-index: 1
@@ -5757,10 +5764,10 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 /* 7.9 · aviso rápido ao aplicar filtros */
 .toast-rap { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translate(-50%, 20px); z-index: 2147483000;
   max-width: min(92vw, 560px); padding: 11px 18px; border-radius: 14px; font-size: .88rem; font-weight: 600; text-align: center;
-  color: #E9F4FF; background: rgba(11,18,32,.97); border: 1px solid rgba(0,200,255,.45); box-shadow: 0 0 22px rgba(0,200,255,.28), 0 12px 30px rgba(0,0,0,.5);
+  color: #E9F4FF; background: hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4% / .97); border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45); box-shadow: 0 0 22px hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .28), 0 12px 30px rgba(0,0,0,.5);
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s }
 .toast-rap.on { opacity: 1; transform: translate(-50%, 0) }
-:root[data-theme="light"] .toast-rap { color: #0f172a; background: #fff; box-shadow: 0 10px 28px rgba(0,90,200,.18) }
+:root[data-theme="light"] .toast-rap { color: hsl(calc(var(--ah0) + (222.2deg - 207deg) * var(--ahk)) calc(47.4% * var(--asm)) 11.2%); background: #fff; box-shadow: 0 10px 28px hsl(calc(var(--ah0) + (213.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 39.2% / .18) }
 @media (max-width: 899px) { .toast-rap { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) } }
 
 /* ===================== 8.0: GPS Frota =====================
@@ -5768,7 +5775,7 @@ body.m-desk:not(.sd-off):not(.sem-login):not(.tv) .pg-logo { display: none !impo
 body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1.3fr) minmax(100px,1.5fr) minmax(90px,.9fr) minmax(90px,.9fr) minmax(110px,1.1fr) minmax(110px,1.1fr) minmax(90px,.8fr) }
 .tp-c-gps { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; text-align: left }
 .tp-c-gps.gp-link { cursor: pointer }
-.tp-c-gps.gp-link:hover .gp-loc { color: var(--nc-fg, var(--text)); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(0,200,255,.45) }
+.tp-c-gps.gp-link:hover .gp-loc { color: var(--nc-fg, var(--text)); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45) }
 .gp-l { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100% }
 .gp-loc { font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .gp-sub { font-size: .72rem; color: var(--muted); opacity: .8; padding-left: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
@@ -5793,8 +5800,8 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 @keyframes gGira { to { transform: rotate(360deg) } }
 .g-kpis { margin-bottom: 14px }
 .g-bar { margin: 4px 0 12px }
-.g-busca { width: 100%; max-width: 420px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2, #0B1220); color: var(--text); font: inherit }
-.g-lista { display: flex; flex-direction: column; border: 1px solid var(--cn-frame, var(--line)); border-radius: 14px; overflow: hidden; background: var(--surface, #0B1220) }
+.g-busca { width: 100%; max-width: 420px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%)); color: var(--text); font: inherit }
+.g-lista { display: flex; flex-direction: column; border: 1px solid var(--cn-frame, var(--line)); border-radius: 14px; overflow: hidden; background: var(--surface, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%)) }
 .g-item { display: grid; grid-template-columns: minmax(180px,1.6fr) minmax(150px,1.1fr) minmax(180px,1.6fr) 110px 40px; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line) }
 .g-item:last-child { border-bottom: 0 }
 .g-tec { display: flex; flex-direction: column; min-width: 0 } .g-tec b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -5802,12 +5809,12 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 .g-st { display: flex; align-items: center; gap: 8px; font-size: .85rem; min-width: 0 } .g-st span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .g-loc { display: flex; flex-direction: column; min-width: 0 } .g-loc span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .88rem }
 .g-sai { display: flex; flex-direction: column; align-items: flex-end } .g-sai b { font-size: 1.05rem; font-variant-numeric: tabular-nums }
-.g-map { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--cn-a-txt, #00C8FF) }
-.g-map:hover { background: rgba(0,200,255,.08) } .g-map-x { border: 0 }
+.g-map { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--cn-a-txt, hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%)) }
+.g-map:hover { background: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .08) } .g-map-x { border: 0 }
 .g-map .i { width: 18px; height: 18px }
 .g-vazio { padding: 28px; text-align: center; color: var(--muted) }
 .g-cfg { display: flex; flex-direction: column; gap: 8px; max-width: 560px; margin: 30px auto; border: 1px dashed var(--line); border-radius: 14px }
-.g-cfg b { color: var(--text) } .g-cfg code { font-size: .85em; padding: 1px 5px; border-radius: 5px; background: rgba(0,140,255,.12) }
+.g-cfg b { color: var(--text) } .g-cfg code { font-size: .85em; padding: 1px 5px; border-radius: 5px; background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .12) }
 .g-aviso { padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid rgba(255,181,71,.4); background: rgba(255,181,71,.08); font-size: .85rem }
 .g-nota { margin: 12px 4px 0; font-size: .8rem; color: var(--muted) }
 @media (max-width: 900px) {
@@ -5840,13 +5847,13 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 .tp-colw { position: relative; flex: none }
 .tp-colbtn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer }
 .tp-colbtn .i { width: 18px; height: 18px; color: var(--accent) }
-.tp-colbtn[aria-expanded="true"] { border-color: rgba(0,200,255,.6) }
-.tp-coln { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; font-size: .72rem; background: linear-gradient(140deg, #008CFF, #0070E0); color: #fff }
-.tp-colpop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px; padding: 10px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface, #0B1220); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 2px }
+.tp-colbtn[aria-expanded="true"] { border-color: hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .6) }
+.tp-coln { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; font-size: .72rem; background: linear-gradient(140deg, hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%), hsl(calc(var(--ah0) + (210.0deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 43.9%)); color: #fff }
+.tp-colpop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px; padding: 10px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%)); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 2px }
 .tp-colt { margin: 2px 6px 6px; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
 .tp-colop { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 9px; cursor: pointer; font-size: .9rem }
-.tp-colop:hover { background: rgba(0,140,255,.08) }
-.tp-colop input { width: 18px; height: 18px; accent-color: #008CFF; margin: 0 }
+.tp-colop:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .08) }
+.tp-colop input { width: 18px; height: 18px; accent-color: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0%); margin: 0 }
 .tp-colop.fixo { cursor: default; color: var(--muted) }
 .tp-coltodas { margin-top: 6px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer }
 .tp-coltodas:disabled { opacity: .45; cursor: default }
@@ -5864,17 +5871,17 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
    vale para Produção, Backlog e Roteirizador (todos usam .modo)
    ===================================================================== */
 :root:root:root:root:root:root:root:root:root .modo:not(:empty) {
-  --md: 0,200,255; --md-tx: #7CE3FF;
+  --md: var(--tA); --md-tx: hsl(calc(var(--ah0) + (192.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 74.3%);
   display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 16px;
-  border: 1px solid rgba(0,200,255,.30); border-radius: 16px; color: var(--ink, #E6F1FF);
-  background: var(--cn-frame), radial-gradient(70% 120% at 0% 50%, rgba(var(--md),.10), transparent 60%), linear-gradient(180deg, #0B1220, #080E1A);
+  border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .30); border-radius: 16px; color: var(--ink, #E6F1FF);
+  background: var(--cn-frame), radial-gradient(70% 120% at 0% 50%, rgba(var(--md),.10), transparent 60%), linear-gradient(180deg, hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(48.8% * var(--asm)) 8.4%), hsl(calc(var(--ah0) + (220.0deg - 207deg) * var(--ahk)) calc(52.9% * var(--asm)) 6.7%));
   box-shadow: var(--cn-glow)
 }
 :root:root:root:root:root:root:root:root:root .modo.sync-warn { --md: 251,191,36; --md-tx: #FCD34D }
 :root:root:root:root:root:root:root:root:root .modo.sync-bad { --md: 248,113,113; --md-tx: #FCA5A5 }
 :root:root:root:root:root:root:root:root:root .modo .dot { display: none }
 :root:root:root:root:root:root:root:root:root .modo .mi { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
-  background: linear-gradient(140deg, rgb(var(--cn-a)), #0052CC); box-shadow: 0 0 16px rgba(var(--cn-b),.45), inset 0 1px 0 rgba(255,255,255,.25) }
+  background: linear-gradient(140deg, rgb(var(--cn-a)), hsl(calc(var(--ah0) + (215.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 40.0%)); box-shadow: 0 0 16px rgba(var(--cn-b),.45), inset 0 1px 0 rgba(255,255,255,.25) }
 :root:root:root:root:root:root:root:root:root .modo .mi .i { width: 22px; height: 22px; color: #fff }
 :root:root:root:root:root:root:root:root:root .modo .mt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-left: 14px; border-left: 2px solid rgba(var(--cn-a),.55) }
 :root:root:root:root:root:root:root:root:root .modo .mt b { font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #fff; overflow-wrap: anywhere }
@@ -5886,8 +5893,8 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
   border: 1px solid rgba(var(--md),.45); background: rgba(var(--md),.10); color: var(--md-tx); font-size: .82rem; font-weight: 700; box-shadow: none; white-space: nowrap }
 :root:root:root:root:root:root:root:root:root .modo.hoje:not(.sync-warn):not(.sync-bad) .live { --md: 52,211,153; --md-tx: #6EE7B7 }
 :root:root:root:root:root:root:root:root:root .modo .live .i { width: 16px; height: 16px; color: currentColor }
-:root:root:root:root:root:root:root:root:root .modo button { flex: none; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(0,200,255,.45); background: rgba(0,140,255,.10); color: #7CE3FF; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap }
-:root:root:root:root:root:root:root:root:root .modo button:hover { background: rgba(0,140,255,.20) }
+:root:root:root:root:root:root:root:root:root .modo button { flex: none; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid hsl(calc(var(--ah0) + (192.9deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .45); background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .10); color: hsl(calc(var(--ah0) + (192.8deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 74.3%); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap }
+:root:root:root:root:root:root:root:root:root .modo button:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .20) }
 :root:root:root:root:root:root:root:root:root .modo .stale { flex: none }
 @media (max-width: 700px) {
   :root:root:root:root:root:root:root:root:root .modo:not(:empty) { flex-wrap: wrap; gap: 10px 12px; padding: 12px }
@@ -5896,9 +5903,23 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
   :root:root:root:root:root:root:root:root:root .modo .live { height: 30px; padding: 0 10px; font-size: .76rem }
 }
 /* tema claro: mesmo desenho, cores claras */
-:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo:not(:empty) { background: linear-gradient(180deg, #fff, #F3F8FF); border-color: rgba(0,119,219,.28); box-shadow: 0 6px 18px rgba(0,60,140,.08); color: #0B1B33 }
-:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt b, :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt .up em { color: #0B1B33 }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo:not(:empty) { background: linear-gradient(180deg, #fff, #F3F8FF); border-color: hsl(calc(var(--ah0) + (207.4deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 42.9% / .28); box-shadow: 0 6px 18px hsl(calc(var(--ah0) + (214.3deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 27.5% / .08); color: hsl(calc(var(--ah0) + (216.0deg - 207deg) * var(--ahk)) calc(64.5% * var(--asm)) 12.2%) }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt b, :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .mt .up em { color: hsl(calc(var(--ah0) + (216.0deg - 207deg) * var(--ahk)) calc(64.5% * var(--asm)) 12.2%) }
 :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo .live { color: #047857 }
 :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo.sync-warn .live { color: #92400E }
 :root[data-theme="light"]:root:root:root:root:root:root:root:root .modo.sync-bad .live { color: #B91C1C }
-:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo button { color: #0063B8 }
+:root[data-theme="light"]:root:root:root:root:root:root:root:root .modo button { color: hsl(calc(var(--ah0) + (207.7deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 36.1%) }
+
+/* ===================== 8.3: escolha da cor de destaque ===================== */
+:root:root:root:root:root:root:root:root:root:root:root:root .sd-cores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 2px 2px 4px }
+:root:root:root:root:root:root:root:root:root:root:root:root .cor-sw { all: unset; box-sizing: border-box; display: block; width: 26px; height: 26px; min-width: 0; min-height: 0; flex: none; padding: 0; margin: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), transparent 45%), var(--sw); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 10px color-mix(in srgb, var(--sw) 40%, transparent); transition: transform .12s }
+:root:root:root:root:root:root:root:root:root:root:root:root .cor-sw::before, :root:root:root:root:root:root:root:root:root:root:root:root .cor-sw::after { display: none; content: none }
+:root:root:root:root:root:root:root:root:root:root:root:root .cor-sw:hover { transform: scale(1.1) }
+:root:root:root:root:root:root:root:root:root:root:root:root .cor-sw.on { border-color: #0B1220; box-shadow: 0 0 0 2px var(--sw), 0 0 14px color-mix(in srgb, var(--sw) 70%, transparent) }
+:root[data-theme="light"]root:root:root:root:root:root:root:root:root:root:root .cor-sw.on { border-color: #fff }
+:root:root:root:root:root:root:root:root:root:root:root:root .cor-sw:focus-visible { outline: 2px solid var(--sw); outline-offset: 3px }
+.tm-cor { margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--line) }
+.tm-cor > span { display: block; font-size: .78rem; font-weight: 700; color: var(--muted) }
+:root:root:root:root:root:root:root:root:root:root:root:root .tm-cor .sd-cores { gap: 12px }
+:root:root:root:root:root:root:root:root:root:root:root:root .tm-cor .cor-sw { width: 30px; height: 30px }
