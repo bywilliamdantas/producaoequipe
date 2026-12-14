@@ -2,6 +2,10 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.9.1 (14/12/2026): URL do servidor sempre atualizada
+O app guardava o `js/config.js` no cache: quando a URL do servidor era trocada no GitHub, o app continuava chamando a implantação antiga (com o código antigo) até sair uma versão nova do app. Agora o `config.js` vem sempre da rede quando há internet (sem internet, usa o guardado).
+**Arquivos**: `sw.js`, `CHANGELOG.md`.
+
 ## 8.9 (14/12/2026): protocolo real, data da remarcação, Encaminhar da Produção e colunas
 **Protocolo real nas OS concluídas** (Produção, listas de Concluídos/Reaberturas, Concluídos de hoje do Backlog, Buscar protocolo): o servidor agora confere se a coluna de protocolo tem mesmo cara de protocolo (ano + 7 dígitos, ex.: 20263995769). Se a coluna "Protocolo" trouxer o código interno, ele procura sozinho a coluna certa (Protocolo Novo, protocolo_novo, Nº Protocolo… ou a que tiver esses números).
 **Data e hora da remarcação**: as OS em Remarcação mostram "Remarcada hoje às 09:40" (verde quando foi hoje) ou "Remarcada 12/12 às 16:05", no cartão do Backlog e nas listas da Produção. Vem da coluna de data da remarcação da Base_Abertos, se existir; senão o sistema anota sozinho, na aba nova **Remarcacoes_Registro**, a primeira vez que viu a OS remarcada (a precisão depende da frequência de atualização da base).
