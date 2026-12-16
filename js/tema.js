@@ -59,9 +59,15 @@ aplicarFundo();
   const fechar = foco => document.querySelectorAll('.hmenu').forEach(m => {
     if (m.hidden) return;
     m.hidden = true;
+    if (m._casa) {                                       // 8.13: aberto pela barra de baixo (celular): volta para o topo
+      if (typeof bnMenuDevolver === 'function') bnMenuDevolver(m);
+      if (foco) { const bm = document.getElementById('bnMenu'); if (bm) bm.focus(); }
+      return;
+    }
     const b = m.parentElement.querySelector('.menu-btn');
     if (b) { b.setAttribute('aria-expanded', 'false'); if (foco) b.focus(); }
   });
+  window.menusFechar = fechar;
   const itens = m => Array.from(m.querySelectorAll('.mi')).filter(x => !x.hidden && x.offsetParent !== null);
   document.querySelectorAll('.menu-btn').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
@@ -73,7 +79,7 @@ aplicarFundo();
   }));
   document.querySelectorAll('.hmenu').forEach(m => {
     // captura: fecha o menu e devolve o foco ao botão antes da ação do item (o foco volta certo depois dos diálogos)
-    m.addEventListener('click', e => { if (e.target.closest('.mi') && !e.target.closest('.mi-keep')) { fechar(false); const b = m.parentElement.querySelector('.menu-btn'); if (b) b.focus({ preventScroll: true }); } }, true);
+    m.addEventListener('click', e => { if (e.target.closest('.mi') && !e.target.closest('.mi-keep')) { const vb = !!m._casa; fechar(false); const b = vb ? document.getElementById('bnMenu') : m.parentElement.querySelector('.menu-btn'); if (b) b.focus({ preventScroll: true }); } }, true);
     m.addEventListener('keydown', e => {
       const l = itens(m), i = l.indexOf(document.activeElement);
       if (e.key === 'ArrowDown') { e.preventDefault(); l[(i + 1) % l.length].focus(); }
@@ -94,7 +100,12 @@ aplicarFundo();
     e.stopPropagation();
     if (aberto === b) { fechar(); return; }
     fechar(); aberto = b; b.setAttribute('aria-expanded', 'true'); menu.hidden = false;
-    const r = anc(b).getBoundingClientRect();
+    let r = anc(b).getBoundingClientRect();
+    if (!r.width && !r.height) {                          // 8.13: celular (botão do menu no topo escondido): abre acima da barra de baixo
+      const bn = document.getElementById('bnav'), rb = bn ? bn.getBoundingClientRect() : null;
+      const vw0 = document.documentElement.clientWidth || window.innerWidth;
+      r = { right: vw0 - 8, bottom: (rb && rb.height ? rb.top : window.innerHeight) - (menu.offsetHeight || 220) - 14 };
+    }
     // sempre dentro da tela (no celular o seletor ficava fora da área visível e não dava para trocar o tema)
     const mw = menu.offsetWidth || 190, vw = document.documentElement.clientWidth || window.innerWidth;
     let x = Math.round(r.right - mw); x = Math.min(Math.max(8, x), vw - mw - 8);

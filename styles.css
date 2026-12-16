@@ -6102,3 +6102,14 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 .hmenu .mi.embrevebtn .nt-tx small { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #f59e0b }
 .sd-nav button.embreve-sd > span { white-space: nowrap }
 .sd-nav button .sd-tag { padding: 1px 6px; font-size: .56rem; letter-spacing: .03em; flex: none }
+
+/* 8.13: celular — o menu ☰ sai do topo e vai para a barra de baixo (folha acima da barra) */
+.bn-menu-host[hidden], .bnav button[data-a="menu"] { display: none }
+@media (max-width: 520px) {
+  body:not(.sem-login):not(.tv) .top .menu-btn { display: none !important }
+  .bnav button[data-a="menu"] { display: flex }
+  body:not(.sem-login):not(.tv) .bn-menu-host:not([hidden]) { display: block; position: fixed; left: 8px; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 46 }
+  :root:root:root:root .bn-menu-host .hmenu { position: static; left: auto; right: auto; top: auto; min-width: 0; max-width: none; width: auto; max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain; border-radius: 18px; box-shadow: 0 -10px 36px rgba(0,0,0,.45) }
+  .bnav button { font-size: .7rem; min-width: 0 }
+  .bnav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+}

@@ -2,6 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.13 (16/12/2026): menu na barra de baixo (celular) e barra que "travava"
+**Só no celular, para todos os perfis**: o menu ☰ saiu do topo e virou o botão **Menu** na barra de baixo, junto de Produção, Pesquisar, Filtros e Backlog/Minhas OS. Ele abre o mesmo menu da tela em uso, como uma folha logo acima da barra (o seletor de Tema também abre ali).
+**Correção**: com uma tela como Escala/Minha escala, GPS Frota, Buscar protocolo ou Tipos de OS aberta, tocar em Produção ou Backlog na barra de baixo não fazia nada (o app ficava preso na tela). Agora a barra sai da tela e vai para a opção tocada; Filtros e Pesquisar também.
+O servidor não mudou (não precisa publicar o Apps Script). Computador e tablet continuam como estavam.
+**Arquivos**: `index.html`, `js/barra.js`, `js/tema.js`, `styles.css`, `sw.js`, `CHANGELOG.md`.
+
 ## 8.12 (16/12/2026): "Minha escala" para o técnico · Premiação e Saldo BH (em breve)
 O técnico passa a ver a opção **Minha escala** no menu (lateral e ☰). Regras, garantidas pelo servidor: ele recebe **só a própria linha** da aba Escala e **só o mês atual** (pedidos de outro mês, de outra equipe ou "ver outras equipes" são ignorados). A tela mostra Hoje e Amanhã, o calendário do mês dele com os códigos (T, F, D.O., férias...), dias de trabalho, folgas, maior sequência, fins de semana trabalhados e a próxima folga, com botão para copiar. Não há troca de mês, exportação, grade da equipe nem painel do dia.
 Para os gestores nada muda.
