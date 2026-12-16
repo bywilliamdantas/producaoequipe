@@ -101,6 +101,8 @@
     <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
     <button type="button" data-sd="gps" class="gpsbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
     <button type="button" data-sd="busca" class="buscabtn-sd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+    <button type="button" data-sd="premio" class="embreve-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Premiação</span><em class="sd-tag">Em breve</em></button>
+    <button type="button" data-sd="bh" class="embreve-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Saldo BH</span><em class="sd-tag">Em breve</em></button>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-grp" data-g="rel">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -250,6 +252,8 @@
       <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
+      <button class="mi embrevebtn" data-eb="bh" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><span class="nt-tx">Saldo BH<small>Em breve</small></span></button>
       <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <button class="mi instbtn" id="instBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Instalar aplicativo</span></button>
       <div class="msec" role="presentation">Conta</div>
@@ -393,6 +397,8 @@
       <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
+      <button class="mi embrevebtn" data-eb="bh" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><span class="nt-tx">Saldo BH<small>Em breve</small></span></button>
       <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <div class="msec" role="presentation">Conta</div>
       <button class="mi atualvbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span>Atualizar versão</span></button>
@@ -493,6 +499,8 @@
       <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+      <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
+      <button class="mi embrevebtn" data-eb="bh" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><span class="nt-tx">Saldo BH<small>Em breve</small></span></button>
       <button class="mi tiposbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nt-tx">Tipos de OS<small>Como cada tipo é contado</small></span></button>
       <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
@@ -740,6 +748,15 @@
   <nav class="mn-idx" id="mnIdx" aria-label="Sumário"></nav>
   <div id="mnCorpo"></div>
   <div class="actions"><button type="button" class="btn pri" id="mnFechar">Fechar</button></div>
+</div></dialog>
+
+<!-- 8.12: Premiação e Saldo BH (em implementação) -->
+<dialog id="dlgEmBreve" aria-labelledby="ebTit"><div class="dlg eb-dlg">
+  <span class="eb-ic" aria-hidden="true"><svg class="i"><use href="#i-trophy" id="ebIc"/></svg></span>
+  <h2 id="ebTit">Premiação</h2><p class="eb-tag">Em implementação</p>
+  <p id="ebTx"></p>
+  <p class="sub">Em breve estará disponível aqui no Curujito.</p>
+  <div class="actions"><button type="button" class="btn pri" id="ebFechar">Entendi</button></div>
 </div></dialog>
 
 <!-- Sobre -->

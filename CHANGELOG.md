@@ -2,11 +2,12 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
-## 8.12 (16/12/2026): "Minha escala" para o técnico
+## 8.12 (16/12/2026): "Minha escala" para o técnico · Premiação e Saldo BH (em breve)
 O técnico passa a ver a opção **Minha escala** no menu (lateral e ☰). Regras, garantidas pelo servidor: ele recebe **só a própria linha** da aba Escala e **só o mês atual** (pedidos de outro mês, de outra equipe ou "ver outras equipes" são ignorados). A tela mostra Hoje e Amanhã, o calendário do mês dele com os códigos (T, F, D.O., férias...), dias de trabalho, folgas, maior sequência, fins de semana trabalhados e a próxima folga, com botão para copiar. Não há troca de mês, exportação, grade da equipe nem painel do dia.
 Para os gestores nada muda.
+**Premiação e Saldo BH (seções novas, em implementação)**: aparecem no menu lateral e no menu ☰ para todos os perfis, com o selo "Em breve". Ao tocar, abre um aviso "Em implementação · em breve estará disponível", com o que a seção vai mostrar (texto diferente para técnico e para gestor).
 **Servidor (`gs/Codigo.gs`) mudou**: colar o Codigo.gs, salvar e Implantar › Gerenciar implantações › Editar › Nova versão. Não precisa rodar `instalarGatilhos()`.
-**Arquivos**: `gs/Codigo.gs`, `js/escala.js`, `js/visual.js`, `styles.css`, `sw.js`, `testes-locais/v812.js` (novo), `testes-locais/v59.js`, `.github/workflows/testes.yml`, `CHANGELOG.md`.
+**Arquivos**: `gs/Codigo.gs`, `index.html`, `js/escala.js`, `js/visual.js`, `styles.css`, `sw.js`, `testes-locais/v812.js` (novo), `testes-locais/v59.js`, `.github/workflows/testes.yml`, `CHANGELOG.md`.
 
 ## 8.11 (14/12/2026): técnico ainda em casa no início do expediente
 **Casa do técnico**: nova coluna **Residência ZUQ (L)** na aba Técnicos, com o nome do ponto de referência da casa do técnico na ZUQ (preenchida a partir de onde cada carro passou as noites nos últimos 7 dias). A aba **GPS_Frota** ganhou Residência, Ponto próximo, Distância (m), Em casa, Em casa desde e Saiu de casa (do relatório de pontos de referência da ZUQ).

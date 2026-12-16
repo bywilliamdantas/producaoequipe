@@ -19,7 +19,8 @@ function sideAtualizar() {
   document.querySelectorAll('.gpsbtn').forEach(b => { b.hidden = !pp || tec; });
   document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp; });
   document.querySelectorAll('[data-sd="esc"] span, .escalabtn span').forEach(s => { s.textContent = tec ? 'Minha escala' : 'Escala'; });
-  document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });                  // 6.1: Tipos de OS só para gestores
+  document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });
+  document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });          // 8.12: Premiação e Saldo BH (em breve)                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';
   // 5.2: quem está logado aparece só no menu (lateral e ☰), não mais embaixo do título
@@ -43,6 +44,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'esc') { abrirEscala(b); return; }
   else if (k === 'gps') { abrirGps(); return; }                                // 8.0
   else if (k === 'busca') { abrirRastreio(b); return; }
+  else if (k === 'premio' || k === 'bh') { abrirEmBreve(k, b); return; }       // 8.12
   else if (k === 'equipe') $('acessBtn').click();
   else if (k === 'rel') $('gestBtn').click();
   else if (k === 'cfg') $('exibBtn').click();
@@ -148,3 +150,18 @@ sideAtualizar(); topoAtualizar();
 
 /* 7.1: aviso "sem validade oficial para premiação" vai para o rodapé da tela (continua no login e no Sobre) */
 document.querySelectorAll('.ofic').forEach(o => { o.classList.add('ofic-rod'); o.parentElement.appendChild(o); });
+
+/* ----- 8.12: Premiação e Saldo BH — seções criadas, ainda em implementação ----- */
+const EM_BREVE = {
+  premio: { t: 'Premiação', ic: 'trophy', tec: 'Aqui você vai acompanhar o seu resultado do mês: pontuação, nível alcançado (Prata, Ouro, Platina, Diamante) e o valor do prêmio.', ges: 'Aqui você vai acompanhar a premiação da equipe: pontuação, nível e valor de cada técnico, e cada técnico verá só o próprio resultado.' },
+  bh: { t: 'Saldo BH', ic: 'hourglass', tec: 'Aqui você vai consultar o seu saldo de banco de horas (crédito ou débito) atualizado.', ges: 'Aqui você vai acompanhar o saldo de banco de horas da equipe e subir o relatório do ponto para atualizar o sistema; cada técnico verá só o próprio saldo.' }
+};
+function abrirEmBreve(k, opener) {
+  const x = EM_BREVE[k]; if (!x) return;
+  $('ebTit').textContent = x.t;
+  $('ebIc').setAttribute('href', '#i-' + x.ic);
+  $('ebTx').textContent = papel() === 'tecnico' ? x.tec : x.ges;
+  abrirDlg($('dlgEmBreve'), opener);
+}
+document.querySelectorAll('.embrevebtn').forEach(b => b.addEventListener('click', () => abrirEmBreve(b.dataset.eb, b)));
+$('ebFechar').onclick = () => $('dlgEmBreve').close();

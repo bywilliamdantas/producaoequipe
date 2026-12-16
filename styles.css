@@ -6088,3 +6088,17 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 :root:root:root:root:root:root:root:root:root:root:root .kpis.esc-kvtec .kv { grid-column: auto; min-height: 0 }
 :root:root:root:root:root:root:root:root:root:root:root .esc-kvtec .kv-t { display: block }
 :root:root:root:root:root:root:root:root:root:root:root .esc-kvtec .kv-n b { font-size: clamp(1.1rem, 5vw, 1.5rem) }
+
+/* 8.12: Premiação e Saldo BH — selo "Em breve" no menu lateral e janela "Em implementação" */
+.sd-nav button .sd-tag { margin-left: auto; padding: 2px 7px; border-radius: 999px; font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mb-eletrico, #3b82f6); background: color-mix(in srgb, currentColor 14%, transparent); white-space: nowrap }
+.sd-nav button.on .sd-tag { color: #fff }
+.eb-dlg { text-align: center; max-width: 380px }
+.eb-dlg .eb-ic { display: inline-grid; place-items: center; width: 58px; height: 58px; margin: 4px auto 10px; border-radius: 18px; color: var(--mb-eletrico, #3b82f6); background: color-mix(in srgb, currentColor 14%, transparent) }
+.eb-dlg .eb-ic .i { width: 30px; height: 30px }
+.eb-dlg .eb-tag { display: inline-block; margin: 2px 0 12px; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #f59e0b; background: rgba(245,158,11,.14) }
+.eb-dlg #ebTx { margin: 0 0 8px; line-height: 1.45 }
+.eb-dlg .actions { justify-content: center }
+.hmenu .mi.embrevebtn .nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 }
+.hmenu .mi.embrevebtn .nt-tx small { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #f59e0b }
+.sd-nav button.embreve-sd > span { white-space: nowrap }
+.sd-nav button .sd-tag { padding: 1px 6px; font-size: .56rem; letter-spacing: .03em; flex: none }
