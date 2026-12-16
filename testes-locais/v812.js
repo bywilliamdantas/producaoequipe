@@ -1,0 +1,30 @@
+// 8.12: técnico abre a Escala só com a própria linha e só o mês atual: node testes-locais/v812.js
+const path = require('path');
+const { ambiente } = require(path.join(__dirname, 'run.js'));
+const { post, sheets, ss } = ambiente();
+let falhas = 0; const ok = (n, c, x) => { console.log((c ? 'OK     ' : 'FALHOU ') + n + (c || x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 300))); if (!c) falhas++; };
+const h = new Date(), p = n => String(n).padStart(2, '0');
+const fmt = d => p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+// escala com o mês passado, o atual e o próximo
+const ini = new Date(h.getFullYear(), h.getMonth() - 1, 1), fim = new Date(h.getFullYear(), h.getMonth() + 2, 0);
+const datas = []; for (let d = new Date(ini); d <= fim; d.setDate(d.getDate() + 1)) datas.push(new Date(d));
+const cab = ['COLABORADOR'].concat(datas.map(fmt));
+const linha = (n, f) => [n].concat(datas.map(f));
+ss.insertSheet('Escala');
+sheets['Escala'].v = [cab, linha('TEC A1', d => d.getDate() % 7 === 0 ? 'F' : 'T'), linha('TEC A2', () => 'T'), linha('TEC B1', () => 'FÉRIAS')];
+const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
+const ta = login('ta1', 'Tec1A1234'), sa = login('supa', 'SupA1234');
+const mAtual = h.getFullYear() + '-' + p(h.getMonth() + 1);
+const mProx = (() => { const d = new Date(h.getFullYear(), h.getMonth() + 1, 1); return d.getFullYear() + '-' + p(d.getMonth() + 1); })();
+let r = post({ acao: 'escalaCal', token: ta });
+ok('técnico abre a escala', r.ok === true && r.tec === true, r);
+ok('só a própria linha', r.pessoas && r.pessoas.length === 1 && r.pessoas[0].nome === 'TEC A1', r.pessoas && r.pessoas.map(x => x.nome));
+ok('só o mês atual', r.mes === mAtual && r.meses.length === 1 && r.meses[0] === mAtual && r.dias.every(x => x.iso.slice(0, 7) === mAtual), [r.mes, r.meses]);
+ok('sem lista de equipes', Array.isArray(r.supervisores) && r.supervisores.length === 0);
+r = post({ acao: 'escalaCal', token: ta, mes: mProx });
+ok('pedir outro mês devolve o atual', r.ok && r.mes === mAtual && r.meses.length === 1, [r.mes]);
+r = post({ acao: 'escalaCal', token: ta, sups: 'SUP B', outras: '1' });
+ok('sups/outras não mostram outros técnicos', r.ok && r.pessoas.length === 1 && r.pessoas[0].nome === 'TEC A1');
+r = post({ acao: 'escalaCal', token: sa, mes: mProx });
+ok('supervisor continua navegando entre os meses', r.ok && r.mes === mProx && r.meses.length >= 3 && r.pessoas.length > 1, [r.mes, r.meses]);
+console.log(falhas ? 'V8.12 FALHOU' : 'V8.12 OK'); process.exitCode = falhas ? 1 : 0;

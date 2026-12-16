@@ -1,4 +1,6 @@
 /* ===== 5.9 / 7.0: Escala — calendário completo (supervisor, controlador e coordenador) =====
+   8.12: o técnico abre "Minha escala": só a própria escala e só o mês atual (o servidor devolve só a linha dele e
+   não aceita outro mês; aqui a tela some com troca de mês, exportação, equipe e painel do dia).
    Abre pelo menu lateral (computador) ou pelo menu ☰ (celular). Dados: acao=escalaCal (aba Escala + aba Técnicos).
    Duas visões: Grade (técnicos x dias do mês) e Calendário (mês com os totais de cada dia), e o painel do dia escolhido.
    7.0: abre na hora com a última escala guardada no aparelho e atualiza sozinha; botão Atualizar (relê a planilha);
@@ -39,7 +41,7 @@ function escAjustarDia() {
 const escKeyLocal = () => LC + lcUser() + ':esc:' + hash36(JSON.stringify([esc.sup || '', papel() === 'supervisor' && state.outras ? 1 : 0]));
 
 function abrirEscala(opener) {
-  if (ehTec() || !state.cred) return;
+  if (!state.cred) return;
   if (!esc.vis) esc.vis = window.matchMedia('(max-width: 700px)').matches ? 'cal' : 'grade';
   abrirPagina($('dlgEscala'));                         // 7.2: página, como as outras telas
   const sig = (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0);   // outro usuário ou "Ver outras equipes" mudou: recarrega
@@ -73,7 +75,7 @@ async function escCarregar(mes, silencioso) {
   try {
     await resolverUrl();
     const q = qAuth(new URLSearchParams({ acao: 'escalaCal' }));
-    if (mes) q.set('mes', mes);
+    if (mes && !ehTec()) q.set('mes', mes);             // 8.12: técnico só o mês atual
     if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
     if (esc.sup && veOutras()) q.set('sups', esc.sup);
     const j = await postar(q, 60000);
@@ -145,6 +147,10 @@ function escNome(p, extra) {
 
 function escDesenhar() {
   const d = esc.dados, box = $('eCorpo'); if (!d) return;
+  const tec = ehTec();
+  ['ePrev', 'eNext', 'eHoje', 'eExp'].forEach(id => { $(id).hidden = tec; });   // 8.12: técnico não troca de mês nem exporta
+  $('eTit').textContent = tec ? 'Minha escala' : 'Escala';
+  if (tec) { escDesenharTec(d, box); return; }
   escAjustarDia();
   const rolagem = box.scrollTop;
   box.innerHTML = '';
@@ -222,6 +228,41 @@ function escDesenhar() {
   escCorpo();
   box.scrollTop = rolagem;
 }
+// 8.12: tela do técnico: hoje e amanhã, a ficha do mês (calendário, totais, próxima folga) e a legenda. Sem outros técnicos.
+function escDesenharTec(d, box) {
+  box.innerHTML = '';
+  $('eMes').textContent = escMesNome(esc.mes);
+  const quando = esc.ultima ? 'atualizada às ' + hhmm(esc.ultima) : esc.guardadoEm ? 'guardada às ' + hhmm(esc.guardadoEm) : '';
+  $('eSub').textContent = ['Sua escala de ' + escMesNome(esc.mes).toLowerCase(), quando].filter(Boolean).join(' · ');
+  if (esc.erroSil) { const a = el('div', 'banner info esc-aviso', 'Não deu para atualizar (' + esc.erroSil + '). Mostrando a escala ' + (esc.ultima ? 'de ' + hhmm(esc.ultima) : 'guardada') + '.'); const bt = el('button', '', 'Tentar de novo'); bt.type = 'button'; bt.onclick = () => escCarregar(''); a.appendChild(bt); box.appendChild(a); }
+  const p = d.pessoas[0];
+  if (!p) {
+    const v = el('div', 'esc-erro'); v.innerHTML = ic('calcheck'); v.appendChild(el('b', '', 'Escala não encontrada'));
+    v.appendChild(el('p', '', 'Seu nome não está na escala deste mês. Fale com o seu supervisor.')); box.appendChild(v); return;
+  }
+  esc.pessoa = p.nome;
+  if (!d.dias.some(x => x.iso === esc.dia)) esc.dia = d.dias.some(x => x.iso === d.hoje) ? d.hoje : (d.dias[0] ? d.dias[0].iso : '');
+  // hoje e amanhã (amanhã só se ainda for este mês)
+  const hj = d.dias.findIndex(x => x.iso === d.hoje);
+  const kv = el('section', 'kpis esc-kv esc-kvtec'); kv.setAttribute('aria-label', 'Hoje e amanhã');
+  [[hj, 'Hoje'], [hj >= 0 && hj + 1 < d.dias.length ? hj + 1 : -1, 'Amanhã']].forEach(([i, n]) => {
+    if (i < 0) return;
+    const x = d.dias[i], t = p.t[i] || 'vazio', cod = p.c[i] || '';
+    const b = el('button', 'kv ' + (t === 'trab' ? 'kv-verde' : t === 'extra' ? 'kv-ciano' : t === 'folga' ? 'kv-azul' : t === 'dayoff' ? 'kv-laranja' : 'kv-roxo') + (x.iso === esc.dia ? ' on' : '')); b.type = 'button';
+    const h = el('span', 'kv-h'); h.innerHTML = '<span class="kv-ic">' + ic(escAtivo(t) ? 'wrench' : 'home') + '</span>'; h.appendChild(el('span', 'kv-tt', n)); b.appendChild(h);
+    const nn = el('span', 'kv-n'); nn.appendChild(el('b', '', t === 'vazio' ? '–' : ESC_TN[t])); b.appendChild(nn);
+    const tt = el('span', 'kv-t'); tt.appendChild(document.createTextNode(escDiaTx(x) + (cod && cod !== ESC_TN[t] ? ' · ' + cod : ''))); b.appendChild(tt);
+    b.onclick = () => escIrDia(x.iso);
+    kv.appendChild(b);
+  });
+  if (kv.children.length) box.appendChild(kv);
+  const corpo = el('div', 'esc-area'); corpo.id = 'eArea'; box.appendChild(corpo);
+  escFicha(corpo);
+  const leg = el('div', 'esc-leg'); leg.setAttribute('aria-label', 'Legenda');
+  ESC_TIPOS.filter(x => x[0] !== 'vazio').forEach(([k, n]) => { const x = el('span', 'esc-lg'); x.appendChild(el('i', 'esc-cor t-' + k)); x.appendChild(document.createTextNode(n)); leg.appendChild(x); });
+  const fs = el('span', 'esc-lg'); fs.appendChild(el('i', 'esc-cor fim')); fs.appendChild(document.createTextNode('Fim de semana / feriado')); leg.appendChild(fs);
+  box.appendChild(leg);
+}
 // Pontos de atenção do mês: sequência sem folga, dias com cobertura baixa, técnicos ativos fora da aba Escala
 function escAtencao(box) {
   const d = esc.dados;
@@ -255,6 +296,7 @@ function escAtencao(box) {
   sec.appendChild(chips); box.appendChild(sec);
 }
 function escCorpo() {
+  if (ehTec()) { escDesenhar(); return; }               // 8.12: técnico tem só a ficha dele
   const box = $('eArea'); if (!box) return;
   box.innerHTML = '';
   if (esc.pessoa) escFicha(box);
@@ -373,8 +415,8 @@ function escFicha(box) {
   cp.onclick = () => escCopiar(cp, escTextoPessoa(p), 'Escala de ' + tc(p.nome));
   const fx = el('button', 'esc-nav esc-fx'); fx.type = 'button'; fx.innerHTML = ic('close'); fx.title = 'Fechar a ficha'; fx.setAttribute('aria-label', 'Fechar a ficha');
   fx.onclick = () => { esc.pessoa = ''; escCorpo(); };
-  acts.appendChild(cp); acts.appendChild(fx); h.appendChild(acts); pn.appendChild(h);
-  if (p.semEscala) pn.appendChild(el('div', 'banner info esc-aviso', 'Este técnico está ativo na aba Técnicos, mas o nome não foi encontrado na aba Escala (confira a grafia do nome).'));
+  acts.appendChild(cp); if (!ehTec()) acts.appendChild(fx); h.appendChild(acts); pn.appendChild(h);
+  if (p.semEscala) pn.appendChild(el('div', 'banner info esc-aviso', ehTec() ? 'Seu nome não foi encontrado na escala deste mês. Fale com o seu supervisor.' : 'Este técnico está ativo na aba Técnicos, mas o nome não foi encontrado na aba Escala (confira a grafia do nome).'));
 
   // números do mês
   const hj = d.dias.findIndex(x => x.iso === d.hoje), de = hj >= 0 ? hj + 1 : 0;
@@ -495,7 +537,8 @@ document.addEventListener('keydown', e => {
     if (e.target && e.target.closest && e.target.closest('.esc-scroll, .tp-tabs')) return;   // na grade a seta rola para os lados
     const i = d.dias.findIndex(x => x.iso === esc.dia), j = i + (e.key === 'ArrowLeft' ? -1 : 1);
     if (i >= 0 && j >= 0 && j < d.dias.length) { e.preventDefault(); escIrDia(d.dias[j].iso); }
-  } else if (e.key === 'PageUp' && !$('ePrev').disabled) { e.preventDefault(); $('ePrev').click(); }
+  } else if (ehTec()) { return; }
+  else if (e.key === 'PageUp' && !$('ePrev').disabled) { e.preventDefault(); $('ePrev').click(); }
   else if (e.key === 'PageDown' && !$('eNext').disabled) { e.preventDefault(); $('eNext').click(); }
 });
 document.querySelectorAll('.escalabtn').forEach(b => b.addEventListener('click', () => abrirEscala(b)));

@@ -13,7 +13,7 @@ sheets['Escala'].v = [cab, linha('TEC A1', d => d % 7 === 0 ? 'F' : 'T'), linha(
 const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
 const sa = login('supa', 'SupA1234'), co = login('coord', 'Coord1234'), ta = login('ta1', 'Tec1A1234');
 let r = post({ acao: 'escalaCal', token: ta });
-ok('técnico não acessa a escala completa', !r.ok);
+ok('técnico vê só a própria escala (8.12)', r.ok && r.pessoas.length === 1 && r.pessoas[0].nome === 'TEC A1');
 r = post({ acao: 'escalaCal', token: sa });
 ok('supervisor recebe o mês atual', r.ok && r.mes === r.hoje.slice(0, 7) && r.dias.length === ult);
 ok('supervisor só vê a própria equipe', r.pessoas.every(x => x.sup === 'SUP A') && r.pessoas.some(x => x.nome === 'TEC A1'));

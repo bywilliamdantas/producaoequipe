@@ -14,10 +14,11 @@ function sideAtualizar() {
   const tec = pp === 'tecnico';
   document.querySelectorAll('.lbl-blk').forEach(s => { s.textContent = tec ? 'Minhas OS' : 'Backlog'; });
   $('side').querySelector('[data-sd="rot"]').hidden = !pp || tec;
-  $('side').querySelector('[data-sd="esc"]').hidden = !pp || tec;                                   // 5.9: Escala só para gestores
+  $('side').querySelector('[data-sd="esc"]').hidden = !pp;                                          // 5.9: Escala; 8.12: o técnico vê "Minha escala" (só a dele, mês atual)
   $('side').querySelector('[data-sd="gps"]').hidden = !pp || tec;                                   // 8.0: GPS Frota só para gestores
   document.querySelectorAll('.gpsbtn').forEach(b => { b.hidden = !pp || tec; });
-  document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp || tec; });
+  document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp; });
+  document.querySelectorAll('[data-sd="esc"] span, .escalabtn span').forEach(s => { s.textContent = tec ? 'Minha escala' : 'Escala'; });
   document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';

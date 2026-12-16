@@ -6082,3 +6082,9 @@ body.gps-on .tp-grid { grid-template-columns: minmax(200px,2.4fr) minmax(130px,1
 .gp-dot.gp-casa { background: #8b7bff; box-shadow: 0 0 0 3px rgba(139,123,255,.18) }
 .gp-dot.gp-casa-atraso { background: #ff5d6c; box-shadow: 0 0 0 3px rgba(255,93,108,.22) }
 .gp-alerta { color: #ff6b78 !important; font-weight: 700 }
+
+/* 8.12: "Minha escala" do técnico — dois cards (hoje e amanhã) com a data visível em qualquer tela */
+:root:root:root:root:root:root:root:root:root:root:root .kpis.esc-kvtec { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
+:root:root:root:root:root:root:root:root:root:root:root .kpis.esc-kvtec .kv { grid-column: auto; min-height: 0 }
+:root:root:root:root:root:root:root:root:root:root:root .esc-kvtec .kv-t { display: block }
+:root:root:root:root:root:root:root:root:root:root:root .esc-kvtec .kv-n b { font-size: clamp(1.1rem, 5vw, 1.5rem) }

@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.11
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.12
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.11 (técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.12 (escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -1903,27 +1903,30 @@ function lerEscalaRaw(ss) {
   return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas };
 }
 
-/* ---------- 5.9: tela Escala (calendário completo) — só gestores (supervisor, controlador e coordenador) ----------
+/* ---------- 5.9: tela Escala (calendário completo) — gestores; 8.12: técnico só a própria escala do mês atual ----------
    acao=escalaCal&mes=aaaa-mm (+ sups / outras como na Produção). Devolve o mês pedido (ou o atual) com todos os
    técnicos ativos do alcance do perfil: código de cada dia (como está na aba) e o tipo (trab, folga, dayoff, ferias,
    afast, extra, outro, vazio). meses = meses disponíveis na janela da escala. */
 function acaoEscalaCal(p, a) {
-  if (a.usr.papel === 'tecnico') return { ok: false, error: 'A escala completa é só para supervisor, controlador e coordenador.' };
+  // 8.12: o técnico também abre a Escala, mas recebe só a própria linha e só o mês atual (o servidor ignora mes/sups/outras)
+  const tec = a.usr.papel === 'tecnico';
   const e = lerEscala(a.ss);
   if (!e || !e.ok) return { ok: false, error: (e && e.motivo) || 'A escala não está disponível.' };
-  const escopo = escopoProducao(a.usr, p, a.ss);
+  const escopo = tec ? null : escopoProducao(a.usr, p, a.ss);
   const pos = {}; e.nomes.forEach((k, i) => { pos[k] = i; });
   const tecs = [];
   lerUsuarios(a.ss, ABA_TEC).forEach(u => {
-    if (!u.ativo) return;
-    if (escopo.set && !escopo.set[nomeKey(u.ref)]) return;
+    if (tec) { if (nomeKey(u.nome) !== nomeKey(a.usr.nome)) return; }
+    else if (!u.ativo) return;
+    else if (escopo.set && !escopo.set[nomeKey(u.ref)]) return;
     const k = nomeKey(u.nome);
     tecs.push({ k: k, nome: up(u.nome), sup: u.ref, tipo: u.tipo || '', i: pos[k] });
   });
   const meses = []; e.dias.forEach(iso => { const m = iso.slice(0, 7); if (meses.indexOf(m) < 0) meses.push(m); });
   meses.sort();
   const hoje = isoDia(dia(new Date())), mHoje = hoje.slice(0, 7);
-  const mes = /^\d{4}-\d{2}$/.test(String(p.mes || '')) && meses.indexOf(String(p.mes)) >= 0 ? String(p.mes) : meses.indexOf(mHoje) >= 0 ? mHoje : (meses[meses.length - 1] || mHoje);
+  if (tec && meses.indexOf(mHoje) < 0) return { ok: false, error: 'A escala deste mês ainda não está disponível. Fale com o seu supervisor.' };
+  const mes = tec ? mHoje : /^\d{4}-\d{2}$/.test(String(p.mes || '')) && meses.indexOf(String(p.mes)) >= 0 ? String(p.mes) : meses.indexOf(mHoje) >= 0 ? mHoje : (meses[meses.length - 1] || mHoje);
   const idx = []; e.dias.forEach((iso, i) => { if (iso.slice(0, 7) === mes) idx.push(i); });
   idx.sort((x, y) => e.dias[x] < e.dias[y] ? -1 : 1);
   const colsDia = idx.map(i => String(e.cods[i] || '').split('\u0001'));
@@ -1946,6 +1949,7 @@ function acaoEscalaCal(p, a) {
     const c = colsDia.map(l => t.i == null ? '' : (l[t.i] || ''));
     return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala), seqAnt: seqAntes(t.i) || undefined };
   }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
+  if (tec) return { ok: true, tec: true, mes: mes, meses: [mes], hoje: hoje, dias: dias, pessoas: pessoas, supervisores: [] };
   return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas,
            supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
 }
