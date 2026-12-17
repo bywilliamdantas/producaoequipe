@@ -774,6 +774,25 @@
   <div class="actions"><button type="button" class="btn" id="pfCopiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg> Copiar resumo</button><button type="button" class="btn pri" id="pfOk">Fechar</button></div>
 </div></dialog>
 
+<!-- 8.14: Saldo BH (gestores) — página + ficha -->
+<dialog id="dlgBh" class="dlg-esc dlg-bh" aria-labelledby="bhTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-hourglass"/></svg></span>
+    <div class="tp-tt"><h2 id="bhTit">Saldo BH</h2><p id="bhSub">Banco de horas por técnico</p></div>
+    <div class="esc-acts">
+      <button type="button" class="esc-nav esc-ref" id="bhRef" aria-label="Atualizar o banco de horas" title="Atualizar (relê os relatórios da pasta BH)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button type="button" class="esc-nav" id="bhExp" aria-label="Exportar a lista (planilha CSV)" title="Exportar a lista (planilha CSV)"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></button>
+    </div>
+    <button type="button" class="icon-btn esc-x" id="bhFechar" aria-label="Fechar o Saldo BH" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="bhCorpo" aria-live="polite"></div>
+</div></dialog>
+<dialog id="dlgBhFicha" class="dlg-prficha dlg-bhficha" aria-labelledby="bfNome"><div class="dlg pf-dlg">
+  <div class="pf-cab"><div class="pf-id"><h2 id="bfNome">—</h2><p id="bfSub"></p></div><span class="pf-res" id="bfRes"></span></div>
+  <div id="bfCorpo"></div>
+  <div class="actions"><button type="button" class="btn" id="bfCopiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg> Copiar resumo</button><button type="button" class="btn pri" id="bfOk">Fechar</button></div>
+</div></dialog>
+
 <!-- 8.12: Premiação e Saldo BH (em implementação) -->
 <dialog id="dlgEmBreve" aria-labelledby="ebTit"><div class="dlg eb-dlg">
   <span class="eb-ic" aria-hidden="true"><svg class="i"><use href="#i-trophy" id="ebIc"/></svg></span>
@@ -871,6 +890,7 @@
 <script src="js/roteirizador.js" defer></script>
 <script src="js/gps.js" defer></script>
 <script src="js/premio.js" defer></script>
+<script src="js/bh.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

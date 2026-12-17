@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.14 (Premiação para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.14 (Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -3163,6 +3163,7 @@ function rotear(p) {
     case 'rotPerfil': return acaoRotPerfil(p, a);            // 6.4: preferência de OS do técnico
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
     case 'premio': return acaoPremio(p, a);                 // 8.14: Premiação (gestores; técnico ainda não)
+    case 'bh': return acaoBh(p, a);                         // 8.14: Saldo BH (gestores; técnico ainda não)
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
     case 'tiposOS': return acaoTiposOS(p, a);
     case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)
@@ -3748,4 +3749,149 @@ function testarPremio() {
   Logger.log('Exemplo: ' + JSON.stringify(d.colabs[0]));
   if (div.length) Logger.log('Valor diferente da conta (confira): ' + div.join('; '));
   Logger.log('RESULTADO: OK');
+}
+
+/* ################################################################
+ * ### BancoHoras.gs (8.14) — página Saldo BH, só gestores por enquanto
+ * Fonte: os relatórios "Resumo do Banco de Horas" (Fortes Ponto) da pasta "BH" do Drive (CURUJITO › BH), um arquivo por
+ * empresa (GINFO, IFT, INFOLINK, TFE, TWE…). O arquivo de CPF da pasta é ignorado (não é lido).
+ * Linha de cada colaborador: Código | Nome | Saldo anterior | Crédito período | Débito período | Diferença (C-D) |
+ *   Crédito total | Débito total | Saldo atual — horas "HH:MM" com C (crédito) ou D (débito).
+ * .xls (formato antigo do Excel): o Apps Script não lê; o servidor faz uma cópia convertida para planilha Google, lê e
+ * manda a cópia para a lixeira (Drive avançado, se estiver ativo no projeto; senão a API do Drive pelo UrlFetch).
+ * A leitura fica em cache até algum arquivo da pasta mudar. Outra pasta: aba Config, linha "Pasta banco de horas".
+ * ################################################################ */
+const BH_PASTA_PADRAO = '1PKstNoHpji2va0iv5G6zyMbKs0o_ygbf';
+const GSHEET_MIME = 'application/vnd.google-apps.spreadsheet';
+
+function bhPastaId(ss) {
+  let v = '';
+  try {
+    const sh = ss.getSheetByName(ABA_CFG);
+    if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { const k = chave(r[0]); if (k === 'pasta banco de horas' || k === 'pasta bh') v = String(r[1] || '').trim(); });
+  } catch (e) {}
+  const m = v.match(/folders\/([\w-]{10,})/) || v.match(/^([\w-]{10,})$/);
+  return m ? m[1] : BH_PASTA_PADRAO;
+}
+function bhArquivos(ss) {
+  const it = DriveApp.getFolderById(bhPastaId(ss)).getFiles(), l = [];
+  while (it.hasNext()) {
+    const f = it.next(), n = nomeKey(f.getName()), mt = String(f.getMimeType() || '');
+    if (n.indexOf('CPF') >= 0) continue;                                   // lista de CPF: não é relatório de saldo (e não deve ser lida)
+    if (!(/\.XLSX?$/.test(n) || /ms-excel|spreadsheetml|google-apps\.spreadsheet/.test(mt))) continue;
+    l.push(f);
+  }
+  return l.sort((a, b) => a.getName().localeCompare(b.getName()));
+}
+// .xls -> cópia temporária como planilha Google (lida e enviada para a lixeira)
+function bhConverterXls(f) {
+  let id = '';
+  const nome = 'tmp-curujito-bh-' + f.getName();
+  if (typeof Drive !== 'undefined' && Drive && Drive.Files && Drive.Files.copy) {
+    const c = Drive.Files.copy({ name: nome, title: nome, mimeType: GSHEET_MIME }, f.getId(), { supportsAllDrives: true });
+    id = c && c.id;
+  } else {
+    const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.getId() + '/copy?supportsAllDrives=true&fields=id', {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify({ name: nome, mimeType: GSHEET_MIME }),
+      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('o Drive não converteu ' + f.getName() + ' (HTTP ' + r.getResponseCode() + '): ' + String(r.getContentText()).slice(0, 160));
+    id = JSON.parse(r.getContentText()).id;
+  }
+  if (!id) throw new Error('o Drive não converteu ' + f.getName());
+  try {
+    const out = [];
+    SpreadsheetApp.openById(id).getSheets().forEach(s => { const v = s.getDataRange().getDisplayValues(); v.forEach(l => out.push(l)); });
+    return out;
+  } finally { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+}
+function bhLinhas(f) {
+  const mt = String(f.getMimeType() || ''), n = nomeKey(f.getName());
+  if (/google-apps\.spreadsheet/.test(mt)) { const out = []; SpreadsheetApp.openById(f.getId()).getSheets().forEach(s => s.getDataRange().getDisplayValues().forEach(l => out.push(l))); return out; }
+  if (/spreadsheetml/.test(mt) || /\.XLSX$/.test(n)) { const out = []; const ab = xlsxAbas(f.getBlob()); Object.keys(ab).forEach(k => ab[k].forEach(l => out.push(l.map(x => String(x == null ? '' : x))))); return out; }
+  return bhConverterXls(f);
+}
+// "3028:39" -> minutos; "00:41C" crédito (+), "02:46D" débito (−); outra coisa -> null
+function bhMin(s) {
+  const m = String(s == null ? '' : s).trim().match(/^(-)?(\d{1,5}):(\d{2})\s*([CD])?$/i);
+  if (!m) return null;
+  const v = (+m[2]) * 60 + (+m[3]);
+  return (m[1] || (m[4] && m[4].toUpperCase() === 'D')) ? -v : v;
+}
+function bhParse(linhas, arquivo) {
+  const r = { arquivo: arquivo, empresa: '', periodo: '', gerado: '', itens: [] };
+  linhas.forEach(l0 => {
+    const l = (l0 || []).map(x => String(x == null ? '' : x).trim()), cel = l.filter(Boolean);
+    if (!cel.length) return;
+    const k0 = nomeKey(cel[0]);
+    if (k0 === 'EMPRESA:' || k0 === 'EMPRESA') { if (cel[1]) r.empresa = cel[1]; return; }
+    const per = cel.join(' ').match(/Per[ií]odo:\s*(\d{2}\/\d{2}\/\d{4}\s*a\s*\d{2}\/\d{2}\/\d{4})/i); if (per) { r.periodo = per[1].replace(/\s+/g, ' '); return; }
+    const ger = cel.join(' ').match(/(\d{1,2} de [a-zç]+ de \d{4}).*?(\d{2}:\d{2}):\d{2}.*Fim/i); if (ger) { r.gerado = ger[1] + ' às ' + ger[2]; return; }
+    if (!/^\d{3,}$/.test(cel[0]) || cel.length < 3) return;           // linha de colaborador: começa pelo código
+    const horas = cel.slice(2).filter(x => bhMin(x) != null);
+    if (horas.length < 7) return;
+    const h = horas.slice(-7).map(bhMin);
+    r.itens.push({ codigo: cel[0], nome: corrigeTexto(cel[1]).replace(/\s+/g, ' ').trim(), saldoAnt: h[0], credPer: h[1], debPer: h[2], dif: h[3], credTot: h[4], debTot: h[5], saldo: h[6] });
+  });
+  if (!r.empresa) r.empresa = String(arquivo || '').replace(/\.[^.]+$/, '');
+  r.empresa = r.empresa.replace(/\s+NOVO$/i, '').trim();
+  return r;
+}
+function lerBh(ss) {
+  let arqs;
+  try { arqs = bhArquivos(ss); } catch (e) { return { ok: false, motivo: 'Não consegui abrir a pasta do banco de horas no Drive (' + (e && e.message || e) + ').' }; }
+  if (!arqs.length) return { ok: false, motivo: 'Nenhum relatório de banco de horas (.xls, .xlsx ou planilha) na pasta BH do Drive.' };
+  const carimbo = arqs.map(f => f.getId().slice(-6) + f.getLastUpdated().getTime()).join('.');
+  const montar = () => {
+    const empresas = [], erros = [];
+    arqs.forEach(f => {
+      try { const e = bhParse(bhLinhas(f), f.getName()); e.atualizado = f.getLastUpdated().getTime(); empresas.push(e); }
+      catch (e) { erros.push(f.getName() + ': ' + (e && e.message || e)); }
+    });
+    if (!empresas.length) return { ok: false, motivo: 'Não consegui ler os relatórios do banco de horas. ' + erros.join(' · ') };
+    return { ok: true, empresas: empresas, erros: erros };
+  };
+  // a conversão dos .xls leva alguns segundos: um pedido por vez monta; os outros esperam e pegam do cache
+  let lock = null;
+  try { lock = LockService.getScriptLock(); lock.waitLock(45000); } catch (e) { lock = null; }
+  try { return viaCache('bh', CACHE_TTL_CFG, carimbo, montar); }
+  finally { try { if (lock) lock.releaseLock(); } catch (e) {} }
+}
+function acaoBh(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'O Saldo BH ainda não está liberado para técnicos.' };
+  const d = lerBh(a.ss);
+  if (!d || !d.ok) return { ok: false, error: (d && d.motivo) || 'O banco de horas não está disponível.' };
+  const escopo = escopoProducao(a.usr, p, a.ss), achar = premioEquipes(a.ss);
+  const itens = [], vistos = {};
+  let semEquipe = 0;
+  d.empresas.forEach(e => e.itens.forEach(c => {
+    const u = achar(c.nome), sup = u ? u.ref : '';
+    if (!u) semEquipe++;
+    if (escopo.set && !(sup && escopo.set[nomeKey(sup)])) return;
+    if (u) vistos[nomeKey(u.nome)] = 1;
+    itens.push(Object.assign({ empresa: e.empresa, sup: sup, ativo: u ? u.ativo : null }, c));
+  }));
+  // técnicos ativos da equipe que não aparecem em nenhum relatório
+  const semRegistro = [];
+  lerUsuarios(a.ss, ABA_TEC).forEach(u => {
+    if (!u.ativo || vistos[nomeKey(u.nome)]) return;
+    if (escopo.set && !escopo.set[nomeKey(u.ref)]) return;
+    semRegistro.push(u.nome);
+  });
+  return { ok: true, empresas: d.empresas.map(e => ({ empresa: e.empresa, arquivo: e.arquivo, periodo: e.periodo, gerado: e.gerado, atualizado: e.atualizado, n: e.itens.length })),
+    erros: d.erros || [], itens: itens, semRegistro: semRegistro, semEquipe: a.usr.papel === 'coordenador' && !escopo.set ? semEquipe : 0 };
+}
+/** Rode no editor para conferir a leitura dos relatórios do banco de horas (Executar › testarBh; veja o Registro de execução). */
+function testarBh() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), arqs = bhArquivos(ss);
+  if (!arqs.length) { Logger.log('RESULTADO: FALHA — nenhum relatório na pasta ' + bhPastaId(ss)); return; }
+  let falhou = false;
+  arqs.forEach(f => {
+    try {
+      const e = bhParse(bhLinhas(f), f.getName());
+      const tot = e.itens.reduce((s, c) => s + (c.saldo || 0), 0);
+      Logger.log(f.getName() + ': empresa ' + e.empresa + ' · período ' + e.periodo + ' · ' + e.itens.length + ' colaboradores · saldo somado ' + tot + ' min' + (e.itens[0] ? ' · ex.: ' + JSON.stringify(e.itens[0]) : ''));
+      if (!e.itens.length) falhou = true;
+    } catch (err) { falhou = true; Logger.log(f.getName() + ': ERRO ' + (err && err.message || err)); }
+  });
+  Logger.log('RESULTADO: ' + (falhou ? 'FALHA' : 'OK'));
 }

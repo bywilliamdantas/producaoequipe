@@ -61,7 +61,7 @@ if (window.visualViewport) {                                         // teclado 
 /* 7.2: Escala, Buscar protocolo e Tipos de OS abrem como PÁGINA (igual a Produção, Backlog e Roteirizador):
    ocupam a área da tela, o menu lateral continua ativo e sem fundo escurecido. Sair = escolher outra tela no menu
    ou na barra inferior. */
-const PAGINAS = { dlgEscala: 'esc', dlgRastreio: 'busca', dlgTipos: 'tipos', dlgGps: 'gps', dlgPremio: 'premio' };   // 8.14: Premiação
+const PAGINAS = { dlgEscala: 'esc', dlgRastreio: 'busca', dlgTipos: 'tipos', dlgGps: 'gps', dlgPremio: 'premio', dlgBh: 'bh' };   // 8.14: Premiação e Saldo BH
 const paginaAtual = () => document.body.classList.contains('v-pg') ? (PAGINAS[document.body.dataset.pg] || '') : '';
 function abrirPagina(d) {
   document.querySelectorAll('dialog[open]').forEach(x => { if (x !== d) x.close(); });

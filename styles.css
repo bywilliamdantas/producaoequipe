@@ -6185,3 +6185,24 @@ dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-height: calc(100
 :root:root:root:root dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-width: min(760px, calc(100vw - 24px)) }
 :root:root:root:root dialog.dlg-prficha .pf-dlg { max-width: none; width: 100% }
 @media (max-width: 520px) { :root:root:root:root:root:root:root:root:root:root:root .pr-kpis .pr-total { grid-column: 1 / -1 } }
+
+/* ===== 8.14: Saldo BH ===== */
+.bh-cred { color: #1fbf86 } .bh-deb { color: #ff5d6c } .bh-zero { color: var(--muted) }
+.bh-total.cred b { color: #1fbf86 } .bh-total.deb b { color: #ff5d6c } .bh-total.zero b { color: var(--text) }
+.bh-t-cred { color: #1fbf86; background: rgba(34,211,154,.13) }
+.bh-t-deb { color: #ff5d6c; background: rgba(255,93,108,.13) }
+.bh-t-zero { color: var(--muted); background: hsl(220 15% 50% / .14) }
+.pr-tag.bh-alto { color: #f59e0b; background: rgba(245,158,11,.15) }
+.bh-item { grid-template-columns: minmax(180px,1.7fr) 120px minmax(120px,1fr) minmax(110px,auto) 22px }
+.bh-v b { font-size: 1.15rem }
+.bh-grid { grid-template-columns: repeat(2, minmax(0,1fr)) }
+:root:root:root:root dialog.dlg-bhficha { width: min(620px, calc(100vw - 24px)); max-width: min(620px, calc(100vw - 24px)) }
+@media (max-width: 760px) { .bh-grid { grid-template-columns: 1fr } }
+@media (max-width: 520px) {
+  :root:root:root:root:root:root:root:root:root:root:root .bh-kpis { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  :root:root:root:root:root:root:root:root:root:root:root .bh-kpis > .kpi { grid-column: auto }
+  :root:root:root:root:root:root:root:root:root:root:root .bh-kpis > .bh-total { grid-column: 1 / -1 }
+}
+@media (max-width: 520px) {
+  :root:root:root:root:root:root:root:root:root:root:root:root body .kpis.bk.bh-kpis > .kpi.kpi:last-child:nth-child(odd) { grid-column: auto }
+}

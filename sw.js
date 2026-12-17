@@ -6,7 +6,7 @@
 const VERSAO = 'pp-2026-12-17-95';
 const ESTATICOS = ['./', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/config.js', 'js/estado.js', 'js/tema.js', 'js/util.js', 'js/api.js', 'js/producao.js', 'js/painel.js', 'js/escala.js', 'js/rastreio.js', 'js/filtros.js', 'js/login.js', 'js/acessos.js', 'js/gestao.js',
-  'js/backlog.js', 'js/roteirizador.js', 'js/gps.js', 'js/premio.js', 'js/barra.js', 'js/tv.js', 'js/navegacao.js', 'js/visoes.js', 'js/manual-dados.js', 'js/manual.js', 'js/alertas.js', 'js/pwa.js', 'js/visual.js', 'js/notificacoes.js', 'js/main.js',
+  'js/backlog.js', 'js/roteirizador.js', 'js/gps.js', 'js/premio.js', 'js/bh.js', 'js/barra.js', 'js/tv.js', 'js/navegacao.js', 'js/visoes.js', 'js/manual-dados.js', 'js/manual.js', 'js/alertas.js', 'js/pwa.js', 'js/visual.js', 'js/notificacoes.js', 'js/main.js',
   'icons/curujito-192.webp', 'icons/curujito-96.webp', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/curujito-roxo-96.webp', 'icons/curujito-roxo-192.webp', 'icons/curujito-rosa-96.webp', 'icons/curujito-rosa-192.webp', 'icons/curujito-laranja-96.webp', 'icons/curujito-laranja-192.webp', 'icons/curujito-verde-96.webp', 'icons/curujito-verde-192.webp', 'icons/icon-roxo-192.png', 'icons/icon-rosa-192.png', 'icons/icon-laranja-192.png', 'icons/icon-verde-192.png', 'icons/curujito-grafite-96.webp', 'icons/curujito-grafite-192.webp', 'icons/icon-grafite-192.png'];
 
