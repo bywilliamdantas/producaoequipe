@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.12
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.14
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.12 (escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.14 (Premiação para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -3162,6 +3162,7 @@ function rotear(p) {
     case 'rotDesfazer': return acaoRotDesfazer(p, a);
     case 'rotPerfil': return acaoRotPerfil(p, a);            // 6.4: preferência de OS do técnico
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
+    case 'premio': return acaoPremio(p, a);                 // 8.14: Premiação (gestores; técnico ainda não)
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
     case 'tiposOS': return acaoTiposOS(p, a);
     case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)
@@ -3520,3 +3521,231 @@ function testarControlador() {
   });
 }
 
+
+/* ################################################################
+ * ### Premiacao.gs (8.14) — página Premiação, só gestores por enquanto
+ * Fonte: o arquivo BASE_PREMIO (.xlsx ou planilha Google) da pasta "PREMIAÇÃO" do Drive (CURUJITO › PREMIAÇÃO).
+ *   Aba RELATORIO CONTROLADORIA: um colaborador por linha (colunas: Ind. Retrabalho | COLABORADOR | Equipe |
+ *     RET. COM DESCONTO | IND. 4% | RET. | RETIRADA | INSTALAÇÃO | MANUTENÇÃO | AT. | P.V | D.A. | ATESTADO | D.U |
+ *     D.C. | MED. | valor | Resultado). O VALOR e o RESULTADO da controladoria são o oficial; o servidor só refaz a
+ *     conta pela Tabela de Metas para mostrar o detalhamento (nível, meta, pontos extras, quanto faltou).
+ *   Aba TABELA DE METAS: Equipe | Nível (PRATA, OURO, PLATINA, DIAMANTE) | Valor | Meta/dia | AE | meta por dias (31 … 11).
+ * Outra pasta: aba Config, linha "Pasta premiacao" com o link ou o id da pasta. Basta trocar o arquivo na pasta
+ * (o mais recente com "PREMIO" no nome vale); a leitura fica em cache até o arquivo mudar.
+ * Técnico: ainda não (o servidor recusa). A equipe de cada colaborador vem da aba Técnicos (pelo nome).
+ * ################################################################ */
+const PREMIO_PASTA_PADRAO = '1mso6PCbC8Fu3z9Y7UWbLkgt6X8dWfTv3';
+const PREMIO_NIVEIS = ['PRATA', 'OURO', 'PLATINA', 'DIAMANTE'];
+const PREMIO_VALOR_PONTO_INST = 3;            // concessão proporcional da Instalação (R$ por ponto válido), regra da planilha
+
+function premioPastaId(ss) {
+  let v = '';
+  try {
+    const sh = ss.getSheetByName(ABA_CFG);
+    if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { if (chave(r[0]) === 'pasta premiacao') v = String(r[1] || '').trim(); });
+  } catch (e) {}
+  const m = v.match(/folders\/([\w-]{10,})/) || v.match(/^([\w-]{10,})$/);
+  return m ? m[1] : PREMIO_PASTA_PADRAO;
+}
+function premioArquivo(ss) {
+  const pasta = DriveApp.getFolderById(premioPastaId(ss));
+  const it = pasta.getFiles(); let melhor = null;
+  while (it.hasNext()) {
+    const f = it.next(), n = nomeKey(f.getName()), mt = String(f.getMimeType() || '');
+    if (n.indexOf('PREMIO') < 0 && n.indexOf('PREMIACAO') < 0) continue;
+    if (!(/\.XLSX$/.test(n) || /spreadsheetml|google-apps\.spreadsheet/.test(mt))) continue;
+    if (!melhor || f.getLastUpdated().getTime() > melhor.getLastUpdated().getTime()) melhor = f;
+  }
+  return melhor;
+}
+// .xlsx -> { nomeDaAba: [[...linhas]] } sem serviço avançado: o xlsx é um zip de XML (planilhas, textos compartilhados)
+function xlsxEntidades(s) {
+  return String(s).replace(/&(#x?[0-9a-fA-F]+|amp|lt|gt|quot|apos);/g, (m, e) => e === 'amp' ? '&' : e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'quot' ? '"' : e === 'apos' ? "'"
+    : String.fromCharCode(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)));
+}
+function xlsxTexto(xml) { const out = []; String(xml).replace(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g, (m, t) => { out.push(xlsxEntidades(t)); return m; }); return out.join(''); }
+function xlsxColuna(ref) { const l = String(ref).replace(/[^A-Z]/g, ''); let n = 0; for (let i = 0; i < l.length; i++) n = n * 26 + (l.charCodeAt(i) - 64); return n - 1; }
+function xlsxAbas(blob) {
+  const z = blob.copyBlob(); z.setContentType('application/zip');
+  const arq = {}; Utilities.unzip(z).forEach(b => { arq[String(b.getName()).replace(/^\/+/, '')] = b; });
+  const ler = n => arq[n] ? arq[n].getDataAsString('UTF-8') : '';
+  const sst = []; ler('xl/sharedStrings.xml').replace(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g, (m, si) => { sst.push(xlsxTexto(si)); return m; });
+  const rels = {}; ler('xl/_rels/workbook.xml.rels').replace(/<Relationship\b[^>]*>/g, m => {
+    const id = (m.match(/\bId="([^"]+)"/) || [])[1], t = (m.match(/\bTarget="([^"]+)"/) || [])[1];
+    if (id && t) rels[id] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    return m;
+  });
+  const abas = {};
+  ler('xl/workbook.xml').replace(/<(?:\w+:)?sheet\b[^>]*>/g, m => {
+    const nome = xlsxEntidades((m.match(/\bname="([^"]*)"/) || [])[1] || ''), rid = (m.match(/\br:id="([^"]+)"/) || m.match(/\bid="([^"]+)"/) || [])[1];
+    const xml = ler(rels[rid] || ''); if (!xml) return m;
+    const linhas = [];
+    xml.replace(/<(?:\w+:)?row\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?row>/g, (mr, ra, corpo) => {
+      const rn = +((ra.match(/\br="(\d+)"/) || [])[1] || (linhas.length + 1)) - 1, lin = [];
+      corpo.replace(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g, (mc, ca, cc) => {
+        const ref = (ca.match(/\br="([A-Z]+\d+)"/) || [])[1], t = (ca.match(/\bt="(\w+)"/) || [])[1] || 'n';
+        const col = ref ? xlsxColuna(ref) : lin.length;
+        const vx = cc ? ((cc.match(/<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/) || [])[1]) : undefined;
+        let val = '';
+        if (t === 's') val = vx != null ? (sst[+vx] || '') : '';
+        else if (t === 'inlineStr') val = cc ? xlsxTexto((cc.match(/<(?:\w+:)?is>([\s\S]*?)<\/(?:\w+:)?is>/) || [])[1] || '') : '';
+        else if (t === 'str' || t === 'e') val = vx != null ? xlsxEntidades(vx) : '';
+        else if (t === 'b') val = vx === '1';
+        else val = vx != null && vx !== '' ? Number(vx) : '';
+        lin[col] = val; return mc;
+      });
+      for (let i = 0; i < lin.length; i++) if (lin[i] === undefined) lin[i] = '';
+      linhas[rn] = lin; return mr;
+    });
+    for (let i = 0; i < linhas.length; i++) if (!linhas[i]) linhas[i] = [];
+    abas[nome] = linhas; return m;
+  });
+  return abas;
+}
+// número de célula: 618 · "R$ 618,00" · "1.234,5" · "1,94%" (vira 0,0194) · "-" / vazio = null
+function premioNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  let s = String(v == null ? '' : v).trim(); if (!s || /^-+$/.test(s)) return null;
+  const pct = /%$/.test(s); s = s.replace(/[^\d,.\-]/g, '');
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s); return s && isFinite(n) ? (pct ? n / 100 : n) : null;
+}
+function premioAba(abas, testes) {
+  const nomes = Object.keys(abas);
+  for (let i = 0; i < testes.length; i++) { const k = nomes.find(n => testes[i](nomeKey(n))); if (k) return abas[k]; }
+  return null;
+}
+function premioLerMetas(v) {
+  const metas = [];
+  if (!v) return metas;
+  let hi = -1;
+  for (let i = 0; i < v.length && hi < 0; i++) { const l = (v[i] || []).map(x => nomeKey(x)).join('|'); if (l.indexOf('PREMIA') >= 0 || (l.indexOf('VALOR') >= 0 && l.indexOf('META') >= 0)) hi = i; }
+  if (hi < 0) return metas;
+  const dias = {}; (v[hi] || []).forEach((c, j) => { const n = premioNum(c); if (n != null && n === Math.round(n) && n >= 1 && n <= 31) dias[n] = j; });
+  for (let i = hi + 1; i < v.length; i++) {
+    const r = v[i] || [], eq = nomeKey(r[0]), nv = nomeKey(r[1]);
+    if (!eq || PREMIO_NIVEIS.indexOf(nv) < 0) continue;
+    const pd = {}; Object.keys(dias).forEach(d => { const n = premioNum(r[dias[d]]); if (n != null) pd[d] = n; });
+    metas.push({ equipe: eq, nivel: nv, valor: premioNum(r[2]) || 0, metaDia: premioNum(r[3]) || 0, ae: premioNum(r[4]) || 0, dias: pd });
+  }
+  return metas;
+}
+const PREMIO_COLS = [['indice', [], 0], ['nome', ['COLABORADOR :', 'COLABORADOR', 'COLABORADORES', 'NOME'], 1], ['equipe', ['EQUIPE'], 2],
+  ['retDesc', ['RET. COM DESCONTO', 'RET COM DESCONTO'], 3], ['ind4', ['IND. 4% DO TOTAL', 'IND 4% DO TOTAL', 'IND. 4%'], 4], ['ret', ['RET.', 'RET', 'RETRABALHO'], 5],
+  ['retirada', ['RETIRADA'], 6], ['instalacao', ['INSTALACAO'], 7], ['manutencao', ['MANUTENCAO'], 8], ['at', ['AT.', 'AT'], 9], ['pv', ['P.V', 'P.V.', 'PV'], 10],
+  ['da', ['D.A.', 'D.A', 'DA'], 11], ['atestado', ['ATESTADO'], 12], ['du', ['D.U', 'D.U.', 'DU'], 13], ['dc', ['D.C.', 'D.C', 'DC'], 14], ['med', ['MED.', 'MED', 'MEDIA'], 15],
+  ['valor', ['VALOR'], 16], ['resultado', ['RESULTADO'], 17]];
+function premioLerColabs(v) {
+  const out = []; if (!v) return out;
+  let hi = -1;
+  for (let i = 0; i < v.length && hi < 0; i++) if ((v[i] || []).some(c => nomeKey(c).indexOf('COLABORADOR') >= 0)) hi = i;
+  if (hi < 0) return out;
+  const cab = (v[hi] || []).map(c => nomeKey(c)), ix = {};
+  PREMIO_COLS.forEach(([k, nomes, fb]) => { let j = -1; for (let n = 0; n < nomes.length && j < 0; n++) j = cab.indexOf(nomes[n]); ix[k] = j >= 0 ? j : fb; });
+  const IGN = ['COLABORADOR', 'TOTAL', 'AUXILIAR', 'EQUIPE INTERNA', 'FALTA', 'ATESTADO'];
+  for (let i = hi + 1; i < v.length; i++) {
+    const r = v[i] || [], nome = corrigeTexto(r[ix.nome]).replace(/\s+/g, ' ').trim(), nk = nomeKey(nome);
+    if (!nome || IGN.some(w => nk.indexOf(w) >= 0)) continue;
+    if (r[ix.indice] === '' || r[ix.indice] == null) continue;      // como no relatório: linha sem o índice não é colaborador
+    const g = k => premioNum(r[ix[k]]);
+    out.push({ nome: nome, equipe: corrigeTexto(r[ix.equipe]).trim().toUpperCase(), indice: g('indice'), retDesc: g('retDesc'), ind4: g('ind4'), ret: g('ret'),
+      retirada: g('retirada'), instalacao: g('instalacao'), manutencao: g('manutencao'), at: g('at'), pv: g('pv'), da: g('da'), atestado: g('atestado'),
+      du: g('du'), dc: g('dc'), med: g('med'), valor: g('valor'), resultadoTx: corrigeTexto(r[ix.resultado]).trim() });
+  }
+  return out;
+}
+// conta pela Tabela de Metas (só para o detalhamento; o valor oficial é o da planilha)
+function premioCalc(c, metas) {
+  const eq = nomeKey(c.equipe), dias = Math.round(c.dc || 0), pf = c.pv || 0;
+  const me = metas.filter(m => m.equipe === eq);
+  if (!me.length) return { semMeta: true };
+  if (dias < 11) return { poucosDias: true, dias: dias };
+  const lv = PREMIO_NIVEIS.map(n => me.find(m => m.nivel === n)).filter(Boolean).map(m => ({ m: m, meta: m.dias[dias] || 0 })).filter(x => x.meta > 0);
+  let at = null; lv.forEach(x => { if (pf >= x.meta) at = x; });          // o maior nível alcançado (as metas crescem de Prata a Diamante)
+  const prox = lv.find(x => x.meta > pf) || null;
+  const r = { dias: dias };
+  if (at) {
+    const extras = Math.max(0, pf - at.meta);
+    Object.assign(r, { nivel: at.m.nivel, meta: at.meta, extras: extras, valorBase: at.m.valor, ae: at.m.ae, valorExtras: extras * at.m.ae, total: at.m.valor + extras * at.m.ae });
+  }
+  if (prox) r.prox = { nivel: prox.m.nivel, meta: prox.meta, faltou: Math.max(0, prox.meta - pf), valor: prox.m.valor };
+  return r;
+}
+function premioClassificar(c, calc) {
+  const k = nomeKey(c.resultadoTx);
+  let res = k.indexOf('CONCESS') >= 0 ? 'concessao' : k.indexOf('NAO ATINGIDO') >= 0 ? 'nao' : k.indexOf('PREMIO') >= 0 ? 'premio' : '';
+  if (!res) res = calc.semMeta ? 'sem' : (c.valor || 0) > 0 ? 'premio' : 'nao';
+  let det = 'faltou';
+  const desc = Math.max(0, (c.ret || 0) - (c.ind4 || 0)), validos = Math.max(0, (c.pv || 0) - desc);
+  if (res === 'sem') det = 'sem';
+  else if (calc.nivel && (res === 'premio' || res === 'concessao')) det = 'nivel';
+  else if ((c.valor || 0) > 0 && nomeKey(c.equipe).indexOf('INSTALA') === 0 && Math.abs((c.valor || 0) - validos * PREMIO_VALOR_PONTO_INST) < 0.06) det = 'proporcional';
+  else if ((c.valor || 0) > 0) det = 'controladoria';
+  const diverge = det === 'nivel' && res === 'premio' && Math.abs((c.valor || 0) - calc.total) > 1;
+  return { resultado: res, det: det, descontados: desc, validos: validos, diverge: diverge };
+}
+function premioMontar(f) {
+  const mt = String(f.getMimeType() || '');
+  let abas;
+  if (/google-apps\.spreadsheet/.test(mt)) { abas = {}; SpreadsheetApp.openById(f.getId()).getSheets().forEach(s => { abas[s.getName()] = s.getDataRange().getValues(); }); }
+  else abas = xlsxAbas(f.getBlob());
+  const ctrl = premioAba(abas, [n => n.indexOf('CONTROLADORIA') >= 0, n => (n.indexOf('PREMI') >= 0 || n.indexOf('RELATORIO') >= 0) && n.indexOf('META') < 0]);
+  const tab = premioAba(abas, [n => n.indexOf('META') >= 0]);
+  if (!ctrl) return { ok: false, motivo: 'O arquivo ' + f.getName() + ' não tem a aba RELATORIO CONTROLADORIA. Abas: ' + Object.keys(abas).join(', ') + '.' };
+  const metas = premioLerMetas(tab), colabs = premioLerColabs(ctrl);
+  if (!colabs.length) return { ok: false, motivo: 'Nenhum colaborador encontrado na aba de controladoria do arquivo ' + f.getName() + '.' };
+  colabs.forEach(c => { const calc = premioCalc(c, metas); c.calc = calc; Object.assign(c, premioClassificar(c, calc)); });
+  return { ok: true, arquivo: f.getName(), atualizado: f.getLastUpdated().getTime(), semMetas: !metas.length,
+    equipesMeta: metas.reduce((o, m) => { if (o.indexOf(m.equipe) < 0) o.push(m.equipe); return o; }, []), colabs: colabs };
+}
+function lerPremio(ss) {
+  let f;
+  try { f = premioArquivo(ss); } catch (e) { return { ok: false, motivo: 'Não consegui abrir a pasta da premiação no Drive (' + (e && e.message || e) + '). Confira se ela está compartilhada com a conta do Apps Script.' }; }
+  if (!f) return { ok: false, motivo: 'Nenhum arquivo BASE_PREMIO (.xlsx ou planilha) na pasta PREMIAÇÃO do Drive.' };
+  return viaCache('premio', CACHE_TTL_CFG, f.getId() + '@' + f.getLastUpdated().getTime(), () => premioMontar(f));
+}
+// equipe (supervisor) de cada colaborador pela aba Técnicos: nome igual; senão 1º + último nome, se só um bater
+function premioEquipes(ss) {
+  const tecs = lerUsuarios(ss, ABA_TEC), porNome = {}, porPU = {};
+  tecs.forEach(u => {
+    const k = nomeKey(u.nome); if (!k) return;
+    if (!porNome[k] || (u.ativo && !porNome[k].ativo)) porNome[k] = u;
+    const t = k.split(' '); const pu = t[0] + ' ' + t[t.length - 1];
+    (porPU[pu] = porPU[pu] || []).push(u);
+  });
+  return nome => {
+    const k = nomeKey(nome); if (porNome[k]) return porNome[k];
+    const t = k.split(' '), l = porPU[t[0] + ' ' + t[t.length - 1]];
+    return l && l.length === 1 ? l[0] : null;
+  };
+}
+function acaoPremio(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'A Premiação ainda não está liberada para técnicos.' };
+  const d = lerPremio(a.ss);
+  if (!d || !d.ok) return { ok: false, error: (d && d.motivo) || 'A premiação não está disponível.' };
+  const escopo = escopoProducao(a.usr, p, a.ss), achar = premioEquipes(a.ss);
+  let semEquipe = 0;
+  const itens = [];
+  d.colabs.forEach(c => {
+    const u = achar(c.nome), sup = u ? u.ref : '';
+    if (!u) semEquipe++;
+    if (escopo.set && !(sup && escopo.set[nomeKey(sup)])) return;     // supervisor / controlador: só a equipe; coordenador: as pedidas (ou todas)
+    itens.push(Object.assign({}, c, { sup: sup, tecTipo: u ? u.tipo : '' }));
+  });
+  return { ok: true, arquivo: d.arquivo, atualizado: d.atualizado, semMetas: d.semMetas, itens: itens,
+    semEquipe: a.usr.papel === 'coordenador' && !escopo.set ? semEquipe : 0,
+    supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
+}
+/** Rode no editor para conferir a leitura do arquivo da premiação (Executar › testarPremio; veja o Registro de execução). */
+function testarPremio() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), f = premioArquivo(ss);
+  if (!f) { Logger.log('RESULTADO: FALHA — nenhum arquivo de premiação na pasta ' + premioPastaId(ss)); return; }
+  const d = premioMontar(f);
+  if (!d.ok) { Logger.log('RESULTADO: FALHA — ' + d.motivo); return; }
+  const cont = {}; d.colabs.forEach(c => { cont[c.resultado] = (cont[c.resultado] || 0) + 1; });
+  const div = d.colabs.filter(c => c.diverge).map(c => c.nome + ' (planilha ' + c.valor + ' × conta ' + c.calc.total + ')');
+  Logger.log('Arquivo: ' + d.arquivo + ' · colaboradores: ' + d.colabs.length + ' · ' + JSON.stringify(cont) + ' · equipes com meta: ' + d.equipesMeta.join(', '));
+  Logger.log('Exemplo: ' + JSON.stringify(d.colabs[0]));
+  if (div.length) Logger.log('Valor diferente da conta (confira): ' + div.join('; '));
+  Logger.log('RESULTADO: OK');
+}

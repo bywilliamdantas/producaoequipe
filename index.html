@@ -752,6 +752,28 @@
   <div class="actions"><button type="button" class="btn pri" id="mnFechar">Fechar</button></div>
 </div></dialog>
 
+<!-- 8.14: Premiação (gestores) — página + ficha do técnico -->
+<dialog id="dlgPremio" class="dlg-esc dlg-premio" aria-labelledby="prTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-trophy"/></svg></span>
+    <div class="tp-tt"><h2 id="prTit">Premiação</h2><p id="prSub">Resultado do mês por técnico</p></div>
+    <div class="esc-acts">
+      <button type="button" class="esc-nav esc-ref" id="prRef" aria-label="Atualizar a premiação" title="Atualizar (relê o arquivo da pasta PREMIAÇÃO)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button type="button" class="esc-nav" id="prExp" aria-label="Exportar a lista (planilha CSV)" title="Exportar a lista (planilha CSV)"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></button>
+    </div>
+    <button type="button" class="icon-btn esc-x" id="prFechar" aria-label="Fechar a premiação" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="prCorpo" aria-live="polite"></div>
+</div></dialog>
+<dialog id="dlgPrFicha" class="dlg-prficha" aria-labelledby="pfNome"><div class="dlg pf-dlg">
+  <div class="pf-cab">
+    <div class="pf-id"><h2 id="pfNome">—</h2><p id="pfSub"></p></div>
+    <span class="pf-res" id="pfRes"></span>
+  </div>
+  <div id="pfCorpo"></div>
+  <div class="actions"><button type="button" class="btn" id="pfCopiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg> Copiar resumo</button><button type="button" class="btn pri" id="pfOk">Fechar</button></div>
+</div></dialog>
+
 <!-- 8.12: Premiação e Saldo BH (em implementação) -->
 <dialog id="dlgEmBreve" aria-labelledby="ebTit"><div class="dlg eb-dlg">
   <span class="eb-ic" aria-hidden="true"><svg class="i"><use href="#i-trophy" id="ebIc"/></svg></span>
@@ -848,6 +870,7 @@
 <script src="js/backlog.js" defer></script>
 <script src="js/roteirizador.js" defer></script>
 <script src="js/gps.js" defer></script>
+<script src="js/premio.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

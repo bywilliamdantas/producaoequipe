@@ -20,7 +20,9 @@ function sideAtualizar() {
   document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp; });
   document.querySelectorAll('[data-sd="esc"] span, .escalabtn span').forEach(s => { s.textContent = tec ? 'Minha escala' : 'Escala'; });
   document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });
-  document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });          // 8.12: Premiação e Saldo BH (em breve)                  // 6.1: Tipos de OS só para gestores
+  document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });
+  // 8.14: Premiação já funciona para gestores (sem o selo "Em breve"); para o técnico continua em breve
+  document.querySelectorAll('[data-sd="premio"] .sd-tag, .embrevebtn[data-eb="premio"] small').forEach(x => { x.hidden = !tec; });          // 8.12: Premiação e Saldo BH (em breve)                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
   $('sdPapel').textContent = PAPEL_LONGO[pp || (state.cred && state.cred.papel) || ''] || '';
   // 5.2: quem está logado aparece só no menu (lateral e ☰), não mais embaixo do título
@@ -44,7 +46,8 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'esc') { abrirEscala(b); return; }
   else if (k === 'gps') { abrirGps(); return; }                                // 8.0
   else if (k === 'busca') { abrirRastreio(b); return; }
-  else if (k === 'premio' || k === 'bh') { abrirEmBreve(k, b); return; }       // 8.12
+  else if (k === 'premio' && !ehTec()) { abrirPremio(b); return; }            // 8.14: Premiação liberada para gestores
+  else if (k === 'premio' || k === 'bh') { abrirEmBreve(k, b); return; }       // 8.12 (técnico: Premiação ainda em breve)
   else if (k === 'equipe') $('acessBtn').click();
   else if (k === 'rel') $('gestBtn').click();
   else if (k === 'cfg') $('exibBtn').click();
@@ -163,5 +166,5 @@ function abrirEmBreve(k, opener) {
   $('ebTx').textContent = papel() === 'tecnico' ? x.tec : x.ges;
   abrirDlg($('dlgEmBreve'), opener);
 }
-document.querySelectorAll('.embrevebtn').forEach(b => b.addEventListener('click', () => abrirEmBreve(b.dataset.eb, b)));
+document.querySelectorAll('.embrevebtn').forEach(b => b.addEventListener('click', () => { if (b.dataset.eb === 'premio' && !ehTec()) abrirPremio(b); else abrirEmBreve(b.dataset.eb, b); }));
 $('ebFechar').onclick = () => $('dlgEmBreve').close();

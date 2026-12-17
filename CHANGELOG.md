@@ -2,6 +2,15 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.14 (17/12/2026): Premiação para os gestores
+A opção **Premiação** do menu (lateral e ☰) passa a abrir a página de premiação para **supervisor, controlador e coordenador**. Para o técnico continua "Em breve" (o servidor também recusa).
+**Fonte**: o arquivo BASE_PREMIO (.xlsx ou planilha Google) da pasta **CURUJITO › PREMIAÇÃO** no Drive (abas RELATORIO CONTROLADORIA e TABELA DE METAS). Para atualizar, basta trocar o arquivo na pasta (vale o mais recente com "PREMIO" no nome). Outra pasta: aba Config, linha `Pasta premiacao` com o link da pasta.
+**Tela** (baseada no index de consulta de prêmios, no visual do app): total da premiação, premiados, concessões, não atingiram e fora da premiação (cards = filtro); níveis alcançados (Diamante, Platina, Ouro, Prata); busca, equipe (Misto, Instalação…) e ordem (valor, pontuação, mais perto do próximo nível, nome); lista com nível, pontos, quanto falta para o próximo nível, valor e resultado. Tocar no técnico abre a ficha: Retrabalho, Produção, Resultados e o Detalhamento (meta do nível, pontos extras × AE, total; ou pontos válidos × R$ 3,00 na concessão proporcional; ou quanto faltou). Botão para copiar o resumo e exportar CSV.
+**Regras**: valor e resultado são os da controladoria; a conta pela Tabela de Metas só explica (se a conta der diferente da planilha, aparece um alerta). Supervisor e controlador veem a própria equipe; coordenador, todas (ou as do filtro). A equipe vem da aba Técnicos pelo nome; quem não for encontrado aparece "sem equipe" só para o coordenador. Equipe sem meta (ex.: JEBnet, resultado "-") aparece como "Fora da premiação".
+Diferenças do index de referência: o CPF e a lista completa não ficam públicos (o servidor só entrega a equipe de quem pediu); o texto "concedido por ter ficado muito perto" saiu; nomes parecidos não são mais misturados.
+**Servidor (`gs/Codigo.gs`) mudou**: colar, salvar, rodar `testarPremio` (confere a leitura do arquivo real) e Implantar › Gerenciar implantações › Editar › Nova versão.
+**Arquivos**: `gs/Codigo.gs`, `index.html`, `js/premio.js` (novo), `js/util.js`, `js/visual.js`, `styles.css`, `sw.js`, `testes-locais/v814.js` e `testes-locais/dados/` (novos), `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 8.13 (16/12/2026): menu na barra de baixo (celular) e barra que "travava"
 **Só no celular, para todos os perfis**: o menu ☰ saiu do topo e virou o botão **Menu** na barra de baixo, junto de Produção, Pesquisar, Filtros e Backlog/Minhas OS. Ele abre o mesmo menu da tela em uso, como uma folha logo acima da barra (o seletor de Tema também abre ali).
 **Correção**: com uma tela como Escala/Minha escala, GPS Frota, Buscar protocolo ou Tipos de OS aberta, tocar em Produção ou Backlog na barra de baixo não fazia nada (o app ficava preso na tela). Agora a barra sai da tela e vai para a opção tocada; Filtros e Pesquisar também.
