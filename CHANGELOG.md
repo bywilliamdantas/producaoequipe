@@ -2,6 +2,16 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+
+## 8.16 — menu lateral reorganizado (só app, sem mudança no Apps Script)
+- Telas agrupadas com títulos: **Operação** (Produção primeiro, Backlog, Roteirizador, GPS Frota), **Equipe** (Escala, Premiação, Saldo BH) e **Consultas** (Buscar protocolo, Tipos de OS). Grupos sem nenhuma tela visível somem (ex.: técnico).
+- Tipos de OS virou tela do menu (gestores) e saiu de Configurações.
+- Contadores: Backlog mostra as OS atrasadas; GPS Frota mostra os técnicos ainda em casa depois do início do expediente.
+- Exibição ficou só com Aparência e Modo TV; Tema, Estilo de fundo e Cor de destaque foram para dentro da Aparência.
+- Removido "Equipes do backlog" (já coberto pelo botão Outras equipes).
+- Relatórios: Histórico e ranking e Quem está logado. Exportar CSV e Imprimir viraram botões na própria tela (Produção, ao lado de Colunas; Backlog ganhou Imprimir ao lado de Exportar CSV). No celular continuam no ☰ Menu.
+- Configurações → **Ajustes** (avisos, notificações, WhatsApp). Instalar aplicativo e Atualizar versão foram para **Ajuda**.
+
 ## 8.15 (17/12/2026): "Mostrar todos" e "Ver outras equipes" viram botões
 **Mostrar todos** saiu da seção Exibição (menu lateral e ☰) e virou um botão ao lado de **Detalhes** no painel Técnicos da Produção (gestores). Ligado, mostra todos os técnicos, **inclusive os desativados** na aba Técnicos (com o selo "Desativado") e os fora da escala do dia.
 **Ver outras equipes** (supervisor) saiu da seção Exibição e virou o botão **Outras equipes** em cada página: na Produção ao lado de **Ranking**; no topo do Roteirizador; ao lado de "Equipes" no Backlog (abre o filtro de Equipes do Backlog, que já mostra todas); e no topo de Escala, GPS Frota, Premiação, Saldo BH e Buscar protocolo.

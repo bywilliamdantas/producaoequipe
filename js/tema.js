@@ -11,6 +11,7 @@ function aplicarTema() {
     b.setAttribute('aria-label', 'Tema: ' + (e === 'auto' ? 'automático' : e) + '. Escolher');
   });
   document.querySelectorAll('#temaMenu button[data-t]').forEach(b => { const on = b.dataset.t === e; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); });
+  document.querySelectorAll('.ap-tema [data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === e)));   // 8.16: tema na Aparência
 }
 if (mqClaro.addEventListener) mqClaro.addEventListener('change', aplicarTema); else mqClaro.addListener(aplicarTema);
 /* ----- 8.3: cor de destaque (azul, roxo, rosa, laranja, verde) · o Curujito muda junto ----- */
@@ -132,3 +133,10 @@ aplicarFundo();
   const ver = () => { const r = (window.scrollY || document.documentElement.scrollTop) > 6; if (r !== at) { at = r; document.body.classList.toggle('rolou', r); } };
   window.addEventListener('scroll', ver, { passive: true }); ver();
 })();
+
+/* 8.16: Tema, Estilo de fundo e Cor de destaque ficam juntos na Aparência (saíram do menu lateral) */
+document.querySelectorAll('.ap-tema [data-t]').forEach(b => b.addEventListener('click', () => {
+  try { localStorage.setItem(TEMA_K, b.dataset.t); } catch (_) {}
+  aplicarTema(); if (typeof topoAtualizar === 'function') topoAtualizar(); if (typeof sdSync === 'function') sdSync();
+}));
+aplicarTema(); aplicarCor(); aplicarFundo();

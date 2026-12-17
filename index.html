@@ -95,59 +95,51 @@
 <aside class="side" id="side" aria-label="Menu lateral">
   <div class="sd-brand"><img class="sd-logo" src="icons/curujito-96.webp" alt=""><div><b>CURUJITO</b><small>Gestão Inteligente</small></div></div>
   <nav class="sd-nav">
-    <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
+    <!-- 8.16: telas em grupos (Operação · Equipe · Consultas) -->
+    <div class="sd-blk" data-blk="op"><span class="sd-sec">Operação</span>
     <button type="button" data-sd="prod"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
+    <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span><b class="sd-cnt" id="sdCntBlk" hidden></b></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
+    <button type="button" data-sd="gps" class="gpsbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span><b class="sd-cnt" id="sdCntGps" hidden></b></button>
+    </div>
+    <div class="sd-blk" data-blk="eq"><span class="sd-sec">Equipe</span>
     <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
-    <button type="button" data-sd="gps" class="gpsbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
-    <button type="button" data-sd="busca" class="buscabtn-sd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
     <button type="button" data-sd="premio" class="embreve-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Premiação</span><em class="sd-tag">Em breve</em></button>
     <button type="button" data-sd="bh" class="embreve-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Saldo BH</span><em class="sd-tag">Em breve</em></button>
+    </div>
+    <div class="sd-blk" data-blk="cons"><span class="sd-sec">Consultas</span>
+    <button type="button" data-sd="busca" class="buscabtn-sd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
+    <button type="button" data-sd="tipos" class="tiposbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Tipos de OS</span></button>
+    </div>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-grp" data-g="rel">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-rel" hidden>
-        <button type="button" class="sd-it" data-px="acess"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Quem está logado<small></small></span></button>
         <button type="button" class="sd-it" data-px="gest"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span class="sd-tx">Histórico e ranking<small></small></span></button>
-        <button type="button" class="sd-it" data-px="csv"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span class="sd-tx">Exportar CSV<small></small></span></button>
-        <button type="button" class="sd-it" data-px="print"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="sd-tx">Imprimir ou salvar PDF<small></small></span></button>
+        <button type="button" class="sd-it" data-px="acess"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Quem está logado<small></small></span></button>
       </div>
     </div>
     <div class="sd-grp" data-g="exib">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-exib"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Exibição</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-exib" hidden>
-        <button type="button" class="sd-it" data-px="equipes"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Equipes do backlog<small></small></span></button>
         <button type="button" class="sd-it" data-px="exib"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="sd-tx">Aparência<small></small></span></button>
-        <div class="sd-tema" data-px="tema" role="radiogroup" aria-label="Tema">
-          <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Tema</span>
-          <div class="sd-tops"><button type="button" role="radio" data-t="auto">Auto</button><button type="button" role="radio" data-t="claro">Claro</button><button type="button" role="radio" data-t="escuro">Escuro</button></div>
-        </div>
-        <div class="sd-tema sd-cor" data-px="fundo" role="radiogroup" aria-label="Estilo de fundo">
-          <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>Estilo de fundo</span>
-          <div class="sd-fundos"></div>
-        </div>
-        <div class="sd-tema sd-cor" data-px="cor" role="radiogroup" aria-label="Cor de destaque">
-          <span class="sd-tl"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Cor de destaque</span>
-          <div class="sd-cores"></div>
-        </div>
         <button type="button" class="sd-it" data-px="tv"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span class="sd-tx">Modo TV<small></small></span></button>
       </div>
     </div>
     <div class="sd-grp" data-g="cfg">
-      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Configurações</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-cfg"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Ajustes</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-cfg" hidden>
         <button type="button" class="sd-it" data-px="aviso"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="sd-tx">Avisar OS perto de vencer<small></small></span></button>
         <button type="button" class="sd-it sd-sw" data-px="notif" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="sd-tx">Notificações<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
         <button type="button" class="sd-it" data-px="wa"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="sd-tx">WhatsApp do Encaminhar<small></small></span></button>
-        <button type="button" class="sd-it" data-px="inst"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span class="sd-tx">Instalar aplicativo<small></small></span></button>
-        <button type="button" class="sd-it" data-px="tipos"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="sd-tx">Tipos de OS<small></small></span></button>
-        <button type="button" class="sd-it" data-px="atualv"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="sd-tx">Atualizar versão<small></small></span></button>
       </div>
     </div>
     <div class="sd-grp" data-g="ajuda">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-ajuda"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Ajuda</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-ajuda" hidden>
         <button type="button" class="sd-it" data-px="manual"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span class="sd-tx">Manual<small></small></span></button>
+        <button type="button" class="sd-it" data-px="inst"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span class="sd-tx">Instalar aplicativo<small></small></span></button>
+        <button type="button" class="sd-it" data-px="atualv"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="sd-tx">Atualizar versão<small></small></span></button>
         <button type="button" class="sd-it" data-px="sobre"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span class="sd-tx">Sobre<small></small></span></button>
       </div>
     </div>
@@ -332,6 +324,11 @@
         <button type="button" role="tab" data-tab="rank" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></button>
         <button type="button" class="tp-tg ob-btn" data-ob-pg="prod" hidden></button>
       </div>
+      <!-- 8.16: exportar e imprimir saíram do menu lateral e ficam na própria tela -->
+      <div class="tp-acts" id="tpActs" hidden>
+        <button type="button" class="tp-colbtn" id="tpCsv" title="Exportar a lista em planilha (CSV)" aria-label="Exportar CSV"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>CSV</span></button>
+        <button type="button" class="tp-colbtn" id="tpPrint" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar PDF"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir</span></button>
+      </div>
       <!-- 8.1: gestores escolhem quais colunas da Visão Geral aparecem -->
       <div class="tp-colw" id="tpColW" hidden>
         <button type="button" class="tp-colbtn" id="tpColBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tpColPop" title="Mostrar ou ocultar colunas"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Colunas</span><b class="tp-coln" id="tpColN" hidden></b></button>
@@ -475,7 +472,7 @@
           <option value="cidade">Cidade (A a Z)</option>
           <option value="tecnico">Técnico (A a Z)</option>
         </select></label>
-        <button type="button" class="fbtn" id="bCsv">Exportar CSV</button></div>
+        <button type="button" class="fbtn" id="bCsv">Exportar CSV</button><button type="button" class="fbtn" id="bPrintL" title="Imprimir ou salvar em PDF">Imprimir</button></div>
       <div class="olist" id="bOs" aria-live="polite"></div>
       <button class="more" id="bMais" type="button" hidden>Mostrar mais</button>
     </section>
@@ -712,6 +709,12 @@
 <!-- Aparência -->
 <dialog id="dlgApar"><div class="dlg">
   <h2>Aparência</h2><p class="sub">Vale só para este aparelho.</p>
+  <h3 class="gs-h">Tema</h3>
+  <div class="gsg ap-tema" role="group" aria-label="Tema"><button type="button" data-t="auto" aria-pressed="false">Automático</button><button type="button" data-t="claro" aria-pressed="false">Claro</button><button type="button" data-t="escuro" aria-pressed="false">Escuro</button></div>
+  <h3 class="gs-h">Estilo de fundo <small class="ap-nota">(tema escuro)</small></h3>
+  <div class="sd-fundos ap-fundos" role="radiogroup" aria-label="Estilo de fundo"></div>
+  <h3 class="gs-h">Cor de destaque</h3>
+  <div class="sd-cores ap-cores" role="radiogroup" aria-label="Cor de destaque"></div>
   <h3 class="gs-h">Tamanho do texto</h3>
   <div class="gsg" role="group" aria-label="Tamanho do texto"><button type="button" data-fs="m" aria-pressed="true">Normal</button><button type="button" data-fs="g" aria-pressed="false">Grande</button><button type="button" data-fs="gg" aria-pressed="false">Muito grande</button></div>
   <h3 class="gs-h">Densidade da lista</h3>

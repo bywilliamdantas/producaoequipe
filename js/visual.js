@@ -20,6 +20,8 @@ function sideAtualizar() {
   document.querySelectorAll('.escalabtn').forEach(b => { b.hidden = !pp; });
   document.querySelectorAll('[data-sd="esc"] span, .escalabtn span').forEach(s => { s.textContent = tec ? 'Minha escala' : 'Escala'; });
   document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });
+  $('side').querySelector('[data-sd="tipos"]').hidden = !pp || tec;                                 // 8.16
+  $('tpActs').hidden = !pp || tec;                                                                   // 8.16: CSV e Imprimir na Produção
   document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });
   if (typeof outrasPintarTodos === 'function') outrasPintarTodos();                             // 8.15: botões "Outras equipes"
   // 8.14: Premiação já funciona para gestores (sem o selo "Em breve"); para o técnico continua em breve
@@ -38,6 +40,18 @@ function sideAtualizar() {
   });
   if (state.dados && typeof escBarDesenhar === 'function') escBarDesenhar();
   sdSync();
+  // 8.16: título de cada grupo de telas some quando nenhuma tela dele aparece (ex.: técnico)
+  document.querySelectorAll('#side .sd-blk').forEach(g => { g.hidden = !Array.from(g.querySelectorAll('[data-sd]')).some(b => !b.hidden); });
+  sdContadores();
+}
+// 8.16: números ao lado das telas: Backlog = OS atrasadas; GPS Frota = técnicos ainda em casa depois do início do expediente
+function sdContadores() {
+  const pinta = (id, n, dica) => { const b = $(id); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n || ''); b.title = n ? dica : ''; if (b.parentElement) b.parentElement.setAttribute('aria-description', n ? dica : ''); };
+  const ab = typeof bl !== 'undefined' ? (bl.itensAbertos && bl.itensAbertos.length ? bl.itensAbertos : bl.itens || []) : [];
+  const nAtr = state.cred ? ab.filter(x => x.atr).length : 0;
+  pinta('sdCntBlk', nAtr, nAtr + (nAtr === 1 ? ' OS atrasada' : ' OS atrasadas'));
+  const nCasa = state.cred && !ehTec() && typeof gps !== 'undefined' && gps.d && gps.d.itens ? gps.d.itens.filter(i => i.atrasoCasa).length : 0;
+  pinta('sdCntGps', nCasa, nCasa + (nCasa === 1 ? ' técnico ainda em casa' : ' técnicos ainda em casa') + ' depois das ' + ((gps.d && gps.d.inicio) || '08:00'));
 }
 document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.sd;
@@ -47,6 +61,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'esc') { abrirEscala(b); return; }
   else if (k === 'gps') { abrirGps(); return; }                                // 8.0
   else if (k === 'busca') { abrirRastreio(b); return; }
+  else if (k === 'tipos') { abrirTipos(b); return; }                          // 8.16: Tipos de OS virou tela do menu (Consultas)
   else if (k === 'premio' && !ehTec()) { abrirPremio(b); return; }            // 8.14: Premiação liberada para gestores
   else if (k === 'bh' && !ehTec()) { abrirBh(b); return; }                    // 8.14: Saldo BH liberado para gestores
   else if (k === 'premio' || k === 'bh') { abrirEmBreve(k, b); return; }       // 8.12 (técnico: Premiação ainda em breve)

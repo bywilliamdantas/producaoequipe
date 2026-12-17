@@ -104,6 +104,7 @@ function gpsCelPintar(c, i, t) {
   c.onclick = gpsMapa(i) ? () => window.open(gpsMapa(i), '_blank', 'noopener') : null;
 }
 function gpsPintar() {
+  if (typeof sdContadores === 'function') sdContadores();      // 8.16: número no menu lateral
   if (state.cred && !ehTec()) document.querySelectorAll('.tp-c-gps[data-gps]').forEach(c => gpsCelPintar(c, gps.mapa ? gps.mapa[c.dataset.gps] : gpsDe({ nome: c.dataset.gps }), null));
   if ($('dlgGps') && $('dlgGps').open) gpsDesenhar();
 }

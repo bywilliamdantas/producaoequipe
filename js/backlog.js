@@ -238,6 +238,7 @@ function blRender() {
   $('bConclBar').hidden = !concl; $('bStSec').hidden = semAb; $('bAgSec').hidden = semAb;      // status e tempo de atraso não se aplicam a OS concluídas
   $('bFiltBtn').classList.toggle('on', !!bl.f.sup); $('bMenuBtn').classList.toggle('on', !!bl.f.sup);
   if (typeof outrasPintarTodos === 'function') outrasPintarTodos();     // 8.15: botão "Outras equipes" do Backlog
+  if (typeof sdContadores === 'function') sdContadores();             // 8.16: OS atrasadas no menu lateral
   if (bl.modo === 'abertas') blSalvar();
   blPrioBar(); blEmps(); blKpis(); blPrio(); blAtraso(); blVence4(); blStrip();      // 6.6: sem os chips de situação (os cards e os blocos fazem esse papel)
   blRemarc(); blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
@@ -1098,3 +1099,5 @@ function proxDesenhar() {
   const ver = el('button', 'btn px-ver', 'Ver a OS'); ver.type = 'button'; ver.onclick = () => abrirOS(x); ac.appendChild(ver);
   box.appendChild(ac);
 }
+
+$('bPrintL').onclick = () => $('bmPrint').click();   // 8.16: imprimir na própria tela (saiu do menu lateral)

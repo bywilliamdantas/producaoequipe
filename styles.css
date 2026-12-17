@@ -6249,3 +6249,21 @@ dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-height: calc(100
   :root:root:root:root #tecPanel .tp-h { flex-wrap: wrap; row-gap: 12px }
   :root:root:root:root #tecPanel .tp-h .tp-tt { flex: 1 1 260px; min-width: 240px }
 }
+
+/* ===== 8.16: menu lateral reorganizado ===== */
+.sd-blk { display: flex; flex-direction: column; gap: inherit }
+.sd-blk[hidden] { display: none }
+.sd-blk + .sd-blk { margin-top: 6px }
+.sd-sec { display: block; padding: 8px 14px 2px; font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); opacity: .8 }
+.sd-nav [data-sd] .sd-cnt { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 800; font-style: normal; color: #fff; background: #ff5d6c; box-shadow: 0 0 0 2px color-mix(in srgb, #ff5d6c 25%, transparent) }
+.sd-nav [data-sd] .sd-cnt[hidden] { display: none }
+.sd-nav [data-sd].on .sd-cnt { background: #fff; color: #d6334a }
+.tp-acts { display: flex; gap: 8px }
+.tp-acts[hidden] { display: none }
+/* no celular CSV e Imprimir já estão no ☰ Menu da barra de baixo */
+body:not(.m-desk) .tp-acts, body:not(.m-desk) #bPrintL { display: none }
+.ap-nota { font-weight: 500; font-size: .78rem; color: var(--muted) }
+#dlgApar .ap-fundos { grid-template-columns: 1fr 1fr; margin: 6px 0 4px }
+#dlgApar .ap-cores { gap: 12px; margin: 6px 0 4px }
+#dlgApar .ap-cores .cor-sw { width: 32px; height: 32px }
+:root[data-theme="light"] #dlgApar .ap-fundos { opacity: .5 }

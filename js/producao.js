@@ -1204,3 +1204,7 @@ function abrirTecnico(t, opener) {
   if (gr) bx.insertBefore(gr, bm ? bm.nextSibling : bx.firstChild);
 }
 $('tFechar').onclick = () => $('dlgTec').close();
+
+// 8.16: exportar e imprimir na própria tela (saíram do menu lateral)
+$('tpCsv').onclick = () => $('mCsv').click();
+$('tpPrint').onclick = () => $('mPrint').click();
