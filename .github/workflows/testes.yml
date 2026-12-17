@@ -28,6 +28,7 @@ jobs:
           node testes-locais/v812.js
           node testes-locais/v814.js
           node testes-locais/v814bh.js
+          node testes-locais/v815.js
           node testes-locais/e2e.js
       - name: Sintaxe do front-end
         run: for f in js/*.js sw.js; do node --check "$f" || exit 1; done

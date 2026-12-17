@@ -8,7 +8,7 @@
 const gps = { d: null, t: 0, k: '', busy: false, timer: 0, filtro: '', busca: '' };
 const GPS_TTL = 60000;
 
-const gpsChave = () => (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0) + '|' + (state.sups || []).join(',');
+const gpsChave = () => (state.cred && state.cred.login) + '|' + outrasSig('gps') + '|' + (state.sups || []).join(',');
 const gpsKey = s => semAcento(String(s || '')).replace(/\s+/g, ' ').trim();
 function gpsAtivo() { return !!(state.cred && !ehTec() && gps.d && gps.d.configurado && gps.k === gpsChave()); }
 function gpsDe(t) {
@@ -27,6 +27,7 @@ async function gpsCarregar(forcar) {
   try {
     const q = qAuth(new URLSearchParams({ acao: 'gps' }));
     if (papel() === 'coordenador' && state.sups && state.sups.length) q.set('sups', state.sups.join('|'));
+    outrasQ(q, 'gps');                                    // 8.15: equipes escolhidas no botão do GPS Frota
     const j = await buscarServidor(q, 40000);
     j.pendentes = (j.itens || []).some(i => i.pendente);
     gps.d = j; gps.mapa = null; gps.k = k; gps.t = Date.now(); gps.erro = '';
@@ -199,3 +200,5 @@ function gpsLista() {
   });
 }
 document.querySelectorAll('.gpsbtn').forEach(b => b.addEventListener('click', abrirGps));
+
+outrasRegistrar('gps', () => gpsCarregar(true));   // 8.15

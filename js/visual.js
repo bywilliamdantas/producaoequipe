@@ -21,6 +21,7 @@ function sideAtualizar() {
   document.querySelectorAll('[data-sd="esc"] span, .escalabtn span').forEach(s => { s.textContent = tec ? 'Minha escala' : 'Escala'; });
   document.querySelectorAll('.tiposbtn').forEach(b => { b.hidden = !pp || tec; });
   document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });
+  if (typeof outrasPintarTodos === 'function') outrasPintarTodos();                             // 8.15: botões "Outras equipes"
   // 8.14: Premiação já funciona para gestores (sem o selo "Em breve"); para o técnico continua em breve
   document.querySelectorAll('[data-sd="premio"] .sd-tag, .embrevebtn[data-eb="premio"] small, [data-sd="bh"] .sd-tag, .embrevebtn[data-eb="bh"] small').forEach(x => { x.hidden = !tec; });          // 8.12: Premiação e Saldo BH (em breve)                  // 6.1: Tipos de OS só para gestores
   $('sdNome').textContent = u ? tc(u.nome) : (state.cred && state.cred.nome ? tc(state.cred.nome) : '');
@@ -60,7 +61,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
 const SD_MENU = { prod: 'menuTopo', blk: 'bMenuTopo', rot: 'rMenuTopo' };
 const SD_ALVO = {
   acess: '.acessbtn', gest: { prod: '#gestBtn', blk: '#bGestBtn' }, csv: { prod: '#mCsv', blk: '#bmCsv' }, print: { prod: '#mPrint', blk: '#bmPrint' },
-  escala: { prod: '#escMi' }, outras: { prod: '#outrasMi' }, tipos: '.tiposbtn', equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
+  tipos: '.tiposbtn', equipes: { blk: '#bFiltBtn' }, exib: { prod: '#exibBtn', blk: '#bExibBtn' }, tv: '.tvbtn',
   notif: '.notifbtn', aviso: '.avisobtn', wa: '.wabtn', inst: '.instbtn', atualv: '.atualvbtn', manual: '.manualbtn', sobre: '.sobrebtn', sair: '.sairbtn'
 };
 function sdAlvo(k) {

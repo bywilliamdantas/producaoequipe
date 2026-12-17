@@ -90,11 +90,13 @@ function celulaProg(t) {
 }
 /* ----- escala do dia (aba Escala): em período de um dia, só os escalados; "Mostrar todos" traz todo mundo ----- */
 state.escTodos = false;                                     // false = só os escalados (padrão a cada carga da tela)
+state.todos = false;                                        // 8.15: botão "Mostrar todos" (inclui os desativados; liga também os fora da escala)
 const ESC_SIT = { folga: 'FOLGA', dayoff: 'D.O.', ferias: 'FÉRIAS', afast: 'AFASTADO' };
 const ESC_SIT_EXT = { folga: 'Folga', dayoff: 'Day off', ferias: 'Férias', afast: 'Afastado' };
 const escDiaAtivo = () => !!(state.dados && state.dados.escalaDia && !ehTec());
 const escOculto = t => escDiaAtivo() && !state.escTodos && !!t.escFora;
 function escBarDesenhar() {
+  todosDesenhar();
   // 5.2: o card "Escala / Mostrar todos" saiu da tela principal; o controle fica no menu lateral (computador) e no menu ☰
   const bar = $('escBar'); if (bar) { bar.hidden = true; bar.innerHTML = ''; }
   const d = state.dados, l = escDiaAtivo() ? d.tecnicos.filter(t => t.escFora) : [];
@@ -116,6 +118,20 @@ function escBarDesenhar() {
   }
 }
 document.querySelectorAll('.esc-tg').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); state.escTodos = !state.escTodos; render(); }));
+// 8.15: "Mostrar todos" virou botão ao lado de Detalhes (saiu da Exibição): todos os técnicos, inclusive os desativados
+function todosDesenhar() {
+  const b = $('tpTodos'); if (!b) return;
+  b.hidden = !state.user || ehTec();
+  const on = !!state.todos;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  const d = state.dados, nInat = d && d.tecnicos ? d.tecnicos.filter(t => t.inativo).length : 0;
+  b.title = on ? 'Mostrando todos os técnicos' + (nInat ? ' (' + nInat + (nInat === 1 ? ' desativado' : ' desativados') + ')' : '') + '. Toque para voltar aos ativos.' : 'Mostrar todos os técnicos, inclusive os desativados e os fora da escala';
+}
+$('tpTodos').addEventListener('click', e => {
+  e.stopPropagation();
+  state.todos = !state.todos; state.escTodos = state.todos;
+  todosDesenhar(); carregar();
+});
 function listaVisivel() {
   const d = state.dados; if (!d) return [];
   const b = semAcento(state.busca).trim();
@@ -444,14 +460,24 @@ function tecInfoDesenhar() {
 
 /* ===== 5.7: supervisor pode ver a produção das outras equipes (opção no menu) ===== */
 function outrasDesenhar() {
-  const mi = $('outrasMi'); if (!mi) return;
-  const sup = papel() === 'supervisor', on = sup && !!state.outras;
-  mi.hidden = !sup;
-  mi.setAttribute('aria-checked', String(on)); mi.classList.toggle('on', on);
-  const d = state.dados || {};
-  mi.querySelector('small').textContent = !on ? 'Só a minha equipe' : !state.sups.length ? 'Todas as equipes · escolha em Filtros' : supResumo(state.sups, d.supervisores) + ' · escolha em Filtros';
-  mi.title = on ? 'Mostrando outras equipes. Toque para voltar só à sua equipe.' : 'Ver a produção das outras equipes';
+  // 8.15: virou o botão "Outras equipes" ao lado de Ranking (js/outras.js); aqui só repinta
+  if (typeof outrasPintarTodos === 'function') outrasPintarTodos();
 }
+// 8.15: a escolha da Produção vira state.outras / state.sups (o resto da Produção continua igual)
+function prodOutrasAplicar() {
+  if (papel() !== 'supervisor') return;
+  state.outras = outrasOn('prod');
+  state.sups = state.outras ? outrasSups('prod') : supsPadrao();
+  store.set(supKey(), state.sups);
+}
+// barra "Outras equipes" e Filtros > Equipes mudam state.sups: guarda como a escolha da Produção
+function prodOutrasGuardar() {
+  if (papel() !== 'supervisor' || !state.outras) return;
+  const meu = outrasMeu(), outras = (state.sups || []).filter(k => k !== meu);
+  outrasSalvar('prod', !state.sups.length ? '*' : outras);
+  prodOutrasAplicar();
+}
+outrasRegistrar('prod', () => { prodOutrasAplicar(); outrasDesenhar(); outrasBarDesenhar(); carregar(); });
 // 6.7: barra para escolher as outras equipes (o supervisor logado não aparece: a equipe dele sempre vem)
 function outrasBarDesenhar() {
   const bar = $('outrasBar'); if (!bar) return;
@@ -471,7 +497,7 @@ function outrasBarDesenhar() {
   const aplicar = s => {
     const ks = Array.from(s); if (meu && ks.indexOf(meu) < 0) ks.push(meu);
     state.sups = todos.every(n => ks.indexOf(nk(n)) >= 0) ? [] : ks;
-    store.set(supKey(), state.sups); outrasDesenhar(); outrasBarDesenhar(); carregar();
+    store.set(supKey(), state.sups); prodOutrasGuardar(); outrasDesenhar(); outrasBarDesenhar(); carregar();
   };
   bt('Todas', () => aplicar(new Set(todos.map(nk))));
   bt('Nenhuma', () => aplicar(new Set()));
@@ -494,14 +520,6 @@ function outrasBarDesenhar() {
   if (!todos.length) ch.appendChild(el('span', 'ob-vz', 'Nenhuma outra equipe encontrada.'));
   bar.appendChild(ch);
 }
-$('outrasMi').addEventListener('click', e => {
-  e.stopPropagation();
-  if (papel() !== 'supervisor') return;
-  state.outras = !state.outras; store.set(outrasKey(), state.outras);
-  state.sups = state.outras ? [] : supsPadrao(); store.set(supKey(), state.sups);   // liga: todas as equipes (refina em Filtros > Equipes); desliga: volta à sua
-  outrasDesenhar();
-  carregar();
-});
 
 /* ----- filtro de escala / extra (aba Escala) ----- */
 const DIA_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];

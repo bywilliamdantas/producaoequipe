@@ -110,7 +110,7 @@ const PAPEL_N = { tecnico: 'Técnico', supervisor: 'Supervisor', controlador: 'C
 const supsPadrao = () => (papel() === 'supervisor' || papel() === 'controlador') && state.user.supervisor ? [nk(state.user.supervisor)] : [];   // controlador: a equipe do supervisor dele
 const mesmoSet = (a, b) => a.length === b.length && a.slice().sort().join('|') === b.slice().sort().join('|');
 const supKey = () => 'dp_sups_' + nk(state.cred ? state.cred.login : '');
-// 5.7: supervisor pode ligar "Ver outras equipes" no menu (só a Produção); coordenador sempre escolhe as equipes
+// 5.7: supervisor pode ver outras equipes; 8.15: escolha por página (js/outras.js); na Produção vira state.outras/state.sups
 const outrasKey = () => 'dp_outras_' + nk(state.cred ? state.cred.login : '');
 const veOutras = () => papel() === 'coordenador' || (papel() === 'supervisor' && !!state.outras);
 // nomes bonitos a partir das chaves selecionadas
@@ -127,8 +127,8 @@ function definirUsuario(u) {
   document.body.classList.add({ tecnico: 'p-tec', supervisor: 'p-sup', coordenador: 'p-coord' }[u.papel] || 'p-sup');
   if (!mudou) return;
   const sv = store.get(supKey(), null);
-  state.outras = u.papel === 'supervisor' && !!store.get(outrasKey(), false);
-  state.sups = u.papel === 'tecnico' ? [] : (u.papel === 'supervisor' && !state.outras) ? supsPadrao() : (Array.isArray(sv) ? sv : supsPadrao());
+  state.outras = u.papel === 'supervisor' && typeof outrasOn === 'function' && outrasOn('prod');     // 8.15: o botão da Produção
+  state.sups = u.papel === 'tecnico' ? [] : u.papel === 'supervisor' ? (state.outras ? outrasSups('prod') : supsPadrao()) : (Array.isArray(sv) ? sv : supsPadrao());
   if (ant || u.papel === 'tecnico') bl.f.sup = '';
   if (ant) { bl.dados = null; bl.itens = []; bl.itensAbertos = []; bl.modo = 'abertas'; }
 }

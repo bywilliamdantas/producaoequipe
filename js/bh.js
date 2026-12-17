@@ -6,7 +6,7 @@
 const bh = { d: null, t: 0, k: '', busy: false, erro: '', filtro: '', busca: '', empresa: '', ordem: 'credito', aberto: null };
 const BH_TTL = 5 * 60000;
 const BH_ALTO = 10 * 60;          // crédito a partir de 10 h: destaque (horas para compensar)
-const bhChave = () => (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0) + '|' + (state.sups || []).join(',');
+const bhChave = () => (state.cred && state.cred.login) + '|' + outrasSig('bh') + '|' + (state.sups || []).join(',');
 function bhHHMM(min, sinal) {
   if (min == null || !isFinite(min)) return '—';
   const a = Math.abs(Math.round(min)), t = Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
@@ -25,7 +25,7 @@ async function bhCarregar(forcar) {
   try {
     const q = qAuth(new URLSearchParams({ acao: 'bh' }));
     if (papel() === 'coordenador' && state.sups && state.sups.length) q.set('sups', state.sups.join('|'));
-    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
+    outrasQ(q, 'bh');                                     // 8.15: equipes escolhidas no botão do Saldo BH
     const j = await buscarServidor(q, 90000);          // na 1ª leitura do mês o servidor converte os .xls (alguns segundos)
     bh.d = j; bh.k = k; bh.t = Date.now(); bh.erro = '';
   } catch (e) {
@@ -156,3 +156,5 @@ function bhExportar() {
   const cab = ['Código', 'Técnico', 'Empresa', 'Supervisor', 'Saldo atual', 'Situação', 'Saldo anterior', 'Crédito período', 'Débito período', 'Diferença período', 'Crédito total', 'Débito total', 'Saldo (min)'];
   baixarCSV('saldo-bh-' + dataHoje() + '.csv', csvTexto(cab, l.map(i => [i.codigo, tc(i.nome), i.empresa, i.sup ? tc(i.sup) : '', h(i.saldo), BH_SIT[bhSit(i.saldo)], h(i.saldoAnt), h(i.credPer), h(i.debPer), h(i.dif), h(i.credTot), h(i.debTot), i.saldo])));
 }
+
+outrasRegistrar('bh', () => bhCarregar(true));   // 8.15

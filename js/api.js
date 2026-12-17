@@ -4,7 +4,8 @@ function qPeriodo(q) {
   if (state.periodo === 'custom' && state.ini && state.fim) { q.set('ini', state.ini); q.set('fim', state.fim); }
   if (state.escala) q.set('escala', state.escala);                 // filtro de escala / extra (data aaaa-mm-dd)
   if (veOutras() && state.sups.length) q.set('sups', state.sups.join('|'));   // equipes pedidas (o servidor valida contra o escopo)
-  if (papel() === 'supervisor' && state.outras) q.set('outras', '1');           // 5.7: supervisor vendo as outras equipes (só Produção)
+  if (papel() === 'supervisor' && state.outras) q.set('outras', '1');           // 5.7: supervisor vendo as outras equipes (8.15: botão da Produção)
+  if (state.todos && !ehTec()) q.set('todos', '1');                              // 8.15: botão "Mostrar todos" (inclui os desativados)
   if (state.periodo === 'cal') { q.set('dias', state.cal.dias.join(',')); q.set('meses', state.cal.meses.join(',')); }
   return q;
 }
@@ -59,7 +60,7 @@ const nPlay = t => t.playN != null ? t.playN : (t.playItens || []).length;
 const LC = 'dp_c1:';
 const hash36 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const lcUser = () => nk(state.cred ? state.cred.login : '');
-const lcSig = () => hash36(JSON.stringify([state.periodo, state.ini, state.fim, state.cal, state.escala, veOutras() ? state.sups : [], veOutras() && papel() === 'supervisor' ? 1 : 0]));
+const lcSig = () => hash36(JSON.stringify([state.periodo, state.ini, state.fim, state.cal, state.escala, veOutras() ? state.sups : [], veOutras() && papel() === 'supervisor' ? 1 : 0, state.todos ? 1 : 0]));
 const lcKeyProd = () => LC + lcUser() + ':prod:' + lcSig();
 const lcKeyBlk = () => LC + lcUser() + ':blk:' + hash36(JSON.stringify(bl.f.sup || []));
 function lcLer(k, ehProducao) {

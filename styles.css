@@ -6206,3 +6206,46 @@ dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-height: calc(100
 @media (max-width: 520px) {
   :root:root:root:root:root:root:root:root:root:root:root:root body .kpis.bk.bh-kpis > .kpi.kpi:last-child:nth-child(odd) { grid-column: auto }
 }
+
+/* ===== 8.15: botões "Mostrar todos" e "Outras equipes" + lista de equipes ===== */
+.tg-c { display: none }
+.tp-tabs .tp-tg[hidden], .ob-btn[hidden] { display: none !important }
+.tp-tabs .tp-tg { position: relative }
+.tp-tabs .tp-tg.on { border-color: var(--accent); color: var(--accent); background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .14); box-shadow: inset 0 0 0 1px var(--accent) }
+.tp-tabs .tp-tg.on .i { color: var(--accent) }
+.ob-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; white-space: nowrap }
+.ob-btn .i { width: 17px; height: 17px; color: var(--accent) }
+.ob-btn.on { border-color: var(--accent); background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .14) }
+.ob-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.ob-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: .72rem; font-weight: 800; color: #fff; background: var(--accent) }
+.esc-acts .ob-btn { height: 38px }
+.top .top-ob { height: 38px; margin-right: 4px }
+.ob-pop { position: fixed; z-index: 90; width: min(340px, calc(100vw - 16px)); max-height: min(70vh, 520px); display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface2, var(--surface)); box-shadow: 0 18px 44px rgba(0,0,0,.45); overflow: hidden }
+.ob-pop[hidden] { display: none }
+.ob-ph { display: flex; align-items: flex-start; gap: 8px; padding: 12px 12px 8px 16px; border-bottom: 1px solid var(--line) }
+.ob-ptt { flex: 1; display: flex; flex-direction: column; gap: 2px } .ob-ptt b { font-size: .98rem } .ob-ptt small { font-size: .76rem; color: var(--muted) }
+.ob-x { width: 34px; height: 34px }
+.ob-plista { flex: 1; overflow-y: auto; padding: 6px 8px; overscroll-behavior: contain }
+.ob-it { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-size: .9rem }
+.ob-it:hover { background: hsl(calc(var(--ah0) + (207.1deg - 207deg) * var(--ahk)) calc(100.0% * var(--asm)) 50.0% / .08) }
+.ob-it input { width: 18px; height: 18px; accent-color: var(--accent); flex: none }
+.ob-vz { padding: 14px 10px; color: var(--muted); font-size: .86rem }
+.ob-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line) }
+.ob-pcont { flex: 1 1 100%; font-size: .76rem; color: var(--muted) }
+.ob-pe .fbtn { flex: 1 }
+.ob-pop.ob-folha { left: 8px !important; right: 8px; width: auto; top: auto !important; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 150px) }
+@media (max-width: 760px) {
+  .tg-l { display: none } .tg-c { display: inline }
+}
+@media (max-width: 520px) {
+  .tp-tabs { flex-wrap: wrap }
+  .tp-tabs .tp-tg { flex: 1 1 40% }
+  .esc-acts .ob-btn .tg-c { display: none } .esc-acts .ob-btn { padding: 0 9px }
+  .top .top-ob .tg-c { display: none } .top .top-ob { padding: 0 9px }
+}
+.tp-selo.off { background: hsl(220 15% 50% / .18); color: var(--muted) }
+/* 8.15: com os dois botões novos a barra de abas pode descer para a linha de baixo (o título não fica espremido) */
+@media (min-width: 521px) {
+  :root:root:root:root #tecPanel .tp-h { flex-wrap: wrap; row-gap: 12px }
+  :root:root:root:root #tecPanel .tp-h .tp-tt { flex: 1 1 260px; min-width: 240px }
+}

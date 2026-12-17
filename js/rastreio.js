@@ -19,13 +19,13 @@ function raTecs() {
   return Array.from(new Set(l.map(n => String(n).toUpperCase()))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
 async function raCarregarTecs() {
-  const sig = (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0) + '|' + (state.sups || []).join(',');
+  const sig = (state.cred && state.cred.login) + '|' + outrasSig('busca') + '|' + (papel() === 'coordenador' ? state.sups || [] : []).join(',');
   if (ehTec() || (ra.tecs && ra.tecsSig === sig)) return;
   try {
     await resolverUrl();
     const q = qAuth(new URLSearchParams({ acao: 'rastrear', modo: 'tecs' }));
-    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
-    if (veOutras() && state.sups.length) q.set('sups', state.sups.join('|'));
+    if (papel() === 'coordenador' && state.sups.length) q.set('sups', state.sups.join('|'));
+    outrasQ(q, 'busca');                                  // 8.15: equipes escolhidas no botão da Buscar protocolo
     const j = await postar(q, 30000);
     if (j && j.ok && Array.isArray(j.tecnicos)) { ra.tecs = j.tecnicos; ra.tecsSig = sig; if ($('dlgRastreio').open && ra.modo === 'dia' && !ra.carregando) raDesenhar(); }
   } catch (_) {}
@@ -83,8 +83,8 @@ async function raBuscar() {
     await resolverUrl();
     const q = qAuth(new URLSearchParams({ acao: 'rastrear', modo: ra.modo }));
     if (ra.modo === 'prot') q.set('prots', ra.prots); else { q.set('tec', ra.tec); q.set('data', ra.data); }
-    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
-    if (veOutras() && state.sups.length) q.set('sups', state.sups.join('|'));
+    if (papel() === 'coordenador' && state.sups.length) q.set('sups', state.sups.join('|'));
+    outrasQ(q, 'busca');                                  // 8.15: equipes escolhidas no botão da Buscar protocolo
     const j = await postar(q, 60000);
     if (tratarEspecial(j)) return;
     if (!j || !j.ok) throw new Error(j && j.error === 'Ação desconhecida.' ? 'O Apps Script ainda não tem a busca. Cole o Rastreio.gs e o Code.gs novos e publique uma nova versão da implantação.' : (j && j.error) || 'Não foi possível buscar.');
@@ -250,3 +250,5 @@ function tiLista() {
 }
 $('tiFechar').onclick = () => $('dlgTipos').close();
 document.querySelectorAll('.tiposbtn').forEach(b => b.addEventListener('click', () => abrirTipos(b)));
+
+outrasRegistrar('busca', () => { ra.tecs = null; raCarregarTecs(); });   // 8.15: o que valer é usado na próxima busca

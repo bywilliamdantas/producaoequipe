@@ -116,8 +116,6 @@
     <div class="sd-grp" data-g="exib">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-exib"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Exibição</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-exib" hidden>
-        <button type="button" class="sd-it sd-sw" data-px="escala" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="sd-tx">Mostrar todos<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
-        <button type="button" class="sd-it sd-sw" data-px="outras" role="switch" aria-checked="false"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Ver outras equipes<small></small></span><i class="nt-sw" aria-hidden="true"></i></button>
         <button type="button" class="sd-it" data-px="equipes"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="sd-tx">Equipes do backlog<small></small></span></button>
         <button type="button" class="sd-it" data-px="exib"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="sd-tx">Aparência<small></small></span></button>
         <div class="sd-tema" data-px="tema" role="radiogroup" aria-label="Tema">
@@ -241,8 +239,6 @@
       <button class="mi mi-dados" id="mPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
             <button class="mi mi-dados" id="gestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
 <div class="msec msec-exib" role="presentation">Exibição</div>
-      <button class="mi esc-tg escmi mi-keep" id="escMi" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="nt-tx">Mostrar todos<small>Só os escalados</small></span><i class="nt-sw" aria-hidden="true"></i></button>
-      <button class="mi escmi outras-tg mi-keep" id="outrasMi" type="button" role="switch" aria-checked="false" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="nt-tx">Ver outras equipes<small>Só a minha equipe</small></span><i class="nt-sw" aria-hidden="true"></i></button>
       <button class="mi" id="exibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
       <button class="mi tvbtn" id="tvBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><span>Modo TV</span></button>
       <button class="mi tema-btn" type="button" aria-label="Tema: escolher" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Tema</span></button>
@@ -332,7 +328,9 @@
       <div class="tp-tabs" role="tablist" aria-label="Modo de exibição">
         <button type="button" role="tab" data-tab="geral" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Visão Geral</span></button>
         <button type="button" role="tab" data-tab="det" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Detalhes</span></button>
+        <button type="button" class="tp-tg" id="tpTodos" aria-pressed="false" hidden title="Mostrar todos os técnicos, inclusive os desativados e os fora da escala"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="tg-l">Mostrar todos</span><span class="tg-c">Todos</span></button>
         <button type="button" role="tab" data-tab="rank" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></button>
+        <button type="button" class="tp-tg ob-btn" data-ob-pg="prod" hidden></button>
       </div>
       <!-- 8.1: gestores escolhem quais colunas da Visão Geral aparecem -->
       <div class="tp-colw" id="tpColW" hidden>
@@ -428,6 +426,7 @@
       <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="bBusca" type="search" placeholder="Protocolo, cliente, status, tipo… (ex.: status:atrasada)" autocomplete="off" aria-label="Pesquisar OS. Dica: status:atrasada ou tipo:instalação filtram um campo" title="Dicas: status:atrasada · tipo:instalação · tipo:&quot;troca de endereço&quot;">
     </label>
+    <button type="button" class="ob-btn bf-ob" data-ob-pg="blk" hidden></button>
     <button type="button" class="fbtn beq" id="bEqBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Equipes<b id="bEqN" hidden></b></button>
     <label class="bf-ord"><span>Ordenar</span><select class="bsel" id="bOrdem" aria-label="Ordenar lista">
       <option value="atraso">Mais atrasadas</option>
@@ -493,6 +492,7 @@
       <div><h1>Roteirizador</h1><p id="rSub">OS sem técnico</p></div>
     </div>
     <div class="top-st" id="rTopSt" role="status"><i class="st-dot"></i><span>Atualizado em <b>--:--</b></span></div><button class="icon-btn bell-btn" type="button" aria-label="Notificações" title="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPanel"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="bell-n" hidden></b></button><button class="icon-btn moon-btn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button><button class="icon-btn fs-btn" type="button" aria-label="Tela cheia" title="Tela cheia"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
+    <button type="button" class="ob-btn top-ob" data-ob-pg="rot" hidden></button>
     <button class="icon-btn ref-top" id="rRef" type="button" aria-label="Atualizar dados" title="Atualizar dados"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn menu-btn" id="rMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="rMenuTopo"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <div class="hmenu" id="rMenuTopo" hidden>
@@ -758,6 +758,7 @@
     <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-trophy"/></svg></span>
     <div class="tp-tt"><h2 id="prTit">Premiação</h2><p id="prSub">Resultado do mês por técnico</p></div>
     <div class="esc-acts">
+      <button type="button" class="ob-btn esc-ob" data-ob-pg="premio" hidden></button>
       <button type="button" class="esc-nav esc-ref" id="prRef" aria-label="Atualizar a premiação" title="Atualizar (relê o arquivo da pasta PREMIAÇÃO)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <button type="button" class="esc-nav" id="prExp" aria-label="Exportar a lista (planilha CSV)" title="Exportar a lista (planilha CSV)"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></button>
     </div>
@@ -780,6 +781,7 @@
     <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-hourglass"/></svg></span>
     <div class="tp-tt"><h2 id="bhTit">Saldo BH</h2><p id="bhSub">Banco de horas por técnico</p></div>
     <div class="esc-acts">
+      <button type="button" class="ob-btn esc-ob" data-ob-pg="bh" hidden></button>
       <button type="button" class="esc-nav esc-ref" id="bhRef" aria-label="Atualizar o banco de horas" title="Atualizar (relê os relatórios da pasta BH)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <button type="button" class="esc-nav" id="bhExp" aria-label="Exportar a lista (planilha CSV)" title="Exportar a lista (planilha CSV)"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></button>
     </div>
@@ -792,6 +794,9 @@
   <div id="bfCorpo"></div>
   <div class="actions"><button type="button" class="btn" id="bfCopiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg> Copiar resumo</button><button type="button" class="btn pri" id="bfOk">Fechar</button></div>
 </div></dialog>
+
+<!-- 8.15: "Ver outras equipes" — escolha das equipes (vale só para a página em que foi aberto) -->
+<div id="obPop" class="ob-pop" role="dialog" aria-modal="false" aria-labelledby="obTit" hidden></div>
 
 <!-- 8.12: Premiação e Saldo BH (em implementação) -->
 <dialog id="dlgEmBreve" aria-labelledby="ebTit"><div class="dlg eb-dlg">
@@ -819,6 +824,7 @@
     <div class="tp-tt"><h2 id="gTit">GPS Frota</h2><p id="gSub">Onde está cada técnico agora e a que horas saiu</p></div>
     <div class="esc-acts">
       <span class="g-hora" id="gHora" aria-live="polite"></span>
+      <button type="button" class="ob-btn esc-ob" data-ob-pg="gps" hidden></button>
       <button type="button" class="esc-nav esc-ref" id="gRef" aria-label="Atualizar as posições" title="Atualizar as posições"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     </div>
     <button type="button" class="icon-btn esc-x" id="gFechar" aria-label="Fechar o GPS Frota" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -836,6 +842,7 @@
       <button type="button" class="esc-hoje" id="eHoje">Hoje</button>
     </div>
     <div class="esc-acts">
+      <button type="button" class="ob-btn esc-ob" data-ob-pg="esc" hidden></button>
       <button type="button" class="esc-nav esc-ref" id="eRef" aria-label="Atualizar a escala" title="Atualizar a escala (relê a planilha)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <button type="button" class="esc-nav" id="eExp" aria-label="Exportar o mês (planilha CSV)" title="Exportar o mês (planilha CSV)"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></button>
     </div>
@@ -850,6 +857,7 @@
   <div class="esc-top">
     <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span>
     <div class="tp-tt"><h2 id="rsTit">Buscar protocolo</h2><p>Onde está cada OS, quem encerrou, quando e se contou como concluído</p></div>
+    <div class="esc-acts"><button type="button" class="ob-btn esc-ob" data-ob-pg="busca" hidden></button></div>
     <button type="button" class="icon-btn esc-x" id="rsFechar" aria-label="Fechar" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="esc-corpo" id="raCorpo"></div>
@@ -877,6 +885,7 @@
 <script src="js/estado.js" defer></script>
 <script src="js/tema.js" defer></script>
 <script src="js/util.js" defer></script>
+<script src="js/outras.js" defer></script>
 <script src="js/api.js" defer></script>
 <script src="js/producao.js" defer></script>
 <script src="js/painel.js" defer></script>

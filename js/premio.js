@@ -11,7 +11,7 @@ const pr = { d: null, t: 0, k: '', busy: false, erro: '', filtro: '', nivel: '',
 const PR_TTL = 5 * 60000;
 const PR_RES = { premio: 'Premiado', concessao: 'Concessão', nao: 'Não atingiu', sem: 'Fora da premiação' };
 const PR_NIV = ['DIAMANTE', 'PLATINA', 'OURO', 'PRATA'];
-const prChave = () => (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0) + '|' + (state.sups || []).join(',');
+const prChave = () => (state.cred && state.cred.login) + '|' + outrasSig('premio') + '|' + (state.sups || []).join(',');
 const prBRL = v => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const prN = (v, c) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c == null ? 0 : c, maximumFractionDigits: c == null ? 2 : c });
 const prPct = v => v == null || !isFinite(v) ? '—' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
@@ -28,7 +28,7 @@ async function prCarregar(forcar) {
   try {
     const q = qAuth(new URLSearchParams({ acao: 'premio' }));
     if (papel() === 'coordenador' && state.sups && state.sups.length) q.set('sups', state.sups.join('|'));
-    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
+    outrasQ(q, 'premio');                                 // 8.15: equipes escolhidas no botão da Premiação
     const j = await buscarServidor(q, 60000);
     pr.d = j; pr.k = k; pr.t = Date.now(); pr.erro = '';
   } catch (e) {
@@ -228,3 +228,5 @@ function prExportar() {
     c.prox ? prNivelTx(c.prox.nivel) : '', c.prox ? c.prox.faltou : '', i.indice == null ? '' : i.indice * 100, i.ret, i.descontados, i.retirada, i.instalacao, i.manutencao, i.at, i.med]; });
   baixarCSV('premiacao-' + dataHoje() + '.csv', csvTexto(cab, linhas));
 }
+
+outrasRegistrar('premio', () => prCarregar(true));   // 8.15

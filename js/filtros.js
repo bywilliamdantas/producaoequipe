@@ -311,7 +311,7 @@ $('fForm').addEventListener('submit', () => {
   if (esc && !(esc === escAntes && state.periodo !== perAntes)) {
     state.escala = esc; state.periodo = esc === dataHoje() ? 'hoje' : 'cal'; state.cal = { dias: esc === dataHoje() ? [] : [esc], meses: [] }; state.ini = state.fim = '';
   } else state.escala = '';
-  if (veOutras()) { state.sups = Array.from(fSupSel); store.set(supKey(), state.sups); }
+  if (veOutras()) { state.sups = Array.from(fSupSel); store.set(supKey(), state.sups); if (typeof prodOutrasGuardar === 'function') prodOutrasGuardar(); }
   if (state.ordem !== $('fOrd').value) state.dir = '';
   state.ordem = $('fOrd').value;
   salvarFiltros();

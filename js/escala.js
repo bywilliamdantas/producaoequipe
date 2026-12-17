@@ -38,14 +38,15 @@ function escAjustarDia() {
   const v = d.dias.filter(escDiaOk); if (!v.length) return;
   esc.dia = (v.find(y => y.iso >= d.hoje) || v[0]).iso;
 }
-const escKeyLocal = () => LC + lcUser() + ':esc:' + hash36(JSON.stringify([esc.sup || '', papel() === 'supervisor' && state.outras ? 1 : 0]));
+const escVeOutras = () => papel() === 'coordenador' || outrasOn('esc');       // 8.15: "Ver outras equipes" da própria Escala
+const escKeyLocal = () => LC + lcUser() + ':esc:' + hash36(JSON.stringify([esc.sup || '', outrasSig('esc')]));
 
 function abrirEscala(opener) {
   if (!state.cred) return;
   if (!esc.vis) esc.vis = window.matchMedia('(max-width: 700px)').matches ? 'cal' : 'grade';
   abrirPagina($('dlgEscala'));                         // 7.2: página, como as outras telas
-  const sig = (state.cred && state.cred.login) + '|' + (state.outras ? 1 : 0);   // outro usuário ou "Ver outras equipes" mudou: recarrega
-  if (esc.sig !== sig) { esc.sig = sig; esc.dados = null; esc.dia = ''; esc.pessoa = ''; esc.so = ''; esc.ultima = 0; if (!veOutras()) esc.sup = ''; }
+  const sig = (state.cred && state.cred.login) + '|' + outrasSig('esc');   // outro usuário ou "Ver outras equipes" mudou: recarrega
+  if (esc.sig !== sig) { esc.sig = sig; esc.dados = null; esc.dia = ''; esc.pessoa = ''; esc.so = ''; esc.ultima = 0; if (!escVeOutras()) esc.sup = ''; }
   if (!esc.dados) {                                     // 7.0: mostra na hora a última escala guardada e atualiza por trás
     try { const o = JSON.parse(localStorage.getItem(escKeyLocal()) || 'null'); if (o && o.d && o.d.ok && Array.isArray(o.d.pessoas)) { escAplicar(o.d); esc.ultima = 0; esc.guardadoEm = o.t; } } catch (_) {}
   }
@@ -76,8 +77,8 @@ async function escCarregar(mes, silencioso) {
     await resolverUrl();
     const q = qAuth(new URLSearchParams({ acao: 'escalaCal' }));
     if (mes && !ehTec()) q.set('mes', mes);             // 8.12: técnico só o mês atual
-    if (papel() === 'supervisor' && state.outras) q.set('outras', '1');
-    if (esc.sup && veOutras()) q.set('sups', esc.sup);
+    outrasQ(q, 'esc');                                    // 8.15: equipes escolhidas no botão da Escala
+    if (esc.sup && escVeOutras()) q.set('sups', esc.sup);
     const j = await postar(q, 60000);
     if (tratarEspecial(j)) return;
     if (!j || !j.ok) throw new Error((j && j.error) || 'Não foi possível carregar a escala.');
@@ -190,7 +191,7 @@ function escDesenhar() {
   inp.oninput = () => { esc.busca = inp.value; escCorpo(); };
   s.appendChild(inp); bar.appendChild(s);
   const lista = d.supervisores || [];
-  if (veOutras() && lista.length > 1) {
+  if (escVeOutras() && lista.length > 1) {
     const sel = el('select', 'bsel esc-eq'); sel.setAttribute('aria-label', 'Equipe');
     [['', 'Todas as equipes']].concat(lista.map(n => [n, 'Equipe ' + tc(n)])).forEach(([v, n]) => { const o = el('option', '', n); o.value = v; sel.appendChild(o); });
     sel.value = esc.sup; sel.onchange = () => { esc.sup = sel.value; escSalvar(); esc.dados = null; esc.pessoa = ''; escCarregar(esc.mes); };
@@ -542,3 +543,5 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'PageDown' && !$('eNext').disabled) { e.preventDefault(); $('eNext').click(); }
 });
 document.querySelectorAll('.escalabtn').forEach(b => b.addEventListener('click', () => abrirEscala(b)));
+
+outrasRegistrar('esc', () => { if (!escVeOutras()) esc.sup = ''; if ($('dlgEscala').open) abrirEscala(); });   // 8.15

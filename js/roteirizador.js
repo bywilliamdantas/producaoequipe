@@ -53,6 +53,7 @@ async function rtCarregar() {
     if (!urlValida(SCRIPT_URL)) throw new Error('Falta configurar a URL do Apps Script.');
     const q = qAuth(new URLSearchParams({ acao: 'roteirizador' }));
     if (papel() === 'coordenador' && rt.sups.length) q.set('sups', rt.sups.join('|'));
+    outrasQ(q, 'rot');                                    // 8.15: equipes escolhidas no botão do Roteirizador
     const j = await postar(q, 60000);
     if (tratarEspecial(j)) return;
     if (j && !j.ok && j.error === 'Ação desconhecida.') throw new Error('O Apps Script ainda não tem o Roteirizador. Cole o Roteirizador.gs e o Code.gs novos e publique uma nova versão da implantação.');
@@ -485,7 +486,7 @@ async function rtAgendar(lote, btn, forcar) {
   lote.forEach(i => rt.enviando.add(rtProt(i.prot)));
   if (btn) { btn.disabled = true; btn.lastChild.nodeValue = 'Agendando…'; }
   try {
-    const q = qAuth(new URLSearchParams({ acao: 'rotAgendar', lote: JSON.stringify(lote) }));
+    const q = outrasQ(qAuth(new URLSearchParams({ acao: 'rotAgendar', lote: JSON.stringify(lote) })), 'rot');   // 8.15: técnicos das equipes escolhidas
     if (forcar) q.set('forcar', '1');
     const j = await postar(q, 45000);
     if (tratarEspecial(j)) return;
@@ -767,3 +768,5 @@ function rtAtribuirDlg(x) {
   abrirDlg($('dlgRotAtr'));
 }
 $('raFechar').onclick = () => $('dlgRotAtr').close();
+
+outrasRegistrar('rot', () => { rt.tecFiltro = ''; rtCarregar(); });   // 8.15

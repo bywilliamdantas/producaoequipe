@@ -1,0 +1,27 @@
+// 8.15: "Mostrar todos" (inclui desativados) e "Ver outras equipes" por página: node testes-locais/v815.js
+const path = require('path');
+const { ambiente } = require(path.join(__dirname, 'run.js'));
+let falhas = 0; const ok = (n, c, x) => { console.log((c ? 'OK     ' : 'FALHOU ') + n + (c || x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 300))); if (!c) falhas++; };
+const { post, sheets } = ambiente();
+sheets['Técnicos'].v.push(['Misto', 'TEC A3 DESLIGADO', 'SUP A', 'ta3', 'Tec3A1234', 'Não']);
+sheets['Supervisor'].v.push(['SUP C', 'COORD UM', 'supc', 'SupC1234', '']);
+sheets['Técnicos'].v.push(['Misto', 'TEC C1', 'SUP C', 'tc1', 'Tec1C1234', '']);
+const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
+const sa = login('supa', 'SupA1234'), ta = login('ta1', 'Tec1A1234'), co = login('coord', 'Coord1234');
+const nomes = r => (r.tecnicos || []).map(t => t.nome).sort().join(',');
+let r = post({ acao: 'montar', token: sa, periodo: 'hoje' });
+ok('sem "Mostrar todos": só os ativos da equipe', nomes(r) === 'TEC A1,TEC A2', nomes(r));
+ok('lista de equipes para o botão (supervisor)', Array.isArray(r.equipesTodas) && r.equipesTodas.length >= 3, r.equipesTodas);
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', todos: '1' });
+ok('"Mostrar todos": inclui o desativado, marcado', nomes(r) === 'TEC A1,TEC A2,TEC A3 DESLIGADO' && r.tecnicos.find(t => t.nome === 'TEC A3 DESLIGADO').inativo === true && !r.tecnicos.find(t => t.nome === 'TEC A1').inativo, nomes(r));
+r = post({ acao: 'montar', token: ta, periodo: 'hoje', todos: '1' });
+ok('técnico: "todos" não muda nada', nomes(r) === 'TEC A1', nomes(r));
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', outras: '1', sups: 'SUP A|SUP C' });
+ok('supervisor escolhe as equipes (A + C, sem a B)', nomes(r) === 'TEC A1,TEC A2,TEC C1', nomes(r));
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', outras: '1' });
+ok('supervisor com "todas"', nomes(r) === 'TEC A1,TEC A2,TEC B1,TEC C1', nomes(r));
+r = post({ acao: 'montar', token: sa, periodo: 'hoje', sups: 'SUP B' });
+ok('sem outras=1 o pedido de outra equipe é ignorado', nomes(r) === 'TEC A1,TEC A2', nomes(r));
+r = post({ acao: 'montar', token: co, periodo: 'hoje', todos: '1' });
+ok('coordenador + Mostrar todos', nomes(r).indexOf('TEC A3 DESLIGADO') >= 0 && !r.equipesTodas, nomes(r));
+console.log(falhas ? 'V8.15 FALHOU' : 'V8.15 OK'); process.exitCode = falhas ? 1 : 0;

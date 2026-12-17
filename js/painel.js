@@ -121,6 +121,7 @@ function tpLinha(t) {
   // 8.1: embaixo do nome: função (com o selo Escala/Extra ao lado) e, na linha de baixo, os alertas com texto (atraso, prioridade)
   const tipo = el('small', 'tp-tipo'); tipo.appendChild(el('span', '', t.tipo ? tc(t.tipo) : (t.supervisor ? 'Equipe ' + tc(t.supervisor) : '')));
   if (t.escTipo) { const e = el('span', 'tp-selo esc', t.escTipo === 'extra' ? 'Extra' : 'Escala'); e.title = t.escTipo === 'extra' ? 'Trabalhando como extra hoje' : 'Na escala de hoje'; tipo.appendChild(e); }
+  if (t.inativo) { const e = el('span', 'tp-selo off', 'Desativado'); e.title = 'Técnico desativado na aba Técnicos (aparece por causa do "Mostrar todos")'; tipo.appendChild(e); }   // 8.15
   nb.appendChild(tipo);
   const selos = el('span', 'tp-selos');
   const nAtr = (t.playAtr || 0) + (t.agendaAtr || 0);
@@ -194,7 +195,7 @@ function tpRanking(box, l) {
     const row = el('div', 'tp-rk' + (i < 3 ? ' top' + (i + 1) : ''));
     const pos = el('span', 'tp-pos'); if (i < 3) pos.innerHTML = ic('trophy'); pos.appendChild(el('b', '', (i + 1) + 'º')); row.appendChild(pos);
     row.appendChild(tpAvatar(t));
-    const nb = el('div', 'tp-nb'); nb.appendChild(el('b', 'tp-nm', tc(t.nome))); nb.appendChild(el('small', 'tp-tipo', t.tipo ? tc(t.tipo) : ''));
+    const nb = el('div', 'tp-nb'); nb.appendChild(el('b', 'tp-nm', tc(t.nome))); nb.appendChild(el('small', 'tp-tipo', (t.tipo ? tc(t.tipo) : '') + (t.inativo ? (t.tipo ? ' · ' : '') + 'Desativado' : '')));
     const bar = el('i', 'tp-bar'); const fi = el('i'); fi.style.width = Math.round((Number(t.concl) || 0) / max * 100) + '%'; bar.appendChild(fi); nb.appendChild(bar);
     row.appendChild(nb);
     const cv = el('div', 'tp-rkv'); cv.appendChild(el('b', '', String(t.concl))); cv.appendChild(el('small', '', 'concluídas')); row.appendChild(cv);

@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.14
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.15
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.14 (Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.15 (Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -1114,8 +1114,9 @@ function ehRemarcacao(x) { return nomeKey(x && x.status).indexOf('REMARC') >= 0;
 const STATUS_REMARCADA = ['REMARC', 'REAGEND', 'TRATAMENTO INFRA'];
 function ehRemarcada(st) { const k = nomeKey(st); return STATUS_REMARCADA.some(w => k.indexOf(w) >= 0); }
 function remarcInfra(st, mot) { return (nomeKey(st) + ' ' + nomeKey(mot)).indexOf('INFRA') >= 0; }
-// 5.7: supervisor pode ver a produção das outras equipes (opção do menu; o front manda outras=1).
-// Vale só para a Produção (montar / detalhe); Backlog, Roteirizador e demais telas continuam com a equipe dele.
+// 5.7: supervisor pode ver a produção das outras equipes (o front manda outras=1 e, em sups, as equipes escolhidas).
+// 8.15: virou um botão em cada página (Produção, Roteirizador, Escala, GPS, Premiação, Saldo BH, Buscar protocolo);
+// cada página manda as próprias equipes. Sem sups = todas.
 function supVeOutras(usr, p) { return usr.papel === 'supervisor' && String((p && p.outras) || '') === '1'; }
 function escopoProducao(usr, p, ss) {
   if (supVeOutras(usr, p)) return escopoEquipes({ papel: 'coordenador' }, p.sups, ss);
@@ -1134,8 +1135,9 @@ function montar(p, a) {
   let esc = null, nEsc = 0, nExt = 0;
   if (usr.papel !== 'tecnico') { try { esc = lerEscala(ss); } catch (e) { esc = null; } }     // técnico não usa o filtro de escala
   const escDia = escIso && esc && esc.ok ? (esc.mapaDia(escIso) || {}) : null;
+  const todosInat = usr.papel !== 'tecnico' && String(p.todos || '') === '1';   // 8.15: botão "Mostrar todos" (Produção): inclui os técnicos desativados
   lerUsuarios(ss, ABA_TEC).forEach(u => {
-    if (!u.ativo) return;
+    if (!u.ativo && !todosInat) return;
     if (usr.papel === 'tecnico' && nomeKey(u.nome) !== nomeKey(usr.nome)) return;
     if (usr.papel !== 'tecnico' && escopo.set && !escopo.set[nomeKey(u.ref)]) return;          // supervisor / controlador: só a equipe; coordenador: as pedidas
     let escReg = null;
@@ -1145,7 +1147,7 @@ function montar(p, a) {
       escReg = { tp: e.t === 'extra' ? 'extra' : 'escala', cod: e.c };
       if (e.t === 'extra') nExt++; else nEsc++;
     }
-    tecs.push({ nome: up(u.nome), supervisor: u.ref, tipo: u.tipo, esc: escReg, tel: u.contato && u.contato.length >= 10 ? u.contato : '' });
+    tecs.push({ nome: up(u.nome), supervisor: u.ref, tipo: u.tipo, esc: escReg, tel: u.contato && u.contato.length >= 10 ? u.contato : '', inativo: !u.ativo });
   });
 
   const hoje = dia(new Date());
@@ -1290,7 +1292,7 @@ function montar(p, a) {
     const eD = escMapaDia ? escMapaDia[tk] : null;
     const escSit = !escMapaDia ? undefined : (eD && eD.t !== 'vazio' ? eD.t : 'sem');      // 'sem' = não está na escala (continua aparecendo)
     const regTec = {
-      nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel,
+      nome: t.nome, supervisor: t.supervisor, tipo: t.tipo, tel: t.tel, inativo: t.inativo || undefined,   // 8.15: só com "Mostrar todos"
       reabInst: m.reabInst, reabPend: m.reabPend, inst: m.inst, pend: m.pend, concl: m.concl,
       outros: m.outros, reabOutros: m.reabOutros, cancel: m.cancel, atraso: m.atraso,
       tpProd: m.tpProd,                                                                 // 6.9: concluídos por tipo
@@ -1348,6 +1350,7 @@ function montar(p, a) {
     periodo: { ini: br(ini), fim: br(fim), iniBR: br(ini), fimBR: br(fim), rotulo: rotulo },
     supervisores: usr.papel === 'tecnico' ? [] : usr.papel === 'coordenador' || supVeOutras(usr, p) ? listaSupervisores(ss) : supervisoresDoControlador(ss, usr),
     equipeFixa: usr.papel !== 'coordenador',            // true = o perfil não escolhe equipes (o servidor já limita)
+    equipesTodas: usr.papel === 'supervisor' ? listaSupervisores(ss) : undefined,   // 8.15: lista do botão "Ver outras equipes" (cada página escolhe as suas)
     agoraMs: Date.now(),
     alerta: cfg.alerta, intervalos: cfg.intervalos,
     prioOk: pm.ok,
@@ -2303,7 +2306,7 @@ function acaoGps(p, a) {
   const ss = a.ss, usr = a.usr;
   if (usr.papel === 'tecnico') return { ok: false, error: 'Sem permissão.' };
   if (!zuqToken()) return gpsManual(ss, usr, p, a.cfg);                 // 8.10: sem token, usa a aba GPS_Frota (copiada da ZUQ)
-  const esc = escopoEquipes(usr, p.sups, ss);
+  const esc = escopoProducao(usr, p, ss);                               // 8.15: supervisor com "Ver outras equipes" nesta página
   const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
   let rt;
   try { rt = zuqTempoReal(); } catch (e) { registrarErro('gps', e.message, usr.nome); return { ok: true, configurado: true, erro: e.message, itens: [], semPlaca: [] }; }
@@ -2364,7 +2367,7 @@ function gpsInicioDia(ms, cfg) {
 function gpsManual(ss, usr, p, cfg) {
   const aba = gpsLerAba(ss);
   if (!aba) return { ok: true, configurado: false, itens: [], semPlaca: [] };
-  const esc = escopoEquipes(usr, p.sups, ss);
+  const esc = escopoProducao(usr, p, ss);                               // 8.15: supervisor com "Ver outras equipes" nesta página
   const tecs = lerUsuarios(ss, ABA_TEC).filter(u => u.ativo && (!esc.set || esc.set[nomeKey(u.ref)]));
   const porPlaca = {}; aba.lista.forEach(v => { porPlaca[v.placa] = v; });
   const itens = [], semPlaca = [], ini = gpsInicioDia(aba.capturado, cfg);
@@ -2410,8 +2413,9 @@ function acaoTendencia(p, a) {
   const hoje = dia(new Date()), ini = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (nd - 1));
   const esc = escopoEquipes(usr, p.sups, ss);
   const tec = {};                                   // nomeKey -> { nome, equipe }
+  const todosInat = usr.papel !== 'tecnico' && String(p.todos || '') === '1';   // 8.15: botão "Mostrar todos" (Produção): inclui os técnicos desativados
   lerUsuarios(ss, ABA_TEC).forEach(u => {
-    if (!u.ativo) return;
+    if (!u.ativo && !todosInat) return;
     if (usr.papel === 'tecnico' && nomeKey(u.nome) !== nomeKey(usr.nome)) return;
     if (usr.papel !== 'tecnico' && esc.set && !esc.set[nomeKey(u.ref)]) return;
     tec[nomeKey(u.nome)] = { nome: up(u.nome), equipe: u.ref };
@@ -2675,7 +2679,7 @@ function rotNega() { return { ok: false, error: 'O Roteirizador é para supervis
 
 // técnicos ativos que o perfil alcança: { nomeKey: usuário }
 function rotTecnicos(a, p) {
-  const esc = escopoEquipes(a.usr, p.sups, a.ss), o = {};
+  const esc = escopoProducao(a.usr, p, a.ss), o = {};                   // 8.15: supervisor com "Ver outras equipes" nesta página
   lerUsuarios(a.ss, ABA_TEC).forEach(u => {
     if (!u.ativo) return;
     if (esc.set && !esc.set[nomeKey(u.ref)]) return;
@@ -2817,7 +2821,7 @@ function acaoRotAgendar(p, a) {
   try { lote = JSON.parse(String(p.lote || '[]')); } catch (e) { return { ok: false, error: 'Pedido inválido.' }; }
   lote = (Array.isArray(lote) ? lote : []).slice(0, ROT_LOTE_MAX);
   if (!lote.length) return { ok: false, error: 'Nenhuma OS para agendar.' };
-  const tecs = rotTecnicos(a, {}), b = lerBacklog(a.ss);
+  const tecs = rotTecnicos(a, p), b = lerBacklog(a.ss);                // 8.15: técnicos das equipes que o supervisor escolheu ver no Roteirizador
   const porProt = {}; (b.itens || []).forEach(x => { if (x.id) porProt[digitosOS(x.id) || x.id] = x; });
   const forcar = String(p.forcar || '') === '1';
   const lock = LockService.getScriptLock(); lock.waitLock(20000);

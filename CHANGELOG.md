@@ -2,6 +2,15 @@
 
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
+## 8.15 (17/12/2026): "Mostrar todos" e "Ver outras equipes" viram botões
+**Mostrar todos** saiu da seção Exibição (menu lateral e ☰) e virou um botão ao lado de **Detalhes** no painel Técnicos da Produção (gestores). Ligado, mostra todos os técnicos, **inclusive os desativados** na aba Técnicos (com o selo "Desativado") e os fora da escala do dia.
+**Ver outras equipes** (supervisor) saiu da seção Exibição e virou o botão **Outras equipes** em cada página: na Produção ao lado de **Ranking**; no topo do Roteirizador; ao lado de "Equipes" no Backlog (abre o filtro de Equipes do Backlog, que já mostra todas); e no topo de Escala, GPS Frota, Premiação, Saldo BH e Buscar protocolo.
+- Vale **só para a página em que foi ligado** (cada página guarda a sua escolha; antes ligava para todas).
+- O botão abre a lista para **escolher quais equipes** ver (Todas, Só a minha, ou marcar uma a uma); a equipe do supervisor sempre aparece. O número no botão mostra quantas estão marcadas.
+- No Roteirizador, o supervisor também pode agendar para os técnicos das equipes que escolheu ver.
+**Servidor (`gs/Codigo.gs`) mudou**: `todos=1` no montar (inclui desativados, só gestores); GPS Frota e Roteirizador passam a aceitar as equipes escolhidas pelo supervisor; o montar manda a lista de equipes para o botão. Colar, salvar e Implantar › Gerenciar implantações › Editar › Nova versão.
+**Arquivos**: `gs/Codigo.gs`, `index.html`, `js/outras.js` (novo), `js/producao.js`, `js/painel.js`, `js/util.js`, `js/api.js`, `js/filtros.js`, `js/visual.js`, `js/backlog.js`, `js/escala.js`, `js/gps.js`, `js/premio.js`, `js/bh.js`, `js/rastreio.js`, `js/roteirizador.js`, `styles.css`, `sw.js`, `testes-locais/v815.js` (novo), `.github/workflows/testes.yml`, `CHANGELOG.md`.
+
 ## 8.14 (17/12/2026): Premiação e Saldo BH para os gestores
 A opção **Premiação** do menu (lateral e ☰) passa a abrir a página de premiação para **supervisor, controlador e coordenador**. Para o técnico continua "Em breve" (o servidor também recusa).
 **Fonte**: o arquivo BASE_PREMIO (.xlsx ou planilha Google) da pasta **CURUJITO › PREMIAÇÃO** no Drive (abas RELATORIO CONTROLADORIA e TABELA DE METAS). Para atualizar, basta trocar o arquivo na pasta (vale o mais recente com "PREMIO" no nome). Outra pasta: aba Config, linha `Pasta premiacao` com o link da pasta.
