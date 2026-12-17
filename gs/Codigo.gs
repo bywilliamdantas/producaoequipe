@@ -3703,7 +3703,7 @@ function lerPremio(ss) {
   let f;
   try { f = premioArquivo(ss); } catch (e) { return { ok: false, motivo: 'Não consegui abrir a pasta da premiação no Drive (' + (e && e.message || e) + '). Confira se ela está compartilhada com a conta do Apps Script.' }; }
   if (!f) return { ok: false, motivo: 'Nenhum arquivo BASE_PREMIO (.xlsx ou planilha) na pasta PREMIAÇÃO do Drive.' };
-  return viaCache('premio', CACHE_TTL_CFG, f.getId() + '@' + f.getLastUpdated().getTime(), () => premioMontar(f));
+  return viaCache('premio', CACHE_TTL_ARQ, f.getId() + '@' + f.getLastUpdated().getTime(), () => premioMontar(f));
 }
 // equipe (supervisor) de cada colaborador pela aba Técnicos: nome igual; senão 1º + último nome, se só um bater
 function premioEquipes(ss) {
@@ -3761,6 +3761,7 @@ function testarPremio() {
  * manda a cópia para a lixeira (Drive avançado, se estiver ativo no projeto; senão a API do Drive pelo UrlFetch).
  * A leitura fica em cache até algum arquivo da pasta mudar. Outra pasta: aba Config, linha "Pasta banco de horas".
  * ################################################################ */
+const CACHE_TTL_ARQ = 21600;   // 6 h: Premiação e Saldo BH (a chave leva a data de cada arquivo; trocou o arquivo, lê de novo)
 const BH_PASTA_PADRAO = '1PKstNoHpji2va0iv5G6zyMbKs0o_ygbf';
 const GSHEET_MIME = 'application/vnd.google-apps.spreadsheet';
 
@@ -3853,7 +3854,7 @@ function lerBh(ss) {
   // a conversão dos .xls leva alguns segundos: um pedido por vez monta; os outros esperam e pegam do cache
   let lock = null;
   try { lock = LockService.getScriptLock(); lock.waitLock(45000); } catch (e) { lock = null; }
-  try { return viaCache('bh', CACHE_TTL_CFG, carimbo, montar); }
+  try { return viaCache('bh', CACHE_TTL_ARQ, carimbo, montar); }
   finally { try { if (lock) lock.releaseLock(); } catch (e) {} }
 }
 function acaoBh(p, a) {
@@ -3893,6 +3894,7 @@ function testarBh() {
       if (!e.itens.length) falhou = true;
     } catch (err) { falhou = true; Logger.log(f.getName() + ': ERRO ' + (err && err.message || err)); }
   });
+  if (!falhou) { const d = lerBh(ss); Logger.log('Leitura guardada para o app: ' + (d && d.ok ? 'sim' : 'não (' + (d && d.motivo) + ')')); }
   Logger.log('RESULTADO: ' + (falhou ? 'FALHA' : 'OK'));
 }
 /** 8.14: rode no editor (Executar › autorizarAcessos) para conceder de uma vez todos os acessos que o projeto usa
