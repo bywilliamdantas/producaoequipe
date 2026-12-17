@@ -3895,3 +3895,9 @@ function testarBh() {
   });
   Logger.log('RESULTADO: ' + (falhou ? 'FALHA' : 'OK'));
 }
+/** 8.14: rode no editor (Executar › autorizarAcessos) para conceder de uma vez todos os acessos que o projeto usa
+ *  (Drive completo: ler as pastas PREMIAÇÃO e BH e converter os .xls; serviços externos; planilha; e-mail; gatilhos). */
+function autorizarAcessos() {
+  try { ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); } catch (e) { throw e; }
+  Logger.log('RESULTADO: OK — todos os acessos estão autorizados');
+}
