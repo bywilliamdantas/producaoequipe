@@ -41,7 +41,7 @@ function sideAtualizar() {
   if (state.dados && typeof escBarDesenhar === 'function') escBarDesenhar();
   sdSync();
   // 8.16: título de cada grupo de telas some quando nenhuma tela dele aparece (ex.: técnico)
-  document.querySelectorAll('#side .sd-blk').forEach(g => { g.hidden = !Array.from(g.querySelectorAll('[data-sd]')).some(b => !b.hidden); });
+  document.querySelectorAll('#side .sd-blk').forEach(g => { g.hidden = !Array.from(g.querySelectorAll('[data-sd], .sd-grp')).some(b => !b.hidden); });
   sdContadores();
 }
 // 8.16: números ao lado das telas: Backlog = OS atrasadas; GPS Frota = técnicos ainda em casa depois do início do expediente
@@ -187,9 +187,9 @@ document.querySelectorAll('.embrevebtn').forEach(b => b.addEventListener('click'
 $('ebFechar').onclick = () => $('dlgEmBreve').close();
 
 /* 8.17: cada seção de telas (Operação, Equipe, Consultas) abre e fecha pela setinha; fica guardado neste aparelho.
-   Padrão: só Consultas começa fechada. */
+   Padrão: Consultas e Sistema começam fechadas (8.18). */
 (function () {
-  const K = 'dp_sd_blk', PADRAO = { op: true, eq: true, cons: false };
+  const K = 'dp_sd_blk', PADRAO = { op: true, eq: true, cons: false, sis: false };
   let est = {}; try { est = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (_) {}
   document.querySelectorAll('#side .sd-blk').forEach(g => {
     const k = g.dataset.blk, bt = g.querySelector('.sd-sec'); if (!bt) return;

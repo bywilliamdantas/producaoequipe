@@ -4,6 +4,10 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+
+## 8.18 — seção Sistema e títulos menores (só app)
+- Relatórios, Exibição, Ajustes e Ajuda ficaram dentro da nova seção **Sistema**, que começa oculta (igual a Consultas).
+- Títulos das seções do menu lateral ficaram menores e mais discretos.
 ## 8.17 — seções do menu lateral recolhíveis (só app)
 - Operação, Equipe e Consultas ganharam uma setinha para mostrar ou ocultar a seção. Consultas começa oculta; a escolha fica guardada no aparelho.
 - Com a seção fechada, a tela aberta no momento continua à vista.
