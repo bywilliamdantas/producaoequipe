@@ -42,7 +42,47 @@ function gsDesenhar() {
   } else if (gs.aba === 'rank') {
     if (d.equipes.length > 1 || papel() === 'coordenador') { box.appendChild(el('h3', 'gs-h', 'Equipes')); box.appendChild(gsTabela(['Equipe', 'Concluídos', 'Técnicos', 'Por técnico/dia', 'Reab.'], d.equipes.map(e => [tc(e.equipe), e.c, e.tecnicos, nFmt(e.porTecDia), e.r]))); }
     box.appendChild(el('h3', 'gs-h', 'Técnicos')); box.appendChild(gsTabela(['Técnico', 'Equipe', 'Concluídos', 'Média/dia', 'Reab.'], d.ranking.map((t, i) => [(i + 1) + '. ' + tc(t.nome), tc(t.equipe), t.c, nFmt(t.media), t.r])));
-  }
+  } else if (gs.aba === 'cmp') gsComparar(box, d);
+}
+/* 8.19: comparar períodos até a mesma data (semana x semana anterior · mês x mês anterior), com seta de subiu/caiu por técnico */
+const gsVar = (a, b) => b ? Math.round((a - b) / b * 100) : (a ? null : 0);
+function gsSeta(a, b) {
+  const s = el('span', 'gs-var ' + (a > b ? 'up' : a < b ? 'down' : 'eq'));
+  const v = gsVar(a, b);
+  s.textContent = (a > b ? '▲ ' : a < b ? '▼ ' : '= ') + (a - b > 0 ? '+' : '') + (a - b) + (v == null ? '' : ' (' + (v > 0 ? '+' : '') + v + '%)');
+  return s;
+}
+function gsComparar(box, d) {
+  const c = d.comparar; if (!c) { box.appendChild(el('div', 'perro', 'Atualize o servidor para ver a comparação.')); return; }
+  const j = c.janelas, br = x => gsDataBr(x);
+  const sg = el('div', 'gsg gs-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Comparar');
+  gs.cmp = gs.cmp || 'sem';
+  [['sem', 'Semana'], ['mes', 'Mês']].forEach(([k, n]) => { const b = el('button', gs.cmp === k ? 'on' : '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(gs.cmp === k)); b.onclick = () => { gs.cmp = k; gsDesenhar(); }; sg.appendChild(b); });
+  box.appendChild(sg);
+  const A = gs.cmp + 'A', B = gs.cmp + 'B';
+  const rA = br(j[A][0]) + ' a ' + br(j[A][1]), rB = br(j[B][0]) + ' a ' + br(j[B][1]);
+  box.appendChild(el('p', 'gs-nota', (gs.cmp === 'sem' ? 'Esta semana' : 'Este mês') + ' (' + rA + ') comparado com ' + (gs.cmp === 'sem' ? 'a semana anterior' : 'o mês anterior') + ' até o mesmo dia (' + rB + '). Conta as OS concluídas.'));
+  const k = el('div', 'gs-kpis');
+  k.appendChild(gsKpi(gs.cmp === 'sem' ? 'Esta semana' : 'Este mês', String(c.total[A]), rA));
+  k.appendChild(gsKpi(gs.cmp === 'sem' ? 'Semana anterior' : 'Mês anterior', String(c.total[B]), rB));
+  const kv = gsKpi('Variação', '', ''); kv.querySelector('b').appendChild(gsSeta(c.total[A], c.total[B])); k.appendChild(kv);
+  const sub = c.tecnicos.filter(t => t[A] > t[B]).length, cai = c.tecnicos.filter(t => t[A] < t[B]).length;
+  k.appendChild(gsKpi('Técnicos', sub + ' subiram', cai + ' caíram'));
+  box.appendChild(k);
+  const l = c.tecnicos.slice().sort((x, y) => (y[A] - y[B]) - (x[A] - x[B]) || y[A] - x[A] || x.nome.localeCompare(y.nome));
+  const t = el('table', 'gs-tab gs-cmp'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+  ['Técnico', 'Equipe', gs.cmp === 'sem' ? 'Esta semana' : 'Este mês', gs.cmp === 'sem' ? 'Anterior' : 'Mês anterior', 'Variação'].forEach(x => { const c2 = el('th', '', x); c2.scope = 'col'; hr.appendChild(c2); });
+  th.appendChild(hr); t.appendChild(th);
+  l.forEach(x => { const tr = el('tr'); tr.appendChild(el('th', '', tc(x.nome))); tr.appendChild(el('td', '', tc(x.equipe || ''))); tr.appendChild(el('td', '', String(x[A]))); tr.appendChild(el('td', '', String(x[B]))); const tv = el('td'); tv.appendChild(gsSeta(x[A], x[B])); tr.appendChild(tv); tb.appendChild(tr); });
+  if (!l.length) { const tr = el('tr'); const td = el('td', '', 'Sem OS concluídas nos dois períodos.'); td.colSpan = 5; tr.appendChild(td); tb.appendChild(tr); }
+  t.appendChild(tb); const w = el('div', 'gs-scroll'); w.appendChild(t); box.appendChild(w);
+}
+function gsCsvCmp() {
+  const c = gs.dados && gs.dados.comparar; if (!c) return;
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"', j = c.janelas;
+  const L = [['Técnico', 'Equipe', 'Semana atual (' + j.semA.join(' a ') + ')', 'Semana anterior (' + j.semB.join(' a ') + ')', 'Mês atual (' + j.mesA.join(' a ') + ')', 'Mês anterior (' + j.mesB.join(' a ') + ')'].map(q).join(';')];
+  c.tecnicos.forEach(t => L.push([q(t.nome), q(t.equipe || ''), t.semA, t.semB, t.mesA, t.mesB].join(';')));
+  baixarCSV('comparar-periodos-' + dataHoje() + '.csv', L.join('\n'));
 }
 async function gsCarregar() {
   const box = $('gsCorpo'); box.innerHTML = ''; const sk = el('div', 'skel'); sk.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(sk);
@@ -71,12 +111,13 @@ async function gsAuditoria() {
   box.appendChild(gsTabela(['Quando', 'Quem', 'Ação', 'Alvo'], j.itens.map(x => [f(x.quando), tc(x.quem), x.acao, tc(x.alvo)])));
 }
 function gsAbas() {
-  const defs = [['hist', 'Histórico'], ['rank', 'Ranking']]; if (papel() === 'supervisor' || papel() === 'coordenador') defs.push(['sess', 'Sessões']); if (papel() === 'coordenador') defs.push(['aud', 'Auditoria']);
+  const defs = [['hist', 'Histórico'], ['rank', 'Ranking'], ['cmp', 'Comparar']]; if (papel() === 'supervisor' || papel() === 'coordenador') defs.push(['sess', 'Sessões']); if (papel() === 'coordenador') defs.push(['aud', 'Auditoria']);
   const bx = $('gsAbas'); bx.innerHTML = '';
   defs.forEach(([k, n]) => { const b = el('button', 'chp' + (gs.aba === k ? ' on' : ''), n); b.type = 'button'; b.setAttribute('aria-pressed', String(gs.aba === k)); b.onclick = () => { gs.aba = k; gsAbas(); gsCarregar(); }; bx.appendChild(b); });
-  const per = $('gsPer'); per.hidden = !(gs.aba === 'hist' || gs.aba === 'rank'); $('gsCsv').hidden = per.hidden;
+  const per = $('gsPer'); per.hidden = !(gs.aba === 'hist' || gs.aba === 'rank'); $('gsCsv').hidden = per.hidden && gs.aba !== 'cmp';
 }
 function gsCsv() {
+  if (gs.aba === 'cmp') { gsCsvCmp(); return; }
   const d = gs.dados; if (!d) return;
   const q = v => '"' + String(v).replace(/"/g, '""') + '"', L = [['Data', 'Concluídos', 'Reaberturas', 'Técnicos ativos'].map(q).join(';')];
   d.dias.forEach(x => L.push([x.d, x.c, x.r, x.n].join(';')));

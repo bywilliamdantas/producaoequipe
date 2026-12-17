@@ -4,7 +4,7 @@
    Abre pelo menu lateral (computador) ou pelo menu ☰ (celular). Dados: acao=escalaCal (aba Escala + aba Técnicos).
    Duas visões: Grade (técnicos x dias do mês) e Calendário (mês com os totais de cada dia), e o painel do dia escolhido.
    7.0: abre na hora com a última escala guardada no aparelho e atualiza sozinha; botão Atualizar (relê a planilha);
-   Pontos de atenção (7+ dias seguidos sem folga, dias com cobertura baixa, técnicos fora da aba Escala); linha
+   Pontos de atenção (7+ dias seguidos sem folga, dias com cobertura abaixo de 80% dos escalados, técnicos fora da aba Escala); linha
    "Trabalhando" no rodapé da grade; ficha do técnico (mês dele, sequência, próxima folga, fins de semana);
    ordenar; copiar / compartilhar o dia; exportar o mês (CSV); setas do teclado trocam o dia (PageUp/PageDown, o mês). */
 const ESC_K = 'dp_esc';
@@ -19,7 +19,15 @@ const ESC_TN = Object.fromEntries(ESC_TIPOS.map(x => [x[0], x[1]]));
 const ESC_KV = [['trab', 'Trabalhando', 'wrench', 'kv-verde'], ['extra', 'Extras', 'star', 'kv-ciano'], ['folga', 'Folga', 'home', 'kv-azul'], ['dayoff', 'Day off', 'clock', 'kv-laranja'], ['ferias', 'Férias / afastados', 'calcheck', 'kv-roxo']];
 const ESC_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const ESC_SEQ = 7;                 // a partir de quantos dias seguidos de trabalho (sem folga) vira alerta
-const ESC_COB = 0.75;              // dia com menos de 75% da média de trabalhando (dias úteis x fins de semana/feriados) = cobertura baixa
+/* 8.19: cobertura do dia = trabalhando (T + extra) ÷ técnicos escalados da equipe (os que estão na aba Escala).
+   Até 80% = Atenção · até 70% = Ruim · até 60% = Crítico · até 50% = Muito crítico (a aba Config pode mudar os limites).
+   Fins de semana e feriados só entram se a Config pedir ("Cobertura fim de semana" = Sim). */
+const ESC_NIV = [['muito', 'Muito crítico'], ['critico', 'Crítico'], ['ruim', 'Ruim'], ['atencao', 'Atenção']];
+const ESC_NIVTX = Object.fromEntries(ESC_NIV);
+const ESC_NIVPESO = { atencao: 1, ruim: 2, critico: 3, muito: 4 };
+const escCobCfg = () => Object.assign({ atencao: 80, ruim: 70, critico: 60, muito: 50, fds: false }, (esc.dados && esc.dados.cob) || {});
+const escNivel = pct => { const c = escCobCfg(); return pct <= c.muito ? 'muito' : pct <= c.critico ? 'critico' : pct <= c.ruim ? 'ruim' : pct <= c.atencao ? 'atencao' : ''; };
+const escCobTx = x => x.cob.filter(c => c.nivel).map(c => (x.cob.length > 1 ? tc(c.sup || 'Sem equipe') + ': ' : '') + c.pct + '% (' + c.at + ' de ' + c.tot + ', ' + ESC_NIVTX[c.nivel] + ')').join(' · ');
 const ESC_ORD = [['', 'Equipe e nome'], ['nome', 'Nome'], ['trab', 'Mais dias de trabalho'], ['folga', 'Mais folgas'], ['seq', 'Maior sequência sem folga']];
 const escMesNome = m => { const [y, mo] = m.split('-').map(Number); return MESES[mo - 1] + ' de ' + y; };
 const escDiaBR = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
@@ -109,11 +117,18 @@ function escAnalisar() {
     });
     Object.assign(p, { nT: nT, nF: nF, fds: fds, nTf: nTf, nFf: nFf, nTu: nT - nTf, nFu: nF - nFf, seqMax: max, seqIni: maxIni, seqFim: maxFim });
   });
-  const tot = d.pessoas.length;
-  const at = d.dias.map((x, i) => d.pessoas.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0));
-  const cat = x => x.fim || x.feriado ? 'f' : 'u', med = {};
-  ['u', 'f'].forEach(k => { const v = at.filter((n, i) => cat(d.dias[i]) === k); med[k] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });
-  d.dias.forEach((x, i) => { x.at = at[i]; x.med = med[cat(x)]; x.baixa = tot > 0 && x.med >= 2 && at[i] < x.med * ESC_COB; });
+  // 8.19: cobertura por equipe e por dia, em relação aos técnicos escalados (quem está na aba Escala)
+  const cfg = escCobCfg(), eqs = {};
+  d.pessoas.forEach(p => { if (!p.semEscala) (eqs[p.sup || ''] = eqs[p.sup || ''] || []).push(p); });
+  d.dias.forEach((x, i) => {
+    x.at = d.pessoas.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0);
+    const conta = !(x.fim || x.feriado) || cfg.fds;
+    x.cob = Object.keys(eqs).sort().map(sup => {
+      const l = eqs[sup], at = l.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0), pct = Math.round(at / l.length * 100);
+      return { sup: sup, at: at, tot: l.length, pct: pct, nivel: conta ? escNivel(pct) : '' };
+    });
+    x.baixa = x.cob.reduce((m, c) => (ESC_NIVPESO[c.nivel] || 0) > (ESC_NIVPESO[m] || 0) ? c.nivel : m, '');   // pior nível entre as equipes
+  });
 }
 // pessoas depois da busca, do filtro de atenção e do card do dia (o filtro de tipo vale para o dia escolhido), na ordem escolhida
 function escPessoas() {
@@ -222,7 +237,7 @@ function escDesenhar() {
   ESC_TIPOS.filter(x => x[0] !== 'vazio').forEach(([k, n]) => { const x = el('span', 'esc-lg'); x.appendChild(el('i', 'esc-cor t-' + k)); x.appendChild(document.createTextNode(n)); leg.appendChild(x); });
   const fs = el('span', 'esc-lg'); fs.appendChild(el('i', 'esc-cor fim')); fs.appendChild(document.createTextNode('Fim de semana / feriado')); leg.appendChild(fs);
   const sq = el('span', 'esc-lg'); sq.appendChild(el('i', 'esc-cor seq')); sq.appendChild(document.createTextNode(ESC_SEQ + 'º dia seguido ou mais sem folga')); leg.appendChild(sq);
-  const cb = el('span', 'esc-lg'); cb.appendChild(el('i', 'esc-cor baixa')); cb.appendChild(document.createTextNode('Cobertura baixa')); leg.appendChild(cb);
+  ESC_NIV.slice().reverse().forEach(([k, n]) => { const c = escCobCfg()[k]; const cb = el('span', 'esc-lg'); cb.appendChild(el('i', 'esc-cor baixa nv-' + k)); cb.appendChild(document.createTextNode(n + ' (até ' + c + '%)')); leg.appendChild(cb); });
   box.appendChild(leg);
 
   const corpo = el('div', 'esc-area'); corpo.id = 'eArea'; box.appendChild(corpo);
@@ -268,9 +283,9 @@ function escDesenharTec(d, box) {
 function escAtencao(box) {
   const d = esc.dados;
   const seq = d.pessoas.filter(p => p.seqMax >= ESC_SEQ), sem = d.pessoas.filter(p => p.semEscala);
-  const baixas = d.dias.filter(x => x.baixa);
+  const baixas = d.dias.filter(x => x.baixa).sort((a, b) => ESC_NIVPESO[b.baixa] - ESC_NIVPESO[a.baixa] || (a.iso < b.iso ? -1 : 1));
   if (!seq.length && !sem.length && !baixas.length) {
-    const ok = el('div', 'esc-at ok'); ok.innerHTML = ic('check'); ok.appendChild(el('span', '', 'Escala do mês sem pontos de atenção: ninguém com ' + ESC_SEQ + '+ dias seguidos sem folga, nenhum dia com cobertura baixa.'));
+    const ok = el('div', 'esc-at ok'); ok.innerHTML = ic('check'); ok.appendChild(el('span', '', 'Escala do mês sem pontos de atenção: ninguém com ' + ESC_SEQ + '+ dias seguidos sem folga, nenhum dia com cobertura abaixo de ' + escCobCfg().atencao + '% dos escalados.'));
     box.appendChild(ok); return;
   }
   const sec = el('section', 'esc-at'); sec.setAttribute('aria-label', 'Pontos de atenção da escala');
@@ -286,14 +301,23 @@ function escAtencao(box) {
     (esc.so === 'seq' ? 'Mostrar todos' : 'Mostrar só eles') + ': ' + seq.map(p => tc(p.nome) + ' (' + p.seqMax + ')').join(', '));
   if (sem.length) filtro('semesc', sem.length, sem.length === 1 ? 'técnico ativo fora da aba Escala' : 'técnicos ativos fora da aba Escala',
     (esc.so === 'semesc' ? 'Mostrar todos' : 'Mostrar só eles') + ': ' + sem.map(p => tc(p.nome)).join(', '));
+  // 8.19: resumo por nível e os dias mais graves primeiro
+  const porNiv = {}; baixas.forEach(x => { porNiv[x.baixa] = (porNiv[x.baixa] || 0) + 1; });
+  if (baixas.length) {
+    const rs = el('div', 'esc-nivs'); rs.appendChild(el('span', '', 'Cobertura dos escalados:'));
+    ESC_NIV.forEach(([k, n]) => { if (porNiv[k]) { const t = el('span', 'esc-niv nv-' + k); t.appendChild(el('b', '', String(porNiv[k]))); t.appendChild(document.createTextNode(' ' + n)); rs.appendChild(t); } });
+    sec.appendChild(rs);
+  }
   baixas.slice(0, 8).forEach(x => {
-    const b = el('button', 'esc-chip baixa' + (x.iso === esc.dia ? ' on' : '')); b.type = 'button';
-    b.title = 'Ver o dia: ' + x.at + ' trabalhando (média de ' + (x.fim || x.feriado ? 'fins de semana e feriados' : 'dias úteis') + ' no mês: ' + Math.round(x.med) + ')';
-    b.appendChild(el('b', '', escDiaTx(x))); b.appendChild(document.createTextNode(' · ' + x.at + ' trabalhando (média ' + Math.round(x.med) + ')'));
+    const b = el('button', 'esc-chip baixa nv-' + x.baixa + (x.iso === esc.dia ? ' on' : '')); b.type = 'button';
+    b.title = 'Ver o dia · ' + escCobTx(x);
+    b.appendChild(el('b', '', escDiaTx(x)));
+    const pior = x.cob.filter(c => c.nivel === x.baixa)[0];
+    b.appendChild(document.createTextNode(' · ' + ESC_NIVTX[x.baixa] + ' · ' + pior.pct + '%' + (x.cob.length > 1 ? ' ' + tc(pior.sup || 'Sem equipe') : '')));
     b.onclick = () => escIrDia(x.iso);
     chips.appendChild(b);
   });
-  if (baixas.length > 8) chips.appendChild(el('span', 'esc-mais', '+' + (baixas.length - 8) + ' dias com cobertura baixa'));
+  if (baixas.length > 8) chips.appendChild(el('span', 'esc-mais', '+' + (baixas.length - 8) + ' dias com cobertura abaixo de ' + escCobCfg().atencao + '%'));
   sec.appendChild(chips); box.appendChild(sec);
 }
 function escCorpo() {
@@ -316,8 +340,8 @@ function escGrade(box) {
   const clsDia = x => (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '');
   const vis = d.dias.map((x, i) => i).filter(i => escDiaOk(d.dias[i]));      // 8.1: só os dias do filtro
   vis.map(i => d.dias[i]).forEach(x => {
-    const c = el('th', 'esc-dh' + clsDia(x) + (x.baixa ? ' baixa' : '')); c.scope = 'col';
-    const b = el('button', ''); b.type = 'button'; b.title = (x.feriado ? 'Feriado · ' : '') + escDiaTx(x) + (x.baixa ? ' · cobertura baixa' : '') + ' · ver o dia';
+    const c = el('th', 'esc-dh' + clsDia(x) + (x.baixa ? ' baixa nv-' + x.baixa : '')); c.scope = 'col';
+    const b = el('button', ''); b.type = 'button'; b.title = (x.feriado ? 'Feriado · ' : '') + escDiaTx(x) + (x.baixa ? ' · cobertura ' + escCobTx(x) : '') + ' · ver o dia';
     b.appendChild(el('small', '', ESC_SEM[x.sem].slice(0, 3))); b.appendChild(el('b', '', String(+x.iso.slice(8, 10))));
     b.onclick = () => escIrDia(x.iso);
     c.appendChild(b); tr.appendChild(c);
@@ -354,8 +378,8 @@ function escGrade(box) {
   vis.forEach(i => {
     const x = d.dias[i];
     const n = l.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0);
-    const c = el('td', 'esc-ft' + clsDia(x) + (x.baixa ? ' baixa' : ''), String(n));
-    c.title = escDiaTx(x) + ': ' + n + ' de ' + l.length + ' trabalhando' + (x.baixa ? ' · cobertura baixa (média ' + Math.round(x.med) + ')' : '');
+    const c = el('td', 'esc-ft' + clsDia(x) + (x.baixa ? ' baixa nv-' + x.baixa : ''), String(n));
+    c.title = escDiaTx(x) + ': ' + n + ' de ' + l.length + ' trabalhando' + (x.baixa ? ' · cobertura ' + escCobTx(x) : '');
     fr.appendChild(c);
   });
   fr.appendChild(el('td', 'esc-ft', '')); fr.appendChild(el('td', 'esc-ft', '')); fr.appendChild(el('td', 'esc-ft', ''));
@@ -385,9 +409,9 @@ function escCalendario(box) {
     else for (let k = ult + 1; k < pos; k++) g.appendChild(el('div', 'esc-cd vazio'));
     ult = pos;
     const c = escContar(i, l);
-    const b = el('button', 'esc-cd' + (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '') + (x.baixa ? ' baixa' : '')); b.type = 'button';
+    const b = el('button', 'esc-cd' + (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '') + (x.baixa ? ' baixa nv-' + x.baixa : '')); b.type = 'button';
     const top = el('span', 'esc-cn'); top.appendChild(el('b', '', String(+x.iso.slice(8, 10))));
-    if (x.baixa) { const w = el('i', 'esc-cw-al'); w.innerHTML = ic('warn'); w.title = 'Cobertura baixa'; top.appendChild(w); }
+    if (x.baixa) { const w = el('i', 'esc-cw-al'); w.innerHTML = ic('warn'); w.title = 'Cobertura ' + ESC_NIVTX[x.baixa] + ': ' + escCobTx(x); top.appendChild(w); }
     if (x.feriado) top.appendChild(el('em', '', 'Feriado')); else if (x.iso === d.hoje) top.appendChild(el('em', '', 'Hoje'));
     b.appendChild(top);
     const ch = el('span', 'esc-cc');
@@ -397,7 +421,7 @@ function escCalendario(box) {
     b.appendChild(ch);
     const tot = l.length, at = c.trab + c.extra;
     const bar = el('span', 'esc-cbar'); const fi = el('i'); fi.style.width = (tot ? Math.round(at / tot * 100) : 0) + '%'; bar.appendChild(fi); b.appendChild(bar);
-    b.setAttribute('aria-label', escDiaTx(x) + (x.feriado ? ', feriado' : '') + ': ' + c.trab + ' trabalhando, ' + c.extra + ' extra, ' + (c.folga + c.dayoff) + ' folga ou day off, ' + (c.ferias + c.afast) + ' férias ou afastados' + (x.baixa ? ', cobertura baixa' : ''));
+    b.setAttribute('aria-label', escDiaTx(x) + (x.feriado ? ', feriado' : '') + ': ' + c.trab + ' trabalhando, ' + c.extra + ' extra, ' + (c.folga + c.dayoff) + ' folga ou day off, ' + (c.ferias + c.afast) + ' férias ou afastados' + (x.baixa ? ', cobertura ' + ESC_NIVTX[x.baixa] : ''));
     b.onclick = () => escIrDia(x.iso);
     g.appendChild(b);
   });
@@ -468,7 +492,7 @@ function escPainelDia(box) {
   const nx = el('button', 'esc-nav'); nx.type = 'button'; nx.innerHTML = ic('chev'); nx.setAttribute('aria-label', 'Próximo dia'); nx.title = 'Próximo dia (seta →)'; nx.disabled = i === d.dias.length - 1; nx.onclick = () => escIrDia(d.dias[i + 1].iso);
   nv.appendChild(cp); nv.appendChild(sh); nv.appendChild(pv); nv.appendChild(nx); h.appendChild(nv);
   pn.appendChild(h);
-  if (x.baixa) pn.appendChild(el('div', 'banner esc-aviso baixa', 'Cobertura baixa: ' + x.at + ' trabalhando, abaixo da média de ' + (x.fim || x.feriado ? 'fins de semana e feriados' : 'dias úteis') + ' do mês (' + Math.round(x.med) + ').'));
+  if (x.baixa) pn.appendChild(el('div', 'banner esc-aviso baixa nv-' + x.baixa, 'Cobertura ' + ESC_NIVTX[x.baixa] + ' — ' + escCobTx(x) + ' dos técnicos escalados trabalhando.'));
   const cols = el('div', 'esc-cols');
   ESC_TIPOS.forEach(([k, n]) => {
     const ps = l.filter(p => (p.t[i] || 'vazio') === k); if (!ps.length) return;

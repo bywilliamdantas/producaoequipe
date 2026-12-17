@@ -5,6 +5,18 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+
+## 8.19 (17/12/2026): importar bases, cobertura da escala, meta do dia, técnico parado, backlog em blocos, comparar períodos (app + Apps Script)
+- **Importar bases** (Sistema › Importar bases e ☰ Menu; só gestores): o gestor escolhe o arquivo exportado (.xlsx, .xls ou .csv) e o app grava na planilha das bases, como na rotina manual (limpa a aba inteira e grava com o cabeçalho), marcando a hora em CAIXAS TECNICOS (Z12 abertos, Z13 encerrados).
+  - Encerradas de hoje → aba BASE CONCL VOALLE; Abertas → aba BASE RELATORIO (planilha ROTERIZAÇÃO GESTAO OS; a aba Config pode trocar em "Planilha das bases").
+  - Antes de limpar, confere se as colunas-chave existem e se a ordem das colunas é a mesma da aba; se não for, recusa sem mexer em nada.
+  - Banco de horas: os relatórios do Fortes Ponto vão para a pasta BH do Drive; o anterior da mesma empresa vai para a lixeira do Drive.
+  - Cada importação fica na aba Auditoria. O leitor de planilhas (SheetJS 0.18.5, Apache-2.0) vem junto do app em js/lib e só carrega ao importar.
+- **Escala — cobertura em níveis:** trabalhando ÷ técnicos escalados da equipe, por dia: até 80% Atenção, até 70% Ruim, até 60% Crítico, até 50% Muito crítico. Fins de semana e feriados ficam de fora, a não ser que a Config peça. Config: "Cobertura atencao (%)", "Cobertura ruim (%)", "Cobertura critico (%)", "Cobertura muito critico (%)", "Cobertura fim de semana (Sim/Nao)". **[substituído]** o alerta antigo "cobertura baixa" (75% da média).
+- **Produção:** barra "Meta do dia" (concluídas x meta da equipe, quanto falta, projeção até o fim do expediente, quantos na meta e quantos parados); "faltam X" embaixo das concluídas de cada técnico; selo **Parado há…** para quem tem OS na agenda, não está em Play e não encerra há 90 min (Config: "Alerta tecnico parado (min)").
+- **Backlog:** nova ordem padrão **Por prazo (em blocos)**: Atrasadas · Vencem em até 4 h · Vencem hoje · Amanhã · Próximos dias · Sem prazo.
+- **Histórico e ranking › Comparar:** esta semana x a anterior e este mês x o anterior, até o mesmo dia, com ▲/▼ por técnico e CSV.
+- Premiação e Saldo BH continuam só para gestores.
 ## 8.18 — seção Sistema e títulos menores (só app)
 - Relatórios, Exibição, Ajustes e Ajuda ficaram dentro da nova seção **Sistema**, que começa oculta (igual a Consultas).
 - Títulos das seções do menu lateral ficaram menores e mais discretos.

@@ -8,7 +8,10 @@ class Sheet {
   getLastColumn() { return Math.max(0, ...this.v.map(r => r.length)); }
   getDataRange() { const w = this.getLastColumn(); return { getValues: () => this.v.map(r => { const x = r.slice(); while (x.length < w) x.push(''); return x; }) }; }
   getRange(a, b, c, d) {
-    if (typeof a === 'string') { const col = a.charCodeAt(0) - 65, row = Number(a.slice(1)) - 1; return { getValue: () => (this.v[row] || [])[col] || '' }; }
+    if (typeof a === 'string') {                     // "Z13", "AB2"
+      const m = a.match(/^([A-Z]+)(\d+)$/), col = m[1].split('').reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0), row = Number(m[2]);
+      return this.getRange(row, col, 1, 1);
+    }
     const self = this;
     return {
       getValue() { return (self.v[a - 1] || [])[b - 1] || ''; },
@@ -23,6 +26,9 @@ class Sheet {
   deleteRow(n) { this.v.splice(n - 1, 1); }
   deleteRows(n, k) { this.v.splice(n - 1, k); }
   setFrozenRows() {}
+  clearContents() { this.v = []; return this; }
+  getMaxColumns() { return 5000; } getMaxRows() { return 1e6; } insertColumnsAfter() {} insertRowsAfter() {}
+  getName() { return this.name; }
 }
 function mkCache() { const m = new Map(); return { get: k => m.has(k) ? m.get(k) : null, put: (k, v) => m.set(k, v), putAll: o => Object.keys(o).forEach(k => m.set(k, o[k])), getAll: ks => { const r = {}; ks.forEach(k => { if (m.has(k)) r[k] = m.get(k); }); return r; }, remove: k => m.delete(k), removeAll: ks => ks.forEach(k => m.delete(k)) }; }
 function mkProps() { const m = new Map(); return { getProperty: k => m.has(k) ? m.get(k) : null, setProperty: (k, v) => m.set(k, String(v)), deleteProperty: k => m.delete(k), getProperties: () => Object.fromEntries(m) }; }
@@ -52,7 +58,7 @@ function ambiente() {
     },
     CacheService: { getScriptCache: () => cache }, PropertiesService: { getScriptProperties: () => props },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {} }) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss }, Session: { getScriptTimeZone: () => 'America/Fortaleza' },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush() {}, openById: id => (ctx.__planilhas && ctx.__planilhas[id]) || (() => { throw new Error('planilha ' + id + ' não encontrada'); })() }, Session: { getScriptTimeZone: () => 'America/Fortaleza' },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return s; } }) }
   };
   vm.createContext(ctx);
@@ -61,7 +67,7 @@ function ambiente() {
   const post = obj => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(obj) } }).getContent());
   return { ctx, ss, sheets, post, cache, props };
 }
-module.exports = { ambiente, logs };
+module.exports = { ambiente, logs, Sheet };
 if (require.main === module) {
   const { ctx, post } = ambiente();
   let falhas = 0; const ok = (n, c) => { console.log((c ? 'OK     ' : 'FALHOU ') + n); if (!c) falhas++; };

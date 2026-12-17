@@ -26,6 +26,7 @@
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-upl" viewBox="0 0 24 24"><path d="M12 15V4M7 8.5l5-5 5 5M5 20h14"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
@@ -113,6 +114,7 @@
     </div>
     <i class="sd-div" aria-hidden="true"></i>
     <div class="sd-blk" data-blk="sis"><button type="button" class="sd-sec" aria-expanded="true" title="Mostrar ou ocultar Sistema"><span>Sistema</span><svg class="i sd-sec-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+    <button type="button" data-sd="imp" class="impbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-upl"/></svg><span>Importar bases</span></button>
     <div class="sd-grp" data-g="rel">
       <button type="button" class="sd-gb" aria-expanded="false" aria-controls="sdg-rel"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Relatórios</span><svg class="i sd-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
       <div class="sd-sub" id="sdg-rel" hidden>
@@ -231,6 +233,7 @@
       <button class="mi acessbtn" id="acessBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Quem está logado</span></button>
       <button class="mi mi-dados" id="mCsv" type="button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Exportar CSV</span></button>
       <button class="mi mi-dados" id="mPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
+            <button class="mi mi-dados impbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-upl"/></svg><span>Importar bases</span></button>
             <button class="mi mi-dados" id="gestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
 <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi" id="exibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
@@ -302,6 +305,8 @@
     <button type="button" class="kv kv-ciano" data-q="abaixo"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="kv-tt">Produtividade</span></span><span class="kv-n"><b id="vProd">--</b><i class="spark serie" data-serie="p" hidden></i></span><span class="kv-t" id="vProdT"></span></button>
     <button type="button" class="kv kv-rosa kv-rem" data-q="remarc"><span class="kv-h"><span class="kv-ic"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></span><span class="kv-tt">Remarcações</span></span><span class="kv-n"><b id="vRem">0</b></span><span class="kv-t" id="vRemT"></span></button>
   </section>
+  <!-- 8.19: meta do dia (gestores): barra de progresso da equipe na tela -->
+  <section class="meta-dia" id="metaDia" aria-label="Meta do dia" hidden></section>
 
   <div class="modo" id="modo" role="status"></div>
 
@@ -381,6 +386,7 @@
       <button class="mi acessbtn" id="bAcessBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Quem está logado</span></button>
       <button class="mi mi-dados" id="bmCsv" type="button"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Exportar CSV</span></button>
       <button class="mi mi-dados" id="bmPrint" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
+            <button class="mi mi-dados impbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-upl"/></svg><span>Importar bases</span></button>
             <button class="mi mi-dados" id="bGestBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-pie"/></svg><span>Histórico e ranking</span></button>
 <div class="msec msec-exib" role="presentation">Exibição</div>
       <button class="mi" id="bExibBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Aparência</span></button>
@@ -428,6 +434,7 @@
     <button type="button" class="ob-btn bf-ob" data-ob-pg="blk" hidden></button>
     <button type="button" class="fbtn beq" id="bEqBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Equipes<b id="bEqN" hidden></b></button>
     <label class="bf-ord"><span>Ordenar</span><select class="bsel" id="bOrdem" aria-label="Ordenar lista">
+      <option value="blocos">Por prazo (em blocos)</option>
       <option value="atraso">Mais atrasadas</option>
       <option value="prazo">Prazo mais próximo</option>
       <option value="antigas">Mais antigas</option>
@@ -467,7 +474,8 @@
     <section class="bsec wide" id="bLista" aria-label="Lista de OS">
       <div class="lhead"><h2><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Ordens de serviço</h2><small id="bListN"></small>
         <label class="lord"><span>Ordenar</span><select class="bsel" id="bOrdemL" aria-label="Ordenar as ordens de serviço">
-          <option value="atraso">Mais atrasadas</option>
+          <option value="blocos">Por prazo (em blocos)</option>
+      <option value="atraso">Mais atrasadas</option>
           <option value="prazo">Prazo mais próximo</option>
           <option value="antigas">Mais antigas</option>
           <option value="recentes">Mais recentes</option>
@@ -800,6 +808,16 @@
   <div class="actions"><button type="button" class="btn" id="bfCopiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg> Copiar resumo</button><button type="button" class="btn pri" id="bfOk">Fechar</button></div>
 </div></dialog>
 
+<!-- 8.19: Importar bases (gestores) -->
+<dialog id="dlgImp" class="dlg-esc dlg-imp" aria-labelledby="impTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-upl"/></svg></span>
+    <div class="tp-tt"><h2 id="impTit">Importar bases</h2><p id="impSub">Suba os relatórios exportados: o app limpa a aba e grava tudo</p></div>
+    <div class="esc-acts"><button type="button" class="esc-nav esc-ref" id="impRef" aria-label="Atualizar" title="Atualizar"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <button type="button" class="icon-btn esc-x" id="impFechar" aria-label="Fechar Importar bases" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="impCorpo" aria-live="polite"></div>
+</div></dialog>
 <!-- 8.15: "Ver outras equipes" — escolha das equipes (vale só para a página em que foi aberto) -->
 <div id="obPop" class="ob-pop" role="dialog" aria-modal="false" aria-labelledby="obTit" hidden></div>
 
@@ -905,6 +923,7 @@
 <script src="js/gps.js" defer></script>
 <script src="js/premio.js" defer></script>
 <script src="js/bh.js" defer></script>
+<script src="js/importar.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

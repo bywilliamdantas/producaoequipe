@@ -126,6 +126,8 @@ function tpLinha(t) {
   const selos = el('span', 'tp-selos');
   const nAtr = (t.playAtr || 0) + (t.agendaAtr || 0);
   if (nAtr) { const a = el('span', 'tp-selo bad'); a.innerHTML = ic('alert'); a.appendChild(document.createTextNode(nAtr + (nAtr === 1 ? ' atraso' : ' atrasos'))); a.title = nAtr + ' OS em atraso na agenda'; selos.appendChild(a); }
+  const pd = tpParado(t);
+  if (pd) { const a = el('span', 'tp-selo parado'); a.innerHTML = ic('clock'); a.appendChild(document.createTextNode('Parado há ' + tpTempoMin(pd))); a.title = 'Tem OS na agenda, não está em Play e não encerra OS há ' + tpTempoMin(pd) + (t.ultEnc ? ' (último encerramento às ' + new Date(t.ultEnc).toTimeString().slice(0, 5) + ')' : ' (nenhum encerramento hoje)') + '. Depende da última atualização da base de encerradas.'; selos.appendChild(a); }
   if (t.prioPend) { const p = el('span', 'tp-selo pr'); p.innerHTML = ic('star'); p.appendChild(document.createTextNode(t.prioPend + (t.prioPend === 1 ? ' prioridade' : ' prioridades'))); p.title = t.prioPend + ' prioridade(s) na agenda'; selos.appendChild(p); }
   if (selos.childNodes.length) nb.appendChild(selos);
   c1.appendChild(nb); r.appendChild(c1);
@@ -150,7 +152,13 @@ function tpLinha(t) {
   // concluídas
   const c4 = el('div', 'tp-c tp-c-concl'); c4.setAttribute('role', 'cell');
   const cb = el('button', 'tp-num tp-lk', String(t.concl)); cb.type = 'button'; cb.title = 'Ver as OS concluídas'; cb.onclick = e => { e.stopPropagation(); abrirConcluidos(t, cb); };
-  c4.appendChild(cb); c4.appendChild(el('span', 'tp-ml', 'Concluídas')); r.appendChild(c4);
+  c4.appendChild(cb);
+  // 8.19: quanto falta para a meta (um dia só)
+  if (state.periodo === 'hoje' && Number(t.metaPer) > 0 && t.ativo !== false) {
+    const f = Math.ceil(Number(t.metaPer) - (Number(t.concl) || 0));
+    const fx = el('small', 'tp-falta' + (f <= 0 ? ' ok' : ''), f <= 0 ? 'meta ✓' : 'faltam ' + f); fx.title = 'Meta do dia: ' + fmtN2(t.metaPer) + ' concluídas'; c4.appendChild(fx);
+  }
+  c4.appendChild(el('span', 'tp-ml', 'Concluídas')); r.appendChild(c4);
   // em aberto
   const c5 = el('div', 'tp-c tp-c-agenda'); c5.setAttribute('role', 'cell');
   const ab = tpAberto(t);
@@ -257,6 +265,7 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   if (typeof gpsCarregar === 'function') setTimeout(gpsCarregar, 0);     // 8.0: posições da frota (ZUQ), cache de 1 min
   if (typeof proxDesenhar === 'function') setTimeout(proxDesenhar, 0);   // 7.1: Próxima OS (técnico)
   pn.hidden = tec; $('kpisV').hidden = tec;
+  if (tec && $('metaDia')) $('metaDia').hidden = true;
   const det = $('detalhes'), mais = $('maisBtn');
   if (tec) {                                       // técnico: "Mais detalhes" volta para baixo do painel dele
     if (det.parentElement !== mais.parentElement) mais.after(det);
@@ -266,6 +275,7 @@ function painelDesenhar(lista, meta, temMeta, diario) {
   const b = semAcento(state.busca).trim();
   const base = d.tecnicos.filter(t => (!b || semAcento(t.nome).includes(b)) && !escOculto(t));
   kvDesenhar(base, meta, temMeta, diario, d.tecnicos.filter(t => !b || semAcento(t.nome).includes(b)));
+  metaDiaDesenhar(base);                           // 8.19
   // abas
   pn.querySelectorAll('.tp-tabs [data-tab]').forEach(x => { const on = x.dataset.tab === tp.tab; x.setAttribute('aria-selected', String(on)); x.classList.toggle('on', on); x.tabIndex = on ? 0 : -1; });
   pn.dataset.aba = tp.tab;
@@ -404,4 +414,48 @@ function curvaDesenhar() {
   box.appendChild(sv);
   box.appendChild(el('p', 'curva-cap', txt));
   if (!medV) box.appendChild(el('p', 'curva-cap', 'Ainda não há dias anteriores com horário de conclusão para comparar.'));
+}
+
+/* ===== 8.19: técnico parado e meta do dia ===== */
+const tpTempoMin = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
+// minutos sem encerrar OS (hoje, no expediente), para quem tem OS na agenda e não está em Play; null = não está parado
+function tpParado(t) {
+  const d = state.dados;
+  if (!d || ehTec() || state.periodo !== 'hoje' || !d.expediente || t.ativo === false || t.inativo || (typeof escOculto === 'function' && escOculto(t))) return null;
+  if (!(Number(t.agenda) > 0) || t.play === 'play' || t.play === 'na') return null;
+  const mm = s => { const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  const ini = mm(d.expediente.ini), fim = mm(d.expediente.fim), agora = minutosAgora();
+  if (ini == null || fim == null || agora < ini || agora >= fim) return null;
+  let desde = ini;
+  if (t.ultEnc) { const u = new Date(t.ultEnc); if (u.toDateString() === new Date().toDateString()) desde = Math.max(ini, u.getHours() * 60 + u.getMinutes()); }
+  const m = agora - desde, lim = Number(d.parado) || 90;
+  return m >= lim ? m : null;
+}
+function metaDiaDesenhar(base) {
+  const box = $('metaDia'); if (!box) return;
+  const d = state.dados;
+  const l = (base || []).filter(t => t.ativo !== false && !t.inativo && Number(t.metaPer) > 0);
+  if (!d || ehTec() || !l.length) { box.hidden = true; return; }
+  const conc = l.reduce((a, t) => a + (Number(t.concl) || 0), 0), meta = l.reduce((a, t) => a + Number(t.metaPer), 0);
+  const pct = Math.round(conc / meta * 100), falta = Math.max(0, Math.ceil(meta - conc)), hoje = state.periodo === 'hoje';
+  const fr = hoje && typeof fracExpediente === 'function' ? fracExpediente() : null;
+  const proj = fr ? Math.round(conc / fr) : null;
+  const naMeta = l.filter(t => (Number(t.concl) || 0) >= Number(t.metaPer)).length;
+  const parados = l.filter(t => tpParado(t)).length;
+  box.hidden = false; box.innerHTML = '';
+  box.className = 'meta-dia ' + (pct >= 100 ? 'ok' : pct >= 70 ? 'mid' : 'low');
+  const h = el('div', 'md-h');
+  const tt = el('div', 'md-tt'); tt.appendChild(el('span', 'md-k', hoje ? 'Meta do dia' : 'Meta do período'));
+  const n = el('b', 'md-n'); n.appendChild(document.createTextNode(conc + ' ')); n.appendChild(el('small', '', 'de ' + Math.round(meta) + ' concluídas')); tt.appendChild(n); h.appendChild(tt);
+  const st = el('div', 'md-st');
+  st.appendChild(el('span', 'md-pct', pct + '%'));
+  st.appendChild(el('span', 'md-ch', falta ? 'faltam ' + falta : 'meta batida ✓'));
+  if (proj != null) { const p = el('span', 'md-ch' + (proj >= meta ? ' ok' : ' bad'), 'projeção ' + proj); p.title = 'Se o ritmo atual seguir até o fim do expediente (' + d.expediente.fim + ')'; st.appendChild(p); }
+  st.appendChild(el('span', 'md-ch', naMeta + ' de ' + l.length + ' na meta'));
+  if (parados) { const p = el('span', 'md-ch bad', parados + (parados === 1 ? ' parado' : ' parados')); p.title = 'Técnicos com OS na agenda, fora do Play e sem encerrar há ' + (d.parado || 90) + ' min ou mais'; st.appendChild(p); }
+  h.appendChild(st); box.appendChild(h);
+  const bar = el('div', 'md-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(Math.min(100, pct))); bar.setAttribute('aria-label', 'Meta: ' + pct + '%');
+  const fi = el('i'); fi.style.width = Math.min(100, pct) + '%'; bar.appendChild(fi);
+  if (proj != null && proj > conc) { const pj = el('i', 'md-proj'); pj.style.width = Math.min(100, Math.round(proj / meta * 100)) + '%'; bar.appendChild(pj); }
+  box.appendChild(bar);
 }

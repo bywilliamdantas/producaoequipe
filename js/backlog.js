@@ -23,9 +23,12 @@ const ST_REMARCADA = ['remarc', 'reagend', 'tratamento infra'];
 const REM_N = { infra: 'Tratamento Infra', outros: 'Demais motivos' };
 const ST_H = { 'abertura': 215, 'andamento': 160, 'agendado': 190, 'reagendado': 38, 'remarcacao': 18, 'tratamento infra': 280, 'inviabilidade tecnica': 350 };
 
-const bl = Object.assign({ emp: 'GERAL', ordem: 'atraso' }, store.get(BL_K, {}));
+const bl = Object.assign({ emp: 'GERAL', ordem: 'blocos' }, store.get(BL_K, {}));
+// 8.19: a lista passa a vir em blocos por prazo; quem estava no padrão antigo ("Mais atrasadas") muda uma vez só
+if (bl.ordem === 'atraso' && !bl.blocos819) bl.ordem = 'blocos';
+bl.blocos819 = 1;
 Object.assign(bl, { f: {}, busca: '', limite: 30, verCid: false, verTec: false, dados: null, itens: [], cidN: {}, ultima: 0, carregando: false, now: Date.now() });
-const blSalvar = () => store.set(BL_K, { emp: bl.emp, ordem: bl.ordem, sup: bl.f.sup || '' });
+const blSalvar = () => store.set(BL_K, { emp: bl.emp, ordem: bl.ordem, sup: bl.f.sup || '', blocos819: 1 });
 { const sv = store.get(BL_K, {}).sup; if (Array.isArray(sv) && sv.length) bl.f.sup = sv; }
 const emBacklog = () => document.body.classList.contains('v-blk');
 const pct1 = n => n.toFixed(1).replace('.', ',') + '%';
@@ -647,8 +650,22 @@ const SORTS = {
   antigas: (a, b) => (a.ab == null ? BIG : a.ab) - (b.ab == null ? BIG : b.ab),
   recentes: (a, b) => (b.ab || 0) - (a.ab || 0),
   cidade: (a, b) => a.cidN.localeCompare(b.cidN, 'pt-BR') || SORTS.atraso(a, b),
-  tecnico: (a, b) => (a.fila - b.fila) || a.resp.localeCompare(b.resp, 'pt-BR') || SORTS.atraso(a, b)
+  tecnico: (a, b) => (a.fila - b.fila) || a.resp.localeCompare(b.resp, 'pt-BR') || SORTS.atraso(a, b),
+  blocos: (a, b) => (BL_FX_ORD[blFaixa(a)] - BL_FX_ORD[blFaixa(b)]) || SORTS.atraso(a, b)       // 8.19
 };
+/* 8.19: blocos por prazo: Atrasadas · Vence em 4 h · Hoje · Amanhã · Próximos dias · Sem prazo */
+const BL_FX = [['atr', 'Atrasadas', 'alert'], ['v4', 'Vencem em até 4 h', 'clock'], ['hoje', 'Vencem hoje', 'calcheck'], ['amanha', 'Vencem amanhã', 'calcheck'], ['prox', 'Próximos dias', 'calcheck'], ['sem', 'Sem prazo', 'list']];
+const BL_FX_ORD = Object.fromEntries(BL_FX.map((x, i) => [x[0], i]));
+const blDiaK = ms => { const p = {}; new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms)).forEach(x => p[x.type] = x.value); return p.year + p.month + p.day; };
+function blFaixa(x) {
+  if (x.atr) return 'atr';
+  if (!x.pz) return 'sem';
+  if (vence4(x)) return 'v4';
+  const d = blDiaK(x.pz);
+  if (d === blDiaK(bl.now)) return 'hoje';
+  if (d === blDiaK(bl.now + 864e5)) return 'amanha';
+  return 'prox';
+}
 function sitOS(x) {
   if (x.atr) return 'bad';
   if (x.pz && x.pz >= bl.now && x.pz - bl.now < 864e5) return 'warn';
@@ -735,6 +752,7 @@ function osCard(x) {
   return r;
 }
 
+const concl0 = l => l.length > 0 && l.every(x => x.concl);
 function blLista() {
   const l = blFiltrar().slice().sort(SORTS[bl.ordem] || SORTS.atraso), box = $('bOs'); box.innerHTML = '';
   const n = Math.min(l.length, bl.limite);
@@ -748,7 +766,12 @@ function blLista() {
   const porTec = bl.ordem === 'tecnico', nTec = new Map();
   if (porTec) l.forEach(x => nTec.set(x.tecK, (nTec.get(x.tecK) || 0) + 1));
   let tecAt = null;
+  // 8.19: em blocos por prazo, cada bloco ganha um título com a quantidade
+  const porFx = bl.ordem === 'blocos' && !concl0(l), nFx = {};
+  if (porFx) l.forEach(x => { const k = blFaixa(x); nFx[k] = (nFx[k] || 0) + 1; });
+  let fxAt = null;
   l.slice(0, n).forEach(x => {
+    if (porFx) { const k = blFaixa(x); if (k !== fxAt) { fxAt = k; const f = BL_FX[BL_FX_ORD[k]]; const h = el('div', 'os-tgrp fx fx-' + k); h.innerHTML = ic(f[2]); h.appendChild(el('b', '', f[1])); h.appendChild(el('span', '', nFx[k] + ' OS')); box.appendChild(h); } }
     if (porTec && x.tecK !== tecAt) {
       tecAt = x.tecK;
       const h = el('div', 'os-tgrp' + (x.tecK === '_fila' ? ' fila' : '')); h.innerHTML = ic(x.tecK === '_fila' ? 'queue' : 'wrench');

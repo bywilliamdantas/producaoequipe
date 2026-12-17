@@ -6273,3 +6273,65 @@ body:not(.m-desk) .tp-acts, body:not(.m-desk) #bPrintL { display: none }
 #dlgApar .ap-cores { gap: 12px; margin: 6px 0 4px }
 #dlgApar .ap-cores .cor-sw { width: 32px; height: 32px }
 :root[data-theme="light"] #dlgApar .ap-fundos { opacity: .5 }
+
+/* ===== 8.19: meta do dia, técnico parado, falta por técnico, cobertura da escala ===== */
+.meta-dia { margin: -4px 0 20px; padding: 14px 18px 16px; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--surface2) }
+.meta-dia[hidden] { display: none }
+.meta-dia .md-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px }
+.meta-dia .md-k { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.meta-dia .md-n { font-size: 1.5rem; line-height: 1.1 } .meta-dia .md-n small { font-size: .85rem; font-weight: 600; color: var(--muted) }
+.meta-dia .md-st { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.meta-dia .md-pct { font-size: 1.15rem; font-weight: 800 }
+.meta-dia .md-ch { padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: color-mix(in srgb, var(--muted) 14%, transparent) }
+.meta-dia .md-ch.ok { color: #22c55e; background: color-mix(in srgb, #22c55e 15%, transparent) }
+.meta-dia .md-ch.bad { color: #f87171; background: color-mix(in srgb, #ef4444 15%, transparent) }
+.meta-dia .md-bar { position: relative; height: 10px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--muted) 18%, transparent) }
+.meta-dia .md-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; z-index: 2 }
+.meta-dia .md-bar > i.md-proj { z-index: 1; opacity: .3 }
+.meta-dia.ok .md-bar > i { background: #22c55e } .meta-dia.ok .md-pct { color: #22c55e }
+.meta-dia.mid .md-bar > i { background: #f59e0b } .meta-dia.mid .md-pct { color: #f59e0b }
+.meta-dia.low .md-bar > i { background: #ef4444 } .meta-dia.low .md-pct { color: #f87171 }
+@media (max-width: 520px) { .meta-dia { margin: -4px 0 14px; padding: 12px 14px } .meta-dia .md-n { font-size: 1.25rem } }
+@media print { .meta-dia { display: none !important } }
+.tp-selo.parado { background: color-mix(in srgb, #f59e0b 20%, transparent); color: #f59e0b }
+.tp-falta { display: block; font-size: .72rem; font-weight: 700; color: #f59e0b; line-height: 1.2 }
+.tp-falta.ok { color: #22c55e }
+/* cobertura da escala: Atenção (amarelo) · Ruim (laranja) · Crítico (vermelho) · Muito crítico (vinho) */
+.esc-nivs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: .8rem; color: var(--muted) }
+.esc-niv { padding: 2px 10px; border-radius: 999px; font-weight: 700 }
+.nv-atencao { --nvc: #eab308 } .nv-ruim { --nvc: #f97316 } .nv-critico { --nvc: #ef4444 } .nv-muito { --nvc: #be123c }
+.esc-niv[class*="nv-"] { color: var(--nvc); background: color-mix(in srgb, var(--nvc) 16%, transparent) }
+:root:root .esc-chip.baixa[class*="nv-"] b { color: var(--nvc) }
+:root:root .esc-chip.baixa[class*="nv-"] { border-color: color-mix(in srgb, var(--nvc) 45%, transparent) }
+:root:root .esc-cor.baixa[class*="nv-"] { background: var(--nvc) }
+:root:root .esc-dh.baixa[class*="nv-"] button small { color: var(--nvc) }
+:root:root .esc-ft.baixa[class*="nv-"] { color: var(--nvc); background-image: linear-gradient(color-mix(in srgb, var(--nvc) 18%, transparent), color-mix(in srgb, var(--nvc) 18%, transparent)) }
+:root:root .esc-cd.baixa[class*="nv-"] { border-color: color-mix(in srgb, var(--nvc) 65%, transparent) }
+:root:root .esc-cd.baixa[class*="nv-"] .esc-cw-al { color: var(--nvc) }
+:root:root .esc-aviso.baixa[class*="nv-"] { background: color-mix(in srgb, var(--nvc) 14%, transparent); border-color: color-mix(in srgb, var(--nvc) 55%, transparent) }
+.os-tgrp.fx-atr .i, .os-tgrp.fx-atr b { color: #f87171 }
+.os-tgrp.fx-v4 .i, .os-tgrp.fx-v4 b { color: #f59e0b }
+.os-tgrp.fx-hoje .i { color: #eab308 }
+.os-tgrp.fx-sem .i { color: var(--muted) }
+.gs-var { font-weight: 800; white-space: nowrap }
+.gs-var.up { color: #22c55e } .gs-var.down { color: #f87171 } .gs-var.eq { color: var(--muted) }
+.gs-nota { margin: 6px 0 10px; font-size: .82rem; color: var(--muted) }
+/* 8.19: Importar bases */
+.imp-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px }
+.imp-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--surface2) }
+.imp-h { display: flex; align-items: center; gap: 12px }
+.imp-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; background: color-mix(in srgb, var(--accent, #008cff) 18%, transparent); color: var(--accent, #008cff) }
+.imp-ic .i { width: 20px; height: 20px }
+.imp-tt { display: flex; flex-direction: column; min-width: 0 } .imp-tt b { font-size: 1rem } .imp-tt small { color: var(--muted); font-size: .78rem }
+.imp-onde { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.4 }
+.imp-bt { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: auto }
+.imp-bt .i { width: 18px; height: 18px }
+.imp-st { padding: 10px 12px; border-radius: 10px; font-size: .84rem; line-height: 1.4; background: color-mix(in srgb, var(--muted) 12%, transparent) }
+.imp-st.ok { color: #22c55e; background: color-mix(in srgb, #22c55e 12%, transparent) }
+.imp-st.erro { color: #f87171; background: color-mix(in srgb, #ef4444 12%, transparent) }
+.imp-bar { height: 6px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--muted) 20%, transparent) }
+.imp-bar > i { display: block; height: 100%; background: var(--accent, #008cff); transition: width .3s }
+.imp-bh { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: .84rem }
+.imp-bh li { display: flex; justify-content: space-between; gap: 8px } .imp-bh small { color: var(--muted) }
+.imp-nota { margin: 16px 0 0; font-size: .78rem; color: var(--muted) }
+:root:root:root:root:root .imp-card .imp-bt { width: auto; height: auto; min-height: 42px; padding: 10px 18px; font-size: .92rem; flex: none; aspect-ratio: auto }

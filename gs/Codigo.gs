@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.15
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.19
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.15 (Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.19 (Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -189,6 +189,15 @@ function lerConfigRaw(ss) {
       pct: Math.min(100, Math.max(10, Math.round(num('alerta meta limite (%)', 80)))),
       horaMin: horaCfg(ss, cfg['alerta meta horario minimo'], '11:00')
     },
+    // 8.19: cobertura da Escala (trabalhando ÷ escalados da equipe). Linhas: "Cobertura atencao (%)" 80 · "Cobertura ruim (%)" 70 ·
+    // "Cobertura critico (%)" 60 · "Cobertura muito critico (%)" 50 · "Cobertura fim de semana (Sim/Nao)" Nao
+    cob: {
+      atencao: limitar(num('cobertura atencao (%)', 80), 1, 100), ruim: limitar(num('cobertura ruim (%)', 70), 1, 100),
+      critico: limitar(num('cobertura critico (%)', 60), 1, 100), muito: limitar(num('cobertura muito critico (%)', 50), 1, 100),
+      fds: nomeKey(cfg['cobertura fim de semana (sim/nao)'] == null ? 'NAO' : cfg['cobertura fim de semana (sim/nao)']) === 'SIM'
+    },
+    // 8.19: técnico parado na Produção (sem encerrar OS há X minutos no expediente). Linha: "Alerta tecnico parado (min)" (padrão 90)
+    parado: limitar(num('alerta tecnico parado (min)', 90), 15, 480),
     // Intervalo de atualização automática, em minutos (Prompt 17). Linhas: "Atualizacao tecnico (min)", "... supervisor (min)",
     // "... coordenador (min)", "... controlador (min)", "... TV (min)". Limites: 1 a 30 min (TV: 1 a 15). Padrão 5 (TV: 3).
     intervalos: {
@@ -1368,6 +1377,7 @@ function montar(p, a) {
     resp.comparativo = { ontem: soma(cmpAnt), mesmoDiaSemanaPassada: soma(cmpSem), base: per };
   }
   resp.expediente = { ini: cfg.expedIni, fim: cfg.expedFim };
+  resp.parado = cfg.parado;          // 8.19: minutos sem encerrar OS para o selo "Parado"
   return resp;
 }
 
@@ -1953,7 +1963,7 @@ function acaoEscalaCal(p, a) {
     return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala), seqAnt: seqAntes(t.i) || undefined };
   }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
   if (tec) return { ok: true, tec: true, mes: mes, meses: [mes], hoje: hoje, dias: dias, pessoas: pessoas, supervisores: [] };
-  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas,
+  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas, cob: lerConfig(a.ss).cob,
            supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
 }
 
@@ -2455,13 +2465,33 @@ function acaoTendencia(p, a) {
   const equipes = Object.keys(porEq).map(k => porEq[k]).map(e => ({ equipe: e.equipe, c: e.c, r: e.r, tecnicos: Object.keys(e.tecs).length, dias: Object.keys(e.dias).length,
     porTecDia: Object.keys(e.dias).length && Object.keys(e.tecs).length ? Math.round(e.c / Object.keys(e.dias).length / Object.keys(e.tecs).length * 10) / 10 : 0 }))
     .sort((x, y) => y.c - x.c);
+  // 8.19: comparar períodos até a mesma data: semana atual (seg até hoje) x a anterior; mês atual (dia 1 até hoje) x o anterior
+  const dSh = n => isoDia(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + n));
+  const dow = (hoje.getDay() + 6) % 7, hojeIso = isoDia(hoje);
+  const ultMesAnt = new Date(hoje.getFullYear(), hoje.getMonth(), 0).getDate();
+  const jan = {
+    semA: [dSh(-dow), hojeIso], semB: [dSh(-dow - 7), dSh(-7)],
+    mesA: [isoDia(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), hojeIso],
+    mesB: [isoDia(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1)), isoDia(new Date(hoje.getFullYear(), hoje.getMonth() - 1, Math.min(hoje.getDate(), ultMesAnt)))]
+  };
+  const cmpTec = {}, cmpTot = { semA: 0, semB: 0, mesA: 0, mesB: 0 };
+  Object.keys(tec).forEach(k => { cmpTec[k] = { nome: tec[k].nome, equipe: tec[k].equipe, semA: 0, semB: 0, mesA: 0, mesB: 0 }; });
+  linhas.forEach(x => {
+    if (!x.dt || x.st !== 'ENCERRAMENTO') return;
+    const ct = cmpTec[nomeKey(x.at)]; if (!ct) return;
+    const k = isoDia(dia(x.dt)); if (k < jan.mesB[0] && k < jan.semB[0]) return;
+    if (!classificarOS(x).concl) return;
+    Object.keys(jan).forEach(j => { if (k >= jan[j][0] && k <= jan[j][1]) { ct[j]++; cmpTot[j]++; } });
+  });
+  const comparar = { janelas: jan, total: cmpTot,
+    tecnicos: Object.keys(cmpTec).map(k => cmpTec[k]).filter(t => t.semA + t.semB + t.mesA + t.mesB > 0).sort((x, y) => (y.mesA - y.mesB) - (x.mesA - x.mesB) || x.nome.localeCompare(y.nome)) };
   const meio = Math.floor(utilComDado.length / 2);
   const soma = l => l.reduce((s, x) => s + x.c, 0);
   const antes = utilComDado.slice(0, meio), depois = utilComDado.slice(meio);
   const mAnt = antes.length ? soma(antes) / antes.length : 0, mDep = depois.length ? soma(depois) / depois.length : 0;
   return {
     ok: true, dias: dias, semanas: Object.keys(semanas).sort().map(k => semanas[k]), meses: Object.keys(meses).sort().map(k => meses[k]),
-    ranking: ranking, equipes: equipes,
+    ranking: ranking, equipes: equipes, comparar: comparar,
     resumo: { total: totC, reab: totR, taxaReab: totC + totR ? Math.round(totR / (totC + totR) * 1000) / 10 : 0,
       mediaDiaUtil: utilComDado.length ? Math.round(soma(utilComDado) / utilComDado.length * 10) / 10 : 0,
       tendencia: mAnt ? Math.round((mDep - mAnt) / mAnt * 1000) / 10 : null },
@@ -3168,6 +3198,7 @@ function rotear(p) {
     case 'escalaCal': return acaoEscalaCal(p, a);           // 5.9: tela Escala (gestores)
     case 'premio': return acaoPremio(p, a);                 // 8.14: Premiação (gestores; técnico ainda não)
     case 'bh': return acaoBh(p, a);                         // 8.14: Saldo BH (gestores; técnico ainda não)
+    case 'importar': return acaoImportar(p, a);             // 8.19: gestores sobem as bases pelo app
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
     case 'tiposOS': return acaoTiposOS(p, a);
     case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)
@@ -3849,7 +3880,7 @@ function lerBh(ss) {
   const montar = () => {
     const empresas = [], erros = [];
     arqs.forEach(f => {
-      try { const e = bhParse(bhLinhas(f), f.getName()); e.atualizado = f.getLastUpdated().getTime(); empresas.push(e); }
+      try { const e = bhParse(bhLinhas(f), f.getName()); e.atualizado = f.getLastUpdated().getTime(); empresas.push(e); bhEmpMemo(f.getId(), e.empresa); }
       catch (e) { erros.push(f.getName() + ': ' + (e && e.message || e)); }
     });
     if (!empresas.length) return { ok: false, motivo: 'Não consegui ler os relatórios do banco de horas. ' + erros.join(' · ') };
@@ -3906,4 +3937,167 @@ function testarBh() {
 function autorizarAcessos() {
   try { ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); } catch (e) { throw e; }
   Logger.log('RESULTADO: OK — todos os acessos estão autorizados');
+}
+
+
+/* ################################################################
+ * ### Importar.gs (8.19)
+ * ################################################################ */
+/* ---------- IMPORTAR BASES PELO APP (gestores: supervisor, coordenador, controlador) ----------
+ * O app lê o arquivo exportado (Elleven / sistema interno) no próprio aparelho e manda as linhas em partes.
+ * Encerradas de hoje -> aba "BASE CONCL VOALLE" · Abertas -> aba "BASE RELATORIO", na planilha das bases
+ * (padrão ROTERIZAÇÃO GESTAO OS; a aba Config pode trocar em "Planilha das bases" = ID ou link).
+ * Como na rotina manual: limpa TODO o conteúdo da aba, grava o arquivo inteiro (com o cabeçalho) e marca a hora
+ * em CAIXAS TECNICOS (Z12 = abertos, Z13 = encerrados). As abas Encerramentos_Hoje e Base_Abertos leem por IMPORTRANGE.
+ * Os valores vão como texto, igual a colar: a planilha reconhece números e datas sozinha.
+ * Banco de horas: o relatório (.xls/.xlsx do Fortes Ponto) vai para a pasta BH do Drive; o arquivo anterior da MESMA
+ * empresa vai para a lixeira do Drive (dá para recuperar por 30 dias). Toda importação fica na aba Auditoria. */
+const IMP_PLANILHA_PADRAO = '1NYpUvdrBojR_pQBHRP_O8TbAJRot2M6gFfpSsL2rPsM';
+const IMP_ABA_HORA = 'CAIXAS TECNICOS';
+const IMP_BASES = {
+  encerradas: { aba: 'BASE CONCL VOALLE', hora: 'Z13', nome: 'Encerradas de hoje', chaves: ['codigo', 'status', 'atendente', 'dt conclusao', 'tipo solicitacao'] },
+  abertas: { aba: 'BASE RELATORIO', hora: 'Z12', nome: 'Abertas', chaves: ['protocolo novo', 'status solicitacao', 'responsavel', 'data prazo'] }
+};
+const IMP_MAX_LINHAS = 60000;
+const impCab = x => semAcentoGs(corrigeTexto(String(x == null ? '' : x))).toLowerCase().replace(/[_\s]+/g, ' ').trim();
+function impPlanilhaId(ss) {
+  try {
+    const sh = ss.getSheetByName(ABA_CFG);
+    if (sh && sh.getLastRow() > 1) {
+      const v = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().find(r => chave(r[0]) === 'planilha das bases');
+      const m = v && String(v[1] || '').match(/[-\w]{25,}/);
+      if (m) return m[0];
+    }
+  } catch (e) {}
+  return IMP_PLANILHA_PADRAO;
+}
+function impHora(ssB, cel) {
+  try { const sh = ssB.getSheetByName(IMP_ABA_HORA); if (!sh) return ''; const v = sh.getRange(cel).getValue(); return v instanceof Date ? v.getTime() : ''; } catch (e) { return ''; }
+}
+function bhEmpMemo(id, empresa) {
+  try {
+    const pr = PropertiesService.getScriptProperties(), m = JSON.parse(pr.getProperty('bhEmp') || '{}');
+    if (m[id] === empresa) return;
+    m[id] = empresa; pr.setProperty('bhEmp', JSON.stringify(m));
+  } catch (e) {}
+}
+function bhEmpMapa() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('bhEmp') || '{}'); } catch (e) { return {}; } }
+function impInfo(a) {
+  const out = { ok: true, bases: {}, bh: [] };
+  let ssB = null;
+  try { ssB = SpreadsheetApp.openById(impPlanilhaId(a.ss)); out.planilha = ssB.getName(); }
+  catch (e) { out.erroPlanilha = 'Não consegui abrir a planilha das bases (' + (e && e.message || e) + ').'; }
+  Object.keys(IMP_BASES).forEach(k => {
+    const b = IMP_BASES[k], r = { nome: b.nome, aba: b.aba };
+    if (ssB) {
+      const sh = ssB.getSheetByName(b.aba);
+      if (!sh) r.erro = 'A aba ' + b.aba + ' não existe na planilha das bases.';
+      else { r.linhas = Math.max(0, sh.getLastRow() - 1); r.hora = impHora(ssB, b.hora); }
+    }
+    out.bases[k] = r;
+  });
+  try {
+    const mp = bhEmpMapa();
+    out.bh = bhArquivos(a.ss).map(f => ({ nome: f.getName(), empresa: mp[f.getId()] || '', hora: f.getLastUpdated().getTime() }));
+  } catch (e) { out.erroBh = 'Não consegui abrir a pasta do banco de horas (' + (e && e.message || e) + ').'; }
+  return out;
+}
+// valida o cabeçalho do arquivo: as colunas-chave precisam existir e a ordem tem de bater com a da aba (as fórmulas usam a posição)
+function impValidar(b, cab, sh) {
+  const novo = cab.map(impCab);
+  const faltam = b.chaves.filter(c => novo.indexOf(c) < 0);
+  if (faltam.length) return 'Este arquivo não parece ser a base de ' + b.nome.toLowerCase() + ': faltam as colunas ' + faltam.join(', ') + '. Confira se escolheu o relatório certo.';
+  if (sh.getLastRow() >= 1 && sh.getLastColumn() >= 1) {
+    const atual = sh.getRange(1, 1, 1, Math.min(sh.getLastColumn(), 300)).getValues()[0].map(impCab);
+    let fim = atual.length; while (fim > 0 && !atual[fim - 1]) fim--;
+    const fora = [];
+    for (let i = 0; i < Math.min(fim, novo.length); i++) if (atual[i] && novo[i] !== atual[i]) fora.push((i + 1) + 'ª coluna: era "' + atual[i] + '", veio "' + (novo[i] || '(vazia)') + '"');
+    if (fora.length) return 'As colunas do arquivo não estão na mesma ordem da aba ' + b.aba + ' (' + fora.slice(0, 3).join(' · ') + (fora.length > 3 ? ' · e mais ' + (fora.length - 3) : '') + '). Exporte o relatório no modelo de sempre.';
+  }
+  return '';
+}
+function impGravar(sh, linha0, linhas, nCol) {
+  if (!linhas.length) return;
+  const v = linhas.map(l => { const r = new Array(nCol); for (let i = 0; i < nCol; i++) { const x = l[i]; r[i] = x == null ? '' : typeof x === 'number' ? x : String(x); } return r; });
+  if (sh.getMaxColumns() < nCol) sh.insertColumnsAfter(sh.getMaxColumns(), nCol - sh.getMaxColumns());
+  if (sh.getMaxRows() < linha0 + v.length - 1) sh.insertRowsAfter(sh.getMaxRows(), linha0 + v.length - 1 - sh.getMaxRows());
+  sh.getRange(linha0, 1, v.length, nCol).setValues(v);
+}
+function acaoImportar(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'Só gestores importam as bases.' };
+  const modo = String(p.modo || 'info');
+  if (modo === 'info') return impInfo(a);
+  if (modo === 'bh') return impBh(p, a);
+  const b = IMP_BASES[String(p.base || '')]; if (!b) return { ok: false, error: 'Base desconhecida.' };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok: false, error: 'Outra importação está em andamento. Tente de novo em instantes.' };
+  try {
+    const ssB = SpreadsheetApp.openById(impPlanilhaId(a.ss)), sh = ssB.getSheetByName(b.aba);
+    if (!sh) return { ok: false, error: 'A aba ' + b.aba + ' não existe na planilha das bases.' };
+    const cache = CacheService.getScriptCache(), ck = 'imp:' + p.base;
+    const linhas = Array.isArray(p.linhas) ? p.linhas : [];
+    if (modo === 'inicio') {
+      const cab = Array.isArray(p.cab) ? p.cab : [], total = parseInt(p.total, 10) || 0;
+      if (!cab.length) return { ok: false, error: 'O arquivo está sem cabeçalho.' };
+      if (total < 1) return { ok: false, error: 'O arquivo não tem nenhuma linha de dados.' };
+      if (total > IMP_MAX_LINHAS) return { ok: false, error: 'Arquivo grande demais (' + total + ' linhas).' };
+      const erro = impValidar(b, cab, sh); if (erro) return { ok: false, error: erro };
+      const job = { id: Utilities.getUuid().slice(0, 8), quem: a.usr.nome, total: total, nCol: cab.length, gravadas: 0 };
+      sh.clearContents();                                                     // igual à rotina: limpa tudo antes de colar
+      SpreadsheetApp.flush();
+      impGravar(sh, 1, [cab], job.nCol);
+      impGravar(sh, 2, linhas, job.nCol); job.gravadas = linhas.length;
+      cache.put(ck, JSON.stringify(job), 1800);
+      return { ok: true, job: job.id, gravadas: job.gravadas, total: total };
+    }
+    const job = JSON.parse(cache.get(ck) || 'null');
+    if (!job || job.id !== String(p.job || '')) return { ok: false, error: 'A importação foi interrompida. Escolha o arquivo de novo.' };
+    if (modo === 'parte') {
+      const desde = parseInt(p.desde, 10);
+      if (desde !== job.gravadas) return { ok: false, error: 'Parte fora de ordem. Escolha o arquivo de novo.' };
+      impGravar(sh, 2 + desde, linhas, job.nCol); job.gravadas += linhas.length;
+      cache.put(ck, JSON.stringify(job), 1800);
+      return { ok: true, gravadas: job.gravadas, total: job.total };
+    }
+    if (modo === 'fim') {
+      SpreadsheetApp.flush();
+      const n = Math.max(0, sh.getLastRow() - 1);
+      if (job.gravadas !== job.total) return { ok: false, error: 'Faltaram linhas (' + job.gravadas + ' de ' + job.total + '). Importe de novo.' };
+      const agora = new Date();
+      try { const hs = ssB.getSheetByName(IMP_ABA_HORA); if (hs) hs.getRange(b.hora).setValue(agora); } catch (e) {}
+      cache.remove(ck);
+      auditar(a.ss, a.usr, 'Importou ' + b.nome.toLowerCase(), { nome: job.total + ' linhas', papel: b.aba });
+      try { cacheFresco(); } catch (e) {}
+      return { ok: true, linhas: n, hora: agora.getTime() };
+    }
+    return { ok: false, error: 'Modo desconhecido.' };
+  } finally { lock.releaseLock(); }
+}
+// banco de horas: o arquivo vai para a pasta BH; o anterior da mesma empresa vai para a lixeira
+function impBh(p, a) {
+  const nome = String(p.nome || '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120);
+  if (!/\.xlsx?$/i.test(nome)) return { ok: false, error: 'Envie o relatório em .xls ou .xlsx.' };
+  if (nomeKey(nome).indexOf('CPF') >= 0) return { ok: false, error: 'Esse arquivo parece ser a lista de CPF, não o relatório de saldo.' };
+  const b64 = String(p.b64 || ''); if (!b64 || b64.length > 14e6) return { ok: false, error: 'Arquivo vazio ou grande demais.' };
+  const mime = /\.xlsx$/i.test(nome) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.ms-excel';
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok: false, error: 'Outra importação está em andamento. Tente de novo em instantes.' };
+  try {
+    const pasta = DriveApp.getFolderById(bhPastaId(a.ss));
+    const f = pasta.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, nome));
+    let e;
+    try { e = bhParse(bhLinhas(f), f.getName()); }
+    catch (x) { f.setTrashed(true); return { ok: false, error: 'Não consegui ler o arquivo (' + (x && x.message || x) + ').' }; }
+    if (!e.itens.length) { f.setTrashed(true); return { ok: false, error: 'Este arquivo não parece ser o Resumo do Banco de Horas (nenhum colaborador com saldo).' }; }
+    bhEmpMemo(f.getId(), e.empresa);
+    const mp = bhEmpMapa(), alvo = nomeKey(e.empresa), trocados = [];
+    bhArquivos(a.ss).forEach(o => {
+      if (o.getId() === f.getId()) return;
+      let emp = mp[o.getId()];
+      if (!emp) { try { emp = bhParse(bhLinhas(o), o.getName()).empresa; bhEmpMemo(o.getId(), emp); } catch (x) { return; } }
+      if (nomeKey(emp) === alvo) { o.setTrashed(true); trocados.push(o.getName()); }
+    });
+    auditar(a.ss, a.usr, 'Importou banco de horas', { nome: e.empresa + ' (' + e.itens.length + ' colaboradores)', papel: nome });
+    return { ok: true, empresa: e.empresa, periodo: e.periodo, colaboradores: e.itens.length, substituidos: trocados };
+  } finally { lock.releaseLock(); }
 }
