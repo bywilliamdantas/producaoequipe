@@ -3,6 +3,10 @@
 Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por algo novo · **[mantido]** = continua valendo. O guia atual está no `README.md`.
 
 
+
+## 8.17 — seções do menu lateral recolhíveis (só app)
+- Operação, Equipe e Consultas ganharam uma setinha para mostrar ou ocultar a seção. Consultas começa oculta; a escolha fica guardada no aparelho.
+- Com a seção fechada, a tela aberta no momento continua à vista.
 ## 8.16 — menu lateral reorganizado (só app, sem mudança no Apps Script)
 - Telas agrupadas com títulos: **Operação** (Produção primeiro, Backlog, Roteirizador, GPS Frota), **Equipe** (Escala, Premiação, Saldo BH) e **Consultas** (Buscar protocolo, Tipos de OS). Grupos sem nenhuma tela visível somem (ex.: técnico).
 - Tipos de OS virou tela do menu (gestores) e saiu de Configurações.

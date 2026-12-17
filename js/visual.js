@@ -185,3 +185,19 @@ function abrirEmBreve(k, opener) {
 }
 document.querySelectorAll('.embrevebtn').forEach(b => b.addEventListener('click', () => { if (b.dataset.eb === 'premio' && !ehTec()) abrirPremio(b); else if (b.dataset.eb === 'bh' && !ehTec()) abrirBh(b); else abrirEmBreve(b.dataset.eb, b); }));
 $('ebFechar').onclick = () => $('dlgEmBreve').close();
+
+/* 8.17: cada seção de telas (Operação, Equipe, Consultas) abre e fecha pela setinha; fica guardado neste aparelho.
+   Padrão: só Consultas começa fechada. */
+(function () {
+  const K = 'dp_sd_blk', PADRAO = { op: true, eq: true, cons: false };
+  let est = {}; try { est = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (_) {}
+  document.querySelectorAll('#side .sd-blk').forEach(g => {
+    const k = g.dataset.blk, bt = g.querySelector('.sd-sec'); if (!bt) return;
+    const pinta = aberto => { g.classList.toggle('fechado', !aberto); bt.setAttribute('aria-expanded', String(aberto)); };
+    pinta(k in est ? !!est[k] : PADRAO[k] !== false);
+    bt.addEventListener('click', () => {
+      const aberto = g.classList.contains('fechado'); pinta(aberto); est[k] = aberto;
+      try { localStorage.setItem(K, JSON.stringify(est)); } catch (_) {}
+    });
+  });
+})();

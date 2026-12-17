@@ -6254,7 +6254,13 @@ dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-height: calc(100
 .sd-blk { display: flex; flex-direction: column; gap: inherit }
 .sd-blk[hidden] { display: none }
 .sd-blk + .sd-blk { margin-top: 6px }
-.sd-sec { display: block; padding: 8px 14px 2px; font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); opacity: .8 }
+.sd-nav .sd-blk > .sd-sec { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; padding: 6px 14px 2px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font: inherit; font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); opacity: .85 }
+.sd-nav .sd-blk > .sd-sec:hover { opacity: 1; color: var(--ink); background: transparent }
+.sd-nav .sd-blk > .sd-sec:focus-visible { outline: 2px solid var(--accent, #3d8bff); outline-offset: 1px }
+.sd-nav .sd-blk > .sd-sec .sd-sec-cv { width: 14px; height: 14px; margin-left: auto; color: inherit; transition: transform .18s }
+.sd-blk.fechado > .sd-sec .sd-sec-cv { transform: rotate(-90deg) }
+/* seção fechada: só a tela aberta no momento continua à vista */
+.sd-blk.fechado > [data-sd]:not(.on) { display: none }
 .sd-nav [data-sd] .sd-cnt { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 800; font-style: normal; color: #fff; background: #ff5d6c; box-shadow: 0 0 0 2px color-mix(in srgb, #ff5d6c 25%, transparent) }
 .sd-nav [data-sd] .sd-cnt[hidden] { display: none }
 .sd-nav [data-sd].on .sd-cnt { background: #fff; color: #d6334a }
