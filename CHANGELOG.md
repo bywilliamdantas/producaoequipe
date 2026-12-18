@@ -6,6 +6,12 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+
+## 8.20 (18/12/2026): escala da gestão (app + Apps Script)
+- A tela Escala ganhou a seção **Escala da gestão**, abaixo da grade dos técnicos: quem está nos blocos SUPERVISORES e GESTORES da aba Escala (rótulo da coluna B), e quem está nas abas Supervisor, Coordenador ou Controlador com o mesmo nome da aba Escala.
+- A função vem dessas abas; quando o nome não está lá, vem do rótulo do bloco (Supervisor, Gestor, Infra Giganet...).
+- O painel do dia mostra a "Gestão no dia"; o texto para copiar e enviar pelo WhatsApp e o CSV também trazem a gestão; dá para abrir a ficha do mês de cada gestor.
+- A gestão fica fora da cobertura, dos cards e dos pontos de atenção dos técnicos. Os blocos AUX, PALMARES, A e B continuam de fora. Técnico não vê a gestão.
 ## 8.19 (17/12/2026): importar bases, cobertura da escala, meta do dia, técnico parado, backlog em blocos, comparar períodos (app + Apps Script)
 - **Importar bases** (Sistema › Importar bases e ☰ Menu; só gestores): o gestor escolhe o arquivo exportado (.xlsx, .xls ou .csv) e o app grava na planilha das bases, como na rotina manual (limpa a aba inteira e grava com o cabeçalho), marcando a hora em CAIXAS TECNICOS (Z12 abertos, Z13 encerrados).
   - Encerradas de hoje → aba BASE CONCL VOALLE; Abertas → aba BASE RELATORIO (planilha ROTERIZAÇÃO GESTAO OS; a aba Config pode trocar em "Planilha das bases").

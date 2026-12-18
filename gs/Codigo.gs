@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.19
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.20
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.19 (Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.20 (Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -1855,7 +1855,7 @@ const ESC_JANELA_ANT = 120;   // dias antes de hoje guardados da escala (produç
 const ESC_JANELA_POS = 31;    // dias depois de hoje guardados (escala futura)
 const ESC_LISTA_POS = 14;     // datas futuras de escala/extra mostradas no filtro "Escala / extra"
 
-function lerEscala(ss) { return prepEscala(viaCache('escala2', CACHE_TTL_DADOS, null, () => lerEscalaRaw(ss))); }
+function lerEscala(ss) { return prepEscala(viaCache('escala3', CACHE_TTL_DADOS, null, () => lerEscalaRaw(ss))); }   // 8.20: escala3 traz o bloco de cada pessoa
 // o cache guarda a escala compacta; aqui ela ganha o acesso por dia (montado só para os dias usados)
 function prepEscala(e) {
   if (!e || !e.ok) return e || { ok: false, datas: [] };
@@ -1890,10 +1890,16 @@ function lerEscalaRaw(ss) {
     vistos[iso] = 1; cols.push({ j: j, iso: iso });
   }
   // pessoas: toda linha abaixo do cabeçalho com nome (a aba repete o cabeçalho COLABORADOR em cada bloco; essas linhas são puladas)
-  const lin = {}, nomes = [];
+  // 8.20: guarda também o bloco de cada pessoa (rótulo da coluna B: SUPERVISORES, GESTORES, INFRA GIGANET...)
+  const lin = {}, nomes = [], grp = {}, iRot = iCol >= 2 ? iCol - 2 : -1;
+  let bloco = '', rot = '';
   v.slice(h + 1).forEach(r => {
     const k = nomeKey(r[iCol]);
-    if (!k || chaveH(k) === 'colaborador') return;
+    if (k && chaveH(k) === 'colaborador') { bloco = ''; rot = ''; return; }        // novo bloco
+    const rr = iRot >= 0 ? String(r[iRot] == null ? '' : r[iRot]).replace(/\s+/g, ' ').trim() : '';
+    if (rr) { rot = rr; if (!bloco) bloco = rr; }
+    if (!k) return;
+    if (!grp[k]) grp[k] = { b: bloco, r: rot };
     if (lin[k]) { cols.forEach(c => { if (!String(lin[k][c.j] == null ? '' : lin[k][c.j]).trim()) lin[k][c.j] = r[c.j]; }); return; }   // nome repetido: completa os vazios
     lin[k] = r.slice(); nomes.push(k);
   });
@@ -1913,8 +1919,38 @@ function lerEscalaRaw(ss) {
     datas.push({ iso: c.iso, escala: escala, nEscala: escala ? nTra : 0, nExtra: nExt });
   });
   datas.sort((a, b) => a.iso < b.iso ? 1 : -1);
-  return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas };
+  return { ok: true, nomes: nomes, dias: dias, cods: cods, datas: datas, grp: grp };
 }
+
+/* ---------- 8.20: escala da gestão ----------
+   Entra quem está na aba Escala num bloco SUPERVISORES / GESTORES / COORDENAÇÃO / CONTROLADORES (rótulo da coluna B)
+   e também quem está nas abas Supervisor, Coordenador ou Controlador (mesmo nome da aba Escala).
+   A função mostrada vem dessas abas; se não achar, vem do rótulo do bloco (ex.: Infra Giganet). Técnicos ficam de fora. */
+const ESC_GESTAO_RE = /SUPERVIS|GESTOR|GESTAO|COORDEN|CONTROLAD|GERENT|GERENC/;
+function escalaGestao(ss, e) {
+  const pos = {}; e.nomes.forEach((k, i) => { pos[k] = i; });
+  const tecs = {}; lerUsuarios(ss, ABA_TEC).forEach(u => { tecs[nomeKey(u.nome)] = 1; });
+  const papel = {};
+  [[ABA_COORD, 'Coordenador'], [ABA_CONTR, 'Controlador'], [ABA_SUP, 'Supervisor']].forEach(([aba, f]) => {
+    try { lerUsuarios(ss, aba).forEach(u => { const k = nomeKey(u.nome); if (k && pos[k] != null && !papel[k]) papel[k] = f; }); } catch (x) {}
+  });
+  const out = [], visto = {};
+  e.nomes.forEach(k => {
+    if (visto[k] || tecs[k]) return;
+    const g = (e.grp || {})[k] || { b: '', r: '' }, bl = nomeKey(g.b), ro = nomeKey(g.r);
+    if (!papel[k] && !ESC_GESTAO_RE.test(bl) && !ESC_GESTAO_RE.test(ro)) return;
+    visto[k] = 1;
+    let func = papel[k];
+    if (!func) {
+      const r = ESC_GESTAO_RE.test(ro) || !ro ? bl : ro;          // sub-rótulo do bloco (ex.: INFRA GIGANET) quando não é o nome do bloco
+      func = /SUPERVIS/.test(r) ? 'Supervisor' : /COORDEN/.test(r) ? 'Coordenador' : /CONTROLAD/.test(r) ? 'Controlador' : /GESTOR|GESTAO|GEREN/.test(r) ? 'Gestor' : tcGs(String(g.r || g.b || 'Gestão'));
+    }
+    out.push({ i: pos[k], nome: up(k), func: func });
+  });
+  const ord = { Coordenador: 0, Gestor: 1, Controlador: 2, Supervisor: 3 };
+  return out.sort((x, y) => ((ord[x.func] != null ? ord[x.func] : 1.5) - (ord[y.func] != null ? ord[y.func] : 1.5)) || x.nome.localeCompare(y.nome));
+}
+const tcGs = s => String(s).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
 
 /* ---------- 5.9: tela Escala (calendário completo) — gestores; 8.12: técnico só a própria escala do mês atual ----------
    acao=escalaCal&mes=aaaa-mm (+ sups / outras como na Produção). Devolve o mês pedido (ou o atual) com todos os
@@ -1963,7 +1999,12 @@ function acaoEscalaCal(p, a) {
     return { nome: t.nome, sup: t.sup, tipo: t.tipo, semEscala: t.i == null ? true : undefined, c: c, t: c.map(tipoEscala), seqAnt: seqAntes(t.i) || undefined };
   }).sort((x, y) => (x.sup || '').localeCompare(y.sup || '') || x.nome.localeCompare(y.nome));
   if (tec) return { ok: true, tec: true, mes: mes, meses: [mes], hoje: hoje, dias: dias, pessoas: pessoas, supervisores: [] };
-  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas, cob: lerConfig(a.ss).cob,
+  // 8.20: escala da gestão (supervisores, coordenação, controladores e gestores), à parte dos técnicos
+  const gestores = escalaGestao(a.ss, e).map(g => {
+    const c = colsDia.map(l => l[g.i] || '');
+    return { nome: g.nome, func: g.func, c: c, t: c.map(tipoEscala), seqAnt: seqAntes(g.i) || undefined };
+  });
+  return { ok: true, mes: mes, meses: meses, hoje: hoje, dias: dias, pessoas: pessoas, gestores: gestores, cob: lerConfig(a.ss).cob,
            supervisores: a.usr.papel === 'coordenador' || supVeOutras(a.usr, p) ? listaSupervisores(a.ss) : supervisoresDoControlador(a.ss, a.usr) };
 }
 

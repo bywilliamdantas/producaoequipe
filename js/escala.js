@@ -70,7 +70,9 @@ function escInvalidar() {
 function escAplicar(j) {
   esc.dados = j; esc.mes = j.mes;
   esc.dia = j.dias.some(d => d.iso === esc.dia) ? esc.dia : j.dias.some(d => d.iso === j.hoje) ? j.hoje : (j.dias[0] ? j.dias[0].iso : '');
-  if (esc.pessoa && !j.pessoas.some(p => p.nome === esc.pessoa)) esc.pessoa = '';
+  // 8.20: escala da gestão vem à parte (não entra na cobertura nem nos totais dos técnicos)
+  j.gestores = (j.gestores || []).map(g => Object.assign(g, { gestor: true, tipo: g.func, sup: '' }));
+  if (esc.pessoa && !j.pessoas.concat(j.gestores).some(p => p.nome === esc.pessoa)) esc.pessoa = '';
   escAnalisar();
 }
 function escRefGirar(on) { const b = $('eRef'); if (!b) return; b.classList.toggle('girando', on); b.setAttribute('aria-busy', String(on)); b.setAttribute('aria-label', on ? 'Atualizando a escala' : 'Atualizar a escala'); }
@@ -104,7 +106,7 @@ async function escCarregar(mes, silencioso) {
 /* ----- análise do mês: sequência sem folga, cobertura de cada dia, totais por técnico ----- */
 function escAnalisar() {
   const d = esc.dados; if (!d) return;
-  d.pessoas.forEach(p => {
+  d.pessoas.concat(d.gestores || []).forEach(p => {
     let run = p.seqAnt || 0, ini = run ? -run : 0, max = 0, maxIni = 0, maxFim = -1, nT = 0, nF = 0, fds = 0, nTf = 0, nFf = 0;
     p.seq = [];                                         // p.seq[i] = dias seguidos de trabalho até o dia i (0 = não trabalha)
     d.dias.forEach((x, i) => {
@@ -129,6 +131,14 @@ function escAnalisar() {
     });
     x.baixa = x.cob.reduce((m, c) => (ESC_NIVPESO[c.nivel] || 0) > (ESC_NIVPESO[m] || 0) ? c.nivel : m, '');   // pior nível entre as equipes
   });
+}
+// 8.20: gestão depois da busca e do filtro de tipo do dia (os filtros de atenção são só dos técnicos)
+function escGestores() {
+  const d = esc.dados; if (!d || !d.gestores || !d.gestores.length || esc.so) return [];
+  const b = semAcento(esc.busca).trim(), i = d.dias.findIndex(x => x.iso === esc.dia);
+  const l = d.gestores.filter(p => (!b || semAcento(p.nome).includes(b) || semAcento(p.func || '').includes(b) || 'gestao'.includes(b)) && (!esc.tipo || (i >= 0 && escGrupo(p.t[i]) === esc.tipo)));
+  if (esc.ord === 'nome') l.sort((x, y) => x.nome.localeCompare(y.nome));
+  return l;
 }
 // pessoas depois da busca, do filtro de atenção e do card do dia (o filtro de tipo vale para o dia escolhido), na ordem escolhida
 function escPessoas() {
@@ -325,23 +335,32 @@ function escCorpo() {
   const box = $('eArea'); if (!box) return;
   box.innerHTML = '';
   if (esc.pessoa) escFicha(box);
-  if (esc.vis === 'cal') escCalendario(box); else escGrade(box);
+  if (esc.vis === 'cal') escCalendario(box); else { escGrade(box); escGradeGestao(box); }
   escPainelDia(box);
 }
+// 8.20: grade da gestão logo abaixo da dos técnicos
+function escGradeGestao(box) {
+  const l = escGestores(); if (!l.length) return;
+  const h = el('div', 'esc-gh'); h.innerHTML = ic('users');
+  h.appendChild(el('b', '', 'Escala da gestão')); h.appendChild(el('span', '', l.length + (l.length === 1 ? ' pessoa' : ' pessoas') + ' · supervisores, coordenação, controladores e gestores · fora da cobertura dos técnicos'));
+  box.appendChild(h);
+  escGrade(box, l, true);
+}
 // grade: técnicos x dias (primeira coluna, cabeçalho e rodapé fixos)
-function escGrade(box) {
-  const d = esc.dados, l = escPessoas();
-  const pn = el('section', 'tpanel esc-gp'); pn.setAttribute('aria-label', 'Grade da escala');
+function escGrade(box, lista, gestao) {
+  const d = esc.dados, l = lista || escPessoas();
+  const pn = el('section', 'tpanel esc-gp' + (gestao ? ' esc-gp-gestao' : '')); pn.setAttribute('aria-label', gestao ? 'Grade da escala da gestão' : 'Grade da escala');
   if (!l.length) { pn.appendChild(el('div', 'tp-vazio', esc.busca || esc.tipo || esc.so ? 'Ninguém com esse filtro.' : 'Nenhum técnico na escala deste mês.')); box.appendChild(pn); return; }
   const sc = el('div', 'esc-scroll'); sc.tabIndex = 0; sc.setAttribute('aria-label', 'Grade da escala (role para os lados)');
   const tb = el('table', 'esc-grade');
   const th = el('thead'), tr = el('tr');
-  const c0 = el('th', 'esc-nm'); c0.scope = 'col'; c0.textContent = 'Técnico'; tr.appendChild(c0);
+  const c0 = el('th', 'esc-nm'); c0.scope = 'col'; c0.textContent = gestao ? 'Gestão' : 'Técnico'; tr.appendChild(c0);
   const clsDia = x => (x.fim || x.feriado ? ' fim' : '') + (x.iso === d.hoje ? ' hoje' : '') + (x.iso === esc.dia ? ' sel' : '');
   const vis = d.dias.map((x, i) => i).filter(i => escDiaOk(d.dias[i]));      // 8.1: só os dias do filtro
   vis.map(i => d.dias[i]).forEach(x => {
-    const c = el('th', 'esc-dh' + clsDia(x) + (x.baixa ? ' baixa nv-' + x.baixa : '')); c.scope = 'col';
-    const b = el('button', ''); b.type = 'button'; b.title = (x.feriado ? 'Feriado · ' : '') + escDiaTx(x) + (x.baixa ? ' · cobertura ' + escCobTx(x) : '') + ' · ver o dia';
+    const bx = gestao ? '' : x.baixa;
+    const c = el('th', 'esc-dh' + clsDia(x) + (bx ? ' baixa nv-' + bx : '')); c.scope = 'col';
+    const b = el('button', ''); b.type = 'button'; b.title = (x.feriado ? 'Feriado · ' : '') + escDiaTx(x) + (bx ? ' · cobertura ' + escCobTx(x) : '') + ' · ver o dia';
     b.appendChild(el('small', '', ESC_SEM[x.sem].slice(0, 3))); b.appendChild(el('b', '', String(+x.iso.slice(8, 10))));
     b.onclick = () => escIrDia(x.iso);
     c.appendChild(b); tr.appendChild(c);
@@ -351,7 +370,7 @@ function escGrade(box) {
   const cS = el('th', 'esc-tot'); cS.scope = 'col'; cS.textContent = 'Seq.'; cS.title = 'Maior sequência de dias seguidos de trabalho (sem folga), contando o fim do mês anterior'; tr.appendChild(cS);
   th.appendChild(tr); tb.appendChild(th);
   const bd = el('tbody');
-  const agrupar = !esc.ord && new Set(l.map(p => p.sup)).size > 1;
+  const agrupar = !gestao && !esc.ord && new Set(l.map(p => p.sup)).size > 1;
   let g = null;
   l.forEach(p => {
     if (agrupar && p.sup !== g) { g = p.sup; const r = el('tr', 'esc-grp'); const c = el('th', ''); c.colSpan = vis.length + 4; c.scope = 'colgroup'; c.textContent = p.sup ? 'Equipe ' + tc(p.sup) : 'Sem equipe'; r.appendChild(c); bd.appendChild(r); }
@@ -378,8 +397,9 @@ function escGrade(box) {
   vis.forEach(i => {
     const x = d.dias[i];
     const n = l.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0);
-    const c = el('td', 'esc-ft' + clsDia(x) + (x.baixa ? ' baixa nv-' + x.baixa : ''), String(n));
-    c.title = escDiaTx(x) + ': ' + n + ' de ' + l.length + ' trabalhando' + (x.baixa ? ' · cobertura ' + escCobTx(x) : '');
+    const bx = gestao ? '' : x.baixa;
+    const c = el('td', 'esc-ft' + clsDia(x) + (bx ? ' baixa nv-' + bx : ''), String(n));
+    c.title = escDiaTx(x) + ': ' + n + ' de ' + l.length + ' trabalhando' + (bx ? ' · cobertura ' + escCobTx(x) : '');
     fr.appendChild(c);
   });
   fr.appendChild(el('td', 'esc-ft', '')); fr.appendChild(el('td', 'esc-ft', '')); fr.appendChild(el('td', 'esc-ft', ''));
@@ -429,12 +449,12 @@ function escCalendario(box) {
 }
 // ficha do técnico: o mês dele em calendário, totais, maior sequência sem folga, próxima folga e fins de semana trabalhados
 function escFicha(box) {
-  const d = esc.dados, p = d.pessoas.find(x => x.nome === esc.pessoa); if (!p) { esc.pessoa = ''; return; }
+  const d = esc.dados, p = d.pessoas.concat(d.gestores || []).find(x => x.nome === esc.pessoa); if (!p) { esc.pessoa = ''; return; }
   const pn = el('section', 'tpanel esc-ficha'); pn.id = 'eFicha'; pn.setAttribute('aria-label', 'Escala de ' + tc(p.nome));
   const h = el('div', 'tp-h');
   const av = el('span', 'tp-av', iniciais(p.nome)); av.style.setProperty('--h', tpHue(p.nome)); av.setAttribute('aria-hidden', 'true'); h.appendChild(av);
   const tt = el('div', 'tp-tt'); tt.appendChild(el('h2', '', tc(p.nome)));
-  tt.appendChild(el('p', '', [p.sup ? 'Equipe ' + tc(p.sup) : 'Sem equipe', p.tipo ? tc(p.tipo) : '', escMesNome(esc.mes)].filter(Boolean).join(' · '))); h.appendChild(tt);
+  tt.appendChild(el('p', '', [p.gestor ? 'Gestão' : p.sup ? 'Equipe ' + tc(p.sup) : 'Sem equipe', p.tipo ? tc(p.tipo) : '', escMesNome(esc.mes)].filter(Boolean).join(' · '))); h.appendChild(tt);
   const acts = el('div', 'esc-dnav');
   const cp = el('button', 'esc-nav esc-cp'); cp.type = 'button'; cp.innerHTML = ic('copy'); cp.title = 'Copiar a escala do mês de ' + tc(p.nome); cp.setAttribute('aria-label', cp.title);
   cp.onclick = () => escCopiar(cp, escTextoPessoa(p), 'Escala de ' + tc(p.nome));
@@ -509,7 +529,28 @@ function escPainelDia(box) {
     cols.appendChild(c);
   });
   if (!cols.children.length) cols.appendChild(el('div', 'tp-vazio', 'Ninguém com esse filtro neste dia.'));
-  pn.appendChild(cols); box.appendChild(pn);
+  pn.appendChild(cols);
+  // 8.20: gestão do dia
+  const lg = escGestores();
+  if (lg.length) {
+    const ag = lg.reduce((s2, p) => s2 + (escAtivo(p.t[i]) ? 1 : 0), 0);
+    const gh = el('div', 'esc-gh esc-gh-dia'); gh.innerHTML = ic('users'); gh.appendChild(el('b', '', 'Gestão no dia')); gh.appendChild(el('span', '', ag + ' de ' + lg.length + ' trabalhando')); pn.appendChild(gh);
+    const cg = el('div', 'esc-cols');
+    ESC_TIPOS.forEach(([k, n]) => {
+      const ps = lg.filter(p => (p.t[i] || 'vazio') === k); if (!ps.length) return;
+      const c = el('div', 'esc-col');
+      const hh = el('div', 'esc-colh'); hh.appendChild(el('i', 'esc-cor t-' + k)); hh.appendChild(el('b', '', n)); hh.appendChild(el('span', '', String(ps.length))); c.appendChild(hh);
+      ps.forEach(p => {
+        const it = el('div', 'esc-pi' + (p.nome === esc.pessoa ? ' on' : ''));
+        const av = el('span', 'tp-av', iniciais(p.nome)); av.style.setProperty('--h', tpHue(p.nome)); av.setAttribute('aria-hidden', 'true'); it.appendChild(av);
+        it.appendChild(escNome(p, (p.c[i] || 'sem código') + ' · ' + p.func));
+        c.appendChild(it);
+      });
+      cg.appendChild(c);
+    });
+    pn.appendChild(cg);
+  }
+  box.appendChild(pn);
 }
 
 /* ----- textos para copiar / compartilhar e exportação ----- */
@@ -521,6 +562,12 @@ function escTextoDia(i, l) {
     L.push('', '*' + n + ' (' + ps.length + ')*');
     ps.forEach(p => L.push('• ' + tc(p.nome) + (p.c[i] && k !== 'vazio' ? ' (' + p.c[i] + ')' : '')));
   });
+  // 8.20: gestão do dia no fim do texto
+  const lg = escGestores();
+  if (lg.length) {
+    L.push('', '*Gestão*');
+    lg.forEach(p => L.push('• ' + tc(p.nome) + ' (' + p.func + '): ' + (p.c[i] || '–') + (p.t[i] && p.t[i] !== 'vazio' ? ' · ' + ESC_TN[p.t[i]] : '')));
+  }
   return L.join('\n');
 }
 function escTextoPessoa(p) {
@@ -540,6 +587,8 @@ function escExportar() {
   const L = [['Técnico', 'Equipe', 'Tipo'].concat(d.dias.map(x => escDiaTx(x)), ['Trabalho', 'Folgas', 'Maior sequência']).map(q).join(';')];
   l.forEach(p => L.push([tc(p.nome), p.sup ? tc(p.sup) : '', p.tipo ? tc(p.tipo) : ''].concat(d.dias.map((x, i) => p.c[i] || ''), [p.nT, p.nF, p.seqMax]).map(q).join(';')));
   L.push(['Trabalhando no dia', '', ''].concat(d.dias.map((x, i) => l.reduce((s, p) => s + (escAtivo(p.t[i]) ? 1 : 0), 0)), ['', '', '']).map(q).join(';'));
+  // 8.20: gestão no fim da planilha
+  escGestores().forEach(p => L.push([tc(p.nome), 'Gestão', p.func].concat(d.dias.map((x, i) => p.c[i] || ''), [p.nT, p.nF, p.seqMax]).map(q).join(';')));
   const blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'escala-' + esc.mes + (esc.sup ? '-' + nk(esc.sup).replace(/[^a-z0-9]+/g, '-') : '') + '.csv';
