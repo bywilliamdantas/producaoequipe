@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.20
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.21
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.20 (Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.21 (Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -2195,7 +2195,7 @@ function visoesExcluir(a, p) {
  * backup e resumo diário por e-mail. Tudo dentro do Google Planilhas (nenhum banco externo).
  *
  * Abas criadas sozinhas quando necessário: Erros, Comentarios, Feriados (opcional, você cria: coluna Data).
- * Gatilhos: rode instalarGatilhos() UMA vez no editor (resumo diário 07:30, backup semanal, arquivamento mensal).
+ * Gatilhos: rode instalarGatilhos() UMA vez no editor (resumo diário 07:30, backup diário, arquivamento mensal).
  * ============================================================ */
 
 const ABA_ERROS = 'Erros';
@@ -2654,13 +2654,35 @@ function resumoHtml(r, titulo) {
   h += '<p style="margin:18px 0 0;font-size:12px;color:#94a3b8">Enviado pelo Curujito. Para não receber, na aba Config use "Resumo email (Sim/Nao)" = Nao.</p></div>';
   return h;
 }
-/** Cópia da planilha inteira numa pasta "Backup Produção Parcial" do Drive (mantém as 8 últimas). */
+/** 8.21: cópia DIÁRIA da planilha do painel e da planilha das bases (ROTERIZAÇÃO GESTAO OS) na pasta "Backup Produção Parcial" do Drive.
+ *  De cada planilha ficam as 14 cópias mais recentes e as 8 últimas de domingo; as demais vão para a lixeira do Drive.
+ *  Se uma cópia falhar, a outra é feita do mesmo jeito; a falha vai para a aba Erros e o Google avisa o dono do script por e-mail. */
+const BKP_DIAS = 14, BKP_DOMINGOS = 8;
 function backupPlanilha() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), arq = DriveApp.getFileById(ss.getId());
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), ids = [ss.getId()], bases = impPlanilhaId(ss), falhas = [];
+  if (ids.indexOf(bases) < 0) ids.push(bases);
   const it = DriveApp.getFoldersByName('Backup Produção Parcial'), pasta = it.hasNext() ? it.next() : DriveApp.createFolder('Backup Produção Parcial');
-  arq.makeCopy(ss.getName() + ' - backup ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd'), pasta);
-  const f = pasta.getFiles(), l = []; while (f.hasNext()) l.push(f.next());
-  l.sort((x, y) => y.getDateCreated() - x.getDateCreated()).slice(8).forEach(x => x.setTrashed(true));
+  const dataTxt = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd');
+  ids.forEach(id => {
+    try {
+      const arq = DriveApp.getFileById(id), pref = arq.getName() + ' - backup ';
+      arq.makeCopy(pref + dataTxt, pasta);                                    // a limpeza só acontece depois da cópia nova existir
+      backupLimpar(pasta, pref);
+    } catch (e) { falhas.push(id + ': ' + (e && e.message || e)); }
+  });
+  if (falhas.length) { registrarErro('backup', falhas.join(' | '), ''); throw new Error('Backup incompleto: ' + falhas.join(' | ')); }
+  Logger.log('Backup feito: ' + ids.length + ' planilhas.');
+}
+// só mexe em arquivos com o nome exato "<planilha> - backup aaaammdd"
+function backupLimpar(pasta, pref) {
+  const f = pasta.getFiles(), l = [];
+  while (f.hasNext()) {
+    const x = f.next(), n = x.getName(), m = n.indexOf(pref) === 0 && n.slice(pref.length).match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (m) l.push({ x: x, d: m[0], c: x.getDateCreated().getTime(), dom: new Date(+m[1], +m[2] - 1, +m[3]).getDay() === 0 });
+  }
+  l.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.c - a.c);
+  let dom = 0;
+  l.forEach((o, i) => { const domOk = o.dom && ++dom <= BKP_DOMINGOS; if (i >= BKP_DIAS && !domOk) o.x.setTrashed(true); });
 }
 /** Move para a aba Encerramentos_Arquivo as linhas de Encerramentos com mais de `dias` dias (padrão 400), para o painel continuar rápido. */
 function arquivarAntigos(dias) {
@@ -2689,7 +2711,7 @@ function instalarGatilhos() {
   const cfg = lerConfig(SpreadsheetApp.getActiveSpreadsheet()), hr = (cfg.resumo && cfg.resumo.hora) || cfg.expedFim || '18:00';
   let [hh, mm] = hr.split(':').map(Number); if (!(cfg.resumo && cfg.resumo.hora)) { mm += 30; if (mm >= 60) { mm -= 60; hh++; } }
   ScriptApp.newTrigger('resumoDiarioEmail').timeBased().everyDays(1).atHour(Math.min(23, hh)).nearMinute(mm).create();
-  ScriptApp.newTrigger('backupPlanilha').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  ScriptApp.newTrigger('backupPlanilha').timeBased().everyDays(1).atHour(3).create();
   ScriptApp.newTrigger('arquivarMensal').timeBased().onMonthDay(1).atHour(4).create();
 }
 function arquivarMensal() { arquivarAntigos(400); }
@@ -4064,6 +4086,23 @@ function impGravar(sh, linha0, linhas, nCol) {
   if (sh.getMaxRows() < linha0 + v.length - 1) sh.insertRowsAfter(sh.getMaxRows(), linha0 + v.length - 1 - sh.getMaxRows());
   sh.getRange(linha0, 1, v.length, nCol).setValues(v);
 }
+// 8.21: aba temporária da importação: uma linha do arquivo por célula, em JSON (o valor volta exatamente como veio, sem o Sheets converter nada)
+const impAbaTmp = base => 'IMPORTANDO_' + String(base).toUpperCase();
+function impGuardar(tmp, linha0, linhas) {
+  if (!linhas.length) return;
+  const v = linhas.map(l => { const s = JSON.stringify(l); if (s.length > 49000) throw new Error('Uma linha do arquivo é grande demais para a planilha.'); return [s]; });
+  if (tmp.getMaxRows() < linha0 + v.length - 1) tmp.insertRowsAfter(tmp.getMaxRows(), linha0 + v.length - 1 - tmp.getMaxRows());
+  tmp.getRange(linha0, 1, v.length, 1).setValues(v);
+}
+// 8.21: grava por cima do que está na aba e só depois apaga a sobra (a aba nunca fica vazia)
+const IMP_BLOCO = 5000;
+function impTrocar(sh, tudo, nCol) {
+  const linAntes = sh.getLastRow(), colAntes = sh.getLastColumn();
+  for (let i = 0; i < tudo.length; i += IMP_BLOCO) impGravar(sh, 1 + i, tudo.slice(i, i + IMP_BLOCO), nCol);
+  if (linAntes > tudo.length) sh.getRange(tudo.length + 1, 1, linAntes - tudo.length, Math.max(colAntes, nCol)).clearContent();
+  if (colAntes > nCol) sh.getRange(1, nCol + 1, tudo.length, colAntes - nCol).clearContent();
+  SpreadsheetApp.flush();
+}
 function acaoImportar(p, a) {
   if (a.usr.papel === 'tecnico') return { ok: false, error: 'Só gestores importam as bases.' };
   const modo = String(p.modo || 'info');
@@ -4083,33 +4122,55 @@ function acaoImportar(p, a) {
       if (total < 1) return { ok: false, error: 'O arquivo não tem nenhuma linha de dados.' };
       if (total > IMP_MAX_LINHAS) return { ok: false, error: 'Arquivo grande demais (' + total + ' linhas).' };
       const erro = impValidar(b, cab, sh); if (erro) return { ok: false, error: erro };
+      // 8.21: as partes ficam numa aba temporária escondida; a aba de verdade só muda no fim, com o arquivo completo
       const job = { id: Utilities.getUuid().slice(0, 8), quem: a.usr.nome, total: total, nCol: cab.length, gravadas: 0 };
-      sh.clearContents();                                                     // igual à rotina: limpa tudo antes de colar
+      cache.remove(ck);                                                       // uma importação anterior desta base que ficou pela metade deixa de valer
+      const tmp = ssB.getSheetByName(impAbaTmp(p.base)) || ssB.insertSheet(impAbaTmp(p.base));
+      try { tmp.hideSheet(); } catch (e) {}
+      tmp.clearContents();
+      impGuardar(tmp, 1, [cab]);
+      impGuardar(tmp, 2, linhas); job.gravadas = linhas.length;
       SpreadsheetApp.flush();
-      impGravar(sh, 1, [cab], job.nCol);
-      impGravar(sh, 2, linhas, job.nCol); job.gravadas = linhas.length;
       cache.put(ck, JSON.stringify(job), 1800);
       return { ok: true, job: job.id, gravadas: job.gravadas, total: total };
     }
+    if (modo === 'fim') {                                                     // a resposta se perdeu na rede e o app repetiu o pedido: devolve o mesmo resultado
+      const feito = JSON.parse(cache.get(ck + ':ok') || 'null');
+      if (feito && feito.job === String(p.job || '')) return feito.resp;
+    }
     const job = JSON.parse(cache.get(ck) || 'null');
-    if (!job || job.id !== String(p.job || '')) return { ok: false, error: 'A importação foi interrompida. Escolha o arquivo de novo.' };
+    if (!job || job.id !== String(p.job || '')) return { ok: false, error: 'A importação foi interrompida. A base anterior continua valendo. Escolha o arquivo de novo.' };
+    const tmp = ssB.getSheetByName(impAbaTmp(p.base));
+    if (!tmp) return { ok: false, error: 'A importação foi interrompida. A base anterior continua valendo. Escolha o arquivo de novo.' };
     if (modo === 'parte') {
       const desde = parseInt(p.desde, 10);
-      if (desde !== job.gravadas) return { ok: false, error: 'Parte fora de ordem. Escolha o arquivo de novo.' };
-      impGravar(sh, 2 + desde, linhas, job.nCol); job.gravadas += linhas.length;
+      if (linhas.length && desde + linhas.length === job.gravadas) return { ok: true, gravadas: job.gravadas, total: job.total };   // parte repetida: já está guardada
+      if (desde !== job.gravadas) return { ok: false, error: 'Parte fora de ordem. A base anterior continua valendo. Escolha o arquivo de novo.' };
+      impGuardar(tmp, 2 + desde, linhas); job.gravadas += linhas.length;
+      SpreadsheetApp.flush();
       cache.put(ck, JSON.stringify(job), 1800);
       return { ok: true, gravadas: job.gravadas, total: job.total };
     }
     if (modo === 'fim') {
-      SpreadsheetApp.flush();
-      const n = Math.max(0, sh.getLastRow() - 1);
-      if (job.gravadas !== job.total) return { ok: false, error: 'Faltaram linhas (' + job.gravadas + ' de ' + job.total + '). Importe de novo.' };
-      const agora = new Date();
+      const guardadas = Math.max(0, tmp.getLastRow() - 1);
+      if (job.gravadas !== job.total || guardadas !== job.total) return { ok: false, error: 'Faltaram linhas (' + Math.min(job.gravadas, guardadas) + ' de ' + job.total + '). A base anterior continua valendo. Importe de novo.' };
+      const tudo = tmp.getRange(1, 1, job.total + 1, 1).getValues().map(r => JSON.parse(r[0]));   // lê e confere tudo antes de mexer na aba
+      try { impTrocar(sh, tudo, job.nCol); }
+      catch (e1) {
+        try { impTrocar(sh, tudo, job.nCol); }                                // falha passageira do Google: tenta mais uma vez
+        catch (e2) {
+          registrarErro('importar', 'Troca da aba ' + b.aba + ': ' + (e2 && e2.message || e2), a.usr.nome);
+          return { ok: false, error: 'O Google falhou bem na hora de gravar a aba ' + b.aba + ', e ela pode estar incompleta. Importe de novo agora.' };
+        }
+      }
+      const agora = new Date(), resp = { ok: true, linhas: Math.max(0, sh.getLastRow() - 1), hora: agora.getTime() };
       try { const hs = ssB.getSheetByName(IMP_ABA_HORA); if (hs) hs.getRange(b.hora).setValue(agora); } catch (e) {}
+      cache.put(ck + ':ok', JSON.stringify({ job: job.id, resp: resp }), 1800);
       cache.remove(ck);
+      try { ssB.deleteSheet(tmp); } catch (e) {}
       auditar(a.ss, a.usr, 'Importou ' + b.nome.toLowerCase(), { nome: job.total + ' linhas', papel: b.aba });
       try { cacheFresco(); } catch (e) {}
-      return { ok: true, linhas: n, hora: agora.getTime() };
+      return resp;
     }
     return { ok: false, error: 'Modo desconhecido.' };
   } finally { lock.releaseLock(); }

@@ -5,10 +5,11 @@
    - Abertas (sistema interno › "Solicitacoes Andamento V2") -> aba BASE RELATORIO
    - Banco de horas (Fortes Ponto, "Resumo do Banco de Horas", um arquivo por empresa) -> pasta BH do Drive
    O arquivo é lido AQUI no aparelho (.xlsx, .xls ou .csv) e as linhas vão ao servidor em partes. O servidor confere as
-   colunas, limpa a aba inteira, grava tudo (com o cabeçalho) e marca a hora da atualização. */
+   colunas, guarda as partes numa aba temporária e, só com o arquivo completo, troca a aba e marca a hora (8.21). */
 const imp = { d: null, busy: false, erro: '', st: {} };
 const IMP_LOTE = 1500;                                   // linhas por pedido
-const IMP_XLSX = 'js/lib/xlsx.full.min.js';          // SheetJS 0.18.5 (Apache-2.0), carregado só ao importar
+const IMP_LEITOR = 'js/importar-leitor.js';              // 8.21: lê o arquivo num processo à parte (carregado só ao importar)
+const IMP_LEITOR_MS = 90000;                             // arquivo que não termina de ler nesse tempo é recusado
 const IMP_DEF = [
   ['encerradas', 'Encerradas de hoje', 'tick', 'Elleven › Relatórios › Suíte › Exportador de Dados › "[GESTÃO DE OS] Acompanhamento de solicitações concluídas V10" (data de hoje nos dois campos) › Exportar.'],
   ['abertas', 'Abertas (backlog)', 'stack', 'Sistema interno › Meus Favoritos › Gerar "Solicitacoes Andamento V2".']
@@ -33,40 +34,28 @@ async function impCarregar() {
 }
 
 const impQuando = ms => ms ? fmtDH(ms) : 'sem registro';
-let xlsxProm = null;
-function impXlsx() {
-  if (window.XLSX) return Promise.resolve(window.XLSX);
-  if (!xlsxProm) xlsxProm = new Promise((ok, falha) => {
-    const s = document.createElement('script'); s.src = IMP_XLSX; s.async = true;
-    s.onload = () => window.XLSX ? ok(window.XLSX) : falha(new Error('Leitor de planilhas indisponível.'));
-    s.onerror = () => { xlsxProm = null; falha(new Error('Não consegui baixar o leitor de planilhas. Confira a internet.')); };
-    document.head.appendChild(s);
-  });
-  return xlsxProm;
-}
-const impP2 = n => String(n).padStart(2, '0');
-const impData = d => impP2(d.getDate()) + '/' + impP2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + impP2(d.getHours()) + ':' + impP2(d.getMinutes()) + ':' + impP2(d.getSeconds());
-// texto do CSV: UTF-8 quando válido; senão Windows-1252 (Excel brasileiro)
-function impTexto(buf) {
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf).replace(/^\uFEFF/, ''); }
-  catch (_) { return new TextDecoder('windows-1252').decode(buf); }
-}
-// lê o arquivo e devolve { cab, linhas } (valores como texto/numero; datas no formato dd/mm/aaaa hh:mm:ss, igual a colar)
+// 8.21: o arquivo é lido num Web Worker, sem acesso à sessão nem à tela: um arquivo defeituoso ou malicioso não trava nem altera o app
 async function impLer(arq) {
-  const X = await impXlsx(), buf = await arq.arrayBuffer();
-  let wb;
-  if (/\.(csv|txt)$/i.test(arq.name)) {
-    const t = impTexto(buf), l1 = t.split(/\r?\n/, 1)[0] || '';
-    const fs = [';', '\t', ','].map(c => [c, l1.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
-    wb = X.read(t, { type: 'string', raw: true, FS: fs });
-  } else wb = X.read(buf, { type: 'array', cellDates: true });
-  const ws = wb.Sheets[wb.SheetNames[0]]; if (!ws) throw new Error('O arquivo não tem nenhuma planilha.');
-  const m = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false });
-  const lim = r => { let n = r.length; while (n && (r[n - 1] === '' || r[n - 1] == null)) n--; return r.slice(0, n); };
-  const rows = m.map(r => lim(r.map(v => v instanceof Date ? impData(v) : typeof v === 'number' ? v : v == null ? '' : String(v)))).filter(r => r.length);
-  if (!rows.length) throw new Error('O arquivo está vazio.');
-  const cab = rows[0].map(x => String(x).trim()), linhas = rows.slice(1);
-  return { cab: cab, linhas: linhas };
+  const buf = await arq.arrayBuffer();
+  return new Promise((ok, falha) => {
+    const w = new Worker(IMP_LEITOR);
+    const fim = (f, v) => { clearTimeout(t); w.terminate(); f(v); };
+    const t = setTimeout(() => fim(falha, new Error('O arquivo demorou demais para ser lido. Exporte de novo e tente outra vez.')), IMP_LEITOR_MS);
+    w.onmessage = e => e.data && e.data.ok ? fim(ok, { cab: e.data.cab, linhas: e.data.linhas }) : fim(falha, new Error((e.data && e.data.erro) || 'Não consegui ler o arquivo.'));
+    w.onerror = e => { if (e.preventDefault) e.preventDefault(); fim(falha, new Error('Não consegui abrir o leitor de planilhas. Confira a internet e tente de novo.')); };
+    w.postMessage({ nome: arq.name, buf: buf }, [buf]);
+  });
+}
+// 8.21: internet oscilou = repete o mesmo pedido (o servidor reconhece a repetição); recusa do servidor não é repetida
+async function impEnviar(o, ms) {
+  for (let n = 0; ; n++) {
+    try { return await buscarServidor(authObj(Object.assign({}, o)), ms); }
+    catch (e) {
+      const rede = e && (e.name === 'AbortError' || e instanceof TypeError);
+      if (!rede || n >= 2) throw e;
+      await new Promise(r => setTimeout(r, n ? 6000 : 2000));
+    }
+  }
 }
 async function impBase(k, arq) {
   const st = imp.st[k] = { fase: 'lendo', msg: 'Lendo ' + arq.name + '…', pct: 0 };
@@ -75,23 +64,26 @@ async function impBase(k, arq) {
     const { cab, linhas } = await impLer(arq);
     if (!linhas.length) throw new Error('O arquivo só tem o cabeçalho, sem nenhuma OS.');
     const def = IMP_DEF.find(x => x[0] === k);
-    if (!window.confirm('Importar ' + linhas.length + ' linhas em "' + def[1] + '"?\n\nA aba atual será limpa e substituída por este arquivo.')) { delete imp.st[k]; impDesenhar(); return; }
+    if (!window.confirm('Importar ' + linhas.length + ' linhas em "' + def[1] + '"?\n\nA base atual só é trocada no fim, quando o arquivo inteiro tiver chegado.')) { delete imp.st[k]; impDesenhar(); return; }
     st.fase = 'enviando'; st.msg = 'Enviando 0 de ' + linhas.length + '…'; impDesenhar();
-    let r = await buscarServidor(authObj({ acao: 'importar', modo: 'inicio', base: k, cab: cab, total: linhas.length, linhas: linhas.slice(0, IMP_LOTE) }), 180000);
+    let r = await impEnviar({ acao: 'importar', modo: 'inicio', base: k, cab: cab, total: linhas.length, linhas: linhas.slice(0, IMP_LOTE) }, 180000);
     const job = r.job;
     let feitas = r.gravadas;
     while (feitas < linhas.length) {
       st.pct = Math.round(feitas / linhas.length * 100); st.msg = 'Enviando ' + feitas + ' de ' + linhas.length + '…'; impDesenhar();
-      r = await buscarServidor(authObj({ acao: 'importar', modo: 'parte', base: k, job: job, desde: feitas, linhas: linhas.slice(feitas, feitas + IMP_LOTE) }), 180000);
+      r = await impEnviar({ acao: 'importar', modo: 'parte', base: k, job: job, desde: feitas, linhas: linhas.slice(feitas, feitas + IMP_LOTE) }, 180000);
       feitas = r.gravadas;
     }
-    st.pct = 100; st.msg = 'Conferindo…'; impDesenhar();
-    r = await buscarServidor(authObj({ acao: 'importar', modo: 'fim', base: k, job: job }), 120000);
+    st.pct = 100; st.msg = 'Arquivo completo. Trocando a base…'; impDesenhar();
+    r = await impEnviar({ acao: 'importar', modo: 'fim', base: k, job: job }, 300000);
     imp.st[k] = { fase: 'ok', msg: r.linhas + ' linhas gravadas às ' + fmtDH(r.hora).slice(11) + '. O painel passa a usar a base nova em até 1 a 2 minutos.' };
     impCarregar();
     if (typeof pedirFresco === 'function') pedirFresco();
   } catch (e) {
-    imp.st[k] = { fase: 'erro', msg: msgErro(e) };
+    const rede = e && (e.name === 'AbortError' || e instanceof TypeError), naTroca = st.pct === 100;
+    imp.st[k] = { fase: 'erro', msg: !rede ? msgErro(e)
+      : naTroca ? 'A internet caiu na hora da troca, e não deu para confirmar o resultado. Toque em atualizar e confira a hora da base; se não mudou, importe de novo.'
+      : 'A internet caiu durante o envio. A base anterior continua valendo. Escolha o arquivo de novo quando a conexão voltar.' };
   }
   impDesenhar();
 }
@@ -167,5 +159,5 @@ function impDesenhar() {
   impStatus(c, imp.st.bh);
   grade.appendChild(c);
   b.appendChild(grade);
-  b.appendChild(el('p', 'imp-nota', 'Igual à rotina manual: a aba é limpa por inteiro e o arquivo é gravado com o cabeçalho. O app confere se as colunas estão na ordem de sempre antes de limpar. Cada importação fica registrada na Auditoria.'));
+  b.appendChild(el('p', 'imp-nota', 'O arquivo é enviado para uma área temporária e só substitui a aba quando chega completo: se a internet cair no envio, a base anterior continua valendo. O app confere antes se as colunas estão na ordem de sempre. Cada importação fica registrada na Auditoria.'));
 }

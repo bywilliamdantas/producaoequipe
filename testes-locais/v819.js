@@ -12,7 +12,7 @@ const abas = {
   'BASE RELATORIO': new Sheet('BASE RELATORIO', [['protocolo_novo', 'status_solicitacao', 'responsavel', 'data_prazo'], ['9', 'Andamento', 'VELHO', '']]),
   'CAIXAS TECNICOS': new Sheet('CAIXAS TECNICOS', [])
 };
-ctx.__planilhas = { '1NYpUvdrBojR_pQBHRP_O8TbAJRot2M6gFfpSsL2rPsM': { getSheetByName: n => abas[n] || null, getName: () => 'ROTERIZAÇÃO GESTAO OS' } };
+ctx.__planilhas = { '1NYpUvdrBojR_pQBHRP_O8TbAJRot2M6gFfpSsL2rPsM': { getSheetByName: n => abas[n] || null, insertSheet: n => (abas[n] = new Sheet(n, [])), deleteSheet: s => { delete abas[s.name]; }, getName: () => 'ROTERIZAÇÃO GESTAO OS' } };
 const login = (l, s) => post({ acao: 'login', login: l, senha: s }).token;
 const sa = login('supa', 'SupA1234'), ta = login('ta1', 'Tec1A1234');
 
@@ -29,7 +29,7 @@ ok('ordem de colunas diferente é recusada', !r.ok && /mesma ordem/.test(r.error
 
 const linhas = Array.from({ length: 5 }, (_, i) => [String(100 + i), 'L', 'Encerramento', 'TEC A1', '17/12/2026 10:0' + i + ':00', 'PENDÊNCIA FIBRA']);
 r = post({ acao: 'importar', token: sa, modo: 'inicio', base: 'encerradas', cab: cabE, total: 5, linhas: linhas.slice(0, 2) });
-ok('início: limpa e grava cabeçalho + 1ª parte (aceita acento quebrado no cabeçalho antigo)', r.ok && r.gravadas === 2 && abas['BASE CONCL VOALLE'].v.length === 3 && abas['BASE CONCL VOALLE'].v[0][0] === 'Código', r);
+ok('início: guarda a 1ª parte sem mexer na aba (aceita acento quebrado no cabeçalho antigo)', r.ok && r.gravadas === 2 && abas['BASE CONCL VOALLE'].v.length === 2 && abas['BASE CONCL VOALLE'].v[1][3] === 'VELHO', r);
 const job = r.job;
 r = post({ acao: 'importar', token: sa, modo: 'parte', base: 'encerradas', job: job, desde: 5, linhas: linhas.slice(2) });
 ok('parte fora de ordem é recusada', !r.ok, r);
@@ -40,7 +40,9 @@ const vs = abas['BASE CONCL VOALLE'].v;
 ok('fim: 5 linhas, sem a linha velha, hora marcada em Z13', r.ok && r.linhas === 5 && vs.length === 6 && !vs.some(l => l[3] === 'VELHO') && Object.prototype.toString.call(abas['CAIXAS TECNICOS'].v[12][25]) === '[object Date]', r);
 ok('auditoria registrada', (sheets['Auditoria'] && sheets['Auditoria'].v.some(l => /Importou encerradas/.test(l[3]))) === true);
 r = post({ acao: 'importar', token: sa, modo: 'fim', base: 'encerradas', job: job });
-ok('job encerrado não pode ser reaproveitado', !r.ok, r);
+ok('fim repetido devolve o mesmo resultado sem gravar de novo', r.ok && r.linhas === 5, r);
+r = post({ acao: 'importar', token: sa, modo: 'parte', base: 'encerradas', job: job, desde: 5, linhas: linhas });
+ok('job encerrado não aceita mais linhas', !r.ok && abas['BASE CONCL VOALLE'].v.length === 6, r);
 
 // cobertura da escala: limites padrão e da aba Config
 r = post({ acao: 'escalaCal', token: sa });

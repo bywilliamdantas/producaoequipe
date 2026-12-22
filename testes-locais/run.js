@@ -26,6 +26,7 @@ class Sheet {
   deleteRow(n) { this.v.splice(n - 1, 1); }
   deleteRows(n, k) { this.v.splice(n - 1, k); }
   setFrozenRows() {}
+  hideSheet() { this.oculta = true; return this; }
   clearContents() { this.v = []; return this; }
   getMaxColumns() { return 5000; } getMaxRows() { return 1e6; } insertColumnsAfter() {} insertRowsAfter() {}
   getName() { return this.name; }

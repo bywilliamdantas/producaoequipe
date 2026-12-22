@@ -7,6 +7,14 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.21 (22/12/2026): importação segura, backup diário e lista mais alta no celular (app + Apps Script)
+- **Importar bases:** o arquivo vai para uma aba temporária escondida (`IMPORTANDO_...`) e só substitui a base quando chega completo. **[substituído]** antes a aba era limpa no começo do envio. Se a internet cair no meio, a base anterior continua valendo.
+- Internet oscilando: o app repete a mesma parte até 3 vezes; o servidor reconhece a repetição e não duplica linhas.
+- **Leitor de planilhas** isolado (`js/importar-leitor.js`, Web Worker): sem acesso à sessão nem à tela, com limite de 90 s por arquivo. A biblioteca ainda é a SheetJS 0.18.5; falta trocar o arquivo `js/lib/xlsx.full.min.js` pela 0.20.3 oficial.
+- **[corrigido]** datas de arquivos do Excel chegavam 1 segundo a menos (10:00:00 virava 09:59:59 e meia-noite caía no dia anterior).
+- **Backup diário** (3h) da planilha do painel **e** da planilha das bases (ROTERIZAÇÃO GESTAO OS). Ficam as 14 cópias mais recentes e as 8 últimas de domingo de cada uma. **[substituído]** o backup semanal só da planilha do painel. Falha no backup vai para a aba Erros.
+- **Produção no celular:** a barra "Meta do dia" ficou compacta e a lista de técnicos volta a começar na 1ª tela.
+- **Publicar:** colar o `gs/Codigo.gs`, Nova versão e rodar **`instalarGatilhos()`** uma vez (muda o backup de semanal para diário). Para conferir, rode `backupPlanilha()`.
 ## 8.20 (18/12/2026): escala da gestão (app + Apps Script)
 - A tela Escala ganhou a seção **Escala da gestão**, abaixo da grade dos técnicos: quem está nos blocos SUPERVISORES e GESTORES da aba Escala (rótulo da coluna B), e quem está nas abas Supervisor, Coordenador ou Controlador com o mesmo nome da aba Escala.
 - A função vem dessas abas; quando o nome não está lá, vem do rótulo do bloco (Supervisor, Gestor, Infra Giganet...).
