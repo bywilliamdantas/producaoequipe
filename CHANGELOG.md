@@ -7,6 +7,9 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.21.1 (22/12/2026): cabeçalho do painel Técnicos organizado (só app)
+- Duas linhas fixas: título com as ações (**Colunas, CSV, Imprimir**) e, embaixo, as abas (**Visão Geral, Detalhes, Ranking**) à esquerda e os filtros (**Mostrar todos, Outras equipes**) à direita. No celular, Colunas fica ao lado do título e os filtros embaixo das abas.
+- Só muda a organização: os botões fazem o mesmo de antes. Sem mudança no Apps Script.
 ## 8.21 (22/12/2026): importação segura, backup diário e lista mais alta no celular (app + Apps Script)
 - **Importar bases:** o arquivo vai para uma aba temporária escondida (`IMPORTANDO_...`) e só substitui a base quando chega completo. **[substituído]** antes a aba era limpa no começo do envio. Se a internet cair no meio, a base anterior continua valendo.
 - Internet oscilando: o app repete a mesma parte até 3 vezes; o servidor reconhece a repetição e não duplica linhas.

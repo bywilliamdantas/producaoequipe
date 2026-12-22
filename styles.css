@@ -6244,10 +6244,30 @@ dialog.dlg-prficha { width: min(760px, calc(100vw - 24px)); max-height: calc(100
   .top .top-ob .tg-c { display: none } .top .top-ob { padding: 0 9px }
 }
 .tp-selo.off { background: hsl(220 15% 50% / .18); color: var(--muted) }
-/* 8.15: com os dois botões novos a barra de abas pode descer para a linha de baixo (o título não fica espremido) */
-@media (min-width: 521px) {
-  :root:root:root:root #tecPanel .tp-h { flex-wrap: wrap; row-gap: 12px }
-  :root:root:root:root #tecPanel .tp-h .tp-tt { flex: 1 1 260px; min-width: 240px }
+/* 8.21.1: cabeçalho do painel Técnicos em duas linhas: título + ações (Colunas, CSV, Imprimir) · abas + filtros (Mostrar todos, Outras equipes) */
+:root:root:root:root #tecPanel .tp-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 18px }
+:root:root:root:root #tecPanel .tp-h .tp-tt { min-width: 0 }
+:root:root:root:root:root:root:root #tecPanel .tp-tt h2 { border-left: 0; padding-left: 0; line-height: 1.2 }
+#tecPanel .tp-fer { display: flex; align-items: center; justify-content: flex-end; gap: 8px }
+#tecPanel .tp-colw { order: -1; margin-left: 0 }
+#tecPanel .tp-colbtn { height: 36px; padding: 0 12px; border-radius: 10px; font-size: .84rem }
+#tecPanel .tp-colbtn .i { width: 16px; height: 16px }
+:root:root:root:root #tecPanel .tp-tabs { grid-column: 1 / 3; justify-self: start; width: auto; flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 13px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 70%, transparent) }
+:root:root:root:root #tecPanel .tp-tabs button { height: 36px; padding: 0 16px; border-radius: 9px; font-size: .88rem; justify-content: center }
+:root:root:root:root:root #tecPanel .tp-tabs button:not(.on) { border-color: transparent; background: transparent; box-shadow: none }
+:root:root:root:root:root #tecPanel .tp-tabs button:not(.on):hover { background: color-mix(in srgb, var(--accent) 12%, transparent) }
+#tecPanel .tp-flt { display: flex; align-items: center; justify-content: flex-end; gap: 8px }
+#tecPanel .tp-flt button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; white-space: nowrap; cursor: pointer }
+#tecPanel .tp-flt button[hidden] { display: none !important }
+#tecPanel .tp-flt button .i { width: 16px; height: 16px; color: var(--accent) }
+#tecPanel .tp-flt button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1px var(--accent) }
+#tecPanel .tp-flt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+@media (max-width: 640px) {
+  :root:root:root:root #tecPanel .tp-h { gap: 10px; padding: 12px }
+  :root:root:root:root #tecPanel .tp-tabs { grid-column: 1 / -1; justify-self: stretch }
+  :root:root:root:root #tecPanel .tp-tabs button { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: .8rem }
+  #tecPanel .tp-flt { grid-column: 1 / -1; justify-content: stretch }
+  #tecPanel .tp-flt button { flex: 1 1 0; height: 40px }
 }
 
 /* ===== 8.16: menu lateral reorganizado ===== */
