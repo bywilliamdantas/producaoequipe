@@ -48,7 +48,7 @@ function ambiente() {
     ['2001', 'C1', 'PENDÊNCIA', 'Agendado', 'Sim', 'TEC A1', 'Sim', 'Gestão de OS', 'X'], ['2002', 'C2', 'PENDÊNCIA', 'Agendado', 'Não', 'TEC B1', 'Não', 'Gestão de OS', 'Y'], ['2003', 'C3', 'PENDÊNCIA', 'Agendado', 'Não', '', 'Não', 'Gestão de OS', 'Z']]);
   add('Config', [['Item', 'Valor']]); add('Metas', [['Tipo', 'Meta I', 'Meta II', 'Meta III', 'Meta IV'], ['Instalador', 3.5, 4.4, 5.5, 6.5], ['Misto', 3.5, 4.4, 5.5, 6.5]]);
   add('Sincronismo', [['A', 'B', 'C'], [hoje, hoje, hoje]]);
-  const ss = { getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n] = new Sheet(n, [])), getSpreadsheetTimeZone: () => 'America/Fortaleza' };
+  const ss = { getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n] = new Sheet(n, [])), deleteSheet: s => { delete sheets[s.name]; }, getSpreadsheetTimeZone: () => 'America/Fortaleza' };
   const cache = mkCache(), props = mkProps();
   const ctx = {
     console, Logger: { log: s => logs.push(String(s)) },

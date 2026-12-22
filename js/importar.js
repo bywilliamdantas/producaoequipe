@@ -2,6 +2,7 @@
    Substitui a rotina de colar as bases na planilha:
    - Encerradas de hoje (Elleven › Exportador de Dados › "[GESTÃO DE OS] Acompanhamento de solicitações concluídas V10")
      -> aba BASE CONCL VOALLE
+   - Encerramentos do mês (8.22) -> aba Encerramentos da planilha do painel
    - Abertas (sistema interno › "Solicitacoes Andamento V2") -> aba BASE RELATORIO
    - Banco de horas (Fortes Ponto, "Resumo do Banco de Horas", um arquivo por empresa) -> pasta BH do Drive
    O arquivo é lido AQUI no aparelho (.xlsx, .xls ou .csv) e as linhas vão ao servidor em partes. O servidor confere as
@@ -12,6 +13,7 @@ const IMP_LEITOR = 'js/importar-leitor.js';              // 8.21: lê o arquivo 
 const IMP_LEITOR_MS = 90000;                             // arquivo que não termina de ler nesse tempo é recusado
 const IMP_DEF = [
   ['encerradas', 'Encerradas de hoje', 'tick', 'Elleven › Relatórios › Suíte › Exportador de Dados › "[GESTÃO DE OS] Acompanhamento de solicitações concluídas V10" (data de hoje nos dois campos) › Exportar.'],
+  ['mes', 'Encerramentos do mês', 'calcheck', 'Relatório de concluídas do Elleven com o período do mês (do dia 1º até ontem). Troca a aba Encerramentos inteira.'],
   ['abertas', 'Abertas (backlog)', 'stack', 'Sistema interno › Meus Favoritos › Gerar "Solicitacoes Andamento V2".']
 ];
 
@@ -57,6 +59,32 @@ async function impEnviar(o, ms) {
     }
   }
 }
+/* 8.22: período do arquivo (menor e maior DT conclusão) e avisos antes de trocar a base: "hoje" e "mês" têm as MESMAS colunas,
+   então escolher o arquivo no cartão errado passaria pela conferência do cabeçalho. */
+function impPeriodo(cab, linhas) {
+  const i = cab.findIndex(c => /^dt conclus/i.test(String(c).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim())); if (i < 0) return null;
+  let de = '', ate = '';
+  linhas.forEach(l => {
+    const s = String(l[i] == null ? '' : l[i]); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/), k = '';
+    if (m) k = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); else if ((m = s.match(/^\d{4}-\d{2}-\d{2}/))) k = m[0];
+    if (!k) return; if (!de || k < de) de = k; if (k > ate) ate = k;
+  });
+  return de ? { de, ate } : null;
+}
+const impDia = k => k.slice(8) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4);
+const impPer = p => p.de === p.ate ? impDia(p.de) : impDia(p.de) + ' a ' + impDia(p.ate);
+function impAvisos(k, per, n) {
+  const av = [], d = new Date(), hoje = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if (k === 'encerradas' && per && per.de < hoje) av.push('este arquivo tem OS de outros dias (' + impPer(per) + '). Se for a base do mês, cancele e use "Encerramentos do mês".');
+  if (k === 'mes') {
+    const at = imp.d && imp.d.bases && imp.d.bases.mes, p = at && at.periodo;
+    if (!per) av.push('não achei datas de conclusão neste arquivo.');
+    else if (p && per.de.slice(0, 7) > p.ate.slice(0, 7)) av.push('o arquivo é de um mês novo. As OS de ' + impPer(p) + ' saem do painel.');
+    else if (p && (per.de > p.de || per.ate < p.ate)) av.push('a base atual vai de ' + impPer(p) + '. Os dias que não estão no arquivo saem do painel.');
+    else if (at && at.linhas && n < at.linhas * 0.8) av.push('a base atual tem ' + at.linhas + ' linhas e este arquivo tem só ' + n + '.');
+  }
+  return av;
+}
 async function impBase(k, arq) {
   const st = imp.st[k] = { fase: 'lendo', msg: 'Lendo ' + arq.name + '…', pct: 0 };
   impDesenhar();
@@ -64,7 +92,8 @@ async function impBase(k, arq) {
     const { cab, linhas } = await impLer(arq);
     if (!linhas.length) throw new Error('O arquivo só tem o cabeçalho, sem nenhuma OS.');
     const def = IMP_DEF.find(x => x[0] === k);
-    if (!window.confirm('Importar ' + linhas.length + ' linhas em "' + def[1] + '"?\n\nA base atual só é trocada no fim, quando o arquivo inteiro tiver chegado.')) { delete imp.st[k]; impDesenhar(); return; }
+    const per = impPeriodo(cab, linhas), avs = impAvisos(k, per, linhas.length);
+    if (!window.confirm('Importar ' + linhas.length + ' linhas em "' + def[1] + '"?' + (per ? '\nPeríodo do arquivo: ' + impPer(per) : '') + avs.map(x => '\n\n⚠ ATENÇÃO: ' + x).join('') + '\n\nA base atual só é trocada no fim, quando o arquivo inteiro tiver chegado.')) { delete imp.st[k]; impDesenhar(); return; }
     st.fase = 'enviando'; st.msg = 'Enviando 0 de ' + linhas.length + '…'; impDesenhar();
     let r = await impEnviar({ acao: 'importar', modo: 'inicio', base: k, cab: cab, total: linhas.length, linhas: linhas.slice(0, IMP_LOTE) }, 180000);
     const job = r.job;
@@ -131,11 +160,11 @@ function impDesenhar() {
     const info = d && d.bases ? d.bases[k] : null, st = imp.st[k];
     const c = el('section', 'imp-card'); c.setAttribute('aria-label', nome);
     const h = el('div', 'imp-h'); const ic1 = el('span', 'imp-ic'); ic1.innerHTML = ic(icone); h.appendChild(ic1);
-    const tt = el('div', 'imp-tt'); tt.appendChild(el('b', '', nome)); tt.appendChild(el('small', '', info ? (info.erro || 'Aba ' + info.aba + ' · ' + (info.linhas || 0) + ' linhas · atualizada ' + impQuando(info.hora)) : '—')); h.appendChild(tt);
+    const tt = el('div', 'imp-tt'); tt.appendChild(el('b', '', nome)); tt.appendChild(el('small', '', info ? (info.erro || 'Aba ' + info.aba + ' · ' + (info.linhas || 0) + ' linhas' + (info.periodo ? ' · ' + impPer(info.periodo) : '') + (info.hora || !info.periodo ? ' · atualizada ' + impQuando(info.hora) : '')) : '—')); h.appendChild(tt);
     c.appendChild(h);
     c.appendChild(el('p', 'imp-onde', onde));
     const bt = el('button', 'btn pri imp-bt'); bt.type = 'button'; bt.innerHTML = ic('upl'); bt.appendChild(document.createTextNode(' Escolher arquivo'));
-    bt.disabled = impOcupado() || !!(info && info.erro) || !!(d && d.erroPlanilha);
+    bt.disabled = impOcupado() || !!(info && info.erro) || (k !== 'mes' && !!(d && d.erroPlanilha));
     bt.onclick = () => impArquivo('.xlsx,.xls,.csv,.txt', false, f => impBase(k, f));
     c.appendChild(bt);
     impStatus(c, st);

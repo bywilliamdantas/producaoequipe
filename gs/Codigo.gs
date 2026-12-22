@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.21
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.22
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.21 (Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.22 (Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -4019,8 +4019,21 @@ const IMP_PLANILHA_PADRAO = '1NYpUvdrBojR_pQBHRP_O8TbAJRot2M6gFfpSsL2rPsM';
 const IMP_ABA_HORA = 'CAIXAS TECNICOS';
 const IMP_BASES = {
   encerradas: { aba: 'BASE CONCL VOALLE', hora: 'Z13', nome: 'Encerradas de hoje', chaves: ['codigo', 'status', 'atendente', 'dt conclusao', 'tipo solicitacao'] },
-  abertas: { aba: 'BASE RELATORIO', hora: 'Z12', nome: 'Abertas', chaves: ['protocolo novo', 'status solicitacao', 'responsavel', 'data prazo'] }
+  abertas: { aba: 'BASE RELATORIO', hora: 'Z12', nome: 'Abertas', chaves: ['protocolo novo', 'status solicitacao', 'responsavel', 'data prazo'] },
+  // 8.22: a aba Encerramentos fica na planilha do próprio painel; o mês inteiro é trocado pelo arquivo
+  mes: { aba: ABA_BASE, painel: true, nome: 'Encerramentos do mês', chaves: ['codigo', 'status', 'atendente', 'dt conclusao', 'tipo solicitacao', 'reabertura'] }
 };
+// período coberto pela aba (menor e maior DT conclusão), para o app avisar se o arquivo novo cobre menos dias
+function impPeriodo(sh) {
+  try {
+    const n = sh.getLastRow() - 1; if (n < 1) return null;
+    const c = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(impCab).indexOf('dt conclusao'); if (c < 0) return null;
+    let de = '', ate = '';
+    sh.getRange(2, c + 1, n, 1).getValues().forEach(r => { const d = r[0] ? lerData(r[0]) : null; if (!d || isNaN(d)) return; const k = isoDia(dia(d)); if (!de || k < de) de = k; if (k > ate) ate = k; });
+    return de ? { de: de, ate: ate } : null;
+  } catch (e) { return null; }
+}
+const impHoraMes = () => { try { return Number(PropertiesService.getScriptProperties().getProperty('impHoraMes')) || ''; } catch (e) { return ''; } };
 const IMP_MAX_LINHAS = 60000;
 const impCab = x => semAcentoGs(corrigeTexto(String(x == null ? '' : x))).toLowerCase().replace(/[_\s]+/g, ' ').trim();
 function impPlanilhaId(ss) {
@@ -4052,10 +4065,11 @@ function impInfo(a) {
   catch (e) { out.erroPlanilha = 'Não consegui abrir a planilha das bases (' + (e && e.message || e) + ').'; }
   Object.keys(IMP_BASES).forEach(k => {
     const b = IMP_BASES[k], r = { nome: b.nome, aba: b.aba };
-    if (ssB) {
-      const sh = ssB.getSheetByName(b.aba);
-      if (!sh) r.erro = 'A aba ' + b.aba + ' não existe na planilha das bases.';
-      else { r.linhas = Math.max(0, sh.getLastRow() - 1); r.hora = impHora(ssB, b.hora); }
+    const livro = b.painel ? a.ss : ssB;
+    if (livro) {
+      const sh = livro.getSheetByName(b.aba);
+      if (!sh) r.erro = 'A aba ' + b.aba + ' não existe na planilha ' + (b.painel ? 'do painel.' : 'das bases.');
+      else { r.linhas = Math.max(0, sh.getLastRow() - 1); r.hora = b.painel ? impHoraMes() : impHora(ssB, b.hora); if (b.painel) r.periodo = impPeriodo(sh); }
     }
     out.bases[k] = r;
   });
@@ -4079,21 +4093,33 @@ function impValidar(b, cab, sh) {
   }
   return '';
 }
+// 8.22: texto que começa com "=" entra como texto (não vira fórmula); célula do Sheets aceita até 50 mil letras
+const impTexto = s => { const t = s.length > 49900 ? s.slice(0, 49900) + '…' : s; return t[0] === '=' ? "'" + t : t; };
 function impGravar(sh, linha0, linhas, nCol) {
   if (!linhas.length) return;
-  const v = linhas.map(l => { const r = new Array(nCol); for (let i = 0; i < nCol; i++) { const x = l[i]; r[i] = x == null ? '' : typeof x === 'number' ? x : String(x); } return r; });
+  const v = linhas.map(l => { const r = new Array(nCol); for (let i = 0; i < nCol; i++) { const x = l[i]; r[i] = x == null ? '' : typeof x === 'number' ? x : impTexto(String(x)); } return r; });
   if (sh.getMaxColumns() < nCol) sh.insertColumnsAfter(sh.getMaxColumns(), nCol - sh.getMaxColumns());
   if (sh.getMaxRows() < linha0 + v.length - 1) sh.insertRowsAfter(sh.getMaxRows(), linha0 + v.length - 1 - sh.getMaxRows());
   sh.getRange(linha0, 1, v.length, nCol).setValues(v);
 }
 // 8.21: aba temporária da importação: uma linha do arquivo por célula, em JSON (o valor volta exatamente como veio, sem o Sheets converter nada)
+// 8.22: linha comprida (descrição e checklist grandes) ocupa mais de uma célula; os pedaços seguintes começam com "|" para o Sheets não converter
 const impAbaTmp = base => 'IMPORTANDO_' + String(base).toUpperCase();
+const IMP_CEL = 45000;
 function impGuardar(tmp, linha0, linhas) {
   if (!linhas.length) return;
-  const v = linhas.map(l => { const s = JSON.stringify(l); if (s.length > 49000) throw new Error('Uma linha do arquivo é grande demais para a planilha.'); return [s]; });
+  let w = 1;
+  const v = linhas.map(l => {
+    const s = JSON.stringify(l), r = [s.slice(0, IMP_CEL)];
+    for (let i = IMP_CEL; i < s.length; i += IMP_CEL) r.push('|' + s.slice(i, i + IMP_CEL));
+    w = Math.max(w, r.length); return r;
+  });
+  v.forEach(r => { while (r.length < w) r.push(''); });
   if (tmp.getMaxRows() < linha0 + v.length - 1) tmp.insertRowsAfter(tmp.getMaxRows(), linha0 + v.length - 1 - tmp.getMaxRows());
-  tmp.getRange(linha0, 1, v.length, 1).setValues(v);
+  if (tmp.getMaxColumns() < w) tmp.insertColumnsAfter(tmp.getMaxColumns(), w - tmp.getMaxColumns());
+  tmp.getRange(linha0, 1, v.length, w).setValues(v);
 }
+const impReler = (tmp, n) => tmp.getRange(1, 1, n, Math.max(1, tmp.getLastColumn())).getValues().map(r => JSON.parse(r.map((x, i) => i ? String(x).slice(1) : String(x)).join('')));
 // 8.21: grava por cima do que está na aba e só depois apaga a sobra (a aba nunca fica vazia)
 const IMP_BLOCO = 5000;
 function impTrocar(sh, tudo, nCol) {
@@ -4112,8 +4138,8 @@ function acaoImportar(p, a) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return { ok: false, error: 'Outra importação está em andamento. Tente de novo em instantes.' };
   try {
-    const ssB = SpreadsheetApp.openById(impPlanilhaId(a.ss)), sh = ssB.getSheetByName(b.aba);
-    if (!sh) return { ok: false, error: 'A aba ' + b.aba + ' não existe na planilha das bases.' };
+    const ssB = b.painel ? a.ss : SpreadsheetApp.openById(impPlanilhaId(a.ss)), sh = ssB.getSheetByName(b.aba);
+    if (!sh) return { ok: false, error: 'A aba ' + b.aba + ' não existe na planilha ' + (b.painel ? 'do painel.' : 'das bases.') };
     const cache = CacheService.getScriptCache(), ck = 'imp:' + p.base;
     const linhas = Array.isArray(p.linhas) ? p.linhas : [];
     if (modo === 'inicio') {
@@ -4154,7 +4180,7 @@ function acaoImportar(p, a) {
     if (modo === 'fim') {
       const guardadas = Math.max(0, tmp.getLastRow() - 1);
       if (job.gravadas !== job.total || guardadas !== job.total) return { ok: false, error: 'Faltaram linhas (' + Math.min(job.gravadas, guardadas) + ' de ' + job.total + '). A base anterior continua valendo. Importe de novo.' };
-      const tudo = tmp.getRange(1, 1, job.total + 1, 1).getValues().map(r => JSON.parse(r[0]));   // lê e confere tudo antes de mexer na aba
+      const tudo = impReler(tmp, job.total + 1);   // lê e confere tudo antes de mexer na aba
       try { impTrocar(sh, tudo, job.nCol); }
       catch (e1) {
         try { impTrocar(sh, tudo, job.nCol); }                                // falha passageira do Google: tenta mais uma vez
@@ -4164,7 +4190,10 @@ function acaoImportar(p, a) {
         }
       }
       const agora = new Date(), resp = { ok: true, linhas: Math.max(0, sh.getLastRow() - 1), hora: agora.getTime() };
-      try { const hs = ssB.getSheetByName(IMP_ABA_HORA); if (hs) hs.getRange(b.hora).setValue(agora); } catch (e) {}
+      if (b.painel) {                                                         // Sincronismo!C2 é fórmula (maior DT conclusão): não mexe nela; limpa o cache para o painel reler a aba já
+        try { PropertiesService.getScriptProperties().setProperty('impHoraMes', String(agora.getTime())); } catch (e) {}
+        limparCache();
+      } else try { const hs = ssB.getSheetByName(IMP_ABA_HORA); if (hs) hs.getRange(b.hora).setValue(agora); } catch (e) {}
       cache.put(ck + ':ok', JSON.stringify({ job: job.id, resp: resp }), 1800);
       cache.remove(ck);
       try { ssB.deleteSheet(tmp); } catch (e) {}

@@ -7,6 +7,13 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.22 (22/12/2026): importar a base Encerramentos do mês (app + Apps Script)
+- **Importar bases › Encerramentos do mês:** troca a aba **Encerramentos** da planilha do painel pelo arquivo exportado (.xlsx, .xls ou .csv), com a mesma proteção das outras bases (só troca com o arquivo completo).
+- Antes de trocar, o app mostra o **período do arquivo** e avisa se ele cobre menos dias que a base atual, se é de um mês novo, ou se um arquivo do mês foi escolhido em "Encerradas de hoje".
+- O painel relê a aba logo depois da importação. A célula C2 do Sincronismo (fórmula) não é alterada.
+- Textos com quebra de linha (checklist) entram na célula certa; colados à mão, viravam linhas soltas.
+- **[corrigido]** texto começado com "=" não vira mais fórmula, e linhas muito compridas não são mais recusadas (vale para todas as bases).
+- **Publicar:** colar o `gs/Codigo.gs` e Nova versão. Não precisa rodar `instalarGatilhos()`.
 ## 8.21.2 (22/12/2026): opções da lista de técnicos no menu ☰ (só app)
 - **Mostrar todos, Outras equipes, Colunas, Exportar CSV e Imprimir** ficam no botão ☰ no canto direito do painel Técnicos. **[substituído]** os cinco botões soltos no cabeçalho.
 - O número no ☰ mostra quantas opções estão ligadas (todos, outras equipes, colunas ocultas).
