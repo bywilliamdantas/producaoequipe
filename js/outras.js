@@ -57,11 +57,13 @@ function outrasPintar(b) {
   b.title = dica;
   b.innerHTML = ic('users') + '<span class="tg-l">Outras equipes</span><span class="tg-c">Equipes</span>' + (n ? '<b class="ob-n">' + n + '</b>' : '');
 }
-function outrasPintarTodos() { document.querySelectorAll('.ob-btn').forEach(outrasPintar); }
+function outrasPintarTodos() { document.querySelectorAll('.ob-btn').forEach(outrasPintar); if (typeof tpMenuPintar === 'function') tpMenuPintar(); }
 document.querySelectorAll('.ob-btn').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
   if (b.dataset.obPg === 'blk') { $('bFiltBtn').click(); return; }
-  outrasAbrir(b.dataset.obPg, b);
+  const noMenu = !!b.closest('#tpMenu');                   // 8.21.2: na Produção o botão fica no ☰; a lista abre a partir dele
+  if (noMenu) tpMenuFechar(false);
+  outrasAbrir(b.dataset.obPg, noMenu ? $('tpMenuBtn') : b);
 }));
 
 /* ----- lista de equipes ----- */

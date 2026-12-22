@@ -126,11 +126,12 @@ function todosDesenhar() {
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
   const d = state.dados, nInat = d && d.tecnicos ? d.tecnicos.filter(t => t.inativo).length : 0;
   b.title = on ? 'Mostrando todos os técnicos' + (nInat ? ' (' + nInat + (nInat === 1 ? ' desativado' : ' desativados') + ')' : '') + '. Toque para voltar aos ativos.' : 'Mostrar todos os técnicos, inclusive os desativados e os fora da escala';
+  if (typeof tpMenuPintar === 'function') tpMenuPintar();
 }
 $('tpTodos').addEventListener('click', e => {
   e.stopPropagation();
   state.todos = !state.todos; state.escTodos = state.todos;
-  todosDesenhar(); carregar();
+  todosDesenhar(); tpMenuFechar(true); carregar();
 });
 function listaVisivel() {
   const d = state.dados; if (!d) return [];
@@ -1206,5 +1207,5 @@ function abrirTecnico(t, opener) {
 $('tFechar').onclick = () => $('dlgTec').close();
 
 // 8.16: exportar e imprimir na própria tela (saíram do menu lateral)
-$('tpCsv').onclick = () => $('mCsv').click();
-$('tpPrint').onclick = () => $('mPrint').click();
+$('tpCsv').onclick = () => { tpMenuFechar(true); $('mCsv').click(); };
+$('tpPrint').onclick = () => { tpMenuFechar(false); $('mPrint').click(); };

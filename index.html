@@ -324,27 +324,29 @@
     <div class="tp-h">
       <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
       <div class="tp-tt"><h2>Técnicos</h2><p id="tpSub">Acompanhamento individual da equipe</p></div>
-      <!-- 8.21.1: ações da lista na linha do título; embaixo, as abas à esquerda e os filtros à direita -->
-      <div class="tp-fer">
-        <!-- 8.16: exportar e imprimir saíram do menu lateral e ficam na própria tela -->
-        <div class="tp-acts" id="tpActs" hidden>
-          <button type="button" class="tp-colbtn" id="tpCsv" title="Exportar a lista em planilha (CSV)" aria-label="Exportar CSV"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>CSV</span></button>
-          <button type="button" class="tp-colbtn" id="tpPrint" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar PDF"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir</span></button>
-        </div>
-        <!-- 8.1: gestores escolhem quais colunas da Visão Geral aparecem -->
-        <div class="tp-colw" id="tpColW" hidden>
-          <button type="button" class="tp-colbtn" id="tpColBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tpColPop" title="Mostrar ou ocultar colunas"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Colunas</span><b class="tp-coln" id="tpColN" hidden></b></button>
-          <div class="tp-colpop" id="tpColPop" role="group" aria-label="Colunas da tabela" hidden></div>
-        </div>
-      </div>
       <div class="tp-tabs" role="tablist" aria-label="Modo de exibição">
         <button type="button" role="tab" data-tab="geral" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Visão Geral</span></button>
         <button type="button" role="tab" data-tab="det" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Detalhes</span></button>
         <button type="button" role="tab" data-tab="rank" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranking</span></button>
       </div>
-      <div class="tp-flt" role="group" aria-label="Quem aparece na lista">
-        <button type="button" class="tp-tg" id="tpTodos" aria-pressed="false" hidden title="Mostrar todos os técnicos, inclusive os desativados e os fora da escala"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span class="tg-l">Mostrar todos</span><span class="tg-c">Todos</span></button>
-        <button type="button" class="tp-tg ob-btn" data-ob-pg="prod" hidden></button>
+      <!-- 8.21.2: filtros e ações da lista num menu só (☰) -->
+      <div class="tp-mw" id="tpMenuW">
+        <button type="button" class="tp-mbtn" id="tpMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tpMenu" aria-label="Opções da lista" title="Opções da lista"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><b class="tpm-n" id="tpMenuN" hidden></b></button>
+        <div class="tp-menu" id="tpMenu" role="group" aria-label="Opções da lista" hidden>
+          <p class="tpm-t">Quem aparece</p>
+          <button type="button" class="tpm-it" id="tpTodos" aria-pressed="false" hidden title="Mostrar todos os técnicos, inclusive os desativados e os fora da escala"><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Mostrar todos</span></button>
+          <button type="button" class="tpm-it ob-btn" data-ob-pg="prod" hidden></button>
+          <div class="tpm-col" id="tpColW" hidden>
+            <p class="tpm-t">Tabela</p>
+            <button type="button" class="tpm-it" id="tpColBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tpColPop" title="Mostrar ou ocultar colunas"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Colunas</span><b class="tpm-n" id="tpColN" hidden></b><svg class="i tpm-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
+            <div class="tp-colpop" id="tpColPop" role="group" aria-label="Colunas da tabela" hidden></div>
+          </div>
+          <div class="tp-acts" id="tpActs" hidden>
+            <p class="tpm-t">Exportar</p>
+            <button type="button" class="tpm-it" id="tpCsv" title="Exportar a lista em planilha (CSV)" aria-label="Exportar CSV"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Exportar CSV</span></button>
+            <button type="button" class="tpm-it" id="tpPrint" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar PDF"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Imprimir ou salvar PDF</span></button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="tp-grid tp-head" id="tpHead" role="row"></div>

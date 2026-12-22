@@ -57,6 +57,7 @@ function tpColunasAplicar() {
   $('tpColN').hidden = !oc.length; $('tpColN').textContent = oc.length ? String(oc.length) : '';
   $('tpColBtn').title = oc.length ? oc.length + (oc.length === 1 ? ' coluna oculta' : ' colunas ocultas') + ' · mostrar ou ocultar colunas' : 'Mostrar ou ocultar colunas';
   if (!$('tpColPop').hidden) tpColPintar();
+  tpMenuPintar();
 }
 function tpColPintar() {
   const pop = $('tpColPop'); pop.innerHTML = '';
@@ -77,12 +78,41 @@ function tpColFechar() { const pop = $('tpColPop'); if (pop.hidden) return; pop.
 $('tpColBtn').addEventListener('click', e => {
   e.stopPropagation();
   const pop = $('tpColPop'), abrir = pop.hidden;
-  if (abrir) { tpColPintar(); pop.hidden = false; $('tpColBtn').setAttribute('aria-expanded', 'true'); const f = pop.querySelector('input:not([disabled])'); if (f) f.focus(); }
+  if (abrir) { tpColPintar(); pop.hidden = false; $('tpColBtn').setAttribute('aria-expanded', 'true'); tpMenuCaber(); const f = pop.querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); }
   else tpColFechar();
 });
 $('tpColPop').addEventListener('click', e => e.stopPropagation());
-document.addEventListener('click', tpColFechar);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tpColPop').hidden) { tpColFechar(); $('tpColBtn').focus(); } });
+/* 8.21.2: menu ☰ do painel Técnicos: Mostrar todos, Outras equipes, Colunas, CSV e Imprimir.
+   O número no ☰ diz quantas opções estão mudando a lista, para ninguém esquecer um filtro ligado. */
+function tpMenuPintar() {
+  const l = [], oc = (tp.oc || []).filter(k => k !== 'nome').length;
+  if (state.todos) l.push('mostrando todos');
+  if (typeof outrasOn === 'function' && outrasOn('prod')) l.push('vendo outras equipes');
+  if (oc && tp.tab === 'geral') l.push(oc + (oc === 1 ? ' coluna oculta' : ' colunas ocultas'));
+  $('tpMenuW').hidden = !state.cred || ehTec();
+  $('tpMenuN').hidden = !l.length; $('tpMenuN').textContent = l.length || '';
+  const tx = 'Opções da lista' + (l.length ? ': ' + l.join(', ') : '');
+  $('tpMenuBtn').title = tx; $('tpMenuBtn').setAttribute('aria-label', tx);
+}
+// se o menu passar do fim da tela (ou ficar atrás da barra de baixo do celular), a página rola o que faltar
+function tpMenuCaber() {
+  const r = $('tpMenu').getBoundingClientRect(), fim = window.innerHeight - (window.matchMedia('(max-width: 760px)').matches ? 90 : 12);
+  const falta = Math.min(r.bottom - fim, r.top - 70); if (falta > 0) window.scrollBy({ top: falta, behavior: 'smooth' });
+}
+function tpMenuFechar(foco) {
+  if ($('tpMenu').hidden) return;
+  tpColFechar(); $('tpMenu').hidden = true; $('tecPanel').classList.remove('tpm-aberto'); $('tpMenuBtn').setAttribute('aria-expanded', 'false');
+  if (foco) $('tpMenuBtn').focus({ preventScroll: true });
+}
+$('tpMenuBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!$('tpMenu').hidden) { tpMenuFechar(true); return; }
+  if (typeof outrasFechar === 'function') outrasFechar(false);
+  $('tpMenu').hidden = false; $('tecPanel').classList.add('tpm-aberto'); $('tpMenuBtn').setAttribute('aria-expanded', 'true'); tpMenuCaber();
+});
+$('tpMenu').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => tpMenuFechar(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tpMenuFechar(true); });
 function tpCabecalho() {
   const h = $('tpHead'); h.innerHTML = '';
   document.body.classList.toggle('gps-on', !!state.cred && !ehTec());
