@@ -857,6 +857,30 @@
   <p class="mm-erro" id="mmErro" role="alert"></p>
   <div class="actions"><button type="button" class="btn" id="mmCancelar">Cancelar</button><button type="submit" class="btn pri" id="mmSalvar">Salvar modelo</button></div>
 </form></dialog>
+<!-- 8.24: lembrete, imagem e aviso do técnico -->
+<dialog id="dlgMsgLem" class="dlg-msgmod" aria-labelledby="mlTit"><form class="dlg" id="mlForm" novalidate>
+  <h2 id="mlTit">Novo lembrete</h2>
+  <label class="mm-l" for="mlNome">Nome</label><input id="mlNome" class="ctl" type="text" maxlength="50" autocomplete="off" placeholder="Ex.: Mensagem de início do dia">
+  <label class="mm-l" for="mlHora">Horário</label><input id="mlHora" class="ctl" type="time">
+  <span class="mm-l" id="mlDiasL">Dias</span><div class="mm-cats" id="mlDias" role="group" aria-labelledby="mlDiasL"></div>
+  <label class="mm-l" for="mlModelo">Modelo</label><select id="mlModelo" class="ctl"></select>
+  <label class="mm-l" for="mlAlvo">Quem recebe</label><select id="mlAlvo" class="ctl"></select>
+  <label class="mm-l" for="mlCanal">Por onde</label><select id="mlCanal" class="ctl"></select>
+  <p class="mm-erro" id="mlErro" role="alert"></p>
+  <div class="actions"><button type="button" class="btn" id="mlCancelar">Cancelar</button><button type="submit" class="btn pri" id="mlSalvar">Salvar lembrete</button></div>
+</form></dialog>
+<dialog id="dlgMsgImg" class="dlg-msgmod" aria-labelledby="miTit"><div class="dlg">
+  <h2 id="miTit">Enviar imagem</h2><p class="sub">A mesma imagem para todos. Os contatos são escolhidos no WhatsApp.</p>
+  <div class="mi-ops"><button type="button" class="btn" id="miTexto">Comunicado com o texto</button><button type="button" class="btn" id="miEscala">Escala de hoje</button><button type="button" class="btn" id="miFoto">Escolher foto</button></div>
+  <input type="file" id="miInput" accept="image/*" hidden>
+  <div class="mi-prev" id="miPrev"></div><p class="mm-erro mi-msg" id="miMsg" role="status"></p>
+  <div class="actions"><button type="button" class="btn" id="miFechar">Fechar</button><button type="button" class="btn" id="miCopiar" hidden>Copiar</button><button type="button" class="btn" id="miBaixar" hidden>Baixar</button><button type="button" class="btn pri" id="miEnviar" hidden>Compartilhar</button></div>
+</div></dialog>
+<dialog id="dlgAviso" class="dlg-aviso" aria-labelledby="avTit"><div class="dlg">
+  <h2 id="avTit">Aviso</h2><p class="sub" id="avSub"></p>
+  <div class="av-txt" id="avTxt"></div><p class="sub" id="avJa" hidden></p><p class="mm-erro" id="avErro" role="alert"></p>
+  <div class="actions"><button type="button" class="btn" id="avDepois">Ver depois</button><button type="button" class="btn pri" id="avOk">Estou ciente</button></div>
+</div></dialog>
 <!-- 8.15: "Ver outras equipes" — escolha das equipes (vale só para a página em que foi aberto) -->
 <div id="obPop" class="ob-pop" role="dialog" aria-modal="false" aria-labelledby="obTit" hidden></div>
 
@@ -964,6 +988,7 @@
 <script src="js/bh.js" defer></script>
 <script src="js/importar.js" defer></script>
 <script src="js/mensagens.js" defer></script>
+<script src="js/avisos.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

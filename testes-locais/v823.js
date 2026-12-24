@@ -10,7 +10,7 @@ const m = (t, o) => post(Object.assign({ acao: 'mensagens', token: t }, o));
 let r = m(te); ok('técnico não acessa', !r.ok && !r.tecnicos);
 ok('técnico não registra nem salva', !m(te, { modo: 'salvar', titulo: 'x', texto: 'y' }).ok && !m(te, { modo: 'registrar', lote: '[]' }).ok);
 r = m(sa); ok('supervisor recebe só a equipe dele, com contato e números de hoje', r.ok && r.tecnicos.length === 2 && r.tecnicos.every(t => t.sup === 'SUP A') && r.tecnicos[0].tel === '85991110001' && r.tecnicos[0].concl === 1 && r.tecnicos[0].meta > 0 && r.tecnicos[0].atr === 1, r);
-ok('modelos prontos criados uma vez', r.modelos.length === 6 && r.modelos.every(x => x.todos && x.ed) && m(sa).modelos.length === 6, r.modelos);
+ok('modelos prontos criados uma vez', r.modelos.length === 9 && r.modelos.every(x => x.todos && x.ed) && m(sa).modelos.length === 9, r.modelos);
 r = m(sa, { outras: '1' }); ok('supervisor com Outras equipes vê todas', r.tecnicos.length === 3);
 r = m(co); ok('coordenador vê todas as equipes', r.ok && r.tecnicos.length === 3);
 

@@ -2,7 +2,8 @@
    O gestor marca os técnicos, escolhe um modelo (ou escreve) e envia em fila: o app abre a conversa de cada técnico com o
    texto pronto e personalizado; quem aperta "enviar" é o gestor, no WhatsApp. O WhatsApp não deixa um site enviar sozinho.
    Dados: acao=mensagens (técnicos do escopo com os números de hoje, modelos e envios de hoje). */
-const mg = { d: null, t: 0, k: '', busy: false, erro: '', sel: new Set(), seg: 'todos', busca: '', folga: false, texto: '', modelo: '', cat: '', prev: 0, passo: 'quem', fila: null, vendoFila: false, enviando: false };
+const mg = { d: null, t: 0, k: '', busy: false, erro: '', sel: new Set(), seg: 'todos', busca: '', folga: false, texto: '', modelo: '', cat: '', prev: 0, passo: 'quem', fila: null, vendoFila: false, enviando: false,
+  aba: 'nova', canal: 'wa', conf: false, dias: 7, ultGrupo: '', h: { per: 'hoje', q: '', d: null, k: '', busy: false, erro: '', ab: new Set() } };
 const MG_TTL = 2 * 60000, MG_TXT_MAX = 1500;
 const mgBase = () => LC + lcUser() + ':msg';                        // some ao sair da conta (lcLimpa)
 const mgChave = () => (state.cred && state.cred.login) + '|' + outrasSig('msg') + '|' + (state.sups || []).join(',');
@@ -10,7 +11,16 @@ const mgNum = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
 const mgPl = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
 const mgFalta = t => Math.max(0, Math.ceil((Number(t.meta) || 0) - (Number(t.concl) || 0) - 1e-9));
 
+const mgPode = t => mg.canal === 'app' ? !!t.log : !!telWa(t.tel);      // aviso no app não precisa de telefone, só de login
+const mgIds = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const mgLink = lote => location.origin + location.pathname.replace(/[^/]*$/, '') + '?aviso=' + lote;
 /* ----- campos que mudam para cada técnico ----- */
+function mgListaOS(l, total) {
+  if (!l || !l.length) return 'nenhuma';
+  const r = l.map((o, i) => (i + 1) + '. *' + o.id + '*' + (o.cli ? ' · ' + tc(o.cli) : '') + '\n' + [o.bai || o.cid ? tc(o.bai || o.cid) : '', o.pz ? 'prazo ' + fmtDH(o.pz) : 'sem prazo'].filter(Boolean).join(' · '));
+  if (total > l.length) r.push('… e mais ' + (total - l.length));
+  return r.join('\n');
+}
 const MG_VARS = [
   ['saudacao', 'Saudação', () => saudacao()],
   ['nome', 'Nome', t => tc(String(t.nome).trim().split(/\s+/)[0])],
@@ -21,6 +31,8 @@ const MG_VARS = [
   ['agenda', 'Agenda', t => String(t.agenda || 0)],
   ['atrasadas', 'Em atraso', t => String(t.atr || 0)],
   ['prioridades', 'Prioridades', t => String(t.prio || 0)],
+  ['lista_atrasadas', 'Lista das atrasadas', t => mgListaOS(t.osAtr, t.atr)],
+  ['lista_prioridades', 'Lista das prioridades', t => mgListaOS(t.osPrio, t.prio)],
   ['supervisor', 'Supervisor', t => tc(t.sup || '')],
   ['data', 'Data', () => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit' }).format(new Date())],
   ['hora', 'Hora', () => hhmm(Date.now())]
@@ -60,9 +72,9 @@ function mgVisiveis() {
     .sort(mgOrdem);
 }
 const mgOrdem = (a, b) => tc(a.sup).localeCompare(tc(b.sup), 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR');
-const mgSel = () => mgTodos().filter(t => mg.sel.has(nk(t.nome)) && telWa(t.tel)).sort(mgOrdem);
-function mgMarcar(lista, on) { lista.forEach(t => { if (telWa(t.tel)) { if (on) mg.sel.add(nk(t.nome)); else mg.sel.delete(nk(t.nome)); } }); mgSelMudou(); }
-function mgPodar() { const v = new Set(mgBaseTecs().filter(t => telWa(t.tel)).map(t => nk(t.nome))); mg.sel.forEach(k => { if (!v.has(k)) mg.sel.delete(k); }); }
+const mgSel = () => mgTodos().filter(t => mg.sel.has(nk(t.nome)) && mgPode(t)).sort(mgOrdem);
+function mgMarcar(lista, on) { lista.forEach(t => { if (mgPode(t)) { if (on) mg.sel.add(nk(t.nome)); else mg.sel.delete(nk(t.nome)); } }); mgSelMudou(); }
+function mgPodar() { const v = new Set(mgBaseTecs().filter(mgPode).map(t => nk(t.nome))); mg.sel.forEach(k => { if (!v.has(k)) mg.sel.delete(k); }); }
 
 /* ----- carga ----- */
 function mgPedido(o) {
@@ -70,6 +82,7 @@ function mgPedido(o) {
   if (papel() === 'coordenador' && state.sups && state.sups.length) q.set('sups', state.sups.join('|'));
   return outrasQ(q, 'msg');
 }
+function mgPedidoObj(o) { return Object.assign(Object.fromEntries(mgPedido({})), o); }
 async function mgCarregar(forcar) {
   if (!state.cred || ehTec()) return;
   const k = mgChave();
@@ -82,13 +95,13 @@ async function mgCarregar(forcar) {
   } catch (e) { mg.erro = msgErro(e); if (mg.k !== k) mg.d = null; }
   mg.busy = false;
   if (mg.denovo) { mg.denovo = false; mgCarregar(true); return; }
-  if (!mg.vendoFila) mgDesenhar();
+  if (!mg.vendoFila && mg.aba !== 'hist') mgDesenhar();
 }
 function abrirMensagens() {
   if (ehTec() || !state.cred) return;
   const u = lcUser();
   if (mg.u !== u) {                                                   // outra conta neste aparelho: começa do zero
-    mg.u = u; mg.d = null; mg.sel.clear(); mg.modelo = ''; mg.seg = 'todos'; mg.busca = ''; mg.cat = ''; mg.vendoFila = false;
+    mg.u = u; mg.d = null; mg.sel.clear(); mg.modelo = ''; mg.seg = 'todos'; mg.busca = ''; mg.cat = ''; mg.vendoFila = false; mg.aba = 'nova'; mg.h.d = null; mg.h.ab.clear();
     mg.texto = store.get(mgBase() + 'tx', '') || '';
     const f = store.get(mgBase() + 'fila', null); mg.fila = f && f.dia === dataHoje() && Array.isArray(f.itens) && f.itens.length ? f : null;
   }
@@ -96,7 +109,7 @@ function abrirMensagens() {
   mgDesenhar(); mgCarregar(false); mgRegistrarPend();
 }
 $('mgFechar').onclick = () => $('dlgMsg').close();
-$('mgRef').onclick = () => { $('mgRef').classList.add('girando'); mgCarregar(true).finally(() => $('mgRef').classList.remove('girando')); };
+$('mgRef').onclick = () => { $('mgRef').classList.add('girando'); (mg.aba === 'hist' ? mgHistCarregar(true) : mgCarregar(true)).finally(() => $('mgRef').classList.remove('girando')); };
 document.querySelectorAll('.msgbtn').forEach(b => b.addEventListener('click', () => { if (typeof menusFechar === 'function') menusFechar(); abrirMensagens(); }));
 
 /* ----- tela: montar mensagem ----- */
@@ -104,6 +117,10 @@ function mgDesenhar() {
   const b = $('mgCorpo'); if (!b) return;
   if (mg.vendoFila && mg.fila) { mgFilaDesenhar(); return; }
   b.innerHTML = ''; $('mgBarra').hidden = true;
+  const abas = el('div', 'mg-abas'); abas.setAttribute('role', 'group'); abas.setAttribute('aria-label', 'Seções');
+  [['nova', 'Nova mensagem'], ['hist', 'Histórico'], ['lem', 'Lembretes']].forEach(([k, n]) => { const x = el('button', mg.aba === k ? 'on' : '', n); x.type = 'button'; x.setAttribute('aria-pressed', String(mg.aba === k)); x.onclick = () => { mg.aba = k; mgDesenhar(); if (k === 'hist') mgHistCarregar(false); else mgCarregar(false); b.querySelector('.mg-abas .on').focus({ preventScroll: true }); }; abas.appendChild(x); });
+  b.appendChild(abas);
+  if (mg.aba === 'hist') { mgHist(b); return; }
   if (!mg.d) {
     if (mg.erro && !mg.busy) {
       const v = el('div', 'g-vazio', mg.erro), r = el('button', 'btn mg-re', 'Tentar de novo'); r.type = 'button'; r.onclick = () => mgCarregar(true); v.appendChild(r); b.appendChild(v);
@@ -111,6 +128,7 @@ function mgDesenhar() {
     return;
   }
   if (mg.erro) b.appendChild(el('div', 'g-aviso', 'Não deu para atualizar (' + mg.erro + '). Mostrando a última leitura.'));
+  if (mg.aba === 'lem') { mgLem(b); return; }
   const pend = mg.fila ? mg.fila.itens.filter(i => i.st === 'pend' || i.st === 'aberta').length : 0;
   if (pend) {
     const r = el('div', 'mg-retoma'); r.innerHTML = ic('send');
@@ -119,6 +137,7 @@ function mgDesenhar() {
     const x = el('button', 'btn', 'Descartar'); x.type = 'button'; x.onclick = () => { mg.fila = null; mgFilaGuardar(); mgDesenhar(); };
     r.append(c, x); b.appendChild(r);
   }
+  const ag = el('div', 'mg-agora'); ag.id = 'mgAgora'; b.appendChild(ag);
   const ab = el('div', 'mg-passos'); ab.setAttribute('role', 'group'); ab.setAttribute('aria-label', 'Etapas');
   [['quem', '1', 'Técnicos'], ['msg', '2', 'Mensagem']].forEach(([k, n, t]) => {
     const x = el('button'); x.type = 'button'; x.dataset.p = k; x.appendChild(el('i', '', n)); x.appendChild(document.createTextNode(t)); x.appendChild(el('b'));
@@ -129,6 +148,7 @@ function mgDesenhar() {
   // 1. quem recebe
   const q = el('section', 'mg-col mg-quem'); q.setAttribute('aria-label', 'Quem recebe');
   const sg = el('div', 'mg-segs'); sg.id = 'mgSegs'; sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Filtrar técnicos'); q.appendChild(sg);
+  const gr = el('div', 'mg-grps'); gr.id = 'mgGrps'; q.appendChild(gr);
   const bar = el('div', 'mg-fbar');
   const inp = el('input', 'g-busca'); inp.type = 'search'; inp.placeholder = 'Buscar técnico ou equipe'; inp.value = mg.busca; inp.setAttribute('aria-label', 'Buscar técnico ou equipe');
   inp.oninput = () => { mg.busca = inp.value; mgLista(); }; bar.appendChild(inp);
@@ -142,6 +162,13 @@ function mgDesenhar() {
   const li = el('div', 'mg-lista'); li.id = 'mgLista'; q.appendChild(li); g.appendChild(q);
   // 2. mensagem
   const m = el('section', 'mg-col mg-msg'); m.setAttribute('aria-label', 'Mensagem');
+  const cn = el('div', 'mg-canal'); cn.setAttribute('role', 'radiogroup'); cn.setAttribute('aria-label', 'Por onde enviar');
+  [['wa', 'chat', 'WhatsApp', 'Uma conversa por vez, você aperta enviar'], ['app', 'bell', 'Aviso no Curujito', 'Vai para todos de uma vez']].forEach(([k, i, n, sb]) => {
+    const l = el('label', mg.canal === k ? 'on' : ''), r = el('input'); r.type = 'radio'; r.name = 'mgCanal'; r.checked = mg.canal === k;
+    r.onchange = () => { mg.canal = k; mgPodar(); mgDesenhar(); $('mgCorpo').querySelector('.mg-canal .on input').focus({ preventScroll: true }); };
+    l.append(r); l.insertAdjacentHTML('beforeend', ic(i)); const x = el('span'); x.append(el('b', '', n), el('small', '', sb)); l.appendChild(x); cn.appendChild(l);
+  });
+  m.appendChild(cn);
   const mh = el('div', 'mg-h'); mh.appendChild(el('h3', '', 'Modelos'));
   const nv = el('button', 'btn mg-novo'); nv.type = 'button'; nv.innerHTML = ic('plus'); nv.appendChild(document.createTextNode('Novo modelo')); nv.onclick = () => mgModAbrir(null, '', nv); mh.appendChild(nv); m.appendChild(mh);
   const ct = el('div', 'mg-cats'); ct.id = 'mgCats'; ct.setAttribute('role', 'group'); ct.setAttribute('aria-label', 'Categoria'); m.appendChild(ct);
@@ -151,10 +178,18 @@ function mgDesenhar() {
   const ed = el('div', 'mg-ed'), ta = el('textarea'); ta.id = 'mgTexto'; ta.rows = 4; ta.maxLength = MG_TXT_MAX; ta.placeholder = 'Escolha um modelo ou escreva a mensagem'; ta.value = mg.texto;
   ta.oninput = () => { mg.texto = ta.value; mgTextoMudou(); };
   const cx = el('div'); mgVarChips(cx, ta); ed.append(ta, cx); m.appendChild(ed);
+  const op = el('div', 'mg-op');
+  if (mg.canal === 'wa') {
+    const l = el('label', 'mg-folga'), c = el('input'); c.type = 'checkbox'; c.checked = mg.conf; c.onchange = () => { mg.conf = c.checked; mgPrevia(); }; l.append(c, el('span', '', 'Pedir “Estou ciente” (vai um link do Curujito)')); op.appendChild(l);
+    const im = el('button', 'btn mg-img'); im.type = 'button'; im.innerHTML = ic('upl'); im.appendChild(document.createTextNode('Imagem')); im.onclick = () => mgImgAbrir(im); op.appendChild(im);
+  } else {
+    const l = el('label', 'mg-vale', 'Aparece para o técnico até'), c = el('select', 'pr-sel'); [[1, 'o fim de hoje'], [3, '3 dias'], [7, '7 dias'], [30, '30 dias']].forEach(([v, n]) => { const o = el('option', '', n); o.value = v; o.selected = v === mg.dias; c.appendChild(o); }); c.onchange = () => { mg.dias = Number(c.value); }; l.appendChild(c); op.appendChild(l);
+  }
+  m.appendChild(op);
   const av = el('p', 'mg-av'); av.id = 'mgAv'; av.setAttribute('role', 'status'); m.appendChild(av);
   const pv = el('div', 'mg-prev'); pv.id = 'mgPrev'; m.appendChild(pv);
   g.appendChild(m); b.appendChild(g);
-  mgPasso(mg.passo, true); mgLista(); mgModelos(); mgSelMudou();
+  mgAgora(); mgGrupos(); mgPasso(mg.passo, true); mgLista(); mgModelos(); mgSelMudou();
 }
 function mgPasso(k, quieto) {
   mg.passo = k; const g = $('mgGrade'); if (!g) return;
@@ -189,13 +224,13 @@ function mgLista() {
   mgPintarSel();
 }
 function mgCartao(t) {
-  const tel = telWa(t.tel), c = el('label', 'mg-tec' + (tel ? '' : ' sem')), i = el('input'); i.type = 'checkbox'; i.dataset.t = nk(t.nome); i.disabled = !tel;
+  const tel = mgPode(t), c = el('label', 'mg-tec' + (tel ? '' : ' sem')), i = el('input'); i.type = 'checkbox'; i.dataset.t = nk(t.nome); i.disabled = !tel;
   i.onchange = () => mgMarcar([t], i.checked);
   const p = t.meta > 0 ? Math.min(100, Math.round(t.concl / t.meta * 100)) : 0;
   const av = el('span', 'mg-av2'); av.style.setProperty('--p', p); av.appendChild(el('i', '', iniciais(t.nome))); av.setAttribute('aria-hidden', 'true');
   const nb = el('span', 'mg-nb'); nb.append(el('b', '', tc(t.nome)), el('small', '', t.concl + ' de ' + mgNum(t.meta || 0) + ' OS' + (t.agenda ? ' · ' + t.agenda + ' na agenda' : '')));
   const tg = el('span', 'mg-tags'), tag = (x, k) => tg.appendChild(el('em', k || '', x));
-  if (!tel) tag('Sem contato', 'bad');
+  if (!tel) tag(mg.canal === 'app' ? 'Sem login no app' : 'Sem contato', 'bad');
   if (t.fora) tag({ folga: 'Folga', dayoff: 'Day off', ferias: 'Férias', afast: 'Afastado' }[t.fora] || 'Fora da escala');
   if (t.atr) tag(mgPl(t.atr, 'em atraso', 'em atraso'), 'bad');
   if (t.play === 'parado') tag('Sem play', 'warn');
@@ -209,13 +244,13 @@ function mgCartao(t) {
 function mgPintarSel() {
   document.querySelectorAll('#mgLista .mg-tec input').forEach(i => { i.checked = mg.sel.has(i.dataset.t); i.parentNode.classList.toggle('on', i.checked); });
   document.querySelectorAll('#mgLista .mg-eq').forEach(s => {
-    const ok = s._ts.filter(t => telWa(t.tel)), n = ok.filter(t => mg.sel.has(nk(t.nome))).length, c = s.querySelector('.mg-eqh input');
+    const ok = s._ts.filter(mgPode), n = ok.filter(t => mg.sel.has(nk(t.nome))).length, c = s.querySelector('.mg-eqh input');
     c.disabled = !ok.length; c.checked = !!ok.length && n === ok.length; c.indeterminate = n > 0 && n < ok.length; s.querySelector('.mg-eqh small').textContent = n + ' de ' + ok.length;
   });
-  const vis = mgVisiveis().filter(t => telWa(t.tel)), tudo = vis.length > 0 && vis.every(t => mg.sel.has(nk(t.nome))), b = $('mgMt');
+  const vis = mgVisiveis().filter(mgPode), tudo = vis.length > 0 && vis.every(t => mg.sel.has(nk(t.nome))), b = $('mgMt');
   if (b) { b.disabled = !vis.length; b.textContent = (tudo ? 'Desmarcar ' : 'Marcar ') + mgPl(vis.length, 'técnico', 'técnicos'); b.onclick = () => mgMarcar(mgVisiveis(), !tudo); }
 }
-function mgSelMudou() { mgPintarSel(); mgPrevia(); mgBarra(); }
+function mgSelMudou() { mgPintarSel(); mgGrupos(); mgPrevia(); mgBarra(); }
 
 /* ----- modelos ----- */
 function mgModelos() {
@@ -262,6 +297,7 @@ function mgVarChips(box, ta) {
   MG_VARS.forEach(v => { const b = el('button', '', v[1]); b.type = 'button'; b.title = 'Insere {' + v[0] + '}: muda para cada técnico'; b.onclick = () => por('{' + v[0] + '}'); box.appendChild(b); });
   ['👍', '✅', '⚠️', '💪', '👏', '🎯'].forEach(x => { const b = el('button', 'emo', x); b.type = 'button'; b.setAttribute('aria-label', 'Inserir ' + x); b.onclick = () => por(x); box.appendChild(b); });
 }
+const mgPeConf = lote => '\n\n✅ Confirme que leu: ' + mgLink(lote);
 function mgBolha(txt) { const w = el('div', 'mg-chat'), b = el('div', 'mg-bol'), t = el('div'); mgFormatar(t, txt); b.append(t, el('small', '', hhmm(Date.now()))); w.appendChild(b); return w; }
 function mgPrevia() {
   const p = $('mgPrev'); if (!p) return; p.innerHTML = '';
@@ -275,10 +311,10 @@ function mgPrevia() {
     nav.append(bt(-1, 'Técnico anterior'), el('small', '', (mg.prev + 1) + ' de ' + l.length), bt(1, 'Próximo técnico')); h.appendChild(nav);
   }
   p.appendChild(h);
-  p.appendChild(mg.texto.trim() ? mgBolha(mgTexto(mg.texto, t)) : (() => { const w = el('div', 'mg-chat'); w.appendChild(el('p', 'mg-vz', 'A mensagem aparece aqui como o técnico vai receber.')); return w; })());
+  p.appendChild(mg.texto.trim() ? mgBolha(mgTexto(mg.texto, t) + (mg.canal === 'wa' && mg.conf ? mgPeConf('…') : '')) : (() => { const w = el('div', 'mg-chat'); w.appendChild(el('p', 'mg-vz', 'A mensagem aparece aqui como o técnico vai receber.')); return w; })());
 }
 function mgBarra() {
-  const b = $('mgBarra'); if (!b || !mg.d || mg.vendoFila) return;
+  const b = $('mgBarra'); if (!b || !mg.d || mg.vendoFila || mg.aba !== 'nova') return;
   const l = mgSel(), ja = l.filter(t => t.env), tx = !!mg.texto.trim(), er = mgVarErradas(mg.texto).length;
   b.hidden = false; b.innerHTML = '';
   const pil = el('div', 'mg-pil'); pil.setAttribute('aria-hidden', 'true'); l.slice(0, 5).forEach(t => pil.appendChild(el('i', '', iniciais(t.nome)))); if (l.length > 5) pil.appendChild(el('i', 'mais', '+' + (l.length - 5)));
@@ -289,7 +325,7 @@ function mgBarra() {
   const mob = document.body.classList.contains('m-mob') || window.innerWidth < 1100;
   const go = el('button', 'btn pri mg-go'); go.type = 'button';
   if (mob && mg.passo === 'quem') { go.appendChild(document.createTextNode('Mensagem')); go.insertAdjacentHTML('beforeend', ic('chev')); go.disabled = !l.length; go.onclick = () => mgPasso('msg'); }
-  else { go.innerHTML = ic('send'); go.appendChild(document.createTextNode(l.length ? 'Enviar para ' + l.length : 'Enviar')); go.disabled = !l.length || !tx || !!er; go.onclick = mgComecar; }
+  else { const app = mg.canal === 'app'; go.innerHTML = ic(app ? 'bell' : 'send'); go.appendChild(document.createTextNode(l.length ? (app ? 'Avisar ' : 'Enviar para ') + l.length : app ? 'Avisar' : 'Enviar')); go.disabled = !l.length || !tx || !!er; go.onclick = () => (app ? mgAvisar(go) : mgComecar(go)); }
   b.appendChild(go);
   const p = document.querySelector('.mg-passos [data-p="quem"] b'); if (p) { p.textContent = l.length || ''; p.hidden = !l.length; }
 }
@@ -335,11 +371,20 @@ async function mgModExcluir(m, b) {
 /* ----- fila de envio ----- */
 // guardada no aparelho: no celular o app pode ser fechado enquanto o WhatsApp está aberto
 function mgFilaGuardar() { if (mg.fila) store.set(mgBase() + 'fila', mg.fila); else store.del(mgBase() + 'fila'); }
-function mgComecar() {
+async function mgComecar(bt) {
   const l = mgSel(); if (!l.length || !mg.texto.trim()) return;
   if (mg.fila && mg.fila.itens.some(i => i.st === 'pend' || i.st === 'aberta') && !window.confirm('Há um envio em andamento. Descartar e começar este?')) return;
-  const m = (mg.d.modelos || []).find(x => x.id === mg.modelo && x.texto.trim() === mg.texto.trim()), base = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  mg.fila = { dia: dataHoje(), tit: m ? m.titulo : 'Mensagem avulsa', i: 0, itens: l.map((t, i) => ({ id: base + '-' + i, nome: t.nome, tel: telWa(t.tel), txt: mgTexto(mg.texto, t), st: 'pend', env: t.env ? t.env.ms : 0 })) };
+  const m = (mg.d.modelos || []).find(x => x.id === mg.modelo && x.texto.trim() === mg.texto.trim()), base = mgIds(), tit = m ? m.titulo : 'Mensagem avulsa', pe = mg.conf ? mgPeConf(base) : '';
+  const itens = l.map((t, i) => ({ id: base + '-' + i, nome: t.nome, tel: telWa(t.tel), txt: mgTexto(mg.texto, t) + pe, st: 'pend', env: t.env ? t.env.ms : 0 }));
+  const gde = itens.find(x => x.txt.length > WA_MAX); if (gde) { window.alert('A mensagem de ' + tc(gde.nome) + ' ficou grande demais para o WhatsApp. Encurte o texto ou use o aviso no Curujito.'); return; }
+  if (mg.conf) {                                                  // o link precisa existir antes de o técnico receber
+    const h = bt.innerHTML; bt.disabled = true; bt.textContent = 'Preparando…';
+    try {
+      const r = await buscarServidor(mgPedidoObj({ modo: 'aviso', canal: 'wa', lote: base, titulo: tit, dias: 7, itens: JSON.stringify(l.map(t => ({ tec: t.nome, txt: mgTexto(mg.texto, t) }))) }), 45000);
+      if (r.fora && r.fora.length) { const f = new Set(r.fora.map(nk)); itens.forEach(x => { if (f.has(nk(x.nome))) x.txt = x.txt.slice(0, -pe.length); }); }      // sem login não tem como confirmar: vai sem o link
+    } catch (e) { window.alert('Não deu para criar o link de confirmação: ' + msgErro(e)); bt.innerHTML = h; bt.disabled = false; return; }
+  }
+  mg.fila = { dia: dataHoje(), tit, i: 0, itens };
   mg.vendoFila = true; mgFilaGuardar(); mgDesenhar(); $('mgCorpo').scrollTop = 0;
 }
 const mgAberto = i => i.st === 'pend' || i.st === 'aberta';
@@ -359,7 +404,7 @@ function mgEnviadaProxima(ix) { const n = mgMarcarItem(ix, 'ok'); if (n >= 0) mg
 // o que ainda não chegou ao servidor continua valendo na tela
 function mgMesclarEnvios() {
   if (!mg.d) return;
-  store.get(mgBase() + 'reg', []).forEach(r => { const t = mg.d.tecnicos.find(x => nk(x.nome) === nk(r.tec)); if (t && r.ms && (!t.env || t.env.ms < r.ms) && hhmm(r.ms) && new Date(r.ms).toDateString() === new Date().toDateString()) t.env = { n: ((t.env && t.env.n) || 0) + 1, ms: r.ms, tit: r.tit, por: state.user && state.user.nome }; });
+  store.get(mgBase() + 'reg', []).forEach(r => { const t = mg.d.tecnicos.find(x => nk(x.nome) === nk(r.tec)); if (t && r.ms && (!t.env || t.env.ms < r.ms) && hhmm(r.ms) && new Date(r.ms).toDateString() === new Date().toDateString()) t.env = { tits: ((t.env && t.env.tits) || []).concat(r.tit), n: ((t.env && t.env.n) || 0) + 1, ms: r.ms, tit: r.tit, por: state.user && state.user.nome }; });
 }
 let mgRegT = null;
 function mgRegistrarPend(espera) {
@@ -415,4 +460,231 @@ function mgFilaDesenhar() {
   w.appendChild(l); b.appendChild(w);
   if (foco) foco.focus({ preventScroll: true });
 }
-outrasRegistrar('msg', () => mgCarregar(true));
+outrasRegistrar('msg', () => { mg.h.d = null; mgCarregar(true); if (mg.aba === 'hist') mgHistCarregar(true); });
+
+/* ===================== 8.24 ===================== */
+/* ----- sugestões do momento: um toque marca o grupo e escolhe o modelo ----- */
+const mgMin = h => { const p = String(h || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+function mgSugestoes() {
+  const ex = mg.d.expediente || {}, ag = minutosAgora(), aberto = !ex.ini || (ag >= mgMin(ex.ini) && ag <= mgMin(ex.fim || '23:59')), ms = mg.d.modelos || [];
+  return [
+    ['ocioso', 'warn', 'hourglass', 'com OS na agenda e sem play', ['mod-inicial-2'], t => aberto && t.play === 'parado'],
+    ['uma', 'ok', 'trophy', 'a 1 OS da meta', ['mod-inicial-1'], t => mgFalta(t) === 1],
+    ['atr', 'bad', 'clock', 'com OS em atraso', ['mod-inicial-7', 'mod-inicial-3'], t => t.atr > 0],
+    ['prio', '', 'star', 'com prioridade pendente', ['mod-inicial-8'], t => t.prio > 0],
+    ['meta', 'ok', 'trophy', 'com a meta batida', ['mod-inicial-4'], t => t.meta > 0 && !mgFalta(t)]
+  ].map(([k, c, i, tx, ids, f]) => {
+    const m = ids.map(id => ms.find(x => x.id === id)).find(Boolean); if (!m) return null;
+    const l = mgTodos().filter(t => !t.fora && mgPode(t) && f(t) && !((t.env && t.env.tits) || []).includes(m.titulo));      // quem já recebeu esta hoje fica de fora
+    return l.length ? { k, c, i, tx, m, l } : null;
+  }).filter(Boolean);
+}
+function mgAgora() {
+  const b = $('mgAgora'); if (!b) return; b.innerHTML = '';
+  const l = mgSugestoes(); b.hidden = !l.length; if (!l.length) return;
+  b.appendChild(el('h3', '', 'Sugestões das ' + hhmm(mg.t || Date.now())));
+  const g = el('div', 'mg-sugs');
+  l.forEach(s => {
+    const x = el('button', 'mg-sug ' + s.c); x.type = 'button'; x.innerHTML = ic(s.i);
+    const t = el('span'); t.append(el('b', '', mgPl(s.l.length, 'técnico ', 'técnicos ') + s.tx), el('small', '', 'Usar “' + s.m.titulo + '”')); x.appendChild(t);
+    x.onclick = () => mgPreparar(s.l, s.m); g.appendChild(x);
+  });
+  b.appendChild(g);
+}
+function mgPreparar(l, m) {
+  const tx = mg.texto.trim(); if (tx && tx !== m.texto.trim() && !(mg.d.modelos || []).some(x => x.texto.trim() === tx) && !window.confirm('Trocar o texto que você escreveu pelo modelo “' + m.titulo + '”?')) return false;
+  mg.sel.clear(); l.forEach(t => { if (mgPode(t)) mg.sel.add(nk(t.nome)); });
+  mg.seg = 'todos'; mg.busca = ''; mg.prev = 0; mg.modelo = m.id; mg.texto = m.texto; mg.passo = 'msg'; store.set(mgBase() + 'tx', mg.texto); mgDesenhar();
+  const c = document.querySelector('.mg-mod.on'), ta = $('mgTexto'); if (c) c.parentNode.scrollLeft = c.offsetLeft - c.parentNode.offsetLeft - 8; if (ta) ta.closest('.mg-ed').previousElementSibling.scrollIntoView({ block: 'start' });
+  return true;
+}
+
+/* ----- grupos salvos ----- */
+const mgDoGrupo = g => { const s = new Set(g.tecs.map(nk)); return mgTodos().filter(t => s.has(nk(t.nome))); };
+function mgGrupos() {
+  const b = $('mgGrps'); if (!b || !mg.d) return; b.innerHTML = '';
+  (mg.d.grupos || []).forEach(g => {
+    const l = mgDoGrupo(g).filter(t => mgPode(t) && (mg.folga || !t.fora)), on = l.length > 0 && l.every(t => mg.sel.has(nk(t.nome))), w = el('span', 'mg-grp' + (on ? ' on' : ''));
+    const x = el('button'); x.type = 'button'; x.disabled = !l.length; x.innerHTML = ic('users'); x.append(document.createTextNode(g.nome), el('small', '', String(l.length))); x.setAttribute('aria-pressed', String(on)); x.title = l.length < g.tecs.length ? (g.tecs.length - l.length) + ' do grupo não podem receber agora (folga, sem contato ou outra equipe)' : ''; x.onclick = () => { mg.ultGrupo = g.nome; mgMarcar(l, !on); };
+    const e = el('button', 'x'); e.type = 'button'; e.innerHTML = ic('close'); e.setAttribute('aria-label', 'Excluir o grupo ' + g.nome); e.onclick = () => mgGrupoGravar({ modo: 'grupoExcluir', id: g.id }, 'Excluir o grupo “' + g.nome + '”? Os técnicos não são afetados.', e);
+    w.append(x, e); b.appendChild(w);
+  });
+  const n = mgSel().length, s = el('button', 'mg-gsalvar'); s.type = 'button'; s.disabled = !n; s.innerHTML = ic('plus'); s.appendChild(document.createTextNode(n ? 'Salvar os ' + n + ' marcados como grupo' : 'Marque técnicos para salvar um grupo'));
+  s.onclick = () => {
+    const nome = (window.prompt('Nome do grupo (use o mesmo nome para atualizar um que já existe):', mg.ultGrupo || '') || '').trim(); if (!nome) return;
+    const j = (mg.d.grupos || []).find(g => nk(g.nome) === nk(nome)); mg.ultGrupo = nome;
+    mgGrupoGravar({ modo: 'grupoSalvar', id: j ? j.id : '', nome, tecs: JSON.stringify(mgSel().map(t => t.nome)) }, j ? 'Trocar os técnicos do grupo “' + j.nome + '” pelos ' + n + ' marcados?' : '', s);
+  };
+  b.appendChild(s);
+}
+async function mgGrupoGravar(o, perg, bt) {
+  if (perg && !window.confirm(perg)) return; bt.disabled = true;
+  try { const j = await buscarServidor(authObj(Object.assign({ acao: 'mensagens' }, o)), 30000); mg.d.grupos = j.grupos; } catch (e) { window.alert(msgErro(e)); }
+  mgGrupos();
+}
+
+/* ----- aviso no Curujito: vai para todos de uma vez ----- */
+async function mgAvisar(bt) {
+  const l = mgSel(); if (!l.length || !mg.texto.trim()) return;
+  const m = (mg.d.modelos || []).find(x => x.id === mg.modelo && x.texto.trim() === mg.texto.trim()), tit = m ? m.titulo : 'Aviso';
+  if (!window.confirm('Enviar “' + tit + '” agora para ' + mgPl(l.length, 'técnico', 'técnicos') + ' no Curujito?')) return;
+  const itens = l.map(t => ({ tec: t.nome, txt: mgTexto(mg.texto, t) })), sig = hash36(JSON.stringify([tit, mg.dias, itens]));
+  if (!mg.avl || mg.avl.sig !== sig) mg.avl = { sig, lote: mgIds() };                 // tentar de novo depois de um erro não envia em dobro
+  bt.disabled = true; bt.textContent = 'Enviando…';
+  try {
+    const r = await buscarServidor(mgPedidoObj({ modo: 'aviso', canal: 'app', lote: mg.avl.lote, titulo: tit, dias: mg.dias, itens: JSON.stringify(itens) }), 45000);
+    const fora = new Set((r.fora || []).map(nk)), ag = Date.now();
+    l.forEach(t => { if (!fora.has(nk(t.nome))) t.env = { n: ((t.env && t.env.n) || 0) + 1, ms: ag, tit, tits: ((t.env && t.env.tits) || []).concat(tit), por: state.user && state.user.nome }; });
+    mg.h.ab = new Set([mg.avl.lote]); mg.avl = null; mg.sel.clear(); mg.h.d = null; mg.h.per = 'hoje'; mg.h.q = ''; mg.aba = 'hist'; $('mgVoz').textContent = mgPl(r.enviados, 'aviso enviado', 'avisos enviados');
+    mgDesenhar(); mgHistCarregar(true);
+  } catch (e) { window.alert('O aviso não foi enviado: ' + msgErro(e)); mgBarra(); }
+}
+
+/* ----- histórico, confirmações e resultado ----- */
+const MG_PER = [['hoje', 'Hoje', 0], ['7', '7 dias', 6], ['30', '30 dias', 29], ['90', '90 dias', 89]];
+async function mgHistCarregar(forcar) {
+  const h = mg.h, k = mgChave() + '|' + h.per + '|' + dataHoje();
+  if (!forcar && h.k === k && h.d && Date.now() - h.t < 60000) return;
+  const ped = h.ped = (h.ped || 0) + 1; h.busy = true; h.erro = ''; if (h.k !== k) h.d = null; h.k = k; if (mg.aba === 'hist') mgHistLista();
+  const ate = dataHoje(), d = new Date(ate + 'T12:00:00'); d.setDate(d.getDate() - MG_PER.find(x => x[0] === h.per)[2]);
+  const de = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  try { const j = await buscarServidor(mgPedido({ modo: 'historico', de, ate }), 60000); if (h.ped !== ped) return; h.d = j.lotes; h.t = Date.now(); } catch (e) { if (h.ped !== ped) return; h.erro = msgErro(e); }
+  h.busy = false; if (mg.aba === 'hist') mgHistLista();
+}
+function mgHist(b) {
+  const h = mg.h, bar = el('div', 'mg-fbar'), ps = el('div', 'mg-cats');
+  MG_PER.forEach(([k, n]) => { const x = el('button', 'mg-cat' + (h.per === k ? ' on' : ''), n); x.type = 'button'; x.setAttribute('aria-pressed', String(h.per === k)); x.onclick = () => { h.per = k; ps.querySelectorAll('button').forEach(y => { const on = y === x; y.classList.toggle('on', on); y.setAttribute('aria-pressed', String(on)); }); mgHistCarregar(false); }; ps.appendChild(x); });
+  const i = el('input', 'g-busca'); i.type = 'search'; i.placeholder = 'Buscar técnico ou mensagem'; i.setAttribute('aria-label', 'Buscar técnico ou mensagem'); i.value = h.q; i.oninput = () => { h.q = i.value; mgHistLista(); };
+  bar.append(ps, i); b.appendChild(bar); const l = el('div'); l.id = 'mgHist'; b.appendChild(l); mgHistLista();
+}
+function mgHistLista() {
+  const b = $('mgHist'), h = mg.h; if (!b) return; b.innerHTML = '';
+  if (h.erro) b.appendChild(el('div', 'g-aviso', 'Não deu para carregar (' + h.erro + ').'));
+  if (!h.d) { if (!h.erro) { const s = el('div', 'mg-skel'); for (let i = 0; i < 3; i++) s.appendChild(el('i')); b.appendChild(s); } return; }
+  const q = semAcento(h.q).trim(), bate = x => semAcento(x).includes(q);
+  const ls = h.d.map(l => !q || bate(l.tit) ? l : Object.assign({}, l, { itens: l.itens.filter(i => bate(i.nome)) })).filter(l => l.itens.length);
+  if (!ls.length) { b.appendChild(el('div', 'g-vazio', h.d.length ? 'Nada com essa busca.' : 'Nenhuma mensagem enviada neste período.')); return; }
+  ls.forEach(l => b.appendChild(mgHistCartao(l, !!q)));
+  b.appendChild(el('p', 'g-nota', 'Resultado = o que aconteceu até 1 hora depois do envio, conforme as bases importadas. Não prova que foi por causa da mensagem. No WhatsApp, “enviada” é o que você confirmou na fila.'));
+}
+function mgHistCartao(l, aberto) {
+  const n = l.itens.length, cj = l.itens.filter(i => i.conf), ci = cj.filter(i => i.ciente).length, enc = l.itens.filter(i => i.enc > 0).length, sp = l.itens.filter(i => i.play === 'deu' || i.play === 'nao'), dp = sp.filter(i => i.play === 'deu').length, and = l.itens.some(i => !i.fim);
+  const d = el('details', 'mg-hl'); d.open = aberto || mg.h.ab.has(l.lote); d.ontoggle = () => { if (d.open) mg.h.ab.add(l.lote); else mg.h.ab.delete(l.lote); };
+  const s = el('summary'), a = el('span', 'mg-ht'); a.append(el('b', '', l.tit), el('small', '', fmtDH(l.ms) + ' · ' + l.canal + ' · ' + tc(l.quem) + ' · ' + mgPl(n, 'técnico', 'técnicos') + (l.retirado ? ' · aviso retirado' : '')));
+  const r = el('span', 'mg-hr'), dado = (v, t, c) => { const x = el('span', c || ''); x.append(el('b', '', v), document.createTextNode(' ' + t)); r.appendChild(x); };
+  if (cj.length) dado(ci + ' de ' + cj.length, 'cientes', ci === cj.length ? 'ok' : 'warn');
+  if (sp.length) dado(dp + ' de ' + sp.length, 'deram play');
+  dado(enc + ' de ' + n, 'encerraram OS');
+  if (and) r.appendChild(el('span', 'and', 'ainda medindo'));
+  s.append(a, r); s.insertAdjacentHTML('beforeend', ic('down')); d.appendChild(s);
+  const u = el('ul', 'mg-hi');
+  l.itens.slice().sort((x, y) => (!!x.ciente) - (!!y.ciente) || x.nome.localeCompare(y.nome, 'pt-BR')).forEach(i => {
+    const li = el('li'); li.append(el('b', '', tc(i.nome)), el('span', i.ciente ? 'ok' : i.conf ? 'warn' : '', i.ciente ? 'Ciente às ' + (new Date(i.ciente).toDateString() === new Date(i.ms).toDateString() ? hhmm(i.ciente) : fmtDH(i.ciente)) : i.conf ? 'Falta confirmar' : 'Enviada ' + hhmm(i.ms)));
+    li.appendChild(el('small', '', [i.play === 'deu' ? 'deu play' : i.play === 'ja' ? 'já estava em play' : i.play === 'nao' ? 'sem play' : '', i.enc ? mgPl(i.enc, 'OS encerrada', 'OS encerradas') : 'nenhuma OS encerrada'].filter(Boolean).join(' · '))); u.appendChild(li);
+  });
+  d.appendChild(u);
+  const f = cj.filter(i => !i.ciente), ac = el('div', 'mg-ha');
+  if (f.length && !l.retirado && mg.d) { const x = el('button', 'btn', 'Marcar quem falta confirmar'); x.type = 'button'; x.onclick = () => { const k = new Set(f.map(i => nk(i.nome))); mg.sel.clear(); mg.aba = 'nova'; mg.passo = 'quem'; mg.canal = 'wa'; mgTodos().forEach(t => { if (k.has(nk(t.nome)) && mgPode(t)) mg.sel.add(nk(t.nome)); }); mgPodar(); mgDesenhar(); }; ac.appendChild(x); }
+  if (l.pode && !l.retirado) { const x = el('button', 'btn', 'Retirar o aviso'); x.type = 'button'; x.onclick = async () => { if (!window.confirm('Retirar “' + l.tit + '” da tela de quem ainda não confirmou?')) return; x.disabled = true; try { await buscarServidor(authObj({ acao: 'mensagens', modo: 'avisoRetirar', lote: l.lote }), 30000); mgHistCarregar(true); } catch (e) { window.alert(msgErro(e)); x.disabled = false; } }; ac.appendChild(x); }
+  if (ac.childNodes.length) d.appendChild(ac);
+  return d;
+}
+
+/* ----- lembretes ----- */
+const MG_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const mgAlvoNome = a => { const s = MG_SEGS.find(x => x[0] === a), g = (mg.d.grupos || []).find(x => 'g:' + x.id === a); return s ? s[1] : g ? g.nome : 'grupo excluído'; };
+const mgAlvo = a => { const s = MG_SEGS.find(x => x[0] === a), g = (mg.d.grupos || []).find(x => 'g:' + x.id === a); return (s ? mgTodos().filter(s[4]) : g ? mgDoGrupo(g) : []).filter(t => !t.fora); };
+function mgLem(b) {
+  const h = el('div', 'mg-h'); h.appendChild(el('p', 'mg-vz', 'No horário, o Curujito avisa e deixa a mensagem pronta. Você confere e envia. O aviso só aparece com o Curujito aberto neste aparelho, em qualquer tela; se abrir depois, ele aparece em até 2 horas do horário.'));
+  const n = el('button', 'btn pri'); n.type = 'button'; n.innerHTML = ic('plus'); n.appendChild(document.createTextNode('Novo lembrete')); n.onclick = () => mgLemAbrir(null, n); h.appendChild(n); b.appendChild(h);
+  const l = mg.d.lembretes || []; if (!l.length) { b.appendChild(el('div', 'g-vazio', 'Nenhum lembrete. Exemplo: “Mensagem de início do dia”, de segunda a sábado, às 08:00.')); return; }
+  const g = el('div', 'mg-lems');
+  l.slice().sort((x, y) => x.hora.localeCompare(y.hora)).forEach(x => {
+    const m = (mg.d.modelos || []).find(y => y.id === x.modelo), c = el('div', 'mg-lem' + (x.ativo ? '' : ' off')); c.appendChild(el('strong', '', x.hora));
+    const t = el('div'); t.append(el('b', '', x.nome), el('small', '', x.dias.length === 7 ? 'Todos os dias' : x.dias.map(d => MG_DIAS[d]).join(', ')), el('small', m ? '' : 'bad', (m ? '“' + m.titulo + '”' : 'Modelo excluído: edite o lembrete') + ' · ' + mgAlvoNome(x.alvo) + ' · ' + (x.canal === 'app' ? 'Aviso no Curujito' : 'WhatsApp')));
+    const a = el('div', 'mg-ma'), bt = (n, f) => { const y = el('button', '', n); y.type = 'button'; y.setAttribute('aria-label', n + ': ' + x.nome); y.onclick = () => f(y); a.appendChild(y); };
+    bt('Preparar agora', () => mgLemPreparar(x)); bt('Editar', y => mgLemAbrir(x, y)); bt(x.ativo ? 'Pausar' : 'Ativar', y => mgLemGravar(Object.assign({ modo: 'lembreteSalvar' }, x, { dias: x.dias.join(','), ativo: x.ativo ? '0' : '1' }), y)); bt('Excluir', y => { if (window.confirm('Excluir o lembrete “' + x.nome + '”?')) mgLemGravar({ modo: 'lembreteExcluir', id: x.id }, y); });
+    t.appendChild(a); c.appendChild(t); g.appendChild(c);
+  });
+  b.appendChild(g);
+}
+async function mgLemGravar(o, bt) {
+  bt.disabled = true;
+  try { const j = await buscarServidor(authObj(Object.assign({}, o, { acao: 'mensagens' })), 30000); mg.d.lembretes = j.lembretes; if (typeof lemReceber === 'function') lemReceber(j.lembretes); if (mg.aba === 'lem') mgDesenhar(); return ''; }
+  catch (e) { bt.disabled = false; const m = msgErro(e); if (!$('dlgMsgLem').open) window.alert(m); return m; }
+}
+function mgLemPreparar(x) {
+  const m = (mg.d.modelos || []).find(y => y.id === x.modelo); if (!m) { window.alert('O modelo deste lembrete foi excluído. Edite o lembrete e escolha outro.'); return; }
+  mg.vendoFila = false; mg.aba = 'nova'; mg.canal = x.canal; const l = mgAlvo(x.alvo);
+  if (!mgPreparar(l, m)) mgDesenhar();
+}
+let mlAtual = null;
+function mgLemAbrir(x, opener) {
+  mlAtual = x; const opt = (s, l, v) => { s.innerHTML = ''; l.forEach(([k, n]) => { const o = el('option', '', n); o.value = k; o.selected = k === v; s.appendChild(o); }); };
+  $('mlTit').textContent = x ? 'Editar lembrete' : 'Novo lembrete'; $('mlNome').value = x ? x.nome : ''; $('mlHora').value = x ? x.hora : '08:00'; $('mlErro').textContent = '';
+  const ds = x ? x.dias : [1, 2, 3, 4, 5, 6], c = $('mlDias'); c.innerHTML = '';
+  MG_DIAS.forEach((n, i) => { const l = el('label', 'mg-cat' + (ds.includes(i) ? ' on' : '')), k = el('input'); k.type = 'checkbox'; k.value = i; k.checked = ds.includes(i); k.onchange = () => l.classList.toggle('on', k.checked); l.append(k, document.createTextNode(n)); c.appendChild(l); });
+  opt($('mlModelo'), (mg.d.modelos || []).map(m => [m.id, m.titulo]), x ? x.modelo : 'mod-inicial-9');
+  opt($('mlAlvo'), MG_SEGS.map(s => [s[0], s[1]]).concat((mg.d.grupos || []).map(g => ['g:' + g.id, 'Grupo: ' + g.nome])), x ? x.alvo : 'todos'); opt($('mlCanal'), [['wa', 'WhatsApp'], ['app', 'Aviso no Curujito']], x ? x.canal : 'wa');
+  $('mlSalvar').disabled = false; abrirDlg($('dlgMsgLem'), opener);
+}
+$('mlCancelar').onclick = () => $('dlgMsgLem').close();
+$('mlForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('mlErro').textContent = '';
+  const er = await mgLemGravar({ modo: 'lembreteSalvar', id: mlAtual ? mlAtual.id : '', nome: $('mlNome').value, hora: $('mlHora').value, dias: Array.from($('mlDias').querySelectorAll('input:checked')).map(x => x.value).join(','), modelo: $('mlModelo').value, alvo: $('mlAlvo').value, canal: $('mlCanal').value, ativo: mlAtual && !mlAtual.ativo ? '0' : '1' }, $('mlSalvar'));
+  if (er) $('mlErro').textContent = er; else $('dlgMsgLem').close();
+});
+
+/* ----- imagem: comunicado, escala do dia ou foto. O WhatsApp só aceita imagem pelo menu de compartilhar do aparelho ----- */
+let miArq = null, miUrl = '';
+function miMostrar(f) {
+  miArq = f; if (miUrl) URL.revokeObjectURL(miUrl); miUrl = f ? URL.createObjectURL(f) : '';
+  const p = $('miPrev'); p.innerHTML = ''; if (f) { const i = el('img'); i.src = miUrl; i.alt = 'Prévia da imagem'; p.appendChild(i); }
+  const pode = !!(f && navigator.canShare && navigator.canShare({ files: [f] }));
+  $('miEnviar').hidden = !pode; $('miBaixar').hidden = $('miCopiar').hidden = !f; $('miCopiar').hidden = $('miCopiar').hidden || pode || !window.ClipboardItem;
+  $('miMsg').textContent = !f ? '' : pode ? 'Toque em Compartilhar, escolha o WhatsApp e marque os contatos.' : 'Este navegador não compartilha imagens direto. Baixe ou copie e cole na conversa.';
+}
+// desenha um texto (com *negrito*) numa imagem para compartilhar
+function miDesenhar(tit, txt, nome) {
+  const W = 1080, M = 72, c = document.createElement('canvas'), x = c.getContext('2d'), F = (b, t) => (b ? '700 ' : '400 ') + t + 'px Inter, system-ui, sans-serif', ls = [];
+  txt.split('\n').forEach(l => {
+    const peds = []; l.split(/(\*[^*\n]+\*)/).forEach(p => { const b = /^\*[^*]+\*$/.test(p); (b ? p.slice(1, -1) : p).split(/(\s+)/).forEach(w => { if (w) peds.push([w, b]); }); });
+    let cur = [], w = 0; peds.forEach(([t, b]) => { x.font = F(b, 36); const k = x.measureText(t).width; if (w + k > W - 2 * M && cur.length && t.trim()) { ls.push(cur); cur = []; w = 0; } if (!cur.length && !t.trim() && ls.length) return; cur.push([t, b, w]); w += k; }); ls.push(cur);
+  });
+  if (ls.length > 90) return Promise.reject(new Error('O texto é grande demais para uma imagem.'));
+  c.width = W; c.height = Math.max(620, 300 + ls.length * 52 + 90);
+  x.fillStyle = '#0B1220'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#008CFF'; x.fillRect(0, 0, W, 14);
+  x.fillStyle = '#8EA6C8'; x.font = F(true, 28); x.fillText('CURUJITO', M, 92); x.fillStyle = '#fff';
+  let t = 60; do { x.font = F(true, t); t -= 2; } while (x.measureText(tit).width > W - 2 * M && t > 26); x.fillText(tit, M, 176);
+  ls.forEach((l, i) => l.forEach(([s, b, dx]) => { x.font = F(b, 36); x.fillStyle = b ? '#fff' : '#D5E2F5'; x.fillText(s, M + dx, 270 + i * 52); }));
+  x.fillStyle = '#8EA6C8'; x.font = F(false, 26); x.fillText(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Fortaleza', dateStyle: 'long' }).format(new Date()), M, c.height - 48);
+  return new Promise((ok, er) => c.toBlob(b => b ? ok(new File([b], nome, { type: 'image/png' })) : er(new Error('Não deu para criar a imagem.')), 'image/png'));
+}
+function mgImgAbrir(opener) { miMostrar(null); abrirDlg($('dlgMsgImg'), opener); }
+$('miFechar').onclick = () => $('dlgMsgImg').close();
+$('dlgMsgImg').addEventListener('close', () => miMostrar(null));
+$('miFoto').onclick = () => $('miInput').click();
+$('miInput').onchange = () => { const f = $('miInput').files[0]; $('miInput').value = ''; if (f) miMostrar(f); };
+$('miTexto').onclick = async () => {
+  const er = /\{[^{}\n]+\}/; const t = mgTexto(mg.texto.replace(/\{\s*sauda[cç][aã]o\s*\}/gi, saudacao()).replace(/,?\s*(Dr\s+)?\{\s*nome(completo)?\s*\}/gi, ''), { nome: '' });
+  if (!t) { $('miMsg').textContent = 'Escreva a mensagem primeiro.'; return; }
+  if (er.test(mg.texto.replace(/\{\s*(sauda[cç][aã]o|nome|nomecompleto|data|hora)\s*\}/gi, ''))) { $('miMsg').textContent = 'A imagem é igual para todos: tire do texto os campos que mudam por técnico (como concluídas ou agenda).'; return; }
+  const m = (mg.d.modelos || []).find(x => x.id === mg.modelo && x.texto.trim() === mg.texto.trim());
+  try { miMostrar(await miDesenhar(m ? m.titulo : 'Comunicado', t, 'comunicado.png')); } catch (e) { $('miMsg').textContent = e.message; }
+};
+$('miEscala').onclick = async () => {
+  const b = $('miEscala'); b.disabled = true; $('miMsg').textContent = 'Lendo a escala…';
+  try {
+    const j = await buscarServidor(mgPedido({ acao: 'escalaCal' }), 45000), hj = dataHoje(), i = (j.dias || []).findIndex(d => d.iso === hj); if (i < 0) throw new Error('A escala de hoje não está na planilha.');
+    const n = new Set(mgTodos().map(t => nk(t.nome))), L = []; ESC_TIPOS.forEach(([k, nm]) => { const l = j.pessoas.filter(p => n.has(nk(p.nome)) && p.t[i] === k && k !== 'vazio'); if (l.length) L.push('*' + nm + ' (' + l.length + ')*', l.map(p => tc(p.nome)).join(', '), ''); });
+    if (!L.length) throw new Error('Ninguém da equipe está na escala de hoje.');
+    miMostrar(await miDesenhar('Escala de hoje', L.join('\n').trim(), 'escala-' + hj + '.png'));
+  } catch (e) { $('miMsg').textContent = msgErro(e); }
+  b.disabled = false;
+};
+$('miEnviar').onclick = async () => { try { await navigator.share({ files: [miArq] }); } catch (e) { if (e.name !== 'AbortError') $('miMsg').textContent = 'Não deu para compartilhar. Baixe a imagem e envie pelo WhatsApp.'; } };
+$('miBaixar').onclick = () => { const a = el('a'); a.href = miUrl; a.download = miArq.name || 'imagem.png'; document.body.appendChild(a); a.click(); a.remove(); };
+$('miCopiar').onclick = async () => {
+  try { let b = miArq; if (b.type !== 'image/png') { const i = await createImageBitmap(b), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); b = await new Promise(r => c.toBlob(r, 'image/png')); } await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); $('miMsg').textContent = 'Copiada. Cole na conversa do WhatsApp.'; }
+  catch (_) { $('miMsg').textContent = 'Não deu para copiar. Baixe a imagem.'; }
+};

@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.23
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.24
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.23 (Mensagens em massa pelo WhatsApp com modelos · Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.24 (Avisos no app com Estou ciente · OS na mensagem · grupos, lembretes e histórico de mensagens · Mensagens em massa pelo WhatsApp com modelos · Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -3166,6 +3166,7 @@ function registrarEncerramentosAuto(ss) {
 function gatilhoRegistro() {
   try { PropertiesService.getScriptProperties().setProperty('reg:trig', String(Date.now())); } catch (e) {}
   registrarEncerramentos(SpreadsheetApp.getActiveSpreadsheet());
+  try { msgMedirPlay(SpreadsheetApp.getActiveSpreadsheet()); } catch (e) {}      // 8.24: quem entrou em play depois da mensagem
 }
 /** Guarda o primeiro encerramento de cada OS nova de Encerramentos_Hoje. Devolve quantas linhas gravou. */
 function registrarEncerramentos(ss) {
@@ -4243,34 +4244,50 @@ function impBh(p, a) {
  * ------------------------------------------------------------
  * O servidor NÃO envia nada: entrega os técnicos do escopo (contato e números de hoje), guarda os modelos e registra
  * para quem o gestor marcou como enviada. O envio é feito no WhatsApp do próprio gestor, uma conversa por vez.
- * Abas criadas sozinhas: Mensagens_Modelos e Mensagens_Envios (o texto e o telefone não são gravados nos envios).
+ * 8.24: o aviso no Curujito é a exceção: vai de uma vez para todos e aparece quando o técnico abre o app.
+ * Abas criadas sozinhas: Mensagens_Modelos, Mensagens_Envios (sem texto e sem telefone), Mensagens_Avisos (com o texto do aviso),
+ * Mensagens_Grupos e Mensagens_Lembretes.
  * ============================================================ */
 const ABA_MSG_MOD = 'Mensagens_Modelos';
 const ABA_MSG_ENV = 'Mensagens_Envios';
 const MSG_CATS = ['Meta', 'Agenda', 'Aviso', 'Reconhecimento', 'Geral'];
 const MSG_TEXTO_MAX = 1500, MSG_TIT_MAX = 50, MSG_MOD_MAX = 100, MSG_LOTE_MAX = 300, MSG_ENV_LER = 3000;
 const MSG_MOD_CAB = ['ID', 'Título', 'Categoria', 'Texto', 'Para todos', 'Login', 'Criado por', 'Atualizado em'];
-const MSG_ENV_CAB = ['Data/hora', 'ID', 'Técnico', 'Supervisor', 'Mensagem', 'Quem', 'Papel'];
+// Play antes / Play em: situação do técnico na Base_Abertos na hora do registro e quando apareceu em play depois (até 1 h)
+const MSG_ENV_CAB = ['Data/hora', 'ID', 'Técnico', 'Supervisor', 'Mensagem', 'Quem', 'Papel', 'Lote', 'Canal', 'Play antes', 'Play em'];
+const ABA_MSG_AV = 'Mensagens_Avisos';        // 8.24: um por técnico (aviso no app e confirmação "Estou ciente" do WhatsApp)
+const MSG_AV_CAB = ['Data/hora', 'Lote', 'Técnico', 'Título', 'Texto', 'Quem', 'Login', 'Vale até', 'Canal', 'Ciente em', 'Retirado em'];
+const ABA_MSG_GRP = 'Mensagens_Grupos', MSG_GRP_CAB = ['ID', 'Login', 'Nome', 'Técnicos', 'Atualizado em'];
+const ABA_MSG_LEM = 'Mensagens_Lembretes', MSG_LEM_CAB = ['ID', 'Login', 'Nome', 'Hora', 'Dias', 'Modelo', 'Quem recebe', 'Canal', 'Ativo', 'Atualizado em'];
+const MSG_GRP_MAX = 30, MSG_LEM_MAX = 20, MSG_AV_TXT_MAX = 4000, MSG_LISTA_MAX = 10, MSG_HIST_DIAS = 92, MSG_JANELA = 3600000;
+const MSG_SEGS = ['todos', 'falta', 'zero', 'ocioso', 'atr', 'prio', 'meta', 'sem'];
 const MSG_INICIAIS = [
   ['Falta pouco para a meta', 'Meta', '{saudacao}, Dr {nome}!\n\nVocê já concluiu *{concluidas}* OS hoje e faltam *{faltam}* para a meta. Vamos com tudo! 💪'],
   ['Iniciar o play', 'Agenda', '{saudacao}, Dr {nome}!\n\nVocê tem *{agenda}* OS na agenda e nenhuma em play agora. Consegue iniciar a próxima e me dar um retorno?'],
   ['OS em atraso', 'Agenda', '{saudacao}, Dr {nome}!\n\n⚠️ Você está com *{atrasadas}* OS em atraso. Priorize essas antes das demais e me avise se tiver algum impedimento.'],
   ['Parabéns pela meta', 'Reconhecimento', '{saudacao}, Dr {nome}!\n\nMeta batida: *{concluidas}* OS concluídas hoje. Parabéns pelo trabalho! 👏'],
   ['Encerrar as OS no sistema', 'Aviso', '{saudacao}, Dr {nome}!\n\nAntes de finalizar o dia, confira se todas as suas OS foram encerradas no sistema. Obrigado!'],
-  ['Aviso geral', 'Geral', '{saudacao}, equipe!\n\n*Aviso:* ']
+  ['Aviso geral', 'Geral', '{saudacao}, equipe!\n\n*Aviso:* '],
+  // 8.24
+  ['Atrasadas, com a lista', 'Agenda', '{saudacao}, Dr {nome}!\n\n⚠️ Estas OS estão em atraso. Priorize antes das demais:\n\n{lista_atrasadas}\n\nMe avise se tiver algum impedimento.'],
+  ['Prioridades, com a lista', 'Agenda', '{saudacao}, Dr {nome}!\n\n⭐ Estas OS são prioridade hoje:\n\n{lista_prioridades}\n\nMe confirme quando iniciar.'],
+  ['Mensagem de início do dia', 'Agenda', '{saudacao}, Dr {nome}!\n\nVocê tem *{agenda}* OS na agenda, *{atrasadas}* em atraso. Inicie o play ao chegar no primeiro cliente. Bom trabalho!']
 ];
+const MSG_INI_VER = '2', MSG_INI_ANTES = 6;       // planilha criada na 8.23 tem os 6 primeiros: a 8.24 só acrescenta os novos
 // tudo entra como texto (apóstrofo na frente): nada vira fórmula, data ou número na planilha
 const msgTxt = v => "'" + String(v == null ? '' : v);
 const msgLer = v => String(v == null ? '' : v).replace(/^'/, '');
 
 function msgModAba(ss) {
   let sh = ss.getSheetByName(ABA_MSG_MOD);
-  if (sh) return sh;
-  sh = rotAba(ss, ABA_MSG_MOD, MSG_MOD_CAB);
-  const ag = new Date();
-  sh.getRange(2, 1, MSG_INICIAIS.length, 8).setValues(MSG_INICIAIS.map((m, i) => ['mod-inicial-' + (i + 1), msgTxt(m[0]), m[1], msgTxt(m[2]), 'Sim', '', 'Curujito', ag]));
+  if (sh && msgIniOk()) return sh;
+  const novos = MSG_INICIAIS.map((m, i) => ['mod-inicial-' + (i + 1), msgTxt(m[0]), m[1], msgTxt(m[2]), 'Sim', '', 'Curujito', new Date()]).slice(sh ? MSG_INI_ANTES : 0);
+  if (!sh) sh = rotAba(ss, ABA_MSG_MOD, MSG_MOD_CAB);
+  sh.getRange(sh.getLastRow() + 1, 1, novos.length, 8).setValues(novos);
+  PropertiesService.getScriptProperties().setProperty('msgIni', MSG_INI_VER);
   return sh;
 }
+function msgIniOk() { return PropertiesService.getScriptProperties().getProperty('msgIni') === MSG_INI_VER; }
 /** Quem pode editar/excluir: o dono, o coordenador e, nos modelos que vieram prontos (sem dono), qualquer gestor. */
 function msgPodeEditar(usr, m) { return !m.dono || m.dono === chave(usr.login) || (m.todos && usr.papel === 'coordenador'); }
 function msgModelos(a) {
@@ -4290,29 +4307,50 @@ function msgEnvios(ss) {
     ids[String(r[1])] = 1;
     const d = new Date(r[0]); if (isNaN(d) || isoDia(d) !== hj) return;
     const k = nomeKey(msgLer(r[2])), x = mapa[k] || (mapa[k] = { n: 0, ms: 0 });
-    x.n++; if (d.getTime() >= x.ms) { x.ms = d.getTime(); x.tit = msgLer(r[4]); x.por = msgLer(r[5]); }
+    x.n++; (x.tits || (x.tits = [])).push(msgLer(r[4])); if (d.getTime() >= x.ms) { x.ms = d.getTime(); x.tit = msgLer(r[4]); x.por = msgLer(r[5]); }
   });
   return { mapa: mapa, ids: ids };
 }
 
-/** acao=mensagens: modo = listar | salvar | excluir | registrar */
+/** acao=mensagens. Gestor: listar | salvar | excluir | registrar | aviso | avisoRetirar | historico | grupoSalvar | grupoExcluir |
+ *  lembretes | lembreteSalvar | lembreteExcluir. Técnico: só meusAvisos e ciente (os dele). */
 function acaoMensagens(p, a) {
-  if (a.usr.papel === 'tecnico') return { ok: false, error: 'As mensagens são para supervisor, controlador e coordenador.' };
   const modo = String(p.modo || 'listar');
-  if (modo === 'salvar' || modo === 'excluir') return msgGravarModelo(p, a, modo);
-  if (modo === 'registrar') return msgRegistrar(p, a);
-  if (!a.ss.getSheetByName(ABA_MSG_MOD)) {
+  if (a.usr.papel === 'tecnico') {
+    if (modo === 'meusAvisos') return msgMeusAvisos(p, a);
+    if (modo === 'ciente') return msgCiente(p, a);
+    return { ok: false, error: 'As mensagens são para supervisor, controlador e coordenador.' };
+  }
+  switch (modo) {
+    case 'salvar': case 'excluir': return msgGravarModelo(p, a, modo);
+    case 'registrar': return msgRegistrar(p, a);
+    case 'aviso': return msgAviso(p, a);
+    case 'avisoRetirar': return msgRetirar(p, a);
+    case 'historico': return msgHistorico(p, a);
+    case 'grupoSalvar': case 'grupoExcluir': return msgGrupo(p, a, modo);
+    case 'lembretes': return { ok: true, lembretes: msgLembretes(a) };
+    case 'lembreteSalvar': case 'lembreteExcluir': return msgLembrete(p, a, modo);
+    case 'listar': break;
+    default: return { ok: false, error: 'Ação desconhecida.' };
+  }
+  if (!a.ss.getSheetByName(ABA_MSG_MOD) || !msgIniOk()) {
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { msgModAba(a.ss); } finally { lock.releaseLock(); }
   }
   // mesmas regras da Produção de hoje (escopo, meta, agenda, escala)
-  const m = montar({ periodo: 'hoje', leve: '1', sups: p.sups, outras: p.outras }, a), env = msgEnvios(a.ss).mapa;
+  const m = montar({ periodo: 'hoje', sups: p.sups, outras: p.outras }, a), env = msgEnvios(a.ss).mapa;
+  const entra = {}; lerUsuarios(a.ss, ABA_TEC).forEach(u => { if (u.ativo && u.login) entra[nomeKey(u.nome)] = 1; });
+  const lista = l => l.sort((x, y) => (x.pz || 9e15) - (y.pz || 9e15)).slice(0, MSG_LISTA_MAX).map(x => ({ id: x.protocolo, cli: x.cliente, bai: x.bairro, cid: x.cidade, pz: x.pz }));
   return {
-    ok: true, cats: MSG_CATS, modelos: msgModPublico(a), abertosOk: m.abertosOk,
-    tecnicos: m.tecnicos.map(t => ({
-      nome: t.nome, sup: t.supervisor, tipo: t.tipo, tel: t.tel, concl: t.concl, meta: t.metaRef, play: t.play, agenda: t.agenda,
-      atr: (t.playAtr || 0) + (t.agendaAtr || 0), prio: t.prioPend || 0, remarc: t.remarc || 0, fora: t.escFora ? t.escSit : undefined, env: env[nomeKey(t.nome)]
-    }))
+    ok: true, cats: MSG_CATS, modelos: msgModPublico(a), abertosOk: m.abertosOk, expediente: m.expediente, grupos: msgGrupos(a), lembretes: msgLembretes(a),
+    tecnicos: m.tecnicos.map(t => {
+      const os = (t.playItens || []).concat(t.agendaItens || []);
+      return {
+        nome: t.nome, sup: t.supervisor, tipo: t.tipo, tel: t.tel, log: entra[nomeKey(t.nome)], concl: t.concl, meta: t.metaRef, play: t.play, agenda: t.agenda,
+        atr: (t.playAtr || 0) + (t.agendaAtr || 0), prio: t.prioPend || 0, remarc: t.remarc || 0, fora: t.escFora ? t.escSit : undefined, env: env[nomeKey(t.nome)],
+        osAtr: lista(os.filter(x => x.atr)), osPrio: lista(os.filter(x => x.prio))
+      };
+    })
   };
 }
 
@@ -4347,23 +4385,159 @@ function msgGravarModelo(p, a, modo) {
 
 /** p.lote = JSON [{ id, tec, tit, ms }]. Repetir o mesmo lote não duplica. */
 function msgRegistrar(p, a) {
-  let lote = [];
-  try { lote = JSON.parse(String(p.lote || '[]')); } catch (e) { return { ok: false, error: 'Pedido inválido.' }; }
-  lote = (Array.isArray(lote) ? lote : []).slice(0, MSG_LOTE_MAX);
-  const tecs = rotTecnicos(a, p), agora = Date.now();
+  const lote = msgJson(p.lote).slice(0, MSG_LOTE_MAX);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  let n = 0;
+  try { return { ok: true, gravados: msgGravarEnvios(a, p, lote, 'WhatsApp') }; } finally { lock.releaseLock(); }
+}
+function msgJson(v) { try { const l = JSON.parse(String(v || '[]')); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+const msgIdLimpo = v => String(v || '').replace(/[^\w-]/g, '').slice(0, 40);
+const msgLoteDoEnvio = id => String(id).replace(/^env-/, '').replace(/-\d+$/, '');
+function msgEmPlay(ss) { const ab = lerAbertos(ss); return k => ab.ok ? !!(ab.mapa[k] && ab.mapa[k].play.length) : null; }
+function msgEnvAba(ss) {
+  const sh = rotAba(ss, ABA_MSG_ENV, MSG_ENV_CAB);
+  if (sh.getLastColumn() < MSG_ENV_CAB.length) sh.getRange(1, 1, 1, MSG_ENV_CAB.length).setValues([MSG_ENV_CAB]);      // aba criada na 8.23
+  return sh;
+}
+// chame com a trava ligada
+function msgGravarEnvios(a, p, lote, canal) {
+  const tecs = rotTecnicos(a, p), agora = Date.now(), sh = msgEnvAba(a.ss), ids = msgEnvios(a.ss).ids, play = msgEmPlay(a.ss), linhas = [];
+  lote.forEach(x => {
+    const id = msgIdLimpo(x && x.id), k = nomeKey(x && x.tec), t = tecs[k];
+    if (!id || !t || ids['env-' + id]) return;
+    ids['env-' + id] = 1;
+    const ms = Number(x.ms), quando = ms > agora - 86400000 && ms <= agora ? ms : agora, pl = play(k);
+    linhas.push([new Date(quando), 'env-' + id, msgTxt(t.nome), msgTxt(t.ref), msgTxt(String(x.tit || 'Mensagem avulsa').slice(0, MSG_TIT_MAX)), msgTxt(a.usr.nome), a.usr.papel, msgTxt(msgLoteDoEnvio(id)), canal, pl == null ? '' : pl ? 'Sim' : 'Não', '']);
+  });
+  if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, MSG_ENV_CAB.length).setValues(linhas);
+  return linhas.length;
+}
+/** Marca quem não estava em play na hora da mensagem e apareceu em play até 1 h depois (roda no gatilho de 10 min e no histórico). */
+function msgMedirPlay(ss) {
+  const sh = ss.getSheetByName(ABA_MSG_ENV); if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() < 11) return;
+  const ult = sh.getLastRow(), de = Math.max(2, ult - 599), agora = Date.now(), v = sh.getRange(de, 1, ult - de + 1, 11).getValues();
+  const falta = []; v.forEach((r, i) => { const ms = new Date(r[0]).getTime(); if (r[9] === 'Não' && !r[10] && agora - ms <= MSG_JANELA && agora >= ms) falta.push(i); });
+  if (!falta.length) return;
+  const play = msgEmPlay(ss); falta.forEach(i => { if (play(nomeKey(msgLer(v[i][2])))) sh.getRange(de + i, 11).setValue(new Date()); });
+}
+
+/* ---------- 8.24: avisos no app e confirmação ("Estou ciente") ---------- */
+function msgAvisos(ss) {
+  const sh = ss.getSheetByName(ABA_MSG_AV); if (!sh || sh.getLastRow() < 2) return [];
+  const ult = sh.getLastRow(), de = Math.max(2, ult - MSG_ENV_LER + 1), ms = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d.getTime() : 0; };
+  return sh.getRange(de, 1, ult - de + 1, MSG_AV_CAB.length).getValues().map((r, i) => ({ linha: de + i, ms: ms(r[0]), lote: msgLer(r[1]), k: nomeKey(msgLer(r[2])), tit: msgLer(r[3]), txt: msgLer(r[4]), quem: msgLer(r[5]), login: chave(msgLer(r[6])), ate: ms(r[7]), canal: String(r[8]), ciente: ms(r[9]), fora: ms(r[10]) }));
+}
+/** p.canal = app (aparece no Curujito de todos, na hora) | wa (só abre pelo link da mensagem). p.itens = JSON [{ tec, txt }] */
+function msgAviso(p, a) {
+  const lote = msgIdLimpo(p.lote), app = String(p.canal) !== 'wa', tit = String(p.titulo || 'Aviso').replace(/\s+/g, ' ').trim().slice(0, MSG_TIT_MAX) || 'Aviso';
+  const itens = msgJson(p.itens).slice(0, MSG_LOTE_MAX), tecs = rotTecnicos(a, p), dias = Math.min(30, Math.max(1, Number(p.dias) || 7));
+  if (lote.length < 8 || !itens.length) return { ok: false, error: 'Pedido inválido.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const sh = rotAba(a.ss, ABA_MSG_ENV, MSG_ENV_CAB), ids = msgEnvios(a.ss).ids, linhas = [];
-    lote.forEach(x => {
-      const id = String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 40), t = tecs[nomeKey(x && x.tec)];
-      if (!id || !t || ids['env-' + id]) return;
-      ids['env-' + id] = 1;
-      const ms = Number(x.ms), quando = ms > agora - 86400000 && ms <= agora ? ms : agora;
-      linhas.push([new Date(quando), 'env-' + id, msgTxt(t.nome), msgTxt(t.ref), msgTxt(String(x.tit || 'Mensagem avulsa').slice(0, MSG_TIT_MAX)), msgTxt(a.usr.nome), a.usr.papel]);
+    const ja = msgAvisos(a.ss).filter(x => x.lote === lote);
+    if (ja.length && ja[0].login !== chave(a.usr.login)) return { ok: false, error: 'Pedido inválido.' };
+    const ag = new Date(), ate = new Date(ag.getFullYear(), ag.getMonth(), ag.getDate() + dias), linhas = [], env = [], fora = [], vistos = {};
+    ja.forEach(x => { vistos[x.k] = 1; });
+    itens.forEach((x, i) => {
+      const k = nomeKey(x && x.tec), t = tecs[k], txt = String(x && x.txt || '').trim().slice(0, MSG_AV_TXT_MAX);
+      if (!t || !t.login || !txt) { fora.push(String(x && x.tec || '')); return; }
+      env.push({ id: lote + '-' + i, tec: t.nome, tit: tit });
+      if (vistos[k]) return; vistos[k] = 1;
+      linhas.push([ag, msgTxt(lote), msgTxt(t.nome), msgTxt(tit), msgTxt(txt), msgTxt(a.usr.nome), msgTxt(a.usr.login), ate, app ? 'app' : 'wa', '', '']);
     });
-    if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, 7).setValues(linhas);
-    n = linhas.length;
+    if (linhas.length) { const sh = rotAba(a.ss, ABA_MSG_AV, MSG_AV_CAB); sh.getRange(sh.getLastRow() + 1, 1, linhas.length, MSG_AV_CAB.length).setValues(linhas); }
+    if (app) msgGravarEnvios(a, p, env, 'Curujito');
+    if (!env.length) return { ok: false, error: 'Nenhum dos técnicos marcados pode receber o aviso.' };
+    return { ok: true, enviados: env.length, fora: fora };
   } finally { lock.releaseLock(); }
-  return { ok: true, gravados: n };
+}
+function msgMeusAvisos(p, a) {
+  const k = nomeKey(a.usr.nome), ag = Date.now(), link = msgIdLimpo(p.lote);
+  return { ok: true, avisos: msgAvisos(a.ss).filter(x => x.k === k && !x.fora && (x.lote === link || (x.canal === 'app' && !x.ciente && x.ate > ag)))
+    .map(x => ({ lote: x.lote, tit: x.tit, txt: x.txt, quem: x.quem, ms: x.ms, ciente: x.ciente })) };
+}
+function msgCiente(p, a) {
+  const k = nomeKey(a.usr.nome), lote = msgIdLimpo(p.lote), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const x = msgAvisos(a.ss).find(y => y.k === k && y.lote === lote);
+    if (!x) return { ok: false, error: 'Este aviso não está mais disponível.' };
+    if (!x.ciente) a.ss.getSheetByName(ABA_MSG_AV).getRange(x.linha, 10).setValue(new Date());
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function msgRetirar(p, a) {
+  const lote = msgIdLimpo(p.lote), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const l = msgAvisos(a.ss).filter(x => x.lote === lote);
+    if (!l.length) return { ok: false, error: 'Aviso não encontrado.' };
+    if (l[0].login !== chave(a.usr.login) && a.usr.papel !== 'coordenador') return { ok: false, error: 'Só quem enviou (ou o coordenador) pode retirar o aviso.' };
+    const sh = a.ss.getSheetByName(ABA_MSG_AV); l.forEach(x => { if (!x.fora) sh.getRange(x.linha, 11).setValue(new Date()); });
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/** Histórico por envio: quem recebeu, quem confirmou e o que aconteceu até 1 h depois. p.de / p.ate = aaaa-mm-dd */
+function msgHistorico(p, a) {
+  const data = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : null, hj = dia(new Date());
+  const ate = data(p.ate) || hj; let de = data(p.de) || hj;
+  const lim = new Date(ate.getFullYear(), ate.getMonth(), ate.getDate() - MSG_HIST_DIAS + 1); if (de < lim) de = lim;
+  const sh = a.ss.getSheetByName(ABA_MSG_ENV); if (!sh || sh.getLastRow() < 2) return { ok: true, lotes: [] };
+  msgEnvAba(a.ss); try { msgMedirPlay(a.ss); } catch (e) {}
+  const tecs = rotTecnicos(a, p), fim = new Date(ate.getFullYear(), ate.getMonth(), ate.getDate() + 1), agora = Date.now(), eu = chave(a.usr.login);
+  const env = sh.getRange(2, 1, sh.getLastRow() - 1, MSG_ENV_CAB.length).getValues().filter(r => { const d = new Date(r[0]); return !isNaN(d) && d >= de && d < fim && tecs[nomeKey(msgLer(r[2]))]; });
+  if (!env.length) return { ok: true, lotes: [] };
+  const av = {}; msgAvisos(a.ss).forEach(x => { av[x.lote + '|' + x.k] = x; });
+  // encerramentos com hora, por técnico (sem repetir a OS que está nas duas abas)
+  const enc = {}, vis = {};
+  lerAbaR(a.ss, ABA_HOJE).rows.concat(lerAbaR(a.ss, ABA_BASE).rows).forEach(x => {
+    if (x.st !== 'ENCERRAMENTO' || !temHora(x.dt) || x.dt < de || (x.cod && vis[x.cod])) return;
+    if (x.cod) vis[x.cod] = 1; const k = nomeKey(x.at); (enc[k] || (enc[k] = [])).push(x.dt.getTime());
+  });
+  const lotes = {};
+  env.forEach(r => {
+    const ms = new Date(r[0]).getTime(), k = nomeKey(msgLer(r[2])), lote = msgLer(r[7]) || msgLoteDoEnvio(r[1]), x = av[lote + '|' + k];
+    const l = lotes[lote] || (lotes[lote] = { lote: lote, ms: ms, tit: msgLer(r[4]), quem: msgLer(r[5]), canal: String(r[8] || 'WhatsApp'), conf: 0, itens: [] });
+    if (ms < l.ms) l.ms = ms;
+    if (x) { l.conf = 1; if (x.fora) l.retirado = 1; if (x.canal === 'app' && (x.login === eu || a.usr.papel === 'coordenador')) l.pode = 1; }
+    const h = enc[k];
+    l.itens.push({ nome: tecs[k].nome, sup: tecs[k].ref, ms: ms, ciente: x ? x.ciente : 0, conf: x ? 1 : 0, enc: h ? h.filter(y => y > ms && y <= ms + MSG_JANELA).length : 0,
+      play: r[9] === 'Sim' ? 'ja' : r[10] ? 'deu' : r[9] === 'Não' ? 'nao' : '', fim: agora - ms >= MSG_JANELA ? 1 : 0 });
+  });
+  return { ok: true, lotes: Object.keys(lotes).map(k => lotes[k]).sort((x, y) => y.ms - x.ms).slice(0, 200) };
+}
+
+/* ---------- 8.24: grupos salvos e lembretes (de cada gestor) ---------- */
+function msgMeus(a, aba) { const eu = chave(a.usr.login); return rotLinhas(a.ss, aba).map((r, i) => ({ linha: i + 2, r: r })).filter(x => String(x.r[0]) && chave(msgLer(x.r[1])) === eu); }
+function msgGrupos(a) { return msgMeus(a, ABA_MSG_GRP).map(x => ({ id: String(x.r[0]), nome: msgLer(x.r[2]), tecs: msgJson(msgLer(x.r[3])) })); }
+function msgLembretes(a) {
+  return msgMeus(a, ABA_MSG_LEM).map(x => ({ id: String(x.r[0]), nome: msgLer(x.r[2]), hora: msgLer(x.r[3]), dias: msgLer(x.r[4]).split(',').map(Number), modelo: String(x.r[5]), alvo: String(x.r[6]), canal: String(x.r[7]), ativo: String(x.r[8]) === 'Sim' }));
+}
+/** grava ou apaga uma linha do próprio gestor. linha(id) monta os valores. */
+function msgGravarMeu(a, aba, cab, max, p, excluir, linha) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const l = msgMeus(a, aba), x = p.id ? l.find(y => String(y.r[0]) === String(p.id)) : null;
+    if ((p.id || excluir) && !x) return 'Este item não existe mais. Atualize a tela.';
+    if (excluir) { a.ss.getSheetByName(aba).deleteRow(x.linha); return ''; }
+    if (!x && l.length >= max) return 'Limite de ' + max + '. Exclua um para salvar outro.';
+    const sh = rotAba(a.ss, aba, cab); sh.getRange(x ? x.linha : sh.getLastRow() + 1, 1, 1, cab.length).setValues([linha(x ? String(x.r[0]) : 'm' + Utilities.getUuid().slice(0, 12))]);
+    return '';
+  } finally { lock.releaseLock(); }
+}
+function msgGrupo(p, a, modo) {
+  const ex = modo === 'grupoExcluir', nome = String(p.nome || '').replace(/\s+/g, ' ').trim().slice(0, 40), tecs = msgJson(p.tecs).map(x => String(x).slice(0, 80)).slice(0, MSG_LOTE_MAX);
+  if (!ex && (!nome || !tecs.length)) return { ok: false, error: !nome ? 'Dê um nome para o grupo.' : 'Marque os técnicos do grupo.' };
+  const e = msgGravarMeu(a, ABA_MSG_GRP, MSG_GRP_CAB, MSG_GRP_MAX, p, ex, id => [id, msgTxt(a.usr.login), msgTxt(nome), msgTxt(JSON.stringify(tecs)), new Date()]);
+  return e ? { ok: false, error: e } : { ok: true, grupos: msgGrupos(a) };
+}
+function msgLembrete(p, a, modo) {
+  const ex = modo === 'lembreteExcluir', nome = String(p.nome || '').replace(/\s+/g, ' ').trim().slice(0, 50), dias = String(p.dias || '').split(',').filter(x => /^[0-6]$/.test(x));
+  if (!ex) {
+    if (!nome) return { ok: false, error: 'Dê um nome para o lembrete.' };
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(p.hora || ''))) return { ok: false, error: 'Escolha o horário.' };
+    if (!dias.length) return { ok: false, error: 'Escolha pelo menos um dia.' };
+    if (!msgModelos(a).some(m => m.id === p.modelo)) return { ok: false, error: 'Escolha o modelo da mensagem.' };
+    if (MSG_SEGS.indexOf(p.alvo) < 0 && !msgGrupos(a).some(g => 'g:' + g.id === p.alvo)) return { ok: false, error: 'Escolha quem recebe.' };
+  }
+  const e = msgGravarMeu(a, ABA_MSG_LEM, MSG_LEM_CAB, MSG_LEM_MAX, p, ex, id => [id, msgTxt(a.usr.login), msgTxt(nome), msgTxt(p.hora), msgTxt(dias.join(',')), p.modelo, p.alvo, p.canal === 'app' ? 'app' : 'wa', String(p.ativo) === '0' ? 'Não' : 'Sim', new Date()]);
+  return e ? { ok: false, error: e } : { ok: true, lembretes: msgLembretes(a) };
 }

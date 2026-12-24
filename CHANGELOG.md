@@ -7,6 +7,17 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.24 (24/12/2026): avisos no Curujito, OS na mensagem, sugestões, grupos, histórico, lembretes e imagem (app + Apps Script)
+- **OS dentro da mensagem:** campos `{lista_atrasadas}` e `{lista_prioridades}` com protocolo, cliente, bairro e prazo (até 10 por técnico, prazo mais próximo primeiro). Três modelos novos: Atrasadas com a lista, Prioridades com a lista e Mensagem de início do dia.
+- **Sugestões:** cartões no topo com quem está sem play, a 1 OS da meta, com atraso, com prioridade ou com a meta batida. Um toque marca o grupo e escolhe o modelo. Quem já recebeu aquele modelo hoje e quem está de folga ficam de fora.
+- **Grupos salvos** (de cada gestor): guardar os técnicos marcados e marcar de novo com um toque.
+- **Aviso no Curujito:** vai para todos de uma vez, sem WhatsApp. Aparece quando o técnico abre o app (e a cada 3 minutos com ele aberto), com **Estou ciente** ou Ver depois. Vale de 1 a 30 dias e pode ser retirado. **Com o app fechado não chega notificação no celular.**
+- **Confirmação no WhatsApp** (opcional): a mensagem leva um link do Curujito; o técnico entra com o login dele e toca em Estou ciente.
+- **Histórico:** envios de hoje, 7, 30 ou 90 dias, com busca por técnico ou mensagem, quem confirmou, quem falta e o **resultado até 1 hora depois** (deu play, encerrou OS). O play é medido pelo gatilho de 10 minutos e depende das bases importadas.
+- **Lembretes:** nome, horário, dias, modelo, quem recebe e por onde. No horário aparece uma faixa com a mensagem pronta para conferir; só com o Curujito aberto (ou aberto até 2 horas depois).
+- **Imagem:** comunicado com o texto, escala de hoje ou foto, pelo menu de compartilhar do aparelho (ou baixar/copiar no computador).
+- Abas novas, criadas sozinhas: **Mensagens_Avisos** (guarda o texto do aviso), **Mensagens_Grupos** e **Mensagens_Lembretes**. A Mensagens_Envios ganha 4 colunas.
+- **Publicar:** colar o `gs/Codigo.gs` e Nova versão. Não precisa rodar `instalarGatilhos()` se o gatilho `gatilhoRegistro` já existe.
 ## 8.23 (24/12/2026): mensagens em massa pelo WhatsApp (app + Apps Script)
 - Nova tela **Mensagens** (Operação › Mensagens e ☰ Menu; só gestores): marcar os técnicos, escolher ou escrever a mensagem e enviar em fila pelo WhatsApp do gestor.
 - **Quem recebe:** grupos prontos com os números de hoje (abaixo da meta, sem conclusão, OS sem play, em atraso, com prioridade, meta batida, sem mensagem hoje), busca, marcar por equipe ou um a um. Quem está de folga fica escondido até marcar "Incluir de folga". Sem contato na aba Técnicos não dá para marcar.
