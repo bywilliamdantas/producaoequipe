@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.22 (Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.23 (Mensagens em massa pelo WhatsApp com modelos · Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -3264,6 +3264,7 @@ function rotear(p) {
     case 'importar': return acaoImportar(p, a);             // 8.19: gestores sobem as bases pelo app
     case 'rastrear': return acaoRastrear(p, a);             // 6.1: buscar protocolo / técnico e dia
     case 'tiposOS': return acaoTiposOS(p, a);
+    case 'mensagens': return acaoMensagens(p, a);         // 8.23: mensagens em massa pelo WhatsApp (gestores)
     case 'curvaDia': return acaoCurvaDia(p, a);           // 7.1: curva do dia (gestores)
     case 'gps': return acaoGps(p, a);                      // 8.0: GPS Frota (ZUQ)               // 6.1: mapa dos tipos de OS (gestores)
     default: return { ok: false, error: 'Ação desconhecida.' };
@@ -4231,4 +4232,138 @@ function impBh(p, a) {
     auditar(a.ss, a.usr, 'Importou banco de horas', { nome: e.empresa + ' (' + e.itens.length + ' colaboradores)', papel: nome });
     return { ok: true, empresa: e.empresa, periodo: e.periodo, colaboradores: e.itens.length, substituidos: trocados };
   } finally { lock.releaseLock(); }
+}
+
+
+/* ################################################################
+ * ### Mensagens.gs
+ * ################################################################ */
+/* ============================================================
+ * MENSAGENS (8.23): mensagens em massa para os técnicos pelo WhatsApp, com modelos prontos. Só gestores.
+ * ------------------------------------------------------------
+ * O servidor NÃO envia nada: entrega os técnicos do escopo (contato e números de hoje), guarda os modelos e registra
+ * para quem o gestor marcou como enviada. O envio é feito no WhatsApp do próprio gestor, uma conversa por vez.
+ * Abas criadas sozinhas: Mensagens_Modelos e Mensagens_Envios (o texto e o telefone não são gravados nos envios).
+ * ============================================================ */
+const ABA_MSG_MOD = 'Mensagens_Modelos';
+const ABA_MSG_ENV = 'Mensagens_Envios';
+const MSG_CATS = ['Meta', 'Agenda', 'Aviso', 'Reconhecimento', 'Geral'];
+const MSG_TEXTO_MAX = 1500, MSG_TIT_MAX = 50, MSG_MOD_MAX = 100, MSG_LOTE_MAX = 300, MSG_ENV_LER = 3000;
+const MSG_MOD_CAB = ['ID', 'Título', 'Categoria', 'Texto', 'Para todos', 'Login', 'Criado por', 'Atualizado em'];
+const MSG_ENV_CAB = ['Data/hora', 'ID', 'Técnico', 'Supervisor', 'Mensagem', 'Quem', 'Papel'];
+const MSG_INICIAIS = [
+  ['Falta pouco para a meta', 'Meta', '{saudacao}, Dr {nome}!\n\nVocê já concluiu *{concluidas}* OS hoje e faltam *{faltam}* para a meta. Vamos com tudo! 💪'],
+  ['Iniciar o play', 'Agenda', '{saudacao}, Dr {nome}!\n\nVocê tem *{agenda}* OS na agenda e nenhuma em play agora. Consegue iniciar a próxima e me dar um retorno?'],
+  ['OS em atraso', 'Agenda', '{saudacao}, Dr {nome}!\n\n⚠️ Você está com *{atrasadas}* OS em atraso. Priorize essas antes das demais e me avise se tiver algum impedimento.'],
+  ['Parabéns pela meta', 'Reconhecimento', '{saudacao}, Dr {nome}!\n\nMeta batida: *{concluidas}* OS concluídas hoje. Parabéns pelo trabalho! 👏'],
+  ['Encerrar as OS no sistema', 'Aviso', '{saudacao}, Dr {nome}!\n\nAntes de finalizar o dia, confira se todas as suas OS foram encerradas no sistema. Obrigado!'],
+  ['Aviso geral', 'Geral', '{saudacao}, equipe!\n\n*Aviso:* ']
+];
+// tudo entra como texto (apóstrofo na frente): nada vira fórmula, data ou número na planilha
+const msgTxt = v => "'" + String(v == null ? '' : v);
+const msgLer = v => String(v == null ? '' : v).replace(/^'/, '');
+
+function msgModAba(ss) {
+  let sh = ss.getSheetByName(ABA_MSG_MOD);
+  if (sh) return sh;
+  sh = rotAba(ss, ABA_MSG_MOD, MSG_MOD_CAB);
+  const ag = new Date();
+  sh.getRange(2, 1, MSG_INICIAIS.length, 8).setValues(MSG_INICIAIS.map((m, i) => ['mod-inicial-' + (i + 1), msgTxt(m[0]), m[1], msgTxt(m[2]), 'Sim', '', 'Curujito', ag]));
+  return sh;
+}
+/** Quem pode editar/excluir: o dono, o coordenador e, nos modelos que vieram prontos (sem dono), qualquer gestor. */
+function msgPodeEditar(usr, m) { return !m.dono || m.dono === chave(usr.login) || (m.todos && usr.papel === 'coordenador'); }
+function msgModelos(a) {
+  const eu = chave(a.usr.login);
+  return rotLinhas(a.ss, ABA_MSG_MOD).map((r, i) => ({ linha: i + 2, id: String(r[0]), titulo: msgLer(r[1]), cat: String(r[2] || 'Geral'), texto: msgLer(r[3]), todos: nomeKey(r[4]) === 'SIM', dono: chave(msgLer(r[5])), por: msgLer(r[6]) }))
+    .filter(m => m.id && m.titulo && (m.todos || m.dono === eu));
+}
+function msgModPublico(a) {
+  return msgModelos(a).map(m => ({ id: m.id, titulo: m.titulo, cat: m.cat, texto: m.texto, todos: m.todos, por: m.por, pronto: !m.dono, ed: msgPodeEditar(a.usr, m) }));
+}
+/** envios de hoje por técnico: { nomeKey: { n, ms, tit, por } }; ids = envios já gravados (o app pode repetir o pedido) */
+function msgEnvios(ss) {
+  const sh = ss.getSheetByName(ABA_MSG_ENV), hj = isoDia(new Date()), mapa = {}, ids = {};
+  if (!sh || sh.getLastRow() < 2) return { mapa: mapa, ids: ids };
+  const ult = sh.getLastRow(), de = Math.max(2, ult - MSG_ENV_LER + 1);
+  sh.getRange(de, 1, ult - de + 1, 7).getValues().forEach(r => {
+    ids[String(r[1])] = 1;
+    const d = new Date(r[0]); if (isNaN(d) || isoDia(d) !== hj) return;
+    const k = nomeKey(msgLer(r[2])), x = mapa[k] || (mapa[k] = { n: 0, ms: 0 });
+    x.n++; if (d.getTime() >= x.ms) { x.ms = d.getTime(); x.tit = msgLer(r[4]); x.por = msgLer(r[5]); }
+  });
+  return { mapa: mapa, ids: ids };
+}
+
+/** acao=mensagens: modo = listar | salvar | excluir | registrar */
+function acaoMensagens(p, a) {
+  if (a.usr.papel === 'tecnico') return { ok: false, error: 'As mensagens são para supervisor, controlador e coordenador.' };
+  const modo = String(p.modo || 'listar');
+  if (modo === 'salvar' || modo === 'excluir') return msgGravarModelo(p, a, modo);
+  if (modo === 'registrar') return msgRegistrar(p, a);
+  if (!a.ss.getSheetByName(ABA_MSG_MOD)) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { msgModAba(a.ss); } finally { lock.releaseLock(); }
+  }
+  // mesmas regras da Produção de hoje (escopo, meta, agenda, escala)
+  const m = montar({ periodo: 'hoje', leve: '1', sups: p.sups, outras: p.outras }, a), env = msgEnvios(a.ss).mapa;
+  return {
+    ok: true, cats: MSG_CATS, modelos: msgModPublico(a), abertosOk: m.abertosOk,
+    tecnicos: m.tecnicos.map(t => ({
+      nome: t.nome, sup: t.supervisor, tipo: t.tipo, tel: t.tel, concl: t.concl, meta: t.metaRef, play: t.play, agenda: t.agenda,
+      atr: (t.playAtr || 0) + (t.agendaAtr || 0), prio: t.prioPend || 0, remarc: t.remarc || 0, fora: t.escFora ? t.escSit : undefined, env: env[nomeKey(t.nome)]
+    }))
+  };
+}
+
+function msgGravarModelo(p, a, modo) {
+  const id = String(p.id || ''), tit = String(p.titulo || '').replace(/\s+/g, ' ').trim(), txt = String(p.texto || '').replace(/\r\n?/g, '\n').trim();
+  if (modo === 'salvar') {
+    if (!tit) return { ok: false, error: 'Dê um título para o modelo.' };
+    if (!txt) return { ok: false, error: 'Escreva a mensagem do modelo.' };
+    if (tit.length > MSG_TIT_MAX) return { ok: false, error: 'O título passa de ' + MSG_TIT_MAX + ' letras.' };
+    if (txt.length > MSG_TEXTO_MAX) return { ok: false, error: 'A mensagem passa de ' + MSG_TEXTO_MAX + ' letras.' };
+  }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let novo = id;
+  try {
+    const sh = msgModAba(a.ss), todos = msgModelos(a), m = id ? todos.find(x => x.id === id) : null;
+    if (id && !m) return { ok: false, error: 'Esse modelo não existe mais. Atualize a tela.' };
+    if (m && !msgPodeEditar(a.usr, m)) return { ok: false, error: 'Só quem criou (ou o coordenador) pode mudar este modelo.' };
+    if (modo === 'excluir') {
+      if (!m) return { ok: false, error: 'Modelo inválido.' };
+      sh.deleteRow(m.linha);
+    } else {
+      if (!m && todos.length >= MSG_MOD_MAX) return { ok: false, error: 'Limite de ' + MSG_MOD_MAX + ' modelos. Exclua um para salvar outro.' };
+      if (!m) novo = 'mod-' + Utilities.getUuid().slice(0, 12);
+      const dono = m ? m.dono : chave(a.usr.login);
+      const paraTodos = !dono || String(p.todos || '') === '1';          // modelo que já veio pronto (sem dono) é sempre de todos
+      const linha = [novo, msgTxt(tit), MSG_CATS.indexOf(p.cat) >= 0 ? p.cat : 'Geral', msgTxt(txt), paraTodos ? 'Sim' : 'Não', msgTxt(dono), msgTxt(m ? m.por : a.usr.nome), new Date()];
+      sh.getRange(m ? m.linha : sh.getLastRow() + 1, 1, 1, 8).setValues([linha]);
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, id: novo, modelos: msgModPublico(a) };
+}
+
+/** p.lote = JSON [{ id, tec, tit, ms }]. Repetir o mesmo lote não duplica. */
+function msgRegistrar(p, a) {
+  let lote = [];
+  try { lote = JSON.parse(String(p.lote || '[]')); } catch (e) { return { ok: false, error: 'Pedido inválido.' }; }
+  lote = (Array.isArray(lote) ? lote : []).slice(0, MSG_LOTE_MAX);
+  const tecs = rotTecnicos(a, p), agora = Date.now();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let n = 0;
+  try {
+    const sh = rotAba(a.ss, ABA_MSG_ENV, MSG_ENV_CAB), ids = msgEnvios(a.ss).ids, linhas = [];
+    lote.forEach(x => {
+      const id = String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 40), t = tecs[nomeKey(x && x.tec)];
+      if (!id || !t || ids['env-' + id]) return;
+      ids['env-' + id] = 1;
+      const ms = Number(x.ms), quando = ms > agora - 86400000 && ms <= agora ? ms : agora;
+      linhas.push([new Date(quando), 'env-' + id, msgTxt(t.nome), msgTxt(t.ref), msgTxt(String(x.tit || 'Mensagem avulsa').slice(0, MSG_TIT_MAX)), msgTxt(a.usr.nome), a.usr.papel]);
+    });
+    if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, 7).setValues(linhas);
+    n = linhas.length;
+  } finally { lock.releaseLock(); }
+  return { ok: true, gravados: n };
 }

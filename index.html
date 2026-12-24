@@ -102,6 +102,7 @@
     <button type="button" data-sd="blk"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span><b class="sd-cnt" id="sdCntBlk" hidden></b></button>
     <button type="button" data-sd="rot" class="rotbtn-sd"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
     <button type="button" data-sd="gps" class="gpsbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span><b class="sd-cnt" id="sdCntGps" hidden></b></button>
+    <button type="button" data-sd="msg" class="msgbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Mensagens</span></button>
     </div>
     <div class="sd-blk" data-blk="eq"><button type="button" class="sd-sec" aria-expanded="true" title="Mostrar ou ocultar Equipe"><span>Equipe</span><svg class="i sd-sec-cv" aria-hidden="true"><use href="#i-down"/></svg></button>
     <button type="button" data-sd="esc" class="escbtn-sd" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
@@ -245,6 +246,7 @@
       <button class="mi blkbtn" id="blkBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span class="lbl-blk">Backlog</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
+      <button class="mi msgbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Mensagens</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
       <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
@@ -407,6 +409,7 @@
       <button class="mi homebtn" id="bHome" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi rotbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Roteirizador</span></button>
       <button class="mi gpsbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>GPS Frota</span></button>
+      <button class="mi msgbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Mensagens</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
       <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
@@ -513,6 +516,7 @@
       <div class="msec" role="presentation">Telas</div>
       <button class="mi" id="rProd" type="button"><svg class="i" aria-hidden="true"><use href="#i-bars"/></svg><span>Produção</span></button>
       <button class="mi" id="rBlk" type="button"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg><span>Backlog</span></button>
+      <button class="mi msgbtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Mensagens</span></button>
       <button class="mi escalabtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-calcheck"/></svg><span>Escala</span></button>
       <button class="mi rastreiobtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar protocolo</span></button>
       <button class="mi embrevebtn" data-eb="premio" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nt-tx">Premiação<small>Em breve</small></span></button>
@@ -825,6 +829,34 @@
   </div>
   <div class="esc-corpo" id="impCorpo" aria-live="polite"></div>
 </div></dialog>
+<!-- 8.23: Mensagens em massa pelo WhatsApp (gestores) -->
+<dialog id="dlgMsg" class="dlg-esc dlg-msg" aria-labelledby="mgTit"><div class="esc-tela">
+  <div class="esc-top">
+    <span class="tp-ic" aria-hidden="true"><svg class="i"><use href="#i-chat"/></svg></span>
+    <div class="tp-tt"><h2 id="mgTit">Mensagens</h2><p>Escolha os técnicos, a mensagem e envie pelo WhatsApp</p></div>
+    <div class="esc-acts">
+      <button type="button" class="ob-btn esc-ob" data-ob-pg="msg" hidden></button>
+      <button type="button" class="esc-nav esc-ref" id="mgRef" aria-label="Atualizar os técnicos" title="Atualizar"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    </div>
+    <button type="button" class="icon-btn esc-x" id="mgFechar" aria-label="Fechar Mensagens" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="esc-corpo" id="mgCorpo"></div>
+  <div class="mg-barra" id="mgBarra" role="region" aria-label="Envio" hidden></div>
+  <p class="sr-mg" id="mgVoz" role="status"></p>
+</div></dialog>
+<dialog id="dlgMsgMod" class="dlg-msgmod" aria-labelledby="mmTit"><form class="dlg" id="mmForm" novalidate>
+  <h2 id="mmTit">Novo modelo</h2>
+  <label class="mm-l" for="mmNome">Título</label>
+  <input id="mmNome" class="ctl" type="text" maxlength="50" autocomplete="off" placeholder="Ex.: Reunião de sexta">
+  <span class="mm-l" id="mmCatL">Categoria</span>
+  <div class="mm-cats" id="mmCats" role="radiogroup" aria-labelledby="mmCatL"></div>
+  <label class="mm-l" for="mmTexto">Mensagem</label>
+  <div id="mmVars"></div>
+  <textarea id="mmTexto" class="ctl" rows="7" maxlength="1500" placeholder="Escreva a mensagem"></textarea>
+  <label class="mm-todos"><input type="checkbox" id="mmTodos"> <span>Todos os gestores podem usar<small>Desmarcado: só você vê este modelo</small></span></label>
+  <p class="mm-erro" id="mmErro" role="alert"></p>
+  <div class="actions"><button type="button" class="btn" id="mmCancelar">Cancelar</button><button type="submit" class="btn pri" id="mmSalvar">Salvar modelo</button></div>
+</form></dialog>
 <!-- 8.15: "Ver outras equipes" — escolha das equipes (vale só para a página em que foi aberto) -->
 <div id="obPop" class="ob-pop" role="dialog" aria-modal="false" aria-labelledby="obTit" hidden></div>
 
@@ -931,6 +963,7 @@
 <script src="js/premio.js" defer></script>
 <script src="js/bh.js" defer></script>
 <script src="js/importar.js" defer></script>
+<script src="js/mensagens.js" defer></script>
 <script src="js/barra.js" defer></script>
 <script src="js/tv.js" defer></script>
 <script src="js/navegacao.js" defer></script>

@@ -23,6 +23,7 @@ function sideAtualizar() {
   $('side').querySelector('[data-sd="tipos"]').hidden = !pp || tec;                                 // 8.16
   $('side').querySelector('[data-sd="imp"]').hidden = !pp || tec;                                   // 8.19: Importar bases
   document.querySelectorAll('.impbtn').forEach(b => { b.hidden = !pp || tec; });
+  document.querySelectorAll('.msgbtn, [data-sd="msg"]').forEach(b => { b.hidden = !pp || tec; });      // 8.23: Mensagens
   $('tpActs').hidden = !pp || tec;                                                                   // 8.16: CSV e Imprimir na Produção
   document.querySelectorAll('.embreve-sd, .embrevebtn').forEach(b => { b.hidden = !pp; });
   if (typeof outrasPintarTodos === 'function') outrasPintarTodos();                             // 8.15: botões "Outras equipes"
@@ -66,6 +67,7 @@ document.querySelectorAll('#side [data-sd]').forEach(b => b.addEventListener('cl
   else if (k === 'tipos') { abrirTipos(b); return; }                          // 8.16: Tipos de OS virou tela do menu (Consultas)
   else if (k === 'premio' && !ehTec()) { abrirPremio(b); return; }            // 8.14: Premiação liberada para gestores
   else if (k === 'bh' && !ehTec()) { abrirBh(b); return; }
+  else if (k === 'msg') { abrirMensagens(); return; }                        // 8.23: Mensagens (gestores)
   else if (k === 'imp') { abrirImportar(b); return; }                        // 8.19: Importar bases (gestores)                    // 8.14: Saldo BH liberado para gestores
   else if (k === 'premio' || k === 'bh') { abrirEmBreve(k, b); return; }       // 8.12 (técnico: Premiação ainda em breve)
   else if (k === 'equipe') $('acessBtn').click();

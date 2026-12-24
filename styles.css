@@ -6393,3 +6393,106 @@ body:not(.m-desk) .tp-acts, body:not(.m-desk) #bPrintL { display: none }
 .esc-gh .i { width: 18px; height: 18px; color: var(--accent, #008cff) }
 .esc-gh b { font-size: 1.02rem; color: var(--ink) }
 .esc-gh-dia { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line-strong) }
+/* ===== 8.23: Mensagens em massa pelo WhatsApp ===== */
+.sr-mg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0 }
+#mgCorpo { container-type: inline-size }
+#mgCorpo h3 { margin: 0; font-size: 1rem }
+#mgCorpo .mg-passos { display: none }
+#mgCorpo .mg-grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start }
+#mgCorpo .mg-msg { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px }
+#mgCorpo .btn { width: auto; min-height: 40px; height: auto; padding: 8px 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: .88rem }
+#mgCorpo .btn .i { width: 17px; height: 17px }
+.mg-segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+#mgCorpo .mg-seg { --c: var(--accent); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 11px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface2); color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s, transform .1s }
+#mgCorpo .mg-seg.ok { --c: var(--ok) } #mgCorpo .mg-seg.warn { --c: var(--warn) } #mgCorpo .mg-seg.bad { --c: var(--bad) }
+.mg-seg .i { width: 20px; height: 20px; color: var(--c) }
+.mg-seg b { font-size: 1.25rem; line-height: 1.1; font-variant-numeric: tabular-nums }
+.mg-seg span { grid-column: 1 / -1; font-size: .8rem; color: var(--muted) }
+#mgCorpo .mg-seg:hover:not(:disabled) { border-color: var(--c) } #mgCorpo .mg-seg:active:not(:disabled) { transform: scale(.98) }
+#mgCorpo .mg-seg.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface2)) } .mg-seg.on span { color: var(--ink) }
+#mgCorpo .mg-seg:disabled { opacity: .5; cursor: default }
+.mg-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 }
+#mgCorpo .mg-fbar .g-busca { flex: 1 1 200px; max-width: none; color: var(--ink) }
+.mg-folga { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--muted); cursor: pointer; min-height: 40px }
+.mg-folga input, .mg-eqh input, .mm-todos input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0 }
+.mg-eq + .mg-eq { margin-top: 18px }
+.mg-eqh { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; margin-bottom: 6px; cursor: pointer; font-size: .9rem } .mg-eqh small { color: var(--muted); font-variant-numeric: tabular-nums }
+.mg-tecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px }
+.mg-tec { position: relative; display: flex; align-items: flex-start; gap: 11px; padding: 11px 38px 11px 11px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface2); cursor: pointer; transition: border-color .15s, background .15s }
+.mg-tec > input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit }
+.mg-tec:hover { border-color: var(--accent) } .mg-tec:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.mg-tec.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface2)) }
+.mg-tec.sem { opacity: .6; cursor: not-allowed; border-style: dashed } .mg-tec.sem:hover { border-color: var(--line-strong) }
+.mg-av2 { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: conic-gradient(var(--ok) calc(var(--p) * 1%), color-mix(in srgb, var(--muted) 28%, transparent) 0) }
+.mg-av2 i { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--surface); font-style: normal; font-size: .78rem; font-weight: 700; color: var(--ink) }
+.mg-nb { min-width: 0; display: flex; flex-direction: column; gap: 2px } .mg-nb b { font-size: .92rem; overflow-wrap: anywhere } .mg-nb small { color: var(--muted); font-size: .8rem }
+.mg-tags { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 3px } .mg-tags em { font-style: normal; font-size: .76rem; font-weight: 600; color: var(--muted) }
+.mg-tags .bad { color: var(--bad) } .mg-tags .warn { color: var(--warn) } .mg-tags .ok { color: var(--ok) } .mg-tags .acc { color: var(--accent) }
+.mg-ck { position: absolute; right: 11px; top: 11px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--muted) } .mg-ck .i { width: 14px; height: 14px; color: #fff; stroke-width: 3; opacity: 0; transform: scale(.4); transition: transform .16s, opacity .12s }
+.mg-tec.on .mg-ck { background: var(--accent); border-color: var(--accent) } .mg-tec.on .mg-ck .i { opacity: 1; transform: none }
+.mg-h { display: flex; align-items: center; justify-content: space-between; gap: 10px } .mg-lb { font-weight: 700; font-size: 1rem }
+.mg-cats, .mm-cats { display: flex; flex-wrap: wrap; gap: 6px }
+.mg-cat, #mgCorpo .mg-cat { position: relative; width: auto; height: auto; min-height: 34px; display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font-size: .82rem; font-weight: 600; cursor: pointer }
+.mg-cat.on, #mgCorpo .mg-cat.on { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.mg-cat input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer } .mg-cat:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.mg-mods { display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin }
+.mg-mod { display: flex; flex-direction: column; scroll-snap-align: start; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface2); overflow: hidden; transition: border-color .15s, background .15s }
+.mg-mod:hover { border-color: var(--accent) } .mg-mod.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface2)) }
+#mgCorpo .mg-usar { flex: 1; width: 100%; height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 11px 12px 8px; text-align: left; border: 0; background: none; color: var(--ink); cursor: pointer }
+#mgCorpo .mg-usar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px }
+.mg-usar b { font-size: .9rem } .mg-usar small { color: var(--muted); font-size: .8rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.mg-mc { display: flex; gap: 10px } .mg-mc em { font-style: normal; font-size: .75rem; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 4px } .mg-mc .so { color: var(--muted) } .mg-mc .i { width: 12px; height: 12px }
+.mg-ma { display: flex; gap: 4px; padding: 0 6px 6px } #mgCorpo .mg-ma button { width: auto; height: auto; min-height: 32px; padding: 4px 8px; border: 0; background: none; color: var(--muted); font-size: .8rem; font-weight: 600; cursor: pointer; border-radius: 8px } #mgCorpo .mg-ma button:hover { color: var(--ink); background: color-mix(in srgb, var(--muted) 16%, transparent) }
+.mg-ed { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden } .mg-ed:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) }
+#mgTexto { display: block; width: 100%; min-height: 112px; padding: 12px 14px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.5; resize: vertical }
+#mgTexto::placeholder, #mmTexto::placeholder { color: var(--muted) }
+.mg-vars { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 10px } .mg-ed .mg-vars { border-top: 1px solid var(--line) }
+#dlgMsg .mg-vars button, #dlgMsgMod .mg-vars button { width: auto; height: auto; min-width: 34px; min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface2); color: var(--ink); font-size: .8rem; font-weight: 500; cursor: pointer }
+#dlgMsg .mg-vars button:hover, #dlgMsgMod .mg-vars button:hover { border-color: var(--accent) } #dlgMsg .mg-vars .emo, #dlgMsgMod .mg-vars .emo { border-color: transparent; background: none; padding: 4px; font-size: 1rem }
+.mg-av { margin: 0; font-size: .82rem; color: var(--muted) } .mg-av:empty { display: none } .mg-av.bad { color: var(--bad) }
+.mg-ph { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: .86rem; color: var(--muted) } .mg-ph b { color: var(--ink) }
+.mg-nav { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums } #mgCorpo .mg-nav button { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--surface2); color: var(--ink); cursor: pointer } .mg-nav .i { width: 16px; height: 16px } .mg-nav .ant .i { transform: scaleX(-1) }
+.mg-chat { padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 7%, var(--surface)); border: 1px solid var(--line) }
+.mg-bol { width: fit-content; max-width: min(92%, 460px); margin-left: auto; padding: 9px 12px 6px; border-radius: 12px 12px 3px 12px; background: #14503f; color: #effaf5; font-size: .92rem; line-height: 1.45 }
+.mg-bol > div { white-space: pre-wrap; overflow-wrap: anywhere } .mg-bol small { display: block; text-align: right; font-size: .72rem; opacity: .8; margin-top: 2px }
+:root[data-theme="light"] .mg-bol { background: #d5f5e3; color: #10261c }
+.mg-vz { margin: 0; color: var(--muted); font-size: .86rem }
+.mg-retoma { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 16px; border-radius: 12px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) } .mg-retoma > .i { width: 20px; height: 20px; color: var(--accent) } .mg-retoma span { flex: 1 1 220px; font-size: .9rem }
+.mg-barra { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px clamp(14px, 2.4vw, 40px); border-top: 1px solid var(--line-strong); background: var(--surface) } .mg-barra[hidden] { display: none }
+.mg-pil { display: flex } .mg-pil:empty { display: none } .mg-pil i { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -9px; border-radius: 50%; border: 2px solid var(--surface); background: color-mix(in srgb, var(--accent) 30%, var(--surface2)); color: var(--ink); font-style: normal; font-size: .72rem; font-weight: 700 } .mg-pil i:first-child { margin-left: 0 }
+.mg-bi { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start } .mg-bi b { font-size: .95rem } .mg-bi small { color: var(--muted); font-size: .82rem }
+#mgBarra .mg-tirar { width: auto; height: auto; min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent); font-size: .82rem; font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+#mgBarra .mg-go { width: auto; flex: none; min-height: 46px; height: auto; padding: 10px 22px; display: inline-flex; align-items: center; gap: 9px; font-size: .95rem } #mgBarra .mg-go .i { width: 18px; height: 18px } #mgBarra .mg-go:disabled { opacity: .45; cursor: not-allowed }
+.mg-fila { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 28px; align-items: start; max-width: 1080px; margin: 0 auto }
+.mg-atual { display: flex; flex-direction: column; gap: 16px } .mg-ft { display: flex; align-items: center; gap: 16px } .mg-ft p { margin: 3px 0 0; color: var(--muted); font-size: .88rem }
+.mg-anel { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(closest-side, var(--bg) 80%, transparent 81%), conic-gradient(var(--ok) calc(var(--p) * 1%), color-mix(in srgb, var(--muted) 28%, transparent) 0); font-variant-numeric: tabular-nums }
+.mg-para { display: flex; align-items: center; gap: 12px } .mg-para div { display: flex; flex-direction: column } .mg-para b { font-size: 1.1rem } .mg-para small { color: var(--muted) } .mg-para .ab { color: var(--ok) }
+.mg-fa { display: flex; flex-wrap: wrap; gap: 10px } #mgCorpo .mg-fa .btn.pri { min-height: 50px; padding: 10px 22px; font-size: 1rem; flex: 1 1 100% }
+#mgCorpo .mg-volta { align-self: flex-start; width: auto; height: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--muted); font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.mg-fl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+#mgCorpo .mg-fl button { width: 100%; height: auto; min-height: 46px; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink); text-align: left; cursor: pointer } #mgCorpo .mg-fl button:disabled { cursor: default; opacity: 1 }
+#mgCorpo .mg-fl .cur button { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.mg-fl i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 22%, transparent); font-style: normal; font-size: .78rem; font-weight: 700 } .mg-fl i .i { width: 15px; height: 15px } .mg-fl b { font-size: .9rem; font-weight: 600 } .mg-fl small { color: var(--muted); font-size: .78rem }
+.mg-fl .ok i { background: color-mix(in srgb, var(--ok) 24%, transparent); color: var(--ok) } .mg-fl .ok small { color: var(--ok) } .mg-fl .pulou b { opacity: .65 }
+.mg-fim { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px 0; font-size: 1.15rem } .mg-fim span { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); animation: mgPop .35s cubic-bezier(.2, .8, .3, 1) } .mg-fim .i { width: 38px; height: 38px; stroke-width: 3 }
+@keyframes mgPop { from { transform: scale(.6); opacity: 0 } }
+.mg-skel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px } .mg-skel i { height: 70px; border-radius: 12px; background: var(--surface2); animation: mgPulsa 1.2s ease-in-out infinite alternate } @keyframes mgPulsa { to { opacity: .45 } }
+#mgCorpo .mg-re { display: flex; margin: 14px auto 0 }
+.mm-l { display: block; margin: 16px 0 6px; font-size: .86rem; font-weight: 600 } #dlgMsgMod .mg-vars { padding: 0 0 8px } #dlgMsgMod textarea.ctl { height: auto; min-height: 150px; padding: 12px; font: inherit; line-height: 1.5; color: var(--ink); resize: vertical }
+.mm-todos { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: .9rem; cursor: pointer } .mm-todos small { display: block; color: var(--muted); font-size: .8rem } .mm-erro { margin: 10px 0 0; color: var(--bad); font-size: .86rem } .mm-erro:empty { display: none }
+@media (max-width: 1099px) {
+  #mgCorpo .mg-passos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px }
+  #mgCorpo .mg-passos button { width: 100%; height: auto; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 11px; border: 1px solid var(--line-strong); background: var(--surface2); color: var(--muted); font-weight: 600; font-size: .9rem }
+  #mgCorpo .mg-passos .on { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 16%, var(--surface2)) }
+  .mg-passos i { font-style: normal; opacity: .75 } .mg-passos b { min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: #fff; font-size: .76rem } .mg-passos b:empty { display: none }
+  #mgCorpo .mg-grade { display: block } #mgCorpo .mg-msg { position: static }
+  .mg-grade[data-passo="quem"] .mg-msg, .mg-grade[data-passo="msg"] .mg-quem { display: none !important }
+}
+@media (max-width: 700px) {
+  .mg-segs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none }
+  .mg-tecs { grid-template-columns: 1fr } .mg-fila { grid-template-columns: 1fr } #mgCorpo .mg-mt { flex: 1 }
+  .mg-barra { padding: 10px 12px } .mg-pil { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .mg-fim span, .mg-skel i { animation: none } .mg-tec, .mg-seg, .mg-mod, .mg-ck .i { transition: none } }
+#mgCorpo .mg-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } #mgCorpo .mg-cats .mg-cat { flex: none; padding: 5px 11px }
+#dlgMsgMod .mm-todos { display: flex } #dlgMsgMod .mm-cats .mg-cat { margin: 0 }

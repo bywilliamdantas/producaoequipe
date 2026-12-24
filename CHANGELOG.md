@@ -7,6 +7,14 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.23 (24/12/2026): mensagens em massa pelo WhatsApp (app + Apps Script)
+- Nova tela **Mensagens** (Operação › Mensagens e ☰ Menu; só gestores): marcar os técnicos, escolher ou escrever a mensagem e enviar em fila pelo WhatsApp do gestor.
+- **Quem recebe:** grupos prontos com os números de hoje (abaixo da meta, sem conclusão, OS sem play, em atraso, com prioridade, meta batida, sem mensagem hoje), busca, marcar por equipe ou um a um. Quem está de folga fica escondido até marcar "Incluir de folga". Sem contato na aba Técnicos não dá para marcar.
+- **Modelos:** criar, editar, excluir e separar por categoria; para todos os gestores ou só para quem criou. Vêm 6 prontos. Campos que mudam para cada técnico (nome, saudação, concluídas, meta, faltam, agenda, atraso...) e prévia de cada mensagem.
+- **Fila:** abre a conversa de cada técnico com o texto pronto; o gestor aperta enviar no WhatsApp, volta e um toque confirma e abre o próximo. Dá para pular, pausar e retomar no mesmo dia, mesmo se o app fechar. **O WhatsApp não permite que o app envie sozinho.**
+- "Recebeu HH:MM" indica o que o gestor confirmou, não a entrega no WhatsApp.
+- Abas novas, criadas sozinhas: **Mensagens_Modelos** e **Mensagens_Envios** (sem telefone e sem o texto).
+- **Publicar:** colar o `gs/Codigo.gs` e Nova versão. Não precisa rodar `instalarGatilhos()`.
 ## 8.22 (22/12/2026): importar a base Encerramentos do mês (app + Apps Script)
 - **Importar bases › Encerramentos do mês:** troca a aba **Encerramentos** da planilha do painel pelo arquivo exportado (.xlsx, .xls ou .csv), com a mesma proteção das outras bases (só troca com o arquivo completo).
 - Antes de trocar, o app mostra o **período do arquivo** e avisa se ele cobre menos dias que a base atual, se é de um mês novo, ou se um arquivo do mês foi escolhido em "Encerradas de hoje".
