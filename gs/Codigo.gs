@@ -1,5 +1,5 @@
 /* ============================================================
- * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.24
+ * CURUJITO · Produção — SERVIDOR COMPLETO (todos os .gs em um só arquivo) · versão 8.25
  * Como usar: no Apps Script deixe um único arquivo .gs, apague todo o conteúdo dele, cole este arquivo inteiro,
  * salve e publique nova versão da implantação. A ordem das seções importa: não mude.
  * ============================================================ */
@@ -142,7 +142,7 @@ const ESC_FERIADO_PCT = 0.3;        // dia útil com 30% ou mais de "F." (folga/
 const LIMITE_PRIO_DIAS = 30;        // dias de prioridades atendidas enviadas para a tela
 const LIMITE_PRIO_LISTA = 600;      // máx. de OS atendidas / sem registro detalhadas na resposta
 const ABA_AUDIT = 'Auditoria';      // quem redefiniu senha de quem e quando (nunca grava a senha)
-const VERSAO = '8.24 (Avisos no app com Estou ciente · OS na mensagem · grupos, lembretes e histórico de mensagens · Mensagens em massa pelo WhatsApp com modelos · Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
+const VERSAO = '8.25 (Backlog: OS com técnico de folga · Avisos no app com Estou ciente · OS na mensagem · grupos, lembretes e histórico de mensagens · Mensagens em massa pelo WhatsApp com modelos · Importar Encerramentos do mês · Importação segura · backup diário das duas planilhas · Escala da gestão · Importar bases pelo app · cobertura da escala em níveis · meta do dia e técnico parado · comparar períodos · Mostrar todos e Ver outras equipes viram botões · Premiação e Saldo BH para gestores · escala do próprio técnico no mês atual · técnico ainda em casa no início do expediente · GPS manual pela aba GPS_Frota · protocolo real nas concluídas · data da remarcação · GPS Frota ZUQ · minigráficos reais · layout do celular · contrato de versão · senhas mais fortes · novidades)';
 const ABA_METAS = 'Metas';          // Tipo | Meta I | Meta II | Meta III | Meta IV  (meta diária de concluídas por tipo de técnico)
 // Tipos de OS que SEMPRE contam como concluídos (Pendência), mesmo que a coluna Reabertura venha = 1.
 // Comparação por "contém", sem acento. Para desligar a regra, deixe a lista vazia: [].
@@ -1674,6 +1674,25 @@ function nomesDoEscopoBacklog(a, p) {
   return o;
 }
 
+/* 8.25: quem tem OS aberta e hoje está de folga, day off, férias ou afastado na aba Escala.
+   { ok, iso, fora: { nomeKey: { t: tipo, volta: 'aaaa-mm-dd' do próximo dia de trabalho/extra ou '' } }, sem: nº de responsáveis fora da aba ou com o dia vazio } */
+function foraDaEscalaHoje(ss, nomes) {
+  const iso = isoDia(dia(new Date())), r = { ok: false, iso: iso, fora: {}, sem: 0 };
+  try {
+    const e = lerEscala(ss), m = e && e.ok ? e.mapaDia(iso) : null;
+    if (!m) return r;
+    r.ok = true;
+    const prox = e.dias.filter(d => d > iso).sort();
+    nomes.forEach(k => {
+      const x = m[k];
+      if (!x || x.t === 'vazio') { r.sem++; return; }
+      if (!ESC_FORA[x.t]) return;
+      r.fora[k] = { t: x.t, volta: prox.find(d => { const y = e.mapaDia(d)[k]; return y && (y.t === 'trab' || y.t === 'extra'); }) || '' };
+    });
+  } catch (err) { r.ok = false; }                 // sem a Escala o Backlog funciona igual
+  return r;
+}
+
 function montarBacklog(p, a) {
   const ss = a.ss, usr = a.usr;
   const b = lerBacklog(ss);
@@ -1709,6 +1728,7 @@ function montarBacklog(p, a) {
   const quem = {}; lista.forEach(x => { if (!x.fila && x.resp) quem[nomeKey(x.resp)] = 1; });
   if (resp.prioridades) resp.prioridades.atend.forEach(x => { if (x.tec) quem[nomeKey(x.tec)] = 1; });
   resp.contatos = contatosTec(ss, Object.keys(quem));
+  if (!tec) resp.escalaHoje = foraDaEscalaHoje(ss, Object.keys(lista.reduce((o, x) => { if (!x.fila && x.resp) o[nomeKey(x.resp)] = 1; return o; }, {})));   // 8.25
   if (ch) resp.concluidosHojeItens = ch.itens;   // lista do diálogo "Concluídos hoje" (campo opcional)
   if (leve) resp.concluidosHojeDet = true;       // avisa o front que a lista está disponível sob demanda
   return resp;

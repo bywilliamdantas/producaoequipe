@@ -6523,3 +6523,21 @@ body:not(.m-desk) .tp-acts, body:not(.m-desk) #bPrintL { display: none }
 .lem-bar { position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent); background: var(--surface); color: var(--ink); box-shadow: 0 12px 34px rgba(0,0,0,.4) } .lem-bar > .i { width: 22px; height: 22px; color: var(--accent) } .lem-bar span { display: flex; flex-direction: column; margin-right: 8px } .lem-bar small { color: var(--muted) } .lem-bar .btn { width: auto !important; flex: none; min-height: 40px; height: auto; padding: 8px 14px; font-size: .88rem }
 @media (max-width: 700px) { .mg-sugs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 250px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none } .mg-canal label { align-items: flex-start } .mg-hi li { grid-template-columns: 1fr auto } .mg-hi small { grid-column: 1 / -1 } #mgCorpo .mg-abas button { flex: 1 0 auto; padding: 8px 6px; font-size: .88rem; white-space: nowrap } #mgCorpo .mg-fbar .g-busca { flex: 1 1 100% } .mg-lems { grid-template-columns: 1fr } .lem-bar { width: calc(100vw - 24px) } .lem-bar span { flex: 1 1 70% } }
 @media print { .lem-bar, .av-pil { display: none } }
+
+/* 8.25: Backlog · técnicos de folga com OS */
+.fg-lst { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px }
+.fg-tec { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface) }
+.fg-tec.on { border-color: hsl(215 90% 60%); box-shadow: 0 0 0 2px hsl(215 90% 60% / .3) }
+.fg-tec.dim { opacity: .55 }
+.fg-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.fg-hd b { min-width: 0; overflow-wrap: anywhere }
+.fg-sit { flex: none; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: var(--sem-escala, var(--ink)); border: 1px solid currentColor }
+.fg-sub, .fg-nota { font-size: .8rem; color: var(--muted) }
+.fg-nota { margin: 10px 2px 0 }
+.fg-num { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.fg-num > b { font-size: 1.6rem; font-weight: 800; line-height: 1 }
+.fg-num > span:not(.tag) { font-size: .8rem; color: var(--muted); margin-right: 4px }
+.fg-ac { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
+.fg-ac .fbtn { flex: 1 1 auto; justify-content: center; min-height: 40px }
+.tag.fga { color: var(--sem-escala, var(--ink)) !important; border: 1px solid currentColor !important }
+@media (min-width: 701px) and (max-width: 1599px) { #bKpis.k6f .kpi > span { font-size: .64rem !important; letter-spacing: 0 !important } }

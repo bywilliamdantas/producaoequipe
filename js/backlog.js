@@ -16,7 +16,7 @@ const CATS = [
 ];
 const catDe = k => CATS.find(c => c.k === k) || CATS[CATS.length - 1];
 const AGB = [{ n: 'Até 1 dia', h: 48 }, { n: '1 a 3 dias', h: 30 }, { n: '3 a 6 dias', h: 12 }, { n: 'Mais de 6 dias', h: 350 }];
-const SIT_N = { atraso: 'Em atraso', atrplay: 'Atrasadas em play', atrfora: 'Atrasadas fora do play', prio: 'Prioridades', play: 'Em play', fila: 'Sem técnico', venc4: 'Vencem em 4h', remarc: 'Remarcações' };
+const SIT_N = { atraso: 'Em atraso', atrplay: 'Atrasadas em play', atrfora: 'Atrasadas fora do play', prio: 'Prioridades', play: 'Em play', fila: 'Sem técnico', venc4: 'Vencem em 4h', remarc: 'Remarcações', folga: 'Técnico de folga' };
 /* 6.4: Remarcações = OS com status Remarcação, Reagendado ou Tratamento Infra (mesma regra do servidor, STATUS_REMARCADA).
    Motivo: Tratamento Infra (status ou coluna de motivo com INFRA) ou Demais motivos. */
 const ST_REMARCADA = ['remarc', 'reagend', 'tratamento infra'];
@@ -85,7 +85,7 @@ const BLP = {
   v4: (x, v) => blGrupo(x, v),                                                      // 6.6: grupos do bloco Vencendo em 4h
   v4h: (x, v) => !!x.pz && String(Math.min(3, Math.floor(Math.max(0, x.pz - bl.now) / 3600e3))) === v,                                                       // 6.4: motivo da remarcação
   sup: (x, v) => x.concl ? true : Array.isArray(v) ? v.includes(nk(x.sup)) : nk(x.sup) === nk(v),
-  sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : v === 'remarc' ? !!x.rem : true
+  sit: (x, v) => v === 'atraso' ? !!x.atr : v === 'atrplay' ? !!x.atr && !!x.play : v === 'atrfora' ? !!x.atr && !x.play : v === 'prio' ? !!x.prio : v === 'play' ? !!x.play : v === 'fila' ? !!x.fila : v === 'venc4' ? vence4(x) : v === 'remarc' ? !!x.rem : v === 'folga' ? !!x.fora : true
 };
 /* Busca: texto livre (protocolo, cliente, cidade, técnico, status, tipo...) e, opcionalmente, campo específico:
    status:atrasada   tipo:instalação   (valor com espaço entre aspas: tipo:"troca de endereço") */
@@ -145,6 +145,7 @@ function blEsqueleto() {
 function blAplicar(j) {
   bl.dados = j;
   bl.itensAbertos = j.itens.map(blPrep);
+  blMarcarFora(j);                                 // 8.25
   if (bl.modo === 'concl') {                       // atualização automática com a tela das concluídas aberta: mantém nelas
     if (Array.isArray(j.concluidosHojeItens)) bl.itens = blItensConcl();
     else { bl.itens = []; setTimeout(() => { bl.modo = 'abertas'; blModoConcl(true, true); }, 0); }
@@ -244,7 +245,7 @@ function blRender() {
   if (typeof sdContadores === 'function') sdContadores();             // 8.16: OS atrasadas no menu lateral
   if (bl.modo === 'abertas') blSalvar();
   blPrioBar(); blEmps(); blKpis(); blPrio(); blAtraso(); blVence4(); blStrip();      // 6.6: sem os chips de situação (os cards e os blocos fazem esse papel)
-  blRemarc(); blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
+  blRemarc(); blFolga(); blTipo(); blStatus(); blAging(); blCidades(); blTecnicos(); blMatriz(); blLista(); blModo();
   tituloAba(); botaoNotif(); notificarVencimentos();
   $('bOrdem').value = bl.ordem;
   bnavAtualizar();
@@ -298,7 +299,7 @@ function blEmps() {
   });
 }
 
-const SIT_KPI = { 'Em atraso': 'atraso', 'Taxa de atraso': 'atraso', 'Em play': 'play', 'Sem técnico': 'fila', 'Remarcações': 'remarc' };   // card -> mesmo filtro do chip de situação
+const SIT_KPI = { 'Em atraso': 'atraso', 'Taxa de atraso': 'atraso', 'Em play': 'play', 'Sem técnico': 'fila', 'Remarcações': 'remarc', 'Técnico de folga': 'folga' };   // card -> mesmo filtro do chip de situação
 function blKpiSit(sit) {           // como em "Concluídos": zera os outros filtros (a equipe fica), preenche a tela com o grupo e volta ao topo; tocar de novo desfaz
   const sup = bl.f.sup, ja = bl.f.sit === sit;
   bl.f = sup ? { sup: sup } : {}; if (!ja) bl.f.sit = sit;
@@ -339,8 +340,10 @@ function blKpis() {
     ['pur', 'tick', ch == null ? '--' : String(ch), 'Concluídos hoje'],
     ['rmc', 'redo', String(l.filter(x => x.rem).length), 'Remarcações']               // 6.4: OS remarcadas (toque: só elas, com o motivo)
   ];
+  const eh = bl.dados.escalaHoje, comFolga = !emOutro && !ehTec() && !!eh;      // servidor antigo: sem o card
+  if (comFolga) defs.push(['fga', 'home', eh.ok && eh.iso === dataHoje() ? String(l.filter(x => x.fora).length) : '--', 'Técnico de folga']);   // 8.25
   const box = $('bKpis'); box.innerHTML = '';
-  box.classList.toggle('k7', defs.length === 7); box.classList.toggle('k5', defs.length === 5);
+  box.classList.toggle('k7', defs.length === 7); box.classList.toggle('k5', defs.length === 5); box.classList.toggle('k6f', comFolga);
   const temLista = ch != null && (Array.isArray(bl.dados.concluidosHojeItens) || bl.dados.concluidosHojeDet === true);   // Code.gs antigo: só o número, sem clique
   defs.forEach(([c, i, v, lb]) => {
     const k = el('div', 'kpi' + (c ? ' ' + c : '') + (v === '0' ? ' zero' : '')); k.innerHTML = ic(i);   // 7.1: zero = sem cor de alerta
@@ -348,6 +351,7 @@ function blKpis() {
     const kb = el('i', 'kbg'); kb.innerHTML = ic(i === 'stack' ? 'doc' : i === 'queue' ? 'person' : i === 'playo' ? 'playo' : i === 'tick' ? 'tick' : i); k.appendChild(kb);   // 5.0: ilustração discreta à direita
     if (lb === 'Em atraso' && !emOutro) k.appendChild(el('small', 'krm', (tot ? pct1(at / tot * 100) : '0%') + ' do total'));   // 6.7: taxa de atraso
     if (lb === 'Remarcações') { const rm = l.filter(x => x.rem), ni = rm.filter(x => x.remM === 'infra').length; k.appendChild(el('small', 'krm', ni + ' Trat. Infra · ' + (rm.length - ni) + ' demais')); }
+    if (lb === 'Técnico de folga') k.appendChild(el('small', 'krm', v === '--' ? 'Escala sem o dia de hoje' : nTecs(l.filter(x => x.fora)) + ' com OS'));
     k.dataset.g = 'icone';     // 7.1: sem minigráfico ilustrativo (não havia série real por trás)
     const sitK = emOutro ? '' : (SIT_KPI[lb] || ''), sitOn = !!sitK && bl.f.sit === sitK;      // Em atraso, Taxa de atraso, Em play e Sem técnico: clicáveis como os Concluídos
     const acao = bl.modo !== 'prio' && c === 'pur' && temLista ? () => blModoConcl(true) : emOutro && lb === 'OS abertas' ? () => blModoConcl(false) : sitK ? () => blKpiSit(sitK) : !emOutro && lb === 'OS abertas' ? blKpiAbertas : null;
@@ -534,6 +538,57 @@ function blRemarc() {
   const cap = el('div', 'rm-cap', 'Motivos'); box.appendChild(cap);
   const max = Math.max(1, ...ent.map(e => e.n));
   ent.forEach(e => box.appendChild(bRow({ h: e.m === 'infra' ? 18 : 280, ic: e.m === 'infra' ? 'wrench' : 'redo', nome: e.n0, n: e.n, a: e.a, max, on: bl.f.rm === e.m, dim: false, click: () => { const st = bl.itens.some(x => x.rem && x.stN === e.n0) ? e.n0 : ''; if (st) blToggle('st', st); else blToggle('rm', e.m); } })));
+}
+
+/* 8.25: OS com técnico de folga (folga, day off, férias ou afastado hoje na aba Escala), para remanejar.
+   O card abre o bloco com um cartão por técnico: situação, quando volta, OS que vencem antes da volta e copiar os protocolos. */
+const FORA_N = { folga: 'Folga', dayoff: 'Day off', ferias: 'Férias', afast: 'Afastado' };
+function blMarcarFora(j) {
+  const e = j.escalaHoje, m = {};
+  if (e && e.ok && e.iso === dataHoje()) Object.keys(e.fora).forEach(k => { m[nk(k)] = e.fora[k]; });   // resposta guardada de outro dia não vale
+  bl.itensAbertos.forEach(x => {
+    x.fora = x.fila ? null : (m[x.tecK] || null);
+    // não dá para esperar a volta: já atrasada ou com prazo antes do dia em que ele volta (sem data de volta: qualquer prazo)
+    x.urgF = !!x.fora && (!!x.atr || (!!x.pz && (!x.fora.volta || x.pz < Date.parse(x.fora.volta + 'T00:00:00-03:00'))));
+  });
+}
+function voltaTxt(f) {
+  if (!f.volta) return 'sem data de volta na Escala';
+  const [y, m, d] = f.volta.split('-').map(Number);
+  return 'volta ' + ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + pad2(d) + '/' + pad2(m);
+}
+function blFolga() {
+  const sec = $('bFgSec'); if (!sec) return;
+  const on = bl.modo === 'abertas' && bl.f.sit === 'folga';
+  sec.hidden = !on; if (!on) return;
+  const l = blFiltrar('tec').filter(x => x.fora), box = $('bFg'), sem = (bl.dados.escalaHoje || {}).sem || 0; box.innerHTML = '';
+  $('bFgN').textContent = l.length + ' OS · ' + nTecs(l);
+  if (!l.length) box.appendChild(el('div', 'bempty', 'Nenhuma OS com técnico de folga neste filtro.'));
+  else {
+    const g = new Map(); l.forEach(x => { if (!g.has(x.tecK)) g.set(x.tecK, []); g.get(x.tecK).push(x); });
+    const urg = a => a.filter(x => x.urgF).length;
+    const lst = el('div', 'fg-lst');
+    Array.from(g.entries()).sort((a, b) => urg(b[1]) - urg(a[1]) || b[1].length - a[1].length || a[1][0].tecNome.localeCompare(b[1][0].tecNome, 'pt-BR')).forEach(([k, os]) => {
+      const f = os[0].fora, sel = bl.f.tec === k, u = urg(os), at = os.filter(x => x.atr).length, pl = os.filter(x => x.play).length;
+      const c = el('div', 'fg-tec' + (sel ? ' on' : '') + (bl.f.tec && !sel ? ' dim' : ''));
+      const hd = el('div', 'fg-hd'); hd.appendChild(el('b', '', os[0].tecNome)); hd.appendChild(el('span', 'fg-sit t-' + f.t, FORA_N[f.t] || 'Fora da escala')); c.appendChild(hd);
+      c.appendChild(el('div', 'fg-sub', [voltaTxt(f), os[0].sup ? 'equipe ' + tc(os[0].sup) : ''].filter(Boolean).join(' · ')));
+      const nu = el('div', 'fg-num'); nu.appendChild(el('b', '', String(os.length))); nu.appendChild(el('span', '', 'OS em caixa'));
+      const tag = (cls, i, t) => { const s = el('span', 'tag ' + cls); s.innerHTML = ic(i); s.appendChild(document.createTextNode(t)); nu.appendChild(s); };
+      if (at) tag('bad', 'alert', at + ' em atraso');
+      if (u - at > 0) tag('warn', 'clock', (u - at) + (u - at === 1 ? ' vence' : ' vencem') + (f.volta ? ' antes da volta' : ' sem data de volta'));
+      if (pl) tag('ok', 'play', pl + ' em play');
+      c.appendChild(nu);
+      const ac = el('div', 'fg-ac');
+      const ver = el('button', 'fbtn', sel ? 'Ver todos' : 'Ver as OS'); ver.type = 'button'; ver.setAttribute('aria-pressed', String(sel));
+      ver.onclick = () => { blToggle('tec', k); if (!sel) $('bLista').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      const cp = el('button', 'fbtn', 'Copiar protocolos'); cp.type = 'button'; cp.setAttribute('aria-label', 'Copiar os protocolos de ' + os[0].tecNome);
+      cp.onclick = async () => { const ok = await copiarTexto(os.slice().sort(SORTS.atraso).map(x => x.id).filter(Boolean).join('\n')); cp.textContent = ok ? 'Copiado' : 'Não copiou'; setTimeout(() => { cp.textContent = 'Copiar protocolos'; }, 1600); };
+      ac.append(ver, cp); c.appendChild(ac); lst.appendChild(c);
+    });
+    box.appendChild(lst);
+  }
+  if (sem) box.appendChild(el('p', 'fg-nota', sem + (sem === 1 ? ' responsável com OS aberta não tem' : ' responsáveis com OS aberta não têm') + ' a escala de hoje preenchida (ou o nome está diferente na aba Escala) e não ' + (sem === 1 ? 'entra' : 'entram') + ' nesta conta.'));
 }
 
 function blStatus() {
@@ -743,6 +798,7 @@ function osCard(x) {
   bot.appendChild(realceVarios(el('span', 'tag st'), x.stN, bt.status.concat(bt.livre)));
   if (x.atr && s !== 'bad') bot.appendChild(seloAtraso('tag'));        // quando o prazo já diz "Atrasada há ...", não repete
   if (x.prio) bot.appendChild(seloPrio('tag'));
+  if (x.fora) { const fg = el('span', 'tag fga'); fg.innerHTML = ic('home'); fg.appendChild(document.createTextNode((FORA_N[x.fora.t] || 'Fora da escala') + ' · ' + voltaTxt(x.fora))); fg.title = 'O técnico está fora da escala de hoje'; bot.appendChild(fg); }   // 8.25
   if (x.rem && x.remDt) { const rd = el('span', 'tag rdt' + (remarcHoje(x.remDt) ? ' hoje' : '')); rd.innerHTML = ic('redo'); rd.appendChild(document.createTextNode('Remarcada ' + fmtRemarc(x.remDt))); rd.title = 'Data e hora em que a OS foi remarcada'; bot.appendChild(rd); }   // 8.9
   if (x.rem && x.mot) { const mt = el('span', 'tag rmt'); mt.innerHTML = ic('redo'); mt.appendChild(document.createTextNode('Motivo: ' + tc(x.mot))); bot.appendChild(mt); }   // 6.4
   r.appendChild(bot);

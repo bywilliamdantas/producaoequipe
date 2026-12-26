@@ -7,6 +7,13 @@ Legenda: **[removido]** = não existe mais · **[substituído]** = trocado por a
 
 
 
+## 8.25 (26/12/2026): OS com técnico de folga no Backlog (app + Apps Script)
+- Card novo **Técnico de folga** (só gestores): quantas OS abertas estão com quem hoje está de folga, day off, férias ou afastado na aba Escala.
+- Tocar no card abre o bloco **Técnicos de folga com OS**: um cartão por técnico com a situação, o dia da volta, a equipe, quantas estão em atraso ou vencem antes da volta e quantas estão em play. **Ver as OS** filtra a lista; **Copiar protocolos** copia todos, um por linha.
+- Na lista, a OS mostra a etiqueta com a situação e a volta do técnico. O filtro de equipes e o das empresas valem aqui também.
+- Quem tem OS e não está na aba Escala (ou está com o dia vazio) não entra na conta; a tela avisa quantos são.
+- O app não troca o técnico: o remanejamento continua no sistema de origem.
+- **Publicar:** colar o `gs/Codigo.gs` e Nova versão. Não precisa rodar `instalarGatilhos()`.
 ## 8.24 (24/12/2026): avisos no Curujito, OS na mensagem, sugestões, grupos, histórico, lembretes e imagem (app + Apps Script)
 - **OS dentro da mensagem:** campos `{lista_atrasadas}` e `{lista_prioridades}` com protocolo, cliente, bairro e prazo (até 10 por técnico, prazo mais próximo primeiro). Três modelos novos: Atrasadas com a lista, Prioridades com a lista e Mensagem de início do dia.
 - **Sugestões:** cartões no topo com quem está sem play, a 1 OS da meta, com atraso, com prioridade ou com a meta batida. Um toque marca o grupo e escolhe o modelo. Quem já recebeu aquele modelo hoje e quem está de folga ficam de fora.
